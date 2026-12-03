@@ -1,6 +1,6 @@
 # Local Skills
 
-Skills and guidance specific to this project. The Architect reads this file alongside `registry.md` and assigns entries to roles in each plan. Entries here take priority over the generic registry.
+Skills and guidance specific to this project. Plans read this file alongside `registry.md` and assign entries to roles. Entries here take priority over the generic registry.
 
 Shield never overwrites this file.
 
@@ -8,7 +8,7 @@ Shield never overwrites this file.
 
 | Skill | Where it lives | Use when | Roles |
 |---|---|---|---|
-| _Example: `frontend-design`_ | _Claude Code skill_ | _Any UI change_ | _Developer_ |
+| _Example: `frontend-design`_ | _Claude Code skill_ | _Any UI change_ | _The roles that need it_ |
 
 ## Required skills
 

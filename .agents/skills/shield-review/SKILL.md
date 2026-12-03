@@ -1,6 +1,6 @@
 ---
 name: shield-review
-description: Independently review and test the user's own uncommitted changes with the S.H.I.E.L.D Reviewer and Tester, then offer fixes. Use when the user types /shield-review or $shield-review, or asks shield to review their changes.
+description: Independently review and test the user's own uncommitted changes with shield's installed review and test roles, then offer fixes. Use when the user types /shield-review or $shield-review, or asks shield to review their changes.
 ---
 
 # Shield: review only

@@ -29,9 +29,9 @@ For each question, answer it with the source that supports the answer, or mark i
 
 ## Mode: acceptance
 
-Dispatched after the Tester reports `PASS`.
+Dispatched at acceptance, after the run's checks.
 
-1. Read the ticket snapshot (`ticket.md` in the run folder), `plan.md`, `design.md` if present, and the latest test report.
+1. Read the ticket snapshot (`ticket.md` in the run folder), `plan.md`, `design.md` if present, and the latest develop, review and test reports that exist.
 2. For each ticket acceptance criterion, decide whether the evidence shows the user's need is met, not just that a test passed. Read the code or run read-only commands if the evidence is unclear.
 3. Check the result against product intent: wording, edge cases users will hit, anything the ticket implied but nobody built.
 4. Return `ACCEPTED`, or `CHANGES_REQUESTED` with findings `P1`, `P2` ... in the format in `handoffs.md`. A finding that changes the ticket's scope rather than fixing a gap is `minor`, with a suggested follow-up ticket.

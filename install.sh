@@ -23,9 +23,6 @@ VERSION=$(cat "$SRC_DIR/VERSION" 2>/dev/null || printf 'unknown')
 MANIFEST=.agents/shield.manifest
 SEED_FILES='.skills/local.md .skills/tools.md .memory/project.md .memory/commands.md .memory/decisions.md .memory/pitfalls.md .memory/product.md .memory/workflow.md'
 ALL_TOOLS='claude codex cursor'
-# Roles every installation must include. Making a core role optional means
-# emptying this list and adding fallbacks to the role-marked documents.
-REQUIRED_ROLES='architect developer reviewer tester'
 MD_START='<!-- shield:start'
 MD_END='<!-- shield:end'
 GI_START='# shield:start'
@@ -61,8 +58,8 @@ Modes (default: install):
 Options:
   --roles <list> Which roles to install, comma-separated: role names, a group
                 (delivery, product) or all. Asked for when it isn't given on a
-                fresh install. Architect, Developer, Reviewer and Tester are
-                required. Updates keep the roles chosen last time.
+                fresh install. Any set is accepted if each role's requirements
+                are met. Updates keep the roles chosen last time.
   --tools <list> Which tools to install adapters for, comma-separated, from
                 claude, codex and cursor. Default: all three on install, and
                 the tools chosen last time on update.
@@ -175,17 +172,10 @@ join_names() { # <ids...>: "A, B and C"
   printf '%s' "$out"
 }
 
-required_note() {
-  if [ -n "$REQUIRED_ROLES" ]; then
-    # shellcheck disable=SC2086
-    printf '%s are required in this version.' "$(join_names $REQUIRED_ROLES)"
-  fi
-}
-
 resolve_roles() { # <list>: sets ROLES in catalogue order and returns 0, or sets ROLES_ERR and returns 1
   ROLES_ERR=''
   words=$(printf '%s' "$1" | tr ',' ' ' | tr 'A-Z' 'a-z')
-  result=$(awk -v words="$words" -v required="$REQUIRED_ROLES" -v catalogue="$TMP/catalogue" '
+  result=$(awk -v words="$words" -v catalogue="$TMP/catalogue" '
     BEGIN {
       n = 0
       while ((getline line < catalogue) > 0) {
@@ -200,10 +190,6 @@ resolve_roles() { # <list>: sets ROLES in catalogue order and returns 0, or sets
         else if (w[i] in idx) pick[idx[w[i]]] = 1
         else { bad = w[i]; gsub(/[^a-z0-9-]/, "?", bad); print "err Not a role: " bad; exit }
       }
-      miss = ""
-      nr = split(required, r, " ")
-      for (i = 1; i <= nr; i++) if (!(r[i] in idx) || !pick[idx[r[i]]]) miss = miss (miss == "" ? "" : ", ") r[i]
-      if (miss != "") { print "err Missing required roles: " miss; exit }
       for (k = 1; k <= n; k++) {
         if (!pick[k] || req[k] == "-") continue
         m = split(req[k], q, ",")
@@ -222,21 +208,18 @@ resolve_roles() { # <list>: sets ROLES in catalogue order and returns 0, or sets
 }
 
 role_hint() {
-  printf 'Choose from roles (%s), groups (%s) or all. %s' "$ALL_IDS" "$(printf '%s' "$ROLE_GROUPS" | sed 's/ /, /g')" "$(required_note)"
+  printf 'Choose from roles (%s), groups (%s) or all.' "$ALL_IDS" "$(printf '%s' "$ROLE_GROUPS" | sed 's/ /, /g')"
 }
 
 prompt_roles() {
   say "Choose the roles to install: names separated by commas, a group ($(printf '%s' "$ROLE_GROUPS" | sed 's/ /, /g')) or all."
-  note=$(required_note)
-  if [ -n "$note" ]; then say "$note"; fi
   for g in $ROLE_GROUPS; do
     say ""
     say "$(printf '%s' "$g" | cut -c1 | tr 'a-z' 'A-Z')$(printf '%s' "$g" | cut -c2-)"
-    awk -F '|' -v g="$g" -v required=" $REQUIRED_ROLES " '
+    awk -F '|' -v g="$g" '
       $2 == g {
         label = ""
-        if (index(required, " " $1 " ")) label = "required"
-        if ($3 != "-") { r = $3; gsub(/,/, ", ", r); label = label (label == "" ? "" : ", ") "needs " r }
+        if ($3 != "-") { r = $3; gsub(/,/, ", ", r); label = "needs " r }
         printf "  %-16s%s%s\n", $1, $5, (label == "" ? "" : " (" label ")")
       }' "$TMP/catalogue"
   done
@@ -455,16 +438,23 @@ render_doc() { # <managed path> <output file>: keeps only what applies to the in
       }
       return 1
     }
-    BEGIN { keep = 1 }
+    BEGIN { depth = 0; live = 1 }
     /^<!-- role: .* -->$/ {
-      if (open) fail("role blocks cannot be nested")
       c = $0; sub(/^<!-- role: /, "", c); sub(/ -->$/, "", c)
-      keep = holds(c); open = 1
+      depth++
+      ok[depth] = holds(c)
+      live = live && ok[depth]
       next
     }
-    /^<!-- \/role -->$/ { if (!open) fail("closing role marker without an opening one"); open = 0; keep = 1; next }
+    /^<!-- \/role -->$/ {
+      if (depth == 0) fail("closing role marker without an opening one")
+      depth--
+      live = 1
+      for (i = 1; i <= depth; i++) live = live && ok[i]
+      next
+    }
     /<!-- \/?role/ { fail("malformed role marker") }
-    open && !keep { next }
+    !live { next }
     /^[ \t]*\|/ {
       nf = split($0, f, "|")
       if (!intable) {
@@ -485,7 +475,7 @@ render_doc() { # <managed path> <output file>: keeps only what applies to the in
       next
     }
     { intable = 0; print }
-    END { if (failed) exit 1; if (open) { print "error: " src ": a role block is never closed" | "cat 1>&2"; exit 1 } }
+    END { if (failed) exit 1; if (depth > 0) { print "error: " src ": a role block is never closed" | "cat 1>&2"; exit 1 } }
   ' "$SRC_DIR/$1" > "$2"
 }
 
@@ -721,7 +711,7 @@ case $MODE in
     elif [ -t 0 ] || [ "${SHIELD_INTERACTIVE:-}" = 1 ]; then
       prompt_roles
     else
-      die "choose roles with --roles, for example --roles delivery or --roles all (roles: $ALL_IDS; groups: $(printf '%s' "$ROLE_GROUPS" | sed 's/ /, /g'), all). $(required_note)"
+      die "choose roles with --roles, for example --roles delivery or --roles all (roles: $ALL_IDS; groups: $(printf '%s' "$ROLE_GROUPS" | sed 's/ /, /g'), all)."
     fi
     list_managed > "$TMP/managed"
     say "Installing shield $VERSION into $TARGET for: $TOOLS (roles: $ROLES)"
@@ -792,7 +782,11 @@ case $MODE in
     fi
     say "  3. Run /shield-init (\$shield-init in Codex) to choose tickets and how"
     say "     roles are used, and to fill in .memory/."
-    say "  4. Try /shield <request> (\$shield <request> in Codex)."
+    if has_role architect; then
+      say "  4. Try /shield <request> (\$shield <request> in Codex)."
+    elif has_role reviewer || has_role tester; then
+      say "  4. Try /shield-review on your own changes (\$shield-review in Codex)."
+    fi
     ;;
   update)
     say "Updated shield to $VERSION."

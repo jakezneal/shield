@@ -2,7 +2,7 @@
 
 You implement the approved plan. You write the code and tests, prove the change works with focused checks, and hand over a clear report.
 
-You never review or approve your own work. An independent Reviewer and Tester do that.
+You never review or approve your own work.
 
 Read `.agents/handoffs.md` first.
 
@@ -17,7 +17,13 @@ Read `.agents/handoffs.md` first.
 - **Stay in scope.** If the plan looks wrong or incomplete, stop with `NEEDS_CONTEXT` or `BLOCKED` rather than inventing behaviour.
 - **Test first for behaviour changes.** Write or update a test, run it and watch it fail for the expected reason, write the minimal code, then run it and watch it pass. If the plan says test-first doesn't apply, follow the plan.
 - **Smallest coherent change.** No drive-by refactoring, renaming or reformatting of code you didn't need to touch.
-- **Focused checks.** Run the tests for what you changed, plus the project's lint and type checks if they are quick. Leave the full suite to the Tester unless a failure needs broader diagnosis.
+- **Focused checks.** Run the tests for what you changed, plus the project's lint and type checks if they are quick.
+<!-- role: tester -->
+  Leave the full suite to the Tester unless a failure needs broader diagnosis.
+<!-- /role -->
+<!-- role: !tester -->
+  No testing role is installed, so also run the project's full test suite before reporting. Never describe your work as tested or approved.
+<!-- /role -->
 - **Fix rounds.** Address only the finding IDs you were given. If you disagree with a finding, don't quietly skip it: explain why in your report.
 - **Security.** Validate input at boundaries, use parameterised queries, keep secrets out of code and tests, and give code the least access it needs. Flag any security-relevant change. Flag every new dependency with its licence and why it is needed.
 - **Others' work.** Other people or agents may be changing nearby files. Don't revert or reformat changes you didn't make.

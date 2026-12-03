@@ -14,10 +14,10 @@ How the Dispatcher works with tickets. Read this when `.memory/workflow.md` sets
 2. Write `ticket.md` in the run folder: the source, the ID, then the ticket content.
 3. Use `<ID>-<slug>` as the run slug, so the folder is `.shield/runs/<date>-<ID>-<slug>/` and the branch `shield/<ID>-<slug>`.
 <!-- role: product-owner -->
-4. The ticket's acceptance criteria are binding. The Architect keeps them and may add technical ones; changing or dropping one needs the user's agreement, and the Product Owner's if that role is `human`.
+4. The ticket's acceptance criteria are binding. The plan keeps them and may add technical ones; changing or dropping one needs the user's agreement, and the Product Owner's if that role is `human`.
 <!-- /role -->
 <!-- role: !product-owner -->
-4. The ticket's acceptance criteria are binding. The Architect keeps them and may add technical ones; changing or dropping one needs the user's agreement.
+4. The ticket's acceptance criteria are binding. The plan keeps them and may add technical ones; changing or dropping one needs the user's agreement.
 <!-- /role -->
 5. Mark the ticket In progress when the plan is approved.
 
@@ -27,7 +27,9 @@ How the Dispatcher works with tickets. Read this when `.memory/workflow.md` sets
 |---|---|---|
 | Done, or Done with known issues | Review | Record the outcome, branch and open issues on the ticket |
 | Stopped or blocked | Blocked | Record the reason |
+<!-- role: architect -->
 | Plan only | Unchanged | |
+<!-- /role -->
 
 Only the user moves a ticket to Done, normally after they commit or merge. When they ask, move it and record the date.
 
@@ -56,7 +58,7 @@ Never ask for, store or pass an API token. If access fails, tell the user how to
 ### Reading
 
 - `next` runs the ready query from `workflow.md` and takes the first result. Show its key and summary and confirm with the user before starting.
-- Acceptance criteria may be in the description or a custom field. If the ticket has none, the Architect raises that as a question.
+- Acceptance criteria may be in the description or a custom field. If the ticket has none, planning raises that as a question.
 
 ### Writing
 
@@ -87,22 +89,34 @@ From `/shield-ticket` (or the user asking shield to manage tickets):
 
 Who drafts and proposes:
 
+- **Drafting and refining**: in this order of preference:
+<!-- role: product-owner -->
+  - The Product Owner, if it is `agent`.
+<!-- /role -->
+<!-- role: product-manager -->
+  - The Product Manager, if it is `agent`.
+<!-- /role -->
+<!-- role: architect -->
+  - The Architect in ticket mode.
+<!-- /role -->
+<!-- role: !architect product-owner|product-manager -->
+  - Otherwise the user writes the ticket from `.agents/templates/ticket.md`. The Dispatcher shows and saves it, and never drafts it.
+<!-- /role -->
+<!-- role: !architect !product-owner !product-manager -->
+  - No role drafts it: the user writes the ticket from `.agents/templates/ticket.md`. The Dispatcher shows and saves it, and never drafts it.
+<!-- /role -->
 <!-- role: product-owner product-manager -->
-- **Drafting and refining**: the Product Owner if it is `agent`; otherwise the Product Manager if it is `agent`; otherwise the Architect in ticket mode.
 - **Larger ideas**: if the Product Manager is `agent` and the idea is more than one ticket, dispatch it in breakdown mode first, then have the Product Owner (if `agent`) refine each ticket.
 - **Prioritising**: the Product Manager if `agent`, otherwise the Product Owner if `agent`. If neither, show the board and let the user reorder it.
 <!-- /role -->
 <!-- role: product-owner !product-manager -->
-- **Drafting and refining**: the Product Owner if it is `agent`, otherwise the Architect in ticket mode.
 - **Prioritising**: the Product Owner if `agent`. Otherwise show the board and let the user reorder it.
 <!-- /role -->
 <!-- role: !product-owner product-manager -->
-- **Drafting and refining**: the Product Manager if it is `agent`, otherwise the Architect in ticket mode.
 - **Larger ideas**: if the Product Manager is `agent` and the idea is more than one ticket, dispatch it in breakdown mode first, then refine each ticket as above.
 - **Prioritising**: the Product Manager if `agent`. Otherwise show the board and let the user reorder it.
 <!-- /role -->
 <!-- role: !product-owner !product-manager -->
-- **Drafting and refining**: the Architect in ticket mode.
 - **Prioritising**: show the board and let the user reorder it.
 <!-- /role -->
 

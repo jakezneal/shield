@@ -29,8 +29,18 @@ Check which models you can use: `claude` `/model`, `codex` `/model`, or `agent m
 
 ## Choosing models
 
-- **Architect and Reviewer**: the most capable reasoning model. Planning and review errors are the most expensive to fix later.
-- **Developer and Tester**: a balanced coding model.
+<!-- role: architect -->
+- **Architect**: the most capable reasoning model. Planning errors are the most expensive to fix later.
+<!-- /role -->
+<!-- role: reviewer -->
+- **Reviewer**: the most capable reasoning model. Review errors are the most expensive to fix later.
+<!-- /role -->
+<!-- role: developer -->
+- **Developer**: a balanced coding model.
+<!-- /role -->
+<!-- role: tester -->
+- **Tester**: a balanced coding model.
+<!-- /role -->
 <!-- role: designer -->
 - **Designer**: a balanced coding model.
 <!-- /role -->
@@ -40,4 +50,6 @@ Check which models you can use: `claude` `/model`, `codex` `/model`, or `agent m
 <!-- role: product-manager -->
 - **Product Manager**: a capable reasoning model; it runs rarely.
 <!-- /role -->
+<!-- role: developer reviewer -->
 - Where a tool offers more than one provider, a Reviewer from a different model family to the Developer gives a more independent review.
+<!-- /role -->

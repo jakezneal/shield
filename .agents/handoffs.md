@@ -10,22 +10,28 @@ Each run gets `.shield/runs/<YYYY-MM-DD>-<slug>/`. The folder is gitignored. Onl
 |---|---|---|
 | `brief.md` | Intake | Request verbatim, ticket ID, branch, base commit, workflow settings, decisions and approvals |
 | `ticket.md` | Intake | Snapshot of the ticket, if the run started from one |
-| `plan.md` | Plan | Architect's plan |
+| `plan.md` | Plan | The plan |
 <!-- role: product-owner -->
 | `answers-<n>.md` | Plan or Design | Product Owner's answers to product questions |
 <!-- /role -->
 <!-- role: designer -->
 | `design.md` | Design | Designer's brief (UI work only) |
 <!-- /role -->
+<!-- role: developer -->
 | `develop-<n>.md` | Develop | Developer's report for round `<n>` |
+<!-- /role -->
+<!-- role: reviewer -->
 | `review-<n>.md` | Review | Reviewer's report for round `<n>` |
+<!-- /role -->
+<!-- role: tester -->
 | `test-<n>.md` | Test | Tester's report for round `<n>` |
+<!-- /role -->
 <!-- role: product-owner -->
 | `acceptance-<n>.md` | Acceptance | Product Owner's acceptance report for round `<n>` |
 <!-- /role -->
 | `summary.md` | Wrap-up | Outcome, evidence, open issues, memory updates, suggested commit message |
 
-Round 0 is the first implementation. Fix rounds are 1 and 2.
+Round 0 is the first pass. Fix rounds are numbered from 1.
 
 Roles read earlier files from the run folder themselves rather than relying on what the Dispatcher pastes into the brief.
 
@@ -67,9 +73,13 @@ Each role's file says which of these it uses.
 
 | Status | Meaning | Dispatcher's next step |
 |---|---|---|
+<!-- role: architect -->
 | `PLAN_READY` | Plan is complete | Checkpoint with the user |
 | `DRAFT_READY` | Memory drafts are ready (init only) | Show the user |
+<!-- /role -->
+<!-- role: architect|product-owner -->
 | `TICKET_READY` | Ticket drafts are ready | Show the user |
+<!-- /role -->
 <!-- role: product-manager -->
 | `BREAKDOWN_READY` | Product brief and ordered tickets are ready | Refine or show the user |
 | `ORDER_READY` | Proposed queue order is ready | Show the user |
@@ -81,12 +91,18 @@ Each role's file says which of these it uses.
 <!-- role: designer -->
 | `BRIEF_READY` | Design brief is complete | Develop |
 <!-- /role -->
-| `DONE` | Implemented, focused checks pass | Review |
-| `DONE_WITH_CONCERNS` | Implemented, with doubts the Reviewer should look at | Review, passing on the concerns |
-| `READY_FOR_TEST` | Meets the plan, no blocker or major findings | Test |
+<!-- role: developer -->
+| `DONE` | Implemented, focused checks pass | The next phase |
+| `DONE_WITH_CONCERNS` | Implemented, with doubts for the checks to look at | The next phase, passing on the concerns |
+<!-- /role -->
+<!-- role: reviewer -->
+| `READY_FOR_TEST` | Meets the plan, no blocker or major findings | The next phase |
 | `NEEDS_CHANGES` | At least one blocker or major finding | Fix loop |
-| `PASS` | Fresh verification passed | Wrap-up |
+<!-- /role -->
+<!-- role: tester -->
+| `PASS` | Fresh verification passed | The next phase |
 | `FAIL` | Verification failed | Fix loop |
+<!-- /role -->
 <!-- role: product-owner -->
 | `ACCEPTED` | The work meets the ticket | Wrap-up |
 | `CHANGES_REQUESTED` | At least one acceptance finding | Fix loop for blocker or major findings |
@@ -106,9 +122,18 @@ Questions returned with `NEEDS_INPUT` are numbered `Q1`, `Q2` and so on. Each gi
 <!-- /role -->
 - `[technical]`: how to build it. Only the user answers these.
 
+<!-- role: reviewer|tester|product-owner -->
 ## Findings
 
+<!-- role: reviewer tester -->
 Reviewers number findings `R1`, `R2` and so on; Testers use `T1`, `T2`.
+<!-- /role -->
+<!-- role: reviewer !tester -->
+Reviewers number findings `R1`, `R2` and so on.
+<!-- /role -->
+<!-- role: !reviewer tester -->
+Testers number findings `T1`, `T2` and so on.
+<!-- /role -->
 <!-- role: product-owner -->
 The Product Owner uses `P1`, `P2`.
 <!-- /role -->
@@ -121,8 +146,15 @@ Each finding gives:
 - **Problem**: what is wrong and why it matters
 - **Suggested fix**: or the decision that is needed
 
+<!-- role: developer -->
 Only `blocker` and `major` findings send work back to the Developer. `minor` findings go in the summary for the user to decide.
+<!-- /role -->
+<!-- role: !developer -->
+Only `blocker` and `major` findings need fixing before the change ships; the user fixes them. `minor` findings go in the summary for the user to decide.
+<!-- /role -->
 
+<!-- /role -->
+<!-- role: developer reviewer|tester|product-owner -->
 ## Fix loop limits
 
 - At most 2 fix rounds after the first implementation.
@@ -130,11 +162,12 @@ Only `blocker` and `major` findings send work back to the Developer. `minor` fin
 - If the Developer disputes a finding, the user decides.
 - When the loop stops, the Dispatcher reports the open findings and asks the user how to proceed.
 
+<!-- /role -->
 ## Rules for every role
 
 1. Read your role file and this file before anything else.
 2. Read the `.memory/` files relevant to your job. They hold verified project knowledge: commands that work, decisions already made, known traps.
-3. Do your role's job only. The Architect does not code, the Developer does not approve its own work, the Reviewer and Tester do not fix.
+3. Do your role's job only. Roles that plan don't code, the role that builds never approves its own work, and roles that check never fix.
 4. Do not edit anything in `.shield/`, `.memory/` or `.tickets/`. Propose memory updates in your report instead.
 5. Never commit, push, stash, reset, switch branches or otherwise change git state.
 6. Never put secrets, credentials, tokens or personal data in a report. If you find any in the code, flag the location without repeating the value.

@@ -15,7 +15,7 @@ How to carry out `.agents/dispatcher.md` with Cursor's tools. Every shield skill
 | Wait for the report | Launch one role at a time, in the foreground, and wait for its report before launching the next. Never run roles in parallel or in the background. |
 | Ask the user | Use the ask-questions tool if you have it: one decision per question, recommended option first. Otherwise ask in chat and wait for the reply. Roles cannot ask the user themselves. |
 | Return answers to the same role | Resume the subagent with the agent ID its run returned. If that isn't possible, launch a fresh one; it will read the answers under `## Decisions` in `brief.md`. |
-| Dispatch a Reviewer, a Tester or an acceptance check | Always a new launch. Never resume the Developer, or an earlier Reviewer, Tester or acceptance check, to make it the next one. |
+| Dispatch a role that checks work (review, test or acceptance) | Always a new launch. Never resume the role that built the change, or an earlier check, to make it the next one. |
 | Save a report | Write the role's final message to the run folder exactly as returned, with your file-editing tool. |
 | Read or update Jira | Use the Atlassian MCP server's tools if configured (Atlassian's plugin in the Cursor Marketplace, or `https://mcp.atlassian.com/v2/mcp` in MCP settings), otherwise `acli` in the terminal. |
 | Apply `.skills/tools.md` | Nothing to apply: shield doesn't restrict MCP tools per agent in Cursor. Name each role's allowed project tools in its brief. |

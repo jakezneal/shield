@@ -1,6 +1,6 @@
 ---
 name: shield
-description: Run the S.H.I.E.L.D multi-agent workflow on a change request or ticket. The Architect plans, the user approves, then the installed roles build, review and test the change on a branch, leaving it uncommitted. Use when the user types /shield or $shield, or explicitly asks to use shield for a feature, fix, change or ticket, or to continue a shield run.
+description: Run the S.H.I.E.L.D multi-agent workflow on a change request or ticket. It plans the change, the user approves, then the installed roles build, review and test it on a branch, leaving it uncommitted. Use when the user types /shield or $shield, or explicitly asks to use shield for a feature, fix, change or ticket, or to continue a shield run.
 ---
 
 # Shield: full run

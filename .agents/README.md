@@ -1,26 +1,28 @@
 # S.H.I.E.L.D
 
 **Software Heuristic Intelligence & Engineering Logistics Dispatcher**: a team of AI agents that
-<!-- role: designer -->
-plans, designs, builds, reviews and tests changes in this project.
-<!-- /role -->
-<!-- role: !designer -->
-plans, builds, reviews and tests changes in this project.
-<!-- /role -->
+works on changes in this project. The roles it uses are listed in `.agents/roles.md`.
 
 ## Using it
 
 | What | Claude Code and Cursor | Codex |
 |---|---|---|
+<!-- role: architect -->
 | Full run on a request | `/shield <request>` | `$shield <request>` |
 | Full run on a ticket | `/shield <ticket ID>` or `/shield next` | `$shield <ticket ID>` or `$shield next` |
 | Continue a stopped or plan-only run | `/shield continue <run folder>` | `$shield continue <run folder>` |
 | Plan only | `/shield-plan <request or ticket ID>` | `$shield-plan ...` |
-| Review and test your own uncommitted changes | `/shield-review [what they do]` | `$shield-review ...` |
+<!-- /role -->
+<!-- role: reviewer|tester -->
+| Check your own uncommitted changes | `/shield-review [what they do]` | `$shield-review ...` |
+<!-- /role -->
 | Show, draft, refine or prioritise tickets | `/shield-ticket [idea, refine <ID>, prioritise, done <ID>]` | `$shield-ticket ...` |
 | Set up tickets, roles and memory | `/shield-init` | `$shield-init` |
 
-In any other tool that reads `AGENTS.md`, ask the assistant to "use shield to …". If it can't run agents in separate contexts, shield will ask you to open a fresh session for review and testing.
+In any other tool that reads `AGENTS.md`, ask the assistant to "use shield to …".
+<!-- role: reviewer|tester -->
+If it can't run agents in separate contexts, shield will ask you to open a fresh session for the checks.
+<!-- /role -->
 
 **Codex**: trust the project (Codex only loads `.codex/` in trusted projects) so the shield agents load.
 
@@ -30,6 +32,7 @@ The roles installed in this project, and what each does, are listed in `.agents/
 
 Models for each role, in each tool, are set in `.agents/models.md`.
 
+<!-- role: architect -->
 ## How a run works
 
 ```
@@ -40,20 +43,50 @@ request or ticket
 <!-- role: !product-owner -->
   -> Architect plans (questions come to you)
 <!-- /role -->
+<!-- role: developer -->
   -> you approve the plan                      <- the only routine stop
+<!-- /role -->
+<!-- role: !developer -->
+  -> you approve the plan                      <- the first routine stop
+<!-- /role -->
 <!-- role: designer -->
   -> Designer briefs (UI work only)
 <!-- /role -->
+<!-- role: developer -->
   -> Developer builds
-  -> Reviewer reviews --needs changes--+
-  -> Tester verifies  --fails----------+-> Developer fixes (at most 2 rounds)
+<!-- /role -->
+<!-- role: !developer -->
+  -> you build it, then continue the run       <- the second routine stop
+<!-- /role -->
+<!-- role: reviewer -->
+  -> Reviewer reviews
+<!-- /role -->
+<!-- role: tester -->
+  -> Tester verifies
+<!-- /role -->
 <!-- role: product-owner -->
-  -> Product Owner accepts (agent only) --+
+  -> Product Owner accepts (agent only)
+<!-- /role -->
+<!-- role: developer reviewer|tester|product-owner -->
+     (blocker and major findings go back to the Developer, at most 2 fix rounds)
+<!-- /role -->
+<!-- role: !developer reviewer|tester|product-owner -->
+     (blocker and major findings come to you to fix, then you continue the run)
 <!-- /role -->
   -> summary, ticket moves to Review
 ```
 
-Shield also stops if a role is blocked, if a decision only you can make comes up, or if problems remain after 2 fix rounds.
+Shield also stops if a role is blocked or if a decision only you can make comes up.
+<!-- role: developer reviewer|tester|product-owner -->
+It also stops if problems remain after 2 fix rounds.
+<!-- /role -->
+<!-- role: !reviewer -->
+No review role is installed, so changes are not independently reviewed.
+<!-- /role -->
+<!-- role: !tester -->
+No testing role is installed, so changes are not independently tested.
+<!-- /role -->
+<!-- /role -->
 
 ## How you work with it
 

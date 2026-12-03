@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.0 (03/12/2026)
+
+- **Every role is optional.** Any set of roles is accepted if it meets the catalogue's `Requires` column (today only: the Designer needs the Architect). `--roles product` or `--roles reviewer,tester` now installs; the "required roles" rule, its prompt labels and its messages are gone. Installed documents describe only the installed roles, as before.
+- **Without the Architect**, `/shield`, `/shield-plan` and continuing a run explain that no planning role is installed and stop. Ticket drafting falls back to you writing the ticket from the template, and `/shield-init` asks you to fill in `project.md` and `commands.md` yourself.
+- **Without the Developer**, you build the change: the run pauses after plan approval (and after any Design phase), you build on the branch and continue the run, and the installed review and test roles check it. Findings come to you to fix, and `/shield-review` offers no fixes.
+- **Without the Reviewer or Tester**, that phase is skipped. Plan approval and the summary say so, without a Tester the outcome is at most `Done with known issues`, and the Developer runs the full test suite itself. Without both, `/shield-review` explains it can't run.
+- The installer's next steps suggest `/shield <request>` with the Architect, `/shield-review` with only a reviewing or testing role, and neither otherwise.
+- **Role-marker blocks can nest** in shield's own files: a line is kept only when every enclosing condition holds.
+- Command descriptions and the three mechanics files no longer name core roles, and `.skills/registry.md`'s stack routing is now a table so it filters by role.
+- Downgrading: the 0.4.0 installer refuses a manifest that lacks a core role, so going back from a reduced set needs `install.sh --update --roles` with at least the Architect, Developer, Reviewer and Tester.
+
 ## 0.4.0 (03/12/2026)
 
 - **Choose your roles.** `install.sh --roles <list>` takes role names, a group (`delivery`, `product`) or `all`. Without it, a fresh install asks you to choose; without a terminal (scripts, CI) it stops and asks for `--roles`, so fresh installs run from scripts must now pass it. Updates keep the roles recorded in the manifest and never prompt, and installs from 0.3.0 or older keep all seven. `--update --roles <list>` changes them: new roles' files are added, dropped roles' files are removed unless you've edited them, edited shared files get a `.shield-new`, and `.skills/tools.md` and `.memory/` are never touched (shield tells you which rows to change, and warns if `workflow.md` still sets a dropped product role).

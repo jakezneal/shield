@@ -1,6 +1,6 @@
 ---
 name: shield-plan
-description: Run only the planning phase of the S.H.I.E.L.D workflow on a request or ticket. The Architect investigates and writes a plan, with any blocking questions put to the user, then stops without changing code. Use when the user types /shield-plan or $shield-plan, or asks shield for a plan only.
+description: Run only the planning phase of the S.H.I.E.L.D workflow on a request or ticket. It investigates and writes a plan, with any blocking questions put to the user, then stops without changing code. Use when the user types /shield-plan or $shield-plan, or asks shield for a plan only.
 argument-hint: <what to plan> | <ticket ID> | next
 ---
 

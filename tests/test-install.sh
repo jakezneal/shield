@@ -201,6 +201,8 @@ printf '\nChanged in 0.2.0.\n' >> "$S/.agents/tester.md"
 rm "$S/.agents/designer.md"
 printf '# New role\n' > "$S/.agents/new-role.md"
 
+REF=$(project update-reference)
+"$SH" "$S/install.sh" --project "$REF" --roles all >/dev/null 2>&1
 U=$(project update)
 inst --project "$U" --roles all >/dev/null 2>&1
 printf '\nMy tweak.\n' >> "$U/.agents/developer.md"
@@ -209,7 +211,7 @@ cp "$U/.agents/developer.md" "$WORK/developer.edited"
 cp "$U/.agents/reviewer.md" "$WORK/reviewer.edited"
 check "update to 0.2.0 succeeds" "$SH" "$S/install.sh" --project "$U" --update
 check "keeps a file you edited" cmp -s "$U/.agents/developer.md" "$WORK/developer.edited"
-check "writes the new version beside it" cmp -s "$U/.agents/developer.md.shield-new" "$S/.agents/developer.md"
+check "writes the new version beside it" cmp -s "$U/.agents/developer.md.shield-new" "$REF/.agents/developer.md"
 check "updates a file you didn't edit" cmp -s "$U/.agents/tester.md" "$S/.agents/tester.md"
 check "leaves an edited file alone when shield didn't change it" cmp -s "$U/.agents/reviewer.md" "$WORK/reviewer.edited"
 check "writes no .shield-new when shield didn't change the file" not test -e "$U/.agents/reviewer.md.shield-new"
@@ -220,8 +222,8 @@ before=$(snapshot "$U")
 "$SH" "$S/install.sh" --project "$U" --update >/dev/null 2>&1
 check "repeating the update changes nothing" same_snapshot "$before" "$U"
 check "update with --force succeeds" "$SH" "$S/install.sh" --project "$U" --update --force
-check "--force replaces an edited file" cmp -s "$U/.agents/developer.md" "$S/.agents/developer.md"
-check "--force restores an edited file shield didn't change" cmp -s "$U/.agents/reviewer.md" "$S/.agents/reviewer.md"
+check "--force replaces an edited file" cmp -s "$U/.agents/developer.md" "$REF/.agents/developer.md"
+check "--force restores an edited file shield didn't change" cmp -s "$U/.agents/reviewer.md" "$REF/.agents/reviewer.md"
 check "--force backs up your edits" sh -c 'find "$1/.shield/backups" -name developer.md | grep -q .' _ "$U"
 
 section "Uninstall keeps edited files"
@@ -363,6 +365,20 @@ X=$(project roles-order)
 check "--roles accepts any order" inst --project "$X" --roles=tester,product-owner,architect,reviewer,developer
 check "records roles in catalogue order" test "$(recorded_roles "$X")" = 'architect developer reviewer tester product-owner'
 
+for set in product reviewer,tester architect developer; do
+  X=$(project "roles-only-$(printf '%s' "$set" | tr ',' '-')")
+  check "--roles $set succeeds" inst --project "$X" --roles "$set"
+  case $set in
+    product) want='product-owner product-manager' ;;
+    reviewer,tester) want='reviewer tester' ;;
+    *) want=$set ;;
+  esac
+  check "--roles $set installs exactly those roles" installed_in "$X" $want
+  check "--roles $set records them" test "$(recorded_roles "$X")" = "$want"
+  check "--roles $set: manifest checksums match" manifest_matches "$X"
+  check "--roles $set installs all five commands" sh -c 'for s in $2; do test -f "$1/.claude/skills/$s/SKILL.md" || exit 1; done' _ "$X" "$SKILLS"
+done
+
 refused() { # <description> <expected text> <list> [source dir]
   desc=$1
   text=$2
@@ -377,8 +393,8 @@ refused() { # <description> <expected text> <list> [source dir]
 }
 refused "an unknown role" "Not a role: cto" delivery,cto
 refused "an empty list" "No roles" ,
-refused "no core roles" "Missing required roles: architect, developer, reviewer, tester" product
-refused "a list without the Tester" "Missing required roles: tester" architect,developer,reviewer
+refused "the Designer without the Architect" "designer needs architect" designer
+refused "the Designer with only the Developer" "designer needs architect" designer,developer
 RQ="$WORK/source-requires"
 mkdir -p "$RQ"
 for d in .agents .skills .memory .claude .codex .cursor templates; do cp -R "$ROOT/$d" "$RQ/$d"; done
@@ -392,6 +408,8 @@ out=$(inst --project "$X" </dev/null 2>&1)
 rc=$?
 check "a fresh install without --roles and without a terminal fails" test "$rc" != 0
 check "it lists the roles and groups" sh -c 'printf "%s" "$1" | grep -q -- "--roles" && printf "%s" "$1" | grep -q "product-manager" && printf "%s" "$1" | grep -q "delivery"' _ "$out"
+check "it doesn't talk about required roles" not sh -c 'printf "%s" "$1" | grep -qi required' _ "$out"
+check "usage doesn't talk about required roles" not sh -c '"$1" "$2/install.sh" --help | grep -qi required' _ "$SH" "$ROOT"
 check "it creates nothing" test -z "$(ls -A "$X")"
 out=$(inst --project "$X" --dry-run </dev/null 2>&1)
 rc=$?
@@ -404,16 +422,16 @@ out=$(printf 'delivery\n' | inst_i --project "$X" 2>&1)
 check "the prompt install succeeds" test -f "$X/.agents/shield.manifest"
 check "the prompt lists every catalogue role" sh -c 'for r in $2; do printf "%s" "$1" | grep -q "^  $r " || exit 1; done' _ "$out" "$ROLES"
 check "the prompt groups roles" sh -c 'printf "%s" "$1" | grep -q "^Delivery$" && printf "%s" "$1" | grep -q "^Product$"' _ "$out"
-check "the prompt marks the core roles required" sh -c 'for r in architect developer reviewer tester; do printf "%s" "$1" | grep "^  $r " | grep -q "(required)" || exit 1; done' _ "$out"
+check "the prompt marks no role required" not sh -c 'printf "%s" "$1" | grep -qi required' _ "$out"
 check "the prompt marks the Designer as needing the Architect" sh -c 'printf "%s" "$1" | grep "^  designer " | grep -q "(needs architect)"' _ "$out"
 check "answering delivery installs the delivery roles" installed_in "$X" architect designer developer reviewer tester
 X=$(project prompt-retry)
-out=$(printf 'bogus\nreviewer,tester\nall\n' | inst_i --project "$X" 2>&1)
+out=$(printf 'bogus\ndesigner\nall\n' | inst_i --project "$X" 2>&1)
 check "retries until the answer is valid" installed_in "$X" $ROLES
 check "asks three times" test "$(printf '%s' "$out" | grep -o 'Roles:' | wc -l | tr -d ' ')" = 3
 check "explains each bad answer" test "$(printf '%s' "$out" | grep -c 'Try again')" = 2
 check "names the unknown role" sh -c 'printf "%s" "$1" | grep -q "Not a role: bogus"' _ "$out"
-check "names the missing roles" sh -c 'printf "%s" "$1" | grep -q "Missing required roles: architect, developer"' _ "$out"
+check "names the missing requirement" sh -c 'printf "%s" "$1" | grep -q "designer needs architect"' _ "$out"
 X=$(project prompt-eof)
 check "end of input without an answer fails" not inst_i --project "$X" </dev/null
 check "end of input creates nothing" test -z "$(ls -A "$X")"
@@ -423,23 +441,37 @@ check "update never prompts" inst_i --project "$X" --update </dev/null
 
 section "Docs match installed roles"
 ROLE_SEEDS='.skills/local.md .skills/tools.md .memory/project.md .memory/commands.md .memory/decisions.md .memory/pitfalls.md .memory/product.md .memory/workflow.md AGENTS.md'
-shield_files() { # <project>: files shield installed or created, as paths relative to it
+shield_files() { # <project> [managed]: files shield installed or created, as paths relative to it; "managed" leaves out the write-once seeds
   grep -v '^#' "$1/.agents/shield.manifest" | awk '{ print $2 }' | grep -v 'shield.manifest$'
-  printf '%s\n' $ROLE_SEEDS
+  if [ -z "${2:-}" ]; then printf '%s\n' $ROLE_SEEDS; fi
 }
-docs_match() { # <project>: no installed file names a role that isn't installed, or holds a marker
+has_installed() { case " $(recorded_roles "$1") " in *" $2 "*) return 0 ;; esac; return 1; }
+docs_match() { # <project> [managed]: no installed file names a role that isn't installed, or holds a marker
   dir=$1
-  have=" $(recorded_roles "$dir") "
-  bad=0
-  for f in $(shield_files "$dir"); do
-    if grep -q '<!-- role:\|<!-- /role' "$dir/$f"; then echo "marker in $f" >&2; bad=1; fi
-    for r in $ROLES; do
-      case $have in *" $r "*) continue ;; esac
-      n=$(role_name "$r")
-      if grep -qiF "$n" "$dir/$f" || grep -qF ".agents/$r.md" "$dir/$f" || grep -qiF "shield-$r" "$dir/$f"; then echo "$f names $r" >&2; bad=1; fi
-    done
+  pat='<!-- role:|<!-- /role'
+  for r in $ROLES; do
+    if has_installed "$dir" "$r"; then continue; fi
+    pat="$pat|(^|[^[:alnum:]_])$(role_name "$r")(s)?([^[:alnum:]_]|\$)|\\.agents/$r\\.md|shield-$r"
   done
-  [ "$bad" = 0 ]
+  hits=$(cd "$dir" && grep -Eil -e "$pat" $(shield_files "$dir" "${2:-}"))
+  if [ -n "$hits" ]; then printf '%s\n' "$hits" >&2; return 1; fi
+  return 0
+}
+no_empty_sections() { # <project>: no heading is followed straight away by a heading of the same or a higher level
+  dir=$1
+  out=$(cd "$dir" && awk '
+    FNR == 1 { if (prev) print lf ": " last; prev = 0; fence = 0 }
+    /^```/ { fence = !fence }
+    !fence && /^#+ / {
+      match($0, /^#+/)
+      if (prev && RLENGTH <= plvl) print FILENAME ": " last
+      prev = 1; plvl = RLENGTH; last = $0; lf = FILENAME
+      next
+    }
+    /[^ \t]/ { prev = 0 }
+    END { if (prev) print lf ": " last }' $(shield_files "$dir" | grep '\.md$' | grep -v '^\.agents/templates/'))
+  if [ -n "$out" ]; then printf '%s\n' "$out" >&2; return 1; fi
+  return 0
 }
 rows_match() { # <project>: tables list exactly the installed roles
   dir=$1
@@ -456,12 +488,77 @@ rows_match() { # <project>: tables list exactly the installed roles
     done
   done
 }
-for set in all delivery architect,developer,reviewer,tester architect,developer,reviewer,tester,product-owner architect,developer,reviewer,tester,product-manager delivery,product-owner; do
+phrase_iff() { # <project> <phrase> <installed condition: 0 or 1>
+  if grep -qF -- "$2" "$1/.agents/dispatcher.md"; then [ "$3" = 1 ]; else [ "$3" = 0 ]; fi
+}
+fallbacks_ok() { # <project>: each fallback phrase is in the dispatcher exactly when its role is missing
+  dir=$1
+  a=1; d=1; rv=1; t=1
+  has_installed "$dir" architect && a=0
+  has_installed "$dir" developer && d=0
+  has_installed "$dir" reviewer && rv=0
+  has_installed "$dir" tester && t=0
+  phrase_iff "$dir" "No planning role is installed" $a || return 1
+  phrase_iff "$dir" "No coding role is installed" $d || return 1
+  phrase_iff "$dir" "No review role is installed" $rv || return 1
+  phrase_iff "$dir" "No testing role is installed" $t || return 1
+  phrase_iff "$dir" "No review or test role is installed" $((rv * t)) || return 1
+  if [ "$a" = 1 ] && grep -q '^### Plan$' "$dir/.agents/dispatcher.md"; then return 1; fi
+  if [ "$d" = 1 ] && grep -qF 'Dispatch the **Developer**' "$dir/.agents/dispatcher.md"; then return 1; fi
+  if [ "$a" = 0 ] && [ "$d" = 0 ] && ! grep -qF 'Dispatch the **Developer**' "$dir/.agents/dispatcher.md"; then return 1; fi
+  if [ "$d" = 0 ]; then
+    if [ "$t" = 1 ]; then
+      grep -qF 'No testing role is installed' "$dir/.agents/developer.md" && grep -qF 'full test suite' "$dir/.agents/developer.md" || return 1
+    else
+      ! grep -qF 'No testing role is installed' "$dir/.agents/developer.md" && ! grep -qF 'full test suite' "$dir/.agents/developer.md" || return 1
+    fi
+  fi
+  return 0
+}
+checks_ok() { # <project>: Wrap-up and the independence rule are present exactly when the roles that need them are
+  dir=$1
+  f="$dir/.agents/dispatcher.md"
+  w=1; i=1
+  if has_installed "$dir" architect || has_installed "$dir" reviewer || has_installed "$dir" tester; then w=0; fi
+  if has_installed "$dir" reviewer || has_installed "$dir" tester || has_installed "$dir" product-owner; then i=0; fi
+  phrase_has() { grep -qF "$1" "$f"; }
+  if [ "$w" = 0 ]; then
+    phrase_has '### Wrap-up' && phrase_has 'Apply memory updates' && phrase_has '**Open issues**' || return 1
+  else
+    ! phrase_has '### Wrap-up' || return 1
+  fi
+  if has_installed "$dir" reviewer || has_installed "$dir" tester; then
+    phrase_has 'Wrap up as in Wrap-up' && ! phrase_has 'Write `summary.md` and report the findings' || return 1
+  fi
+  if [ "$i" = 0 ]; then
+    phrase_has 'Never check work produced in the same context.' || return 1
+  else
+    ! phrase_has 'Never check work produced in the same context.' || return 1
+  fi
+  return 0
+}
+tickets_ok() { # <project>: ticket drafting fallbacks match the installed roles
+  dir=$1
+  f="$dir/.agents/tickets.md"
+  if has_installed "$dir" architect; then grep -qF 'Architect in ticket mode' "$f" || return 1; fi
+  if ! has_installed "$dir" architect && ! has_installed "$dir" product-owner && ! has_installed "$dir" product-manager; then
+    ! grep -qF 'ticket mode' "$f" && grep -qF 'the user writes the ticket from `.agents/templates/ticket.md`' "$f" || return 1
+  fi
+  if ! has_installed "$dir" product-owner && ! has_installed "$dir" product-manager; then grep -qF 'reorder' "$f" || return 1; fi
+  return 0
+}
+for set in all delivery architect,developer,reviewer,tester architect,developer,reviewer,tester,product-owner architect,developer,reviewer,tester,product-manager delivery,product-owner \
+  developer,reviewer,tester architect,reviewer,tester architect,designer,reviewer,tester,product-owner architect,designer,developer,tester architect,designer,developer,reviewer \
+  architect,developer architect developer reviewer tester product product-owner architect,product-manager reviewer,tester,product-owner architect,developer,product-owner; do
   X=$(project "docs-$(printf '%s' "$set" | tr ',' '-')")
   inst --project "$X" --roles "$set" >/dev/null 2>&1
   check "$set: no installed file names a missing role" docs_match "$X"
+  check "$set: no section is left empty" no_empty_sections "$X"
   check "$set: tables list exactly the installed roles" rows_match "$X"
   check "$set: manifest checksums match" manifest_matches "$X"
+  check "$set: the dispatcher's fallbacks match the missing roles" fallbacks_ok "$X"
+  check "$set: ticket drafting matches the installed roles" tickets_ok "$X"
+  check "$set: wrap-up and the independence rule match the installed roles" checks_ok "$X"
 done
 X="$WORK/docs-all"
 Z="$WORK/docs-architect-developer-reviewer-tester"
@@ -479,6 +576,17 @@ check "without product roles, the user reorders tickets" grep -q 'reorder' "$Z/.
 N=$(project next-steps)
 out=$(inst --project "$N" --roles architect,developer,reviewer,tester 2>&1)
 check "without product roles, the next steps don't mention them" not sh -c 'printf "%s" "$1" | grep -qi "product role"' _ "$out"
+for set in architect,developer reviewer,tester developer; do
+  N=$(project "next-$(printf '%s' "$set" | tr ',' '-')")
+  out=$(inst --project "$N" --roles "$set" 2>&1)
+  case $set in
+    architect,developer) want_run=1; want_review=0 ;;
+    reviewer,tester) want_run=0; want_review=1 ;;
+    *) want_run=0; want_review=0 ;;
+  esac
+  check "$set: next steps mention /shield <request> only with the Architect" sh -c 'printf "%s" "$1" | grep -qF "/shield <request>"; test $? = "$2"' _ "$out" "$((1 - want_run))"
+  check "$set: next steps mention /shield-review only without the Architect and with a check role" sh -c 'printf "%s" "$1" | grep -qF "Try /shield-review"; test $? = "$2"' _ "$out" "$((1 - want_review))"
+done
 check "without optional roles, the status table lists none of their statuses" not grep -q 'BRIEF_READY\|ANSWERED\|ACCEPTED\|CHANGES_REQUESTED\|BREAKDOWN_READY\|ORDER_READY' "$Z/.agents/handoffs.md"
 check "without the Product Owner, the tool fallback doesn't mention acceptance" not grep -qi 'testing and acceptance\|test and acceptance' "$Z/.agents/dispatcher.md"
 check "without the Product Owner, the Developer does not read acceptance reports" not grep -qi "acceptance reports" "$Z/.agents/developer.md"
@@ -493,6 +601,38 @@ for d in .agents .skills .memory .claude .codex .cursor templates; do cp -R "$RO
 cp "$ROOT/install.sh" "$ROOT/VERSION" "$BM/"
 sed 's/^<!-- role: designer -->$/<!-- role: ! -->/' "$ROOT/.agents/dispatcher.md" > "$BM/.agents/dispatcher.md"
 refused "a marker with a bare !" "empty role" architect,developer,reviewer,tester "$BM"
+
+section "Nested markers"
+NM="$WORK/nest-src"
+mkdir -p "$NM"
+for d in .agents .skills .memory .claude .codex .cursor templates; do cp -R "$ROOT/$d" "$NM/$d"; done
+cp "$ROOT/install.sh" "$ROOT/VERSION" "$NM/"
+cat > "$NM/.agents/nest-test.md" <<'EOF'
+# Nest test
+
+before
+<!-- role: architect -->
+outer
+<!-- role: !tester -->
+inner
+<!-- /role -->
+after inner
+<!-- /role -->
+after all
+EOF
+nest_lines() { # <roles>: the lines of nest-test.md that survive
+  X=$(project "nest-$(printf '%s' "$1" | tr ',' '-')")
+  "$SH" "$NM/install.sh" --project "$X" --roles "$1" >/dev/null 2>&1 || return 1
+  grep -v '^$' "$X/.agents/nest-test.md" | tr '\n' ' '
+}
+check "with the outer role and without the inner condition, every line is kept" test "$(nest_lines architect)" = '# Nest test before outer inner after inner after all '
+check "with both roles, the inner block is dropped and the outer lines are kept" test "$(nest_lines architect,tester)" = '# Nest test before outer after inner after all '
+check "without the outer role, the whole block is dropped" test "$(nest_lines tester)" = '# Nest test before after all '
+{ head -n 7 "$NM/.agents/nest-test.md"; printf 'inner\n<!-- /role -->\n'; } > "$WORK/unclosed-inner.md"
+cp "$WORK/unclosed-inner.md" "$NM/.agents/nest-test.md"
+refused "an unclosed inner block" "nest-test.md" architect,tester "$NM"
+printf '# Nest test\n<!-- /role -->\n' > "$NM/.agents/nest-test.md"
+refused "an extra closing marker" "nest-test.md" architect,tester "$NM"
 
 section "Updating roles"
 X=$(project upd-keep)
@@ -543,10 +683,30 @@ before=$(snapshot "$X")
 out=$(inst --project "$X" --update 2>&1)
 check "repeating the update changes nothing" same_snapshot "$before" "$X"
 check "repeating the update reports nothing new" sh -c 'printf "%s" "$1" | grep -q "Already up to date"' _ "$out"
-check "update to roles without the core roles is refused" not inst --project "$X" --update --roles product-owner
-check "the refused update changes nothing" same_snapshot "$before" "$X"
+check "update to a set without the core roles succeeds" inst --project "$X" --update --roles product-owner
+check "it removes the unedited files of the six other roles" sh -c 'for r in architect developer reviewer tester product-manager; do for f in .agents/$r.md .claude/agents/shield-$r.md .codex/agents/shield-$r.toml .cursor/agents/shield-$r.md; do test ! -e "$1/$f" || exit 1; done; done' _ "$X"
+check "it keeps the edited Designer file" cmp -s "$X/.agents/designer.md" "$WORK/designer.edited"
+check "it leaves the product role's files" has_role_files "$X" product-owner
+check "it records the one role" test "$(recorded_roles "$X")" = 'product-owner'
+check "it leaves .memory byte-identical" same_snapshot "$mem_before" "$X/.memory"
+check "it leaves .skills/tools.md untouched" test "$(cksum "$X/.skills/tools.md")" = "$tools_before"
+before=$(snapshot "$X")
+check "repeating that update changes nothing" inst --project "$X" --update
+check "repeating that update leaves every file as it was" same_snapshot "$before" "$X"
 check "update can add roles back" inst --project "$X" --update --roles all
 check "adding roles restores their files" installed_in "$X" $ROLES
+
+X=$(project upd-product)
+inst --project "$X" --roles all >/dev/null 2>&1
+check "update from all roles to the Product Owner alone succeeds" inst --project "$X" --update --roles product-owner
+check "the updated docs name no missing role" docs_match "$X" managed
+check "the updated docs have no empty section" no_empty_sections "$X"
+check "the updated manifest checksums match" manifest_matches "$X"
+before=$(snapshot "$X")
+check "repeating the update succeeds" inst --project "$X" --update
+check "repeating the update changes nothing" same_snapshot "$before" "$X"
+check "update can then restore every role" inst --project "$X" --update --roles all
+check "restoring installs every role's files" installed_in "$X" $ROLES
 
 X=$(project upd-tamper)
 inst --project "$X" --roles all >/dev/null 2>&1
@@ -559,7 +719,7 @@ check "the refused update names the problem and the way out" sh -c 'printf "%s" 
 check "the refused update changes nothing" same_snapshot "$before" "$X"
 sed 's/^# roles: .*/# roles: designer/' "$X/.agents/shield.manifest" > "$WORK/tampered" && cp "$WORK/tampered" "$X/.agents/shield.manifest"
 before=$(snapshot "$X")
-check "an update with recorded roles missing the required ones is refused" not inst --project "$X" --update
+check "an update with recorded roles that miss a requirement is refused" not inst --project "$X" --update
 check "that refused update changes nothing" same_snapshot "$before" "$X"
 
 # ---------------------------------------------------------------------------
@@ -606,11 +766,10 @@ for a in "$ROOT"/.claude/agents/shield-*.md "$ROOT"/.codex/agents/shield-*.toml 
   id=${id%.*}
   check "$(basename "$(dirname "$a")")/$(basename "$a") has a catalogue row" sh -c 'case " $2 " in *" $1 "*) exit 0 ;; esac; exit 1' _ "$id" "$ROLES"
 done
-markers_ok() { # <file>: role markers are balanced, not nested, and name only catalogue roles
+markers_ok() { # <file>: role markers are balanced and name only catalogue roles; blocks may nest
   awk -v ids=" $ROLES " '
     /^<!-- role: .* -->$/ {
-      if (open) bad = 1
-      open = 1
+      open++
       c = $0
       sub(/^<!-- role: /, "", c)
       sub(/ -->$/, "", c)
@@ -625,7 +784,7 @@ markers_ok() { # <file>: role markers are balanced, not nested, and name only ca
       }
       next
     }
-    /^<!-- \/role -->$/ { if (!open) bad = 1; open = 0; next }
+    /^<!-- \/role -->$/ { if (!open) bad = 1; else open--; next }
     /<!-- \/?role/ { bad = 1 }
     END { exit (bad || open) }' "$1"
 }
@@ -633,7 +792,9 @@ for f in $(cd "$ROOT" && find .agents .skills .memory .claude .codex .cursor -ty
   check "role markers in $f are well formed" markers_ok "$ROOT/$f"
 done
 for s in $SKILLS; do
-  check "skill $s doesn't name a role that can be left out" not grep -qi '^description:.*\(designer\|product owner\|product manager\)' "$ROOT/.claude/skills/$s/SKILL.md"
+  for r in $ROLES; do
+    check "skill $s description doesn't name $r" not sh -c 'grep "^description:" "$1" | grep -qiE "(^|[^[:alnum:]_])$2s?([^[:alnum:]_]|\$)"' _ "$ROOT/.claude/skills/$s/SKILL.md" "$(role_name "$r")"
+  done
 done
 check "the changelog has an entry for this version" grep -q "^## $VERSION " "$ROOT/CHANGELOG.md"
 check "no em dashes in shield's files" sh -c '! grep -rl "—" "$1" --include="*.md" --include="*.mdc" --include="*.toml" --include="*.block" --exclude-dir=.git' _ "$ROOT"

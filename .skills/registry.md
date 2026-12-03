@@ -1,6 +1,6 @@
 # Skill Registry
 
-How the Architect chooses skills for each role. A "skill" here is any reusable guidance an agent can load: a Claude Code skill or plugin, a Copilot or Cursor instruction file, a document in this repository, a note in `.skills/local.md`, or a project tool such as an MCP server's tools listed in `.skills/tools.md`.
+How skills are chosen for each role in a plan. A "skill" here is any reusable guidance an agent can load: a Claude Code skill or plugin, a Copilot or Cursor instruction file, a document in this repository, a note in `.skills/local.md`, or a project tool such as an MCP server's tools listed in `.skills/tools.md`.
 
 ## How to assign skills
 
@@ -31,15 +31,19 @@ No skill is ever mandatory unless `.skills/local.md` or the user says so. If not
 
 Look for skills matching the project's stack and assign them by role:
 
-- **Web frontend** (React, Vue, Angular, Svelte and so on): component and state patterns for Developer and Reviewer; browser testing for Tester.
-- **Backend and APIs**: framework, API design and data access for Architect and Developer; API contract and security for Reviewer; integration testing for Tester.
-- **Mobile** (iOS, Android, cross-platform): platform build and simulator tools for Developer and Tester.
-- **Data and machine learning**: data validation and reproducibility for every role; notebook or pipeline tooling for Developer and Tester.
-- **Infrastructure as code**: provider conventions for Developer; policy and least-privilege checks for Reviewer; plan or dry-run output for Tester.
-- **Libraries and CLIs**: public API stability and versioning for Architect and Reviewer; packaging and install smoke tests for Tester.
+| Stack | Architect | Designer | Developer | Reviewer | Tester |
+|---|---|---|---|---|---|
+| Web frontend (React, Vue, Angular, Svelte and so on) | | | Component and state patterns | Component and state patterns | Browser testing |
+| Backend and APIs | Framework, API design and data access | | Framework, API design and data access | API contract and security | Integration testing |
+| Mobile (iOS, Android, cross-platform) | | | Platform build and simulator tools | | Platform build and simulator tools |
+| Data and machine learning | Data validation and reproducibility | | Data validation and reproducibility; notebook or pipeline tooling | Data validation and reproducibility | Data validation and reproducibility; notebook or pipeline tooling |
+| Infrastructure as code | | | Provider conventions | Policy and least-privilege checks | Plan or dry-run output |
+| Libraries and CLIs | Public API stability and versioning | | | Public API stability and versioning | Packaging and install smoke tests |
 <!-- role: designer -->
-- **Design work** (any stack): design system and accessibility guidance for Designer; platform UI guidelines for mobile.
+| Design work (any stack) | | Design system and accessibility guidance; platform UI guidelines for mobile | | | |
+<!-- /role -->
 
+<!-- role: designer -->
 ## Design tooling
 
 When UI work has design sources, the Designer may use whatever tooling is available, such as a Figma connection, design-system documentation, a component library or screenshots. Name the tool in the Designer's skills if the project has one. If none is available, the Designer works from the codebase and says so.

@@ -2,7 +2,7 @@
 
 **Software Heuristic Intelligence & Engineering Logistics Dispatcher**
 
-A reusable multi-agent workflow you install into new or existing projects. A team of specialist agents plans, designs, builds, reviews and tests changes, coordinated by your main assistant session acting as the **Dispatcher**. You choose which roles to install: the Architect, Developer, Reviewer and Tester are required for now, and the Designer, Product Owner and Product Manager are optional.
+A reusable multi-agent workflow you install into new or existing projects. A team of specialist agents plans, designs, builds, reviews and tests changes, coordinated by your main assistant session acting as the **Dispatcher**. You choose which roles to install, and every role is optional: leave out the Developer to build changes yourself, or the Reviewer or Tester to do without that check.
 
 The role definitions are plain Markdown that any AI coding tool can read. Shield ships adapters for **Claude Code**, **Codex** and **Cursor**: the same agents and commands in each, with the model for every role set in one table.
 
@@ -23,6 +23,7 @@ summary: what changed, evidence, open issues, suggested commit message
 ```
 
 - Every role runs in its own fresh context. The Developer never reviews or tests its own work.
+- The diagram shows every role. With fewer roles installed, the run skips the missing steps, and says so at plan approval and in the summary.
 - Changes are left **uncommitted** on a branch for you to review and commit. Shield never commits, pushes or opens pull requests.
 - Plans and reports are saved to `.shield/runs/<date>-<slug>/` (gitignored), so you can see exactly what each role did.
 - Durable knowledge (working commands, decisions, pitfalls) builds up in `.memory/`, which is committed and shared with your team.
@@ -84,6 +85,7 @@ Pick the roles to install with `--roles`, a comma-separated list of role names, 
 ```bash
 ~/Code/shield/install.sh --here --roles delivery
 ~/Code/shield/install.sh --here --roles architect,developer,reviewer,tester,product-owner
+~/Code/shield/install.sh --here --roles architect,reviewer,tester   # you write the code; shield plans and checks it
 ```
 
 | Group | Roles |
@@ -92,9 +94,10 @@ Pick the roles to install with `--roles`, a comma-separated list of role names, 
 | `product` | `product-owner`, `product-manager` |
 
 - Roles are listed in `.agents/roles.md` (the catalogue, which shield reads to learn what exists). `all` means every role.
-- The Architect, Developer, Reviewer and Tester are required for now. A list that leaves one out is refused with an explanation and nothing is changed. A role that needs another (the Designer needs the Architect) is refused the same way.
+- Every role is optional, and any set is accepted if each role's requirements are met. A role that needs another (the Designer needs the Architect) is refused with an explanation and nothing is changed.
 - Without `--roles`, a fresh install asks you to choose. Without a terminal (CI, or a pipe) it stops and asks you to pass `--roles`; nothing is created. Updates never ask.
 - Everything installed describes only the chosen roles: agent files, `roles.md`, the model and tools tables, `workflow.md`, and the Dispatcher's procedure. Without a Designer, the Architect puts design decisions in the plan and the Dispatcher skips the Design phase. Without a Product Owner there are no product-question answers or acceptance phase; without a Product Manager there is no breakdown or prioritising. Ticket drafting then falls to the Architect, and you reorder tickets yourself.
+- Without the Architect, `/shield` and `/shield-plan` explain that no planning role is installed, then stop. Without the Developer, the run pauses after plan approval for you to build the change; shield then checks it, and findings come to you to fix. Without the Reviewer or Tester, that phase is skipped, and the plan approval and summary say so; without a Tester the outcome is at most `Done with known issues`. Without both, `/shield-review` explains it can't run.
 
 By default shield installs adapters for all three tools. To install only some:
 
