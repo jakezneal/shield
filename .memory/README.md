@@ -13,7 +13,7 @@ Memory is for stable project knowledge, not notes about the current task. Task n
 | `decisions.md` | Durable decisions and the reasons behind them | Before proposing architectural changes |
 | `pitfalls.md` | Repeated mistakes, environment traps, sharp edges | Before debugging or touching fragile areas |
 | `product.md` | Users, goals, priorities, constraints, glossary | Before shaping, planning or designing a change |
-| `workflow.md` | Ticket source and product roles for shield | At the start of every shield command |
+| `workflow.md` | Ticket source and other shield settings | At the start of every shield command |
 
 ## Writing rules
 

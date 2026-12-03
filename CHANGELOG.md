@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 (03/12/2026)
+
+- **Choose your roles.** `install.sh --roles <list>` takes role names, a group (`delivery`, `product`) or `all`. Without it, a fresh install asks you to choose; without a terminal (scripts, CI) it stops and asks for `--roles`, so fresh installs run from scripts must now pass it. Updates keep the roles recorded in the manifest and never prompt, and installs from 0.3.0 or older keep all seven. `--update --roles <list>` changes them: new roles' files are added, dropped roles' files are removed unless you've edited them, edited shared files get a `.shield-new`, and `.skills/tools.md` and `.memory/` are never touched (shield tells you which rows to change, and warns if `workflow.md` still sets a dropped product role).
+- **The Designer, Product Owner and Product Manager are optional.** The Architect, Developer, Reviewer and Tester are required for now, and a list that leaves one out is refused. Without a Designer the Architect puts design decisions in the plan and the Dispatcher skips the Design phase. Without a Product Owner there are no product-question answers or acceptance phase, and without a Product Manager no breakdown or prioritising. Ticket drafting then falls to the Architect, and you reorder tickets yourself.
+- **Installed docs list only installed roles.** A new `.agents/roles.md` is the catalogue of roles, and in a project it lists just the installed ones. Shared documents, the model and tools tables, the seeded `.memory/` and `.skills/` files and the `AGENTS.md` section are filtered at install time, so nothing mentions a role that isn't there. The three mechanics files, command descriptions and the status table no longer name roles.
+- The team table moved from `.agents/README.md` to `.agents/roles.md`. Update messages now say "for these tools and roles".
+
 ## 0.3.0 (23/11/2026)
 
 - **Project tools per role.** New `.skills/tools.md` lists the extra tools each role may use, such as a project MCP server's (`mcp__storybook__docs-list`, or `mcp__storybook__*` for a whole server). `install.sh` adds them to each Claude Code agent's `tools:` line and records the merged file, so a table change isn't treated as a local edit. Roles never get `Agent`, and only the Developer gets edit tools.

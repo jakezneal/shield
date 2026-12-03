@@ -2,7 +2,7 @@
 
 **Software Heuristic Intelligence & Engineering Logistics Dispatcher**
 
-A reusable multi-agent workflow you install into new or existing projects. A team of specialist agents (Architect, Designer, Developer, Reviewer and Tester, plus an optional Product Owner and Product Manager) plans, designs, builds, reviews and tests changes, coordinated by your main assistant session acting as the **Dispatcher**.
+A reusable multi-agent workflow you install into new or existing projects. A team of specialist agents plans, designs, builds, reviews and tests changes, coordinated by your main assistant session acting as the **Dispatcher**. You choose which roles to install: the Architect, Developer, Reviewer and Tester are required for now, and the Designer, Product Owner and Product Manager are optional.
 
 The role definitions are plain Markdown that any AI coding tool can read. Shield ships adapters for **Claude Code**, **Codex** and **Cursor**: the same agents and commands in each, with the model for every role set in one table.
 
@@ -75,7 +75,26 @@ Or from inside the project:
 ~/Code/shield/install.sh --here
 ```
 
-Preview any command first with `--dry-run`. Then commit the new files and start a new session in your tool. Run `/shield-init` to choose tickets and product roles, and to fill in `.memory/`.
+Preview any command first with `--dry-run`. Then commit the new files and start a new session in your tool. Run `/shield-init` to choose tickets and how roles are used, and to fill in `.memory/`.
+
+### Choosing roles
+
+Pick the roles to install with `--roles`, a comma-separated list of role names, groups or `all`:
+
+```bash
+~/Code/shield/install.sh --here --roles delivery
+~/Code/shield/install.sh --here --roles architect,developer,reviewer,tester,product-owner
+```
+
+| Group | Roles |
+|---|---|
+| `delivery` | `architect`, `designer`, `developer`, `reviewer`, `tester` |
+| `product` | `product-owner`, `product-manager` |
+
+- Roles are listed in `.agents/roles.md` (the catalogue, which shield reads to learn what exists). `all` means every role.
+- The Architect, Developer, Reviewer and Tester are required for now. A list that leaves one out is refused with an explanation and nothing is changed. A role that needs another (the Designer needs the Architect) is refused the same way.
+- Without `--roles`, a fresh install asks you to choose. Without a terminal (CI, or a pipe) it stops and asks you to pass `--roles`; nothing is created. Updates never ask.
+- Everything installed describes only the chosen roles: agent files, `roles.md`, the model and tools tables, `workflow.md`, and the Dispatcher's procedure. Without a Designer, the Architect puts design decisions in the plan and the Dispatcher skips the Design phase. Without a Product Owner there are no product-question answers or acceptance phase; without a Product Manager there is no breakdown or prioritising. Ticket drafting then falls to the Architect, and you reorder tickets yourself.
 
 By default shield installs adapters for all three tools. To install only some:
 
@@ -83,7 +102,7 @@ By default shield installs adapters for all three tools. To install only some:
 ~/Code/shield/install.sh --here --tools claude,cursor
 ```
 
-Updates remember the choice; pass `--tools` again with `--update` to change it.
+Updates remember the choice; pass `--tools` again with `--update` to change it. Roles work the same way: updates keep the roles you chose, and `--update --roles <list>` changes them.
 
 ### What it adds to a project
 
@@ -91,7 +110,7 @@ Updates remember the choice; pass `--tools` again with `--update` to change it.
 AGENTS.md          shield section between markers (your content is left alone)
 CLAUDE.md          "@AGENTS.md" import between markers, unless it already imports AGENTS.md (Claude Code only)
 .gitignore         ".shield/" between markers
-.agents/           roles, Dispatcher procedure, handoffs, tickets, model table, templates, manifest
+.agents/           the roles you chose, roles.md, Dispatcher procedure, handoffs, tickets, model table, templates, manifest
 .agents/skills/    shield commands for Codex and Cursor
 .skills/           shared principles, skill routing, local.md for project-specific skills, tools.md for each role's project tools
 .memory/           project, product, workflow, commands, decisions, pitfalls (created if missing, never overwritten)
@@ -108,7 +127,7 @@ CLAUDE.md          "@AGENTS.md" import between markers, unless it already import
 ~/Code/shield/install.sh --project /path/to/your/project --update
 ```
 
-Files you haven't edited are updated. Files you have edited are kept, and the new version is written beside them as `<file>.shield-new` for you to merge. `.memory/`, `.skills/local.md`, `.skills/tools.md` and `.tickets/` are never touched. Each Claude Code agent gets the extra tools `.skills/tools.md` lists for its role. Add `--force` to replace edited files instead; your versions are backed up under `.shield/backups/`.
+Files you haven't edited are updated. Files you have edited are kept, and the new version is written beside them as `<file>.shield-new` for you to merge. `.memory/`, `.skills/local.md`, `.skills/tools.md` and `.tickets/` are never touched. Changing roles with `--roles` adds the new roles' files and removes those of dropped roles unless you've edited them; shield then tells you which rows to add to or remove from `.skills/tools.md`, and warns if `.memory/workflow.md` still sets a dropped product role to `human` or `agent` (shield treats it as `none`). Each Claude Code agent gets the extra tools `.skills/tools.md` lists for its role. Add `--force` to replace edited files instead; your versions are backed up under `.shield/backups/`.
 
 ### Uninstall
 

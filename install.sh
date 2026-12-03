@@ -10,6 +10,8 @@
 #   - It never overwrites a file it didn't install, or one you've edited, unless
 #     you pass --force; originals are then backed up under .shield/backups/.
 #   - It never overwrites .memory/, .skills/local.md, .skills/tools.md or .tickets/.
+#   - Only the roles you choose are installed, and every installed document is
+#     filtered to describe just those roles (see "Role markers" in AGENTS.md).
 #   - Claude Code agents get the extra tools listed in .skills/tools.md; the
 #     manifest records the merged file, so a table change isn't a local edit.
 #   - Running it twice in a row changes nothing the second time.
@@ -21,6 +23,9 @@ VERSION=$(cat "$SRC_DIR/VERSION" 2>/dev/null || printf 'unknown')
 MANIFEST=.agents/shield.manifest
 SEED_FILES='.skills/local.md .skills/tools.md .memory/project.md .memory/commands.md .memory/decisions.md .memory/pitfalls.md .memory/product.md .memory/workflow.md'
 ALL_TOOLS='claude codex cursor'
+# Roles every installation must include. Making a core role optional means
+# emptying this list and adding fallbacks to the role-marked documents.
+REQUIRED_ROLES='architect developer reviewer tester'
 MD_START='<!-- shield:start'
 MD_END='<!-- shield:end'
 GI_START='# shield:start'
@@ -31,6 +36,9 @@ TARGET=''
 DRY_RUN=0
 FORCE=0
 TOOLS=''
+ROLES=''
+ROLES_ARG=''
+ROLES_GIVEN=0
 STAMP=$(date +%Y%m%d-%H%M%S)
 CHANGES=0
 KEPT_EDITS=0
@@ -51,6 +59,10 @@ Modes (default: install):
                 .skills/local.md, .skills/tools.md and .shield/ (run history).
 
 Options:
+  --roles <list> Which roles to install, comma-separated: role names, a group
+                (delivery, product) or all. Asked for when it isn't given on a
+                fresh install. Architect, Developer, Reviewer and Tester are
+                required. Updates keep the roles chosen last time.
   --tools <list> Which tools to install adapters for, comma-separated, from
                 claude, codex and cursor. Default: all three on install, and
                 the tools chosen last time on update.
@@ -78,6 +90,8 @@ while [ $# -gt 0 ]; do
     --here) TARGET=$(pwd); shift ;;
     --tools) [ $# -ge 2 ] || die "--tools needs a list, such as claude,cursor"; TOOLS=$2; shift 2 ;;
     --tools=*) TOOLS=${1#--tools=}; shift ;;
+    --roles) [ $# -ge 2 ] || die "--roles needs a list, such as delivery or architect,developer,reviewer,tester"; ROLES_ARG=$2; ROLES_GIVEN=1; shift 2 ;;
+    --roles=*) ROLES_ARG=${1#--roles=}; ROLES_GIVEN=1; shift ;;
     --update) set_mode update; shift ;;
     --uninstall) set_mode uninstall; shift ;;
     --dry-run) DRY_RUN=1; shift ;;
@@ -121,6 +135,161 @@ TMP=$(mktemp -d "${TMPDIR:-/tmp}/shield.XXXXXX")
 STAGE=$TMP/stage
 trap 'rm -rf "$TMP"' EXIT
 trap 'exit 130' INT TERM
+
+# ---------------------------------------------------------------- roles
+# The catalogue (.agents/roles.md) is the single list of roles: one table row each,
+# parsed into $TMP/catalogue as id|group|requires|name|job.
+
+parse_catalogue() {
+  [ -f "$SRC_DIR/.agents/roles.md" ] || die "shield's role catalogue wasn't found (.agents/roles.md in $SRC_DIR)"
+  awk -F '|' '
+    /^[ \t]*\|/ {
+      name = $2; gsub(/^[ \t]+|[ \t]+$/, "", name)
+      lname = tolower(name)
+      if (lname == "role" || name ~ /^:?-+:?$/) next
+      id = lname; gsub(/[ \t]+/, "-", id)
+      grp = tolower($3); gsub(/[ \t]/, "", grp)
+      req = tolower($4); gsub(/[ \t]/, "", req); if (req == "") req = "-"
+      job = $5; gsub(/^[ \t]+|[ \t]+$/, "", job)
+      if (id !~ /^[a-z][a-z0-9-]*$/ || grp !~ /^[a-z][a-z0-9-]*$/ || req !~ /^(-|[a-z][a-z0-9,-]*)$/ || job == "") { bad = 1; exit }
+      print id "|" grp "|" req "|" name "|" job
+    }
+    END { exit bad }' "$SRC_DIR/.agents/roles.md" > "$TMP/catalogue" || die ".agents/roles.md has a malformed row"
+  [ -s "$TMP/catalogue" ] || die ".agents/roles.md lists no roles"
+  ALL_IDS=$(awk -F '|' '{ printf "%s%s", sep, $1; sep = " " }' "$TMP/catalogue")
+  ROLE_GROUPS=$(awk -F '|' '!seen[$2]++ { printf "%s%s", sep, $2; sep = " " }' "$TMP/catalogue")
+}
+
+role_name() { awk -F '|' -v r="$1" '$1 == r { print $4; exit }' "$TMP/catalogue"; }
+
+join_names() { # <ids...>: "A, B and C"
+  out=''
+  n=$#
+  i=0
+  for id in "$@"; do
+    i=$((i + 1))
+    if [ "$i" = 1 ]; then out=$(role_name "$id")
+    elif [ "$i" = "$n" ]; then out="$out and $(role_name "$id")"
+    else out="$out, $(role_name "$id")"; fi
+  done
+  printf '%s' "$out"
+}
+
+required_note() {
+  if [ -n "$REQUIRED_ROLES" ]; then
+    # shellcheck disable=SC2086
+    printf '%s are required in this version.' "$(join_names $REQUIRED_ROLES)"
+  fi
+}
+
+resolve_roles() { # <list>: sets ROLES in catalogue order and returns 0, or sets ROLES_ERR and returns 1
+  ROLES_ERR=''
+  words=$(printf '%s' "$1" | tr ',' ' ' | tr 'A-Z' 'a-z')
+  result=$(awk -v words="$words" -v required="$REQUIRED_ROLES" -v catalogue="$TMP/catalogue" '
+    BEGIN {
+      n = 0
+      while ((getline line < catalogue) > 0) {
+        split(line, f, "|")
+        n++; id[n] = f[1]; grp[n] = f[2]; req[n] = f[3]; idx[f[1]] = n; isgroup[f[2]] = 1
+      }
+      nw = split(words, w, " ")
+      if (nw == 0) { print "err No roles given"; exit }
+      for (i = 1; i <= nw; i++) {
+        if (w[i] == "all") { for (k = 1; k <= n; k++) pick[k] = 1 }
+        else if (w[i] in isgroup) { for (k = 1; k <= n; k++) if (grp[k] == w[i]) pick[k] = 1 }
+        else if (w[i] in idx) pick[idx[w[i]]] = 1
+        else { bad = w[i]; gsub(/[^a-z0-9-]/, "?", bad); print "err Not a role: " bad; exit }
+      }
+      miss = ""
+      nr = split(required, r, " ")
+      for (i = 1; i <= nr; i++) if (!(r[i] in idx) || !pick[idx[r[i]]]) miss = miss (miss == "" ? "" : ", ") r[i]
+      if (miss != "") { print "err Missing required roles: " miss; exit }
+      for (k = 1; k <= n; k++) {
+        if (!pick[k] || req[k] == "-") continue
+        m = split(req[k], q, ",")
+        for (j = 1; j <= m; j++) if (!(q[j] in idx) || !pick[idx[q[j]]]) need = need (need == "" ? "" : "; ") id[k] " needs " q[j]
+      }
+      if (need != "") { print "err Missing roles: " need; exit }
+      out = ""
+      for (k = 1; k <= n; k++) if (pick[k]) out = out (out == "" ? "" : " ") id[k]
+      print "ok " out
+    }')
+  case $result in
+    'ok '*) ROLES=${result#ok }; return 0 ;;
+    'err '*) ROLES_ERR=${result#err }; return 1 ;;
+    *) die "couldn't read the role list" ;;
+  esac
+}
+
+role_hint() {
+  printf 'Choose from roles (%s), groups (%s) or all. %s' "$ALL_IDS" "$(printf '%s' "$ROLE_GROUPS" | sed 's/ /, /g')" "$(required_note)"
+}
+
+prompt_roles() {
+  say "Choose the roles to install: names separated by commas, a group ($(printf '%s' "$ROLE_GROUPS" | sed 's/ /, /g')) or all."
+  note=$(required_note)
+  if [ -n "$note" ]; then say "$note"; fi
+  for g in $ROLE_GROUPS; do
+    say ""
+    say "$(printf '%s' "$g" | cut -c1 | tr 'a-z' 'A-Z')$(printf '%s' "$g" | cut -c2-)"
+    awk -F '|' -v g="$g" -v required=" $REQUIRED_ROLES " '
+      $2 == g {
+        label = ""
+        if (index(required, " " $1 " ")) label = "required"
+        if ($3 != "-") { r = $3; gsub(/,/, ", ", r); label = label (label == "" ? "" : ", ") "needs " r }
+        printf "  %-16s%s%s\n", $1, $5, (label == "" ? "" : " (" label ")")
+      }' "$TMP/catalogue"
+  done
+  say ""
+  while :; do
+    printf 'Roles: '
+    if ! IFS= read -r answer && [ -z "$answer" ]; then
+      printf '\n'
+      die "no roles were chosen, so nothing was installed. Pass --roles, for example --roles delivery."
+    fi
+    if resolve_roles "$answer"; then break; fi
+    printf '%s. Try again.\n' "$ROLES_ERR" >&2
+  done
+}
+
+installed_roles() { # roles recorded at the last install or update; all of them for manifests that predate --roles
+  r=$(sed -n 's/^# roles: //p' "$TARGET/$MANIFEST" | head -n 1)
+  if [ -z "$r" ]; then printf '%s' "$ALL_IDS"; return 0; fi
+  out=''
+  for id in $ALL_IDS; do
+    case " $r " in *" $id "*) out="$out $id" ;; esac
+  done
+  printf '%s' "${out# }"
+}
+
+has_role() { case " $ROLES " in *" $1 "*) return 0 ;; esac; return 1; }
+
+excluded_paths() { # files of roles that aren't installed
+  for id in $ALL_IDS; do
+    if has_role "$id"; then continue; fi
+    printf '%s\n' ".agents/$id.md" ".claude/agents/shield-$id.md" ".codex/agents/shield-$id.toml" ".cursor/agents/shield-$id.md"
+  done
+}
+
+role_changes() { # <old roles>: tells the user what to do by hand when the roles changed
+  added=''
+  removed=''
+  for id in $ALL_IDS; do
+    case " $1 " in *" $id "*) was=1 ;; *) was=0 ;; esac
+    if has_role "$id"; then
+      if [ "$was" = 0 ]; then added="$added $id"; fi
+    elif [ "$was" = 1 ]; then removed="$removed $id"; fi
+  done
+  if [ -n "$added" ]; then notice note ".skills/tools.md is never changed by shield: add rows for$(printf '%s' "$added" | sed 's/ /, /g' | sed 's/^,//')"; fi
+  if [ -n "$removed" ]; then notice note ".skills/tools.md is never changed by shield: remove the rows for$(printf '%s' "$removed" | sed 's/ /, /g' | sed 's/^,//')"; fi
+  for id in $ALL_IDS; do
+    if has_role "$id"; then continue; fi
+    n=$(role_name "$id")
+    [ -f "$TARGET/.memory/workflow.md" ] || continue
+    v=$(awk -v n="$n" 'index($0, "- " n ":") == 1 { v = substr($0, length(n) + 4); gsub(/[ \t]/, "", v); if (v == "agent" || v == "human") print v; exit }' "$TARGET/.memory/workflow.md")
+    if [ -n "$v" ]; then warn ".memory/workflow.md sets $n: $v, but that role isn't installed, so shield treats it as none. Set it to none."; fi
+  done
+}
 
 # ---------------------------------------------------------------- reporting
 
@@ -183,7 +352,9 @@ list_managed() {
     if has_tool codex || has_tool cursor; then
       find .agents/skills -type f -path '.agents/skills/shield*' ! -name '.DS_Store'
     fi
-  ) | sed 's|^\./||' | LC_ALL=C sort -u
+  ) | sed 's|^\./||' | LC_ALL=C sort -u | awk -v skip="$(excluded_paths | tr '\n' ' ')" '
+    BEGIN { n = split(skip, a, " "); for (i = 1; i <= n; i++) drop[a[i]] = 1 }
+    !($0 in drop)'
 }
 
 recorded_hash() { # <path>: hash recorded at the last install or update
@@ -205,6 +376,7 @@ write_manifest() {
   {
     printf '# shield %s\n' "$VERSION"
     printf '# tools: %s\n' "$TOOLS"
+    printf '# roles: %s\n' "$ROLES"
     printf '# Checksums of the shield files installed here, used by install.sh --update and --uninstall. Do not edit.\n'
     cat "$TMP/new_manifest"
   } > "$TMP/manifest_out"
@@ -263,14 +435,73 @@ render_agent() { # <managed path> <output file>: adds the role's extra tools to 
     { print }' "$SRC_DIR/$1" > "$2"
 }
 
+render_doc() { # <managed path> <output file>: keeps only what applies to the installed roles
+  awk -v have=" $ROLES " -v all=" $ALL_IDS " -v src="$1" '
+    function rid(s) { gsub(/^[ \t]+|[ \t]+$/, "", s); s = tolower(s); gsub(/[ \t]+/, "-", s); return s }
+    function known(id) { return index(all, " " id " ") > 0 }
+    function present(id) { return index(have, " " id " ") > 0 }
+    function fail(msg) { print "error: " src " line " NR ": " msg | "cat 1>&2"; close("cat 1>&2"); failed = 1; exit 1 }
+    function holds(cond,   n, t, i, x, neg, m, a, j, any) {
+      n = split(cond, t, " ")
+      if (n == 0) fail("role marker without a condition")
+      for (i = 1; i <= n; i++) {
+        x = t[i]; neg = 0
+        if (substr(x, 1, 1) == "!") { neg = 1; x = substr(x, 2) }
+        m = split(x, a, "|")
+        if (neg && m > 1) fail("a negated role condition takes one role")
+        any = 0
+        for (j = 1; j <= m; j++) {
+          if (!known(a[j])) fail("unknown role in marker: " a[j])
+          if (present(a[j])) any = 1
+        }
+        if (neg ? any : !any) return 0
+      }
+      return 1
+    }
+    BEGIN { keep = 1 }
+    /^<!-- role: .* -->$/ {
+      if (open) fail("role blocks cannot be nested")
+      c = $0; sub(/^<!-- role: /, "", c); sub(/ -->$/, "", c)
+      keep = holds(c); open = 1
+      next
+    }
+    /^<!-- \/role -->$/ { if (!open) fail("closing role marker without an opening one"); open = 0; keep = 1; next }
+    /<!-- \/?role/ { fail("malformed role marker") }
+    open && !keep { next }
+    /^[ \t]*\|/ {
+      nf = split($0, f, "|")
+      if (!intable) {
+        intable = 1; first = 1; ndrop = 0; split("", drop)
+        for (i = 2; i < nf; i++) { id = rid(f[i]); if (known(id) && !present(id)) { drop[i] = 1; ndrop++ } }
+      } else {
+        first = 0
+        id = rid(f[2])
+        if (known(id) && !present(id)) next
+      }
+      if (ndrop > 0) {
+        line = f[1]
+        for (i = 2; i <= nf; i++) if (!(i in drop)) line = line "|" f[i]
+        print line
+        next
+      }
+      print
+      next
+    }
+    { intable = 0; print }
+    END { if (failed) exit 1; if (open) { print "error: " src ": a role block is never closed" | "cat 1>&2"; exit 1 } }
+  ' "$SRC_DIR/$1" > "$2"
+}
+
 stage_files() {
-  { cat "$TMP/managed"; printf '%s\n' $SEED_FILES; } | while IFS= read -r f; do
+  { cat "$TMP/managed"; printf '%s\n' $SEED_FILES; } > "$TMP/stage_list"
+  while IFS= read -r f; do
     mkdir -p "$(dirname "$STAGE/$f")"
     case $f in
       .claude/agents/shield-*.md) render_agent "$f" "$STAGE/$f" ;;
+      *.md|*.mdc) render_doc "$f" "$STAGE/$f" || die "couldn't prepare $f for these roles" ;;
       *) cp "$SRC_DIR/$f" "$STAGE/$f" ;;
     esac
-  done
+  done < "$TMP/stage_list"
 }
 
 # ---------------------------------------------------------------- managed files
@@ -337,9 +568,9 @@ update_managed() {
     if [ ! -e "$TARGET/$f" ]; then continue; fi
     if [ "$(hash_file "$TARGET/$f")" = "$(recorded_hash "$f")" ]; then
       remove_file "$f"
-      report removed "$f (no longer part of shield for these tools)"
+      report removed "$f (no longer part of shield for these tools and roles)"
     else
-      notice kept "$f (you edited it; no longer part of shield for these tools, so delete it when ready)"
+      notice kept "$f (you edited it; no longer part of shield for these tools and roles, so delete it when ready)"
     fi
   done < "$TMP/old_paths"
 }
@@ -478,6 +709,7 @@ remove_block_from() { # <file> <start> <end>
 # ---------------------------------------------------------------- main
 
 : > "$TMP/new_manifest"
+parse_catalogue
 
 if [ "$DRY_RUN" = 1 ]; then say "Dry run: nothing will be changed."; fi
 
@@ -487,8 +719,15 @@ case $MODE in
       die "shield $(installed_version) is already installed in $TARGET. Use --update to update it."
     fi
     TOOLS=${TOOLS:-$ALL_TOOLS}
+    if [ "$ROLES_GIVEN" = 1 ]; then
+      resolve_roles "$ROLES_ARG" || die "$ROLES_ERR. $(role_hint)"
+    elif [ -t 0 ] || [ "${SHIELD_INTERACTIVE:-}" = 1 ]; then
+      prompt_roles
+    else
+      die "choose roles with --roles, for example --roles delivery or --roles all (roles: $ALL_IDS; groups: $(printf '%s' "$ROLE_GROUPS" | sed 's/ /, /g'), all). $(required_note)"
+    fi
     list_managed > "$TMP/managed"
-    say "Installing shield $VERSION into $TARGET for: $TOOLS"
+    say "Installing shield $VERSION into $TARGET for: $TOOLS (roles: $ROLES)"
     stage_files
     if command -v git >/dev/null 2>&1 && ! git -C "$TARGET" rev-parse --git-dir >/dev/null 2>&1; then
       notice note "this isn't a git repository; shield's branch and review steps work best with git"
@@ -502,10 +741,17 @@ case $MODE in
     [ -f "$TARGET/$MANIFEST" ] || die "shield isn't installed in $TARGET. Run without --update to install it."
     cp "$TARGET/$MANIFEST" "$TMP/old_manifest"
     TOOLS=${TOOLS:-$(installed_tools)}
+    OLD_ROLES=$(installed_roles)
+    if [ "$ROLES_GIVEN" = 1 ]; then
+      resolve_roles "$ROLES_ARG" || die "$ROLES_ERR. $(role_hint)"
+    else
+      ROLES=$OLD_ROLES
+    fi
     list_managed > "$TMP/managed"
-    say "Updating shield $(installed_version) to $VERSION in $TARGET for: $TOOLS"
+    say "Updating shield $(installed_version) to $VERSION in $TARGET for: $TOOLS (roles: $ROLES)"
     stage_files
     update_managed
+    role_changes "$OLD_ROLES"
     seed_files
     ensure_blocks
     write_manifest

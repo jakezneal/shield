@@ -4,13 +4,13 @@ How to carry out `.agents/dispatcher.md` with Codex's tools. Every shield skill 
 
 | The procedure says | In Codex |
 |---|---|
-| Dispatch a role | Call `spawn_agent` with `agent_type` set to `shield-<role>` (`shield-architect`, `shield-designer`, `shield-developer`, `shield-reviewer`, `shield-tester`, `shield-product-owner` or `shield-product-manager`) and the dispatch brief from `.agents/handoffs.md` as the message. |
+| Dispatch a role | Call `spawn_agent` with `agent_type` set to `shield-<role>` (a role listed in `.agents/roles.md`) and the dispatch brief from `.agents/handoffs.md` as the message. |
 | Fresh context | **Always** spawn with `fork_turns: "none"` (older builds: leave `fork_context` unset or false). Codex otherwise gives the child this whole conversation, which breaks shield's independence rule. |
 | Use the model table | Pass `model` and `reasoning_effort` with the role's **Codex model** and **Codex effort** from `.agents/models.md`. If those parameters aren't offered, spawn without them; the agent file's values apply. |
 | Wait for the report | Use `wait_agent`. Dispatch one role at a time and wait for its report before dispatching the next. Never run roles in parallel. |
 | Ask the user | In Plan mode, use `request_user_input` with the recommended option first. Otherwise ask in chat: one decision per message, recommended option first, then end your turn and wait for the reply. Roles cannot ask the user themselves. |
 | Return answers to the same role | Use `followup_task` (older builds: `send_input`) to the agent that asked. If that isn't possible, spawn a fresh agent; it will read the answers under `## Decisions` in `brief.md`. |
-| Dispatch a Reviewer, Tester or Product Owner for acceptance | Always a new `spawn_agent` with `fork_turns: "none"`. Never send follow-ups to the Developer, or an earlier Reviewer, Tester or Product Owner, to make it the next one. |
+| Dispatch a Reviewer, a Tester or an acceptance check | Always a new `spawn_agent` with `fork_turns: "none"`. Never send follow-ups to the Developer, or an earlier Reviewer, Tester or acceptance check, to make it the next one. |
 | Save a report | Write the role's final message to the run folder exactly as returned, with your file-editing tool. |
 | Read or update Jira | Use the Atlassian MCP server's tools if configured (`codex mcp add atlassian --url https://mcp.atlassian.com/v2/mcp`), otherwise `acli` in the shell. |
 | Apply `.skills/tools.md` | Nothing to apply: shield doesn't restrict MCP tools per agent in Codex. Name each role's allowed project tools in its brief. |

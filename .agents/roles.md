@@ -1,0 +1,13 @@
+# Roles
+
+The roles installed in this project. Change them by rerunning `install.sh --update --roles <list>`. The Dispatcher is the main session, not a role: it coordinates the run and is the only one who talks to you.
+
+| Role | Group | Requires | Job |
+|---|---|---|---|
+| Architect | delivery | - | Investigates the codebase, asks blocking questions and writes the plan. Edits no code |
+| Designer | delivery | architect | Writes a design brief for UI work, when the plan needs one. Edits no code |
+| Developer | delivery | - | Implements the plan, test-first for behaviour changes. Edits code |
+| Reviewer | delivery | - | Checks the change against the plan, then for quality. Edits no code |
+| Tester | delivery | - | Verifies the change with fresh test runs. Edits no code |
+| Product Owner | product | - | Writes tickets, answers product questions and accepts finished work. Edits no code |
+| Product Manager | product | - | Shapes larger ideas into a brief and ordered tickets, and proposes priorities. Edits no code |

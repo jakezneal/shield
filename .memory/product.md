@@ -1,6 +1,6 @@
 # Product
 
-Product context for the Product Owner and Product Manager, and for anyone planning or designing a change. Keep it short and current.
+Product context for the people and agents who plan, design or accept a change. Keep it short and current.
 
 ## Vision
 

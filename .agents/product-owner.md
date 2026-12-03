@@ -23,7 +23,7 @@ Dispatched to draft a new ticket from an idea, or to refine an existing one.
 
 ## Mode: answer
 
-Dispatched with product questions raised by the Architect or Designer.
+Dispatched with product questions raised by another role.
 
 For each question, answer it with the source that supports the answer, or mark it `Escalate` with a recommendation for the user. Return `ANSWERED` (some may be marked `Escalate`).
 

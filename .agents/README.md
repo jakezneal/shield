@@ -1,6 +1,12 @@
 # S.H.I.E.L.D
 
-**Software Heuristic Intelligence & Engineering Logistics Dispatcher**: a team of AI agents that plans, designs, builds, reviews and tests changes in this project.
+**Software Heuristic Intelligence & Engineering Logistics Dispatcher**: a team of AI agents that
+<!-- role: designer -->
+plans, designs, builds, reviews and tests changes in this project.
+<!-- /role -->
+<!-- role: !designer -->
+plans, builds, reviews and tests changes in this project.
+<!-- /role -->
 
 ## Using it
 
@@ -12,7 +18,7 @@
 | Plan only | `/shield-plan <request or ticket ID>` | `$shield-plan ...` |
 | Review and test your own uncommitted changes | `/shield-review [what they do]` | `$shield-review ...` |
 | Show, draft, refine or prioritise tickets | `/shield-ticket [idea, refine <ID>, prioritise, done <ID>]` | `$shield-ticket ...` |
-| Set up tickets, product roles and memory | `/shield-init` | `$shield-init` |
+| Set up tickets, roles and memory | `/shield-init` | `$shield-init` |
 
 In any other tool that reads `AGENTS.md`, ask the assistant to "use shield to â€¦". If it can't run agents in separate contexts, shield will ask you to open a fresh session for review and testing.
 
@@ -20,16 +26,7 @@ In any other tool that reads `AGENTS.md`, ask the assistant to "use shield to â€
 
 ## The team
 
-| Role | Job | Edits code? |
-|---|---|---|
-| Dispatcher | The main session. Coordinates the run and is the only one who talks to you | No |
-| Product Manager | Optional. Shapes larger ideas into a brief and ordered tickets; proposes priorities | No |
-| Product Owner | Optional. Writes tickets, answers product questions, accepts finished work | No |
-| Architect | Investigates the codebase, asks blocking questions, writes the plan | No |
-| Designer | Writes a design brief for UI work (only when needed) | No |
-| Developer | Implements the plan, test-first for behaviour changes | Yes |
-| Reviewer | Checks the change against the plan, then for quality | No |
-| Tester | Verifies the change with fresh test runs | No |
+The roles installed in this project, and what each does, are listed in `.agents/roles.md`. The Dispatcher is the main session: it coordinates the run and is the only one who talks to you. To add or remove roles, rerun shield's `install.sh --update --roles <list>`.
 
 Models for each role, in each tool, are set in `.agents/models.md`.
 
@@ -37,13 +34,22 @@ Models for each role, in each tool, are set in `.agents/models.md`.
 
 ```
 request or ticket
+<!-- role: product-owner -->
   -> Architect plans (product questions go to the Product Owner agent if set, otherwise to you)
+<!-- /role -->
+<!-- role: !product-owner -->
+  -> Architect plans (questions come to you)
+<!-- /role -->
   -> you approve the plan                      <- the only routine stop
+<!-- role: designer -->
   -> Designer briefs (UI work only)
+<!-- /role -->
   -> Developer builds
   -> Reviewer reviews --needs changes--+
   -> Tester verifies  --fails----------+-> Developer fixes (at most 2 rounds)
+<!-- role: product-owner -->
   -> Product Owner accepts (agent only) --+
+<!-- /role -->
   -> summary, ticket moves to Review
 ```
 
@@ -55,11 +61,20 @@ Set these in `.memory/workflow.md`, or run `/shield-init`.
 
 | Situation | Settings | What changes |
 |---|---|---|
-| Plain requests, no product roles | Defaults | Nothing: you answer every question |
+| Plain requests | Defaults | Nothing: you answer every question |
 | Tickets written ahead of time | `Source: local` | Tickets live in `.tickets/`; the order of Ready is the priority; `next` takes the top one |
 | A team using Jira | `Source: jira` | Shield reads tickets from Jira and, if you allow it, updates them after asking you each time |
-| A team with a PO or PM | `Product Owner` / `Product Manager: human` | Product questions are labelled for them; the summary includes notes for them |
-| Working alone, wanting both | `Product Owner` / `Product Manager: agent` | Shield's agents shape ideas into tickets, answer product questions, and accept finished work |
+
+<!-- role: product-owner|product-manager -->
+### Product roles
+
+Each product role is `none`, `human` or `agent` in `.memory/workflow.md`. With `human`, a person on your team holds it: shield labels their decisions and prepares notes for them. With `agent`, shield's agent does the job and escalates to you when it can't decide.
+
+| Role | `human` | `agent` |
+|---|---|---|
+| Product Owner | Product questions are labelled for them; the summary includes an acceptance checklist | Writes tickets, answers product questions, and accepts finished work |
+| Product Manager | The summary includes a status update for them | Shapes ideas into a brief and ordered tickets, and proposes priorities |
+<!-- /role -->
 
 ## What shield will and won't do
 
@@ -83,11 +98,12 @@ Set these in `.memory/workflow.md`, or run `/shield-init`.
 | `.claude/agents/`, `.claude/skills/shield*/` | Claude Code agents and commands | Yes, unless you've edited them |
 | `.codex/agents/`, `.codex/shield-mechanics.md` | Codex agents and how to run shield in Codex | Yes, unless you've edited them |
 | `.cursor/agents/`, `.cursor/rules/shield-mechanics.mdc` | Cursor agents and how to run shield in Cursor | Yes, unless you've edited them |
-| `.agents/shield.manifest` | Installed version, tools and file checksums | Yes |
+| `.agents/shield.manifest` | Installed version, tools, roles and file checksums | Yes |
 
 ## Customising
 
 - **Change how a role works**: edit `.agents/<role>.md`. This applies in every tool.
+- **Change which roles are installed**: rerun `install.sh --update --roles <list>`. Files of removed roles are deleted unless you've edited them, and shared documents are rewritten to describe only the roles you keep.
 - **Change a role's model**: edit `.agents/models.md`.
 - **Give roles project MCP tools**: list them in `.skills/tools.md`, then rerun `install.sh --update` to apply them to the Claude Code agents.
 - **Change a role's other tools or permissions**: edit that tool's agent file.

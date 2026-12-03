@@ -8,15 +8,21 @@ Each run gets `.shield/runs/<YYYY-MM-DD>-<slug>/`. The folder is gitignored. Onl
 
 | File | Written after | Contents |
 |---|---|---|
-| `brief.md` | Intake | Request verbatim, ticket ID, branch, base commit, product role settings, decisions and approvals |
+| `brief.md` | Intake | Request verbatim, ticket ID, branch, base commit, workflow settings, decisions and approvals |
 | `ticket.md` | Intake | Snapshot of the ticket, if the run started from one |
 | `plan.md` | Plan | Architect's plan |
+<!-- role: product-owner -->
 | `answers-<n>.md` | Plan or Design | Product Owner's answers to product questions |
+<!-- /role -->
+<!-- role: designer -->
 | `design.md` | Design | Designer's brief (UI work only) |
+<!-- /role -->
 | `develop-<n>.md` | Develop | Developer's report for round `<n>` |
 | `review-<n>.md` | Review | Reviewer's report for round `<n>` |
 | `test-<n>.md` | Test | Tester's report for round `<n>` |
+<!-- role: product-owner -->
 | `acceptance-<n>.md` | Acceptance | Product Owner's acceptance report for round `<n>` |
+<!-- /role -->
 | `summary.md` | Wrap-up | Outcome, evidence, open issues, memory updates, suggested commit message |
 
 Round 0 is the first implementation. Fix rounds are 1 and 2.
@@ -57,37 +63,48 @@ Return the report as your final message. The Dispatcher saves it.
 
 ## Status words
 
-| Status | Used by | Meaning | Dispatcher's next step |
-|---|---|---|---|
-| `PLAN_READY` | Architect | Plan is complete | Checkpoint with the user |
-| `DRAFT_READY` | Architect | Memory drafts are ready (init only) | Show the user |
-| `TICKET_READY` | Architect, Product Owner | Ticket drafts are ready | Show the user |
-| `BREAKDOWN_READY` | Product Manager | Product brief and ordered tickets are ready | Refine or show the user |
-| `ORDER_READY` | Product Manager | Proposed queue order is ready | Show the user |
-| `ANSWERED` | Product Owner | Product questions answered or marked `Escalate` | Return answers; ask the user the escalated ones |
-| `NEEDS_INPUT` | Architect, Designer, Product Owner, Product Manager | Blocking questions only the user can answer | Ask the user, return the answers |
-| `BRIEF_READY` | Designer | Design brief is complete | Develop |
-| `DONE` | Developer | Implemented, focused checks pass | Review |
-| `DONE_WITH_CONCERNS` | Developer | Implemented, with doubts the Reviewer should look at | Review, passing on the concerns |
-| `READY_FOR_TEST` | Reviewer | Meets the plan, no blocker or major findings | Test |
-| `NEEDS_CHANGES` | Reviewer | At least one blocker or major finding | Fix loop |
-| `PASS` | Tester | Fresh verification passed | Wrap-up |
-| `FAIL` | Tester | Verification failed | Fix loop |
-| `ACCEPTED` | Product Owner | The work meets the ticket | Wrap-up |
-| `CHANGES_REQUESTED` | Product Owner | At least one acceptance finding | Fix loop for blocker or major findings |
-| `NEEDS_CONTEXT` | Developer, Reviewer, Tester | Missing information needed to continue | Answer from the plan or memory, or ask the user |
-| `BLOCKED` | Any role | Cannot proceed: conflicting requirements, wrong plan, missing environment | Stop and tell the user |
+Each role's file says which of these it uses.
+
+| Status | Meaning | Dispatcher's next step |
+|---|---|---|
+| `PLAN_READY` | Plan is complete | Checkpoint with the user |
+| `DRAFT_READY` | Memory drafts are ready (init only) | Show the user |
+| `TICKET_READY` | Ticket drafts are ready | Show the user |
+| `BREAKDOWN_READY` | Product brief and ordered tickets are ready | Refine or show the user |
+| `ORDER_READY` | Proposed queue order is ready | Show the user |
+| `ANSWERED` | Product questions answered or marked `Escalate` | Return answers; ask the user the escalated ones |
+| `NEEDS_INPUT` | Blocking questions only the user can answer | Ask the user, return the answers |
+| `BRIEF_READY` | Design brief is complete | Develop |
+| `DONE` | Implemented, focused checks pass | Review |
+| `DONE_WITH_CONCERNS` | Implemented, with doubts the Reviewer should look at | Review, passing on the concerns |
+| `READY_FOR_TEST` | Meets the plan, no blocker or major findings | Test |
+| `NEEDS_CHANGES` | At least one blocker or major finding | Fix loop |
+| `PASS` | Fresh verification passed | Wrap-up |
+| `FAIL` | Verification failed | Fix loop |
+| `ACCEPTED` | The work meets the ticket | Wrap-up |
+| `CHANGES_REQUESTED` | At least one acceptance finding | Fix loop for blocker or major findings |
+| `NEEDS_CONTEXT` | Missing information needed to continue | Answer from the plan or memory, or ask the user |
+| `BLOCKED` | Cannot proceed: conflicting requirements, wrong plan, missing environment | Stop and tell the user |
 
 ## Questions
 
 Questions returned with `NEEDS_INPUT` are numbered `Q1`, `Q2` and so on. Each gives 2 to 4 options, a recommendation and a one-line reason, and a tag:
 
+<!-- role: product-owner -->
 - `[product]`: what to build, for whom, behaviour users see, scope, priority, wording. The Product Owner can answer these.
+<!-- /role -->
+<!-- role: !product-owner -->
+- `[product]`: what to build, for whom, behaviour users see, scope, priority, wording.
+<!-- /role -->
 - `[technical]`: how to build it. Only the user answers these.
 
 ## Findings
 
-Reviewers number findings `R1`, `R2` and so on; Testers use `T1`, `T2`; the Product Owner uses `P1`, `P2`. A finding keeps its ID across rounds.
+Reviewers number findings `R1`, `R2` and so on; Testers use `T1`, `T2`.
+<!-- role: product-owner -->
+The Product Owner uses `P1`, `P2`.
+<!-- /role -->
+A finding keeps its ID across rounds.
 
 Each finding gives:
 

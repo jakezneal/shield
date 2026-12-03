@@ -13,7 +13,12 @@ How the Dispatcher works with tickets. Read this when `.memory/workflow.md` sets
 1. Find the ticket (`next` or the ID the user gave) and read it, as below for each source.
 2. Write `ticket.md` in the run folder: the source, the ID, then the ticket content.
 3. Use `<ID>-<slug>` as the run slug, so the folder is `.shield/runs/<date>-<ID>-<slug>/` and the branch `shield/<ID>-<slug>`.
+<!-- role: product-owner -->
 4. The ticket's acceptance criteria are binding. The Architect keeps them and may add technical ones; changing or dropping one needs the user's agreement, and the Product Owner's if that role is `human`.
+<!-- /role -->
+<!-- role: !product-owner -->
+4. The ticket's acceptance criteria are binding. The Architect keeps them and may add technical ones; changing or dropping one needs the user's agreement.
+<!-- /role -->
 5. Mark the ticket In progress when the plan is approved.
 
 ## Ending a run
@@ -82,8 +87,23 @@ From `/shield-ticket` (or the user asking shield to manage tickets):
 
 Who drafts and proposes:
 
+<!-- role: product-owner product-manager -->
 - **Drafting and refining**: the Product Owner if it is `agent`; otherwise the Product Manager if it is `agent`; otherwise the Architect in ticket mode.
 - **Larger ideas**: if the Product Manager is `agent` and the idea is more than one ticket, dispatch it in breakdown mode first, then have the Product Owner (if `agent`) refine each ticket.
 - **Prioritising**: the Product Manager if `agent`, otherwise the Product Owner if `agent`. If neither, show the board and let the user reorder it.
+<!-- /role -->
+<!-- role: product-owner !product-manager -->
+- **Drafting and refining**: the Product Owner if it is `agent`, otherwise the Architect in ticket mode.
+- **Prioritising**: the Product Owner if `agent`. Otherwise show the board and let the user reorder it.
+<!-- /role -->
+<!-- role: !product-owner product-manager -->
+- **Drafting and refining**: the Product Manager if it is `agent`, otherwise the Architect in ticket mode.
+- **Larger ideas**: if the Product Manager is `agent` and the idea is more than one ticket, dispatch it in breakdown mode first, then refine each ticket as above.
+- **Prioritising**: the Product Manager if `agent`. Otherwise show the board and let the user reorder it.
+<!-- /role -->
+<!-- role: !product-owner !product-manager -->
+- **Drafting and refining**: the Architect in ticket mode.
+- **Prioritising**: show the board and let the user reorder it.
+<!-- /role -->
 
 Always show drafts to the user before saving or creating anything.

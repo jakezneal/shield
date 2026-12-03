@@ -21,7 +21,10 @@ Dispatched with an idea too large for one ticket.
 3. Find the smallest first slice that delivers value on its own, then the slices that follow. Each slice must leave the product working.
 4. Return `BREAKDOWN_READY` with the brief and the tickets, or `NEEDS_INPUT` with numbered questions, options and a recommendation.
 
-Each ticket uses `.agents/templates/ticket.md`. If `Product Owner: agent` is also set, the Product Owner refines them next, so keep acceptance criteria to the outcomes that matter.
+Each ticket uses `.agents/templates/ticket.md`.
+<!-- role: product-owner -->
+If `Product Owner: agent` is also set, the Product Owner refines them next, so keep acceptance criteria to the outcomes that matter.
+<!-- /role -->
 
 ## Mode: prioritise
 

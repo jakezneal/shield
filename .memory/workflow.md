@@ -1,6 +1,11 @@
 # Workflow
 
+<!-- role: product-owner|product-manager -->
 How work reaches shield in this project, and who makes product decisions. The Dispatcher reads this at the start of every shield command. `/shield-init` can fill it in. The defaults below make shield work from plain requests with no tickets and no product roles.
+<!-- /role -->
+<!-- role: !product-owner !product-manager -->
+How work reaches shield in this project. The Dispatcher reads this at the start of every shield command. `/shield-init` can fill it in. The defaults below make shield work from plain requests with no tickets.
+<!-- /role -->
 
 ## Tickets
 
@@ -18,14 +23,22 @@ How work reaches shield in this project, and who makes product decisions. The Di
 - Jira updates: ask
   <!-- ask: shield shows each transition, comment or new ticket and waits for your yes.
        off: shield never writes to Jira and gives you text to paste instead. -->
+<!-- role: product-owner|product-manager -->
 
 ## Product roles
 
+<!-- /role -->
+<!-- role: product-owner -->
 - Product Owner: none
+<!-- /role -->
+<!-- role: product-manager -->
 - Product Manager: none
+<!-- /role -->
+<!-- role: product-owner|product-manager -->
   <!-- none: you make product decisions as they come up.
        human: a person holds the role. Shield labels their decisions and prepares notes for them.
        agent: shield's AI role does the job, escalating to you whenever it can't decide. -->
+<!-- /role -->
 
 ## Notes
 

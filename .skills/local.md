@@ -8,7 +8,7 @@ Shield never overwrites this file.
 
 | Skill | Where it lives | Use when | Roles |
 |---|---|---|---|
-| _Example: `frontend-design`_ | _Claude Code skill_ | _Any UI change_ | _Designer, Developer_ |
+| _Example: `frontend-design`_ | _Claude Code skill_ | _Any UI change_ | _Developer_ |
 
 ## Required skills
 

@@ -1,6 +1,6 @@
 ---
 name: shield-init
-description: Set up shield in a project. Choose where work comes from (plain requests, local tickets or Jira) and whether the Product Owner and Product Manager are people or shield agents, and which project MCP tools each role may use, then draft .memory/project.md and commands.md from the codebase for the user to approve. Use when the user types /shield-init or $shield-init, or asks to set up or reconfigure shield in a project.
+description: Set up shield in a project. Choose where work comes from (plain requests, local tickets or Jira), how the installed roles work in this project, and which project MCP tools each role may use, then draft .memory/project.md and commands.md from the codebase for the user to approve. Use when the user types /shield-init or $shield-init, or asks to set up or reconfigure shield in a project.
 ---
 
 # Shield: set up
