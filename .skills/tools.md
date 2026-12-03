@@ -1,6 +1,6 @@
 # Role Tools
 
-Project tools each shield role may use on top of its standard ones, such as a project MCP server's tools. Plans assign them in each plan's `## Skills` section, like skills. `/shield-init` can fill this in from the project's MCP configuration.
+Project tools each shield role may use on top of its standard ones, such as a project MCP server's tools. Whoever plans the change assigns them in the plan's `## Skills` section, like skills. `/shield-init` can fill this in from the project's MCP configuration.
 
 Shield never overwrites this file.
 

@@ -12,6 +12,9 @@
 #   - It never overwrites .memory/, .skills/local.md, .skills/tools.md or .tickets/.
 #   - Only the roles you choose are installed, and every installed document is
 #     filtered to describe just those roles (see "Role markers" in AGENTS.md).
+#   - Each role is one agent file per tool, generated from a single source
+#     (.claude/agents/shield-<role>.md here) that holds the role's full text. Each
+#     command is one SKILL.md with the steps for the installed tools written in.
 #   - Claude Code agents get the extra tools listed in .skills/tools.md; the
 #     manifest records the merged file, so a table change isn't a local edit.
 #   - Running it twice in a row changes nothing the second time.
@@ -243,13 +246,6 @@ installed_roles() { # roles recorded at the last install or update; all of them 
 
 has_role() { case " $ROLES " in *" $1 "*) return 0 ;; esac; return 1; }
 
-excluded_paths() { # files of roles that aren't installed
-  for id in $ALL_IDS; do
-    if has_role "$id"; then continue; fi
-    printf '%s\n' ".agents/$id.md" ".claude/agents/shield-$id.md" ".codex/agents/shield-$id.toml" ".cursor/agents/shield-$id.md"
-  done
-}
-
 role_changes() { # <old roles>: tells the user what to do by hand when the roles changed
   added=''
   removed=''
@@ -311,29 +307,26 @@ write_over() { # <temp file> <path>: keeps the target's permissions
 
 # ---------------------------------------------------------------- manifest
 
-list_managed() {
+list_managed() { # the managed paths for the chosen tools and roles; agents and commands are generated from their sources
+  for id in $ROLES; do
+    [ -f "$SRC_DIR/.claude/agents/shield-$id.md" ] || die "the source for the $id role wasn't found (.claude/agents/shield-$id.md in $SRC_DIR)"
+  done
   (
     cd "$SRC_DIR"
-    find .agents -type f -name '*.md' ! -path '.agents/skills/*'
+    find .agents -type f -name '*.md'
     printf '%s\n' .skills/principles.md .skills/registry.md .memory/README.md
+    for id in $ROLES; do
+      if has_tool claude; then printf '%s\n' ".claude/agents/shield-$id.md"; fi
+      if has_tool codex; then printf '%s\n' ".codex/agents/shield-$id.toml"; fi
+      if has_tool cursor; then printf '%s\n' ".cursor/agents/shield-$id.md"; fi
+    done
     if has_tool claude; then
-      find .claude/agents -type f -name 'shield-*.md'
-      find .claude/skills -type f -path '.claude/skills/shield*' ! -name '.DS_Store'
-    fi
-    if has_tool codex; then
-      find .codex/agents -type f -name 'shield-*.toml'
-      printf '%s\n' .codex/shield-mechanics.md
-    fi
-    if has_tool cursor; then
-      find .cursor/agents -type f -name 'shield-*.md'
-      printf '%s\n' .cursor/rules/shield-mechanics.mdc
+      find .claude/skills -type f -name SKILL.md -path '.claude/skills/shield*'
     fi
     if has_tool codex || has_tool cursor; then
-      find .agents/skills -type f -path '.agents/skills/shield*' ! -name '.DS_Store'
+      find .claude/skills -type f -name SKILL.md -path '.claude/skills/shield*' | sed 's|^\.claude/skills/|.agents/skills/|'
     fi
-  ) | sed 's|^\./||' | LC_ALL=C sort -u | awk -v skip="$(excluded_paths | tr '\n' ' ')" '
-    BEGIN { n = split(skip, a, " "); for (i = 1; i <= n; i++) drop[a[i]] = 1 }
-    !($0 in drop)'
+  ) | sed 's|^\./||' | LC_ALL=C sort -u
 }
 
 recorded_hash() { # <path>: hash recorded at the last install or update
@@ -370,8 +363,10 @@ write_manifest() {
 }
 
 # ---------------------------------------------------------------- staging
-# Every file is installed from $STAGE: shield's own copy, except that Claude Code
-# agents get the project's extra tools from .skills/tools.md.
+# Every file is installed from $STAGE: shield's own copy filtered to the chosen
+# roles, except that agents and commands are generated (one file per role and tool,
+# one file per command), and Claude Code agents get the project's extra tools from
+# .skills/tools.md.
 
 role_tools() ( # <role>: the role's valid extra tools from .skills/tools.md, comma-separated
   [ -f "$TARGET/.skills/tools.md" ] || exit 0
@@ -395,13 +390,12 @@ role_tools() ( # <role>: the role's valid extra tools from .skills/tools.md, com
   printf '%s' "$out"
 )
 
-render_agent() { # <managed path> <output file>: adds the role's extra tools to its tools: line
-  role=${1#.claude/agents/shield-}
-  role=${role%.md}
-  extra=$(role_tools "$role")
+render_agent() { # <role id> <input file> <output file>: drops the Cursor-only key and adds the role's extra tools to its tools: line
+  extra=$(role_tools "$1")
   awk -v extra="$extra" '
     NR == 1 && $0 == "---" { fm = 1; print; next }
     fm && $0 == "---" { fm = 0; print; next }
+    fm && index($0, "cursor-readonly: ") == 1 { next }
     fm && extra != "" && index($0, "tools: ") == 1 {
       line = $0
       n = split(substr($0, 8), have, /, */)
@@ -411,15 +405,19 @@ render_agent() { # <managed path> <output file>: adds the role's extra tools to 
       print line
       next
     }
-    { print }' "$SRC_DIR/$1" > "$2"
+    { print }' "$2" > "$3"
 }
 
-render_doc() { # <managed path> <output file>: keeps only what applies to the installed roles
+render_doc() { # <label> <input file> <output file>: keeps only what applies to the installed roles, and squeezes repeated blank lines
   awk -v have=" $ROLES " -v all=" $ALL_IDS " -v src="$1" '
     function rid(s) { gsub(/^[ \t]+|[ \t]+$/, "", s); s = tolower(s); gsub(/[ \t]+/, "-", s); return s }
     function known(id) { return index(all, " " id " ") > 0 }
     function present(id) { return index(have, " " id " ") > 0 }
     function fail(msg) { print "error: " src " line " NR ": " msg | "cat 1>&2"; close("cat 1>&2"); failed = 1; exit 1 }
+    function emit(s) {
+      if (s ~ /^[ \t]*$/) { if (blank) return; blank = 1 } else blank = 0
+      print s
+    }
     function holds(cond,   n, t, i, x, neg, m, a, j, any) {
       n = split(cond, t, " ")
       if (n == 0) fail("role marker without a condition")
@@ -468,24 +466,120 @@ render_doc() { # <managed path> <output file>: keeps only what applies to the in
       if (ndrop > 0) {
         line = f[1]
         for (i = 2; i <= nf; i++) if (!(i in drop)) line = line "|" f[i]
-        print line
+        emit(line)
         next
       }
-      print
+      emit($0)
       next
     }
-    { intable = 0; print }
+    { intable = 0; emit($0) }
     END { if (failed) exit 1; if (depth > 0) { print "error: " src ": a role block is never closed" | "cat 1>&2"; exit 1 } }
-  ' "$SRC_DIR/$1" > "$2"
+  ' "$2" > "$3"
+}
+
+# .agents/models.md holds each role's models: Claude Code (column 3), its effort (4), Codex (5), its effort (6) and Cursor (7).
+model_cell() { # <role id> <column>
+  awk -F '|' -v r="$1" -v c="$2" '
+    /^[ \t]*\|/ {
+      n = $2; gsub(/^[ \t]+|[ \t]+$/, "", n); n = tolower(n); gsub(/[ \t]+/, "-", n)
+      if (n == r) { v = $(c); gsub(/[ \t`]/, "", v); print v; exit }
+    }' "$SRC_DIR/.agents/models.md"
+}
+
+model_ok() { # <role id> <what> <value>: a model name is present and safe to write into an agent file
+  case $3 in
+    '') die ".agents/models.md has no $2 for $1" ;;
+    *[!][A-Za-z0-9._:=/-]*) die ".agents/models.md: '$3' isn't a valid $2 for $1" ;;
+  esac
+}
+
+fm_value() { # <file> <key>: value of a top-level frontmatter key
+  awk -v k="$2" 'NR == 1 && $0 != "---" { exit } NR > 1 && $0 == "---" { exit } NR > 1 && index($0, k ": ") == 1 { print substr($0, length(k) + 3); exit }' "$1"
+}
+
+fm_body() { # <file>: everything after the frontmatter, without the blank line that follows it
+  awk 'n >= 2 { if (!started && $0 == "") next; started = 1; print; next } $0 == "---" { n++ }' "$1"
+}
+
+gen_codex() { # <role id> <rendered source> <output file>
+  gm=$(model_cell "$1" 5)
+  ge=$(model_cell "$1" 6)
+  model_ok "$1" "Codex model" "$gm"
+  case $ge in ''|-) ge='' ;; *) model_ok "$1" "Codex effort" "$ge" ;; esac
+  gd=$(fm_value "$2" description | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g')
+  fm_body "$2" > "$TMP/agent_body"
+  if grep -q "'''" "$TMP/agent_body"; then die "the text for the $1 role contains three single quotes, which Codex's developer_instructions can't hold"; fi
+  {
+    printf 'name = "shield-%s"\n' "$1"
+    printf 'description = "%s"\n' "$gd"
+    printf 'model = "%s"\n' "$gm"
+    if [ -n "$ge" ]; then printf 'model_reasoning_effort = "%s"\n' "$ge"; fi
+    printf "developer_instructions = '''\n"
+    cat "$TMP/agent_body"
+    printf "'''\n"
+  } > "$3"
+}
+
+gen_cursor() { # <role id> <rendered source> <output file>
+  gm=$(model_cell "$1" 7)
+  model_ok "$1" "Cursor model" "$gm"
+  gr=$(fm_value "$2" cursor-readonly)
+  case $gr in true|false) ;; *) die ".claude/agents/shield-$1.md needs cursor-readonly: true or false" ;; esac
+  {
+    printf -- '---\n'
+    printf 'name: shield-%s\n' "$1"
+    printf 'description: %s\n' "$(fm_value "$2" description)"
+    printf 'model: %s\n' "$gm"
+    printf 'readonly: %s\n' "$gr"
+    printf -- '---\n\n'
+    fm_body "$2"
+  } > "$3"
+}
+
+stage_agent() { # <tool> <managed path>: one tool's agent file, built from the Claude Code source
+  ag=${2##*/shield-}
+  ag=${ag%.*}
+  render_doc ".claude/agents/shield-$ag.md" "$SRC_DIR/.claude/agents/shield-$ag.md" "$TMP/agent_base" || die "couldn't prepare .claude/agents/shield-$ag.md for these roles"
+  case $1 in
+    claude) render_agent "$ag" "$TMP/agent_base" "$STAGE/$2" ;;
+    codex) gen_codex "$ag" "$TMP/agent_base" "$STAGE/$2" ;;
+    cursor) gen_cursor "$ag" "$TMP/agent_base" "$STAGE/$2" ;;
+  esac
+}
+
+build_mechanics() { # the steps for each installed tool, one "## In <Tool>" section each, in $TMP/mechanics.md
+  : > "$TMP/mechanics.md"
+  for tl in $TOOLS; do
+    [ -f "$SRC_DIR/.$tl/shield-mechanics.md" ] || die "shield's steps for $tl weren't found (.$tl/shield-mechanics.md in $SRC_DIR)"
+    if [ -s "$TMP/mechanics.md" ]; then printf '\n' >> "$TMP/mechanics.md"; fi
+    cat "$SRC_DIR/.$tl/shield-mechanics.md" >> "$TMP/mechanics.md"
+  done
+}
+
+stage_skill() { # <source path> <output file> <1 to drop argument-hint>: the command with the installed tools' steps written in
+  awk -v mech="$TMP/mechanics.md" -v drop="$3" '
+    NR == 1 && $0 == "---" { fm = 1 }
+    $0 == "<!-- mechanics -->" { skipping = 1; seen++; while ((getline line < mech) > 0) print line; close(mech); next }
+    skipping { if ($0 == "<!-- /mechanics -->") skipping = 0; next }
+    drop == 1 && fm && index($0, "argument-hint: ") == 1 { next }
+    fm && NR > 1 && $0 == "---" { fm = 0 }
+    { print }
+    END { if (seen != 1 || skipping) exit 1 }' "$SRC_DIR/$1" > "$TMP/skill_in" || die "$1 needs exactly one complete mechanics block"
+  render_doc "$1" "$TMP/skill_in" "$2" || die "couldn't prepare $1 for these roles"
 }
 
 stage_files() {
+  build_mechanics
   { cat "$TMP/managed"; printf '%s\n' $SEED_FILES; } > "$TMP/stage_list"
   while IFS= read -r f; do
     mkdir -p "$(dirname "$STAGE/$f")"
     case $f in
-      .claude/agents/shield-*.md) render_agent "$f" "$STAGE/$f" ;;
-      *.md|*.mdc) render_doc "$f" "$STAGE/$f" || die "couldn't prepare $f for these roles" ;;
+      .claude/agents/shield-*.md) stage_agent claude "$f" ;;
+      .codex/agents/shield-*.toml) stage_agent codex "$f" ;;
+      .cursor/agents/shield-*.md) stage_agent cursor "$f" ;;
+      .claude/skills/*/SKILL.md) stage_skill "$f" "$STAGE/$f" 0 ;;
+      .agents/skills/*/SKILL.md) stage_skill ".claude/skills/${f#.agents/skills/}" "$STAGE/$f" 1 ;;
+      *.md) render_doc "$f" "$SRC_DIR/$f" "$STAGE/$f" || die "couldn't prepare $f for these roles" ;;
       *) cp "$SRC_DIR/$f" "$STAGE/$f" ;;
     esac
   done < "$TMP/stage_list"
@@ -519,7 +613,47 @@ install_managed() {
   done < "$TMP/managed"
 }
 
+agent_file_for() { # <role id>: where the role's instructions are, in the first installed tool
+  for tl in $TOOLS; do
+    case $tl in
+      claude) printf '%s' ".claude/agents/shield-$1.md" ;;
+      codex) printf '%s' ".codex/agents/shield-$1.toml" ;;
+      cursor) printf '%s' ".cursor/agents/shield-$1.md" ;;
+    esac
+    return 0
+  done
+}
+
+read_by() { # <path>: an edited file kept in this update that still mentions it (it would stop working without it)
+  while IFS= read -r k; do
+    if [ "$k" != "$1" ] && grep -qF -- "$1" "$TARGET/$k" 2>/dev/null; then printf '%s' "$k"; return 0; fi
+  done < "$TMP/kept_edited"
+  return 0
+}
+
+retired_note() { # <path>: why an edited file shield no longer ships is being left for you
+  case $1 in
+    .agents/*.md)
+      rn=${1#.agents/}
+      rn=${rn%.md}
+      case " $ALL_IDS " in
+        *" $rn "*)
+          if has_role "$rn"; then
+            printf '%s' "you edited it. Shield no longer reads it: the role's text is now in $(agent_file_for "$rn"). Move your changes there, then delete it"
+          else
+            printf '%s' "you edited it. Shield no longer reads it: a role's text is now in its agent file. Delete it when ready"
+          fi
+          return 0 ;;
+      esac ;;
+    .claude/skills/shield/mechanics.md|.codex/shield-mechanics.md|.cursor/rules/shield-mechanics.mdc)
+      printf '%s' "you edited it. Shield no longer reads it: each shield command now holds the steps for your tools. Delete it when ready"
+      return 0 ;;
+  esac
+  printf '%s' "you edited it; no longer part of shield for these tools and roles, so delete it when ready"
+}
+
 update_managed() {
+  : > "$TMP/kept_edited"
   while IFS= read -r f; do
     src_h=$(hash_file "$STAGE/$f")
     old_h=$(recorded_hash "$f")
@@ -538,26 +672,32 @@ update_managed() {
         copy_in "$f"
         report replaced "$f (your version saved in .shield/backups/$STAMP/)"
       elif [ -n "$old_h" ] && [ "$src_h" = "$old_h" ]; then
-        : # edited locally, and shield has nothing new for it
+        printf '%s\n' "$f" >> "$TMP/kept_edited" # edited locally, and shield has nothing new for it
       else
         copy_in "$f" "$f.shield-new"
         report kept "$f (you edited it; new version in $f.shield-new)"
+        printf '%s\n' "$f" >> "$TMP/kept_edited"
         KEPT_EDITS=1
       fi
     fi
     printf '%s  %s\n' "$src_h" "$f" >> "$TMP/new_manifest"
   done < "$TMP/managed"
 
-  # Files shield no longer ships
+  # Files shield no longer ships. One that an edited file you kept still mentions
+  # stays (and stays in the manifest) until you've merged that file.
   awk '!/^#/ && NF == 2 { print $2 }' "$TMP/old_manifest" > "$TMP/old_paths"
   while IFS= read -r f; do
     if grep -qxF -- "$f" "$TMP/managed"; then continue; fi
     if [ ! -e "$TARGET/$f" ]; then continue; fi
-    if [ "$(hash_file "$TARGET/$f")" = "$(recorded_hash "$f")" ]; then
+    rb=$(read_by "$f")
+    if [ -n "$rb" ]; then
+      printf '%s  %s\n' "$(recorded_hash "$f")" "$f" >> "$TMP/new_manifest"
+      notice kept "$f (shield no longer ships it, but your edited $rb still reads it. Merge shield's new version of that file, and the next update removes this one)"
+    elif [ "$(hash_file "$TARGET/$f")" = "$(recorded_hash "$f")" ]; then
       remove_file "$f"
       report removed "$f (no longer part of shield for these tools and roles)"
     else
-      notice kept "$f (you edited it; no longer part of shield for these tools and roles, so delete it when ready)"
+      notice kept "$f ($(retired_note "$f"))"
     fi
   done < "$TMP/old_paths"
 }

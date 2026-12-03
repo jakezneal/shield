@@ -1,6 +1,6 @@
-# Shield in Claude Code
+## In Claude Code
 
-How to carry out `.agents/dispatcher.md` with Claude Code's tools. Every shield skill uses this file in Claude Code.
+How to carry out `.agents/dispatcher.md` with Claude Code's tools.
 
 | The procedure says | In Claude Code |
 |---|---|

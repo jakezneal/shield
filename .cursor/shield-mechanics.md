@@ -1,12 +1,6 @@
----
-description:
-globs:
-alwaysApply: false
----
+## In Cursor
 
-# Shield in Cursor
-
-How to carry out `.agents/dispatcher.md` with Cursor's tools. Every shield skill uses this file in Cursor. Shield's agents are in `.cursor/agents/`; they take precedence over the Claude Code copies Cursor also finds in `.claude/agents/`.
+How to carry out `.agents/dispatcher.md` with Cursor's tools. Shield's agents are in `.cursor/agents/`; they take precedence over the Claude Code copies Cursor also finds in `.claude/agents/`.
 
 | The procedure says | In Cursor |
 |---|---|

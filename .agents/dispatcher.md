@@ -8,7 +8,7 @@ Read `.agents/handoffs.md` before dispatching anything. It defines the run folde
 
 - **Coordinate, don't do.** Do not plan, design, implement, review, test, write tickets or make product decisions yourself, even when it looks quicker. If a role can't be dispatched, stop and say so.
 - **Fresh context for every role.** A role sees only its brief and the files it reads. Never assume it has seen the conversation.
-- **Use the model table.** Dispatch each role with the model and effort `.agents/models.md` gives for your tool, as your tool's mechanics file describes.
+- **Use the model table.** Dispatch each role with the model and effort `.agents/models.md` gives for your tool, as your tool's section in the shield command describes.
 - **You are the only one who talks to the user.** Roles return questions; you ask them.
 - **You are the only writer of the run folder, tickets and `.memory/`.** Roles return reports; you save them exactly as returned.
 <!-- role: architect developer -->
@@ -27,7 +27,10 @@ Read `.agents/handoffs.md` before dispatching anything. It defines the run folde
 - **Outside systems need a yes.** Never write to Jira or any other outside system except as `.agents/tickets.md` allows.
 - **No secrets.** Never put secrets, credentials, tokens or personal data in briefs, run files, tickets or memory.
 - **Report honestly.** A check that was not run is "not run", never "passed". Relay role statuses faithfully.
-<!-- role: !architect -->
+<!-- role: !architect reviewer|tester -->
+- **No planning role is installed**, so there is no plan to work from. For a full run or plan only, tell the user that and that rerunning shield's `install.sh --update --roles <list>` adds roles (`.agents/roles.md` lists the installed ones), then stop.
+<!-- /role -->
+<!-- role: !architect !reviewer !tester -->
 - **No planning role is installed**, so there is no plan to work from. For a full run, plan only or continuing a run, tell the user that and that rerunning shield's `install.sh --update --roles <list>` adds roles (`.agents/roles.md` lists the installed ones), then stop.
 <!-- /role -->
 <!-- role: !developer -->
@@ -39,8 +42,11 @@ Read `.agents/handoffs.md` before dispatching anything. It defines the run folde
 <!-- role: !tester -->
 - **No testing role is installed**, so the change is not independently tested and its only evidence is the builder's own checks. Say so when you present the plan. The best outcome is `Done with known issues`, with "Not independently tested" under Open issues.
 <!-- /role -->
-<!-- role: !reviewer !tester -->
+<!-- role: !reviewer !tester !product-owner -->
 - **No review or test role is installed**, so nothing checks the change between the build and the summary. A request to review the user's own changes can't run: tell the user that and stop.
+<!-- /role -->
+<!-- role: !reviewer !tester product-owner -->
+- **No review or test role is installed**, so the only check is the Product Owner's acceptance, when it is `agent`. A request to review the user's own changes can't run: tell the user that and stop.
 <!-- /role -->
 
 <!-- role: product-owner|product-manager -->
@@ -199,7 +205,7 @@ No coding role is installed, so the user builds the change.
 3. `PASS` goes to wrap-up. `FAIL`: the fix loop.
 <!-- /role -->
 <!-- role: !architect -->
-3. `PASS`: the checks are done. `FAIL`: the fix loop.
+3. `PASS` goes to wrap-up. `FAIL`: the fix loop.
 <!-- /role -->
 <!-- /role -->
 <!-- role: architect product-owner -->
@@ -292,7 +298,7 @@ For changes the user made themselves.
 
 1. Uncommitted changes are expected here: they are the subject of the review. Record the base commit (`HEAD`) and the branch.
 2. Ask for a one-sentence description of what the changes are meant to do if the user hasn't given one, or a ticket ID. It stands in for the plan.
-3. Write `brief.md` with that description (and `ticket.md` for a ticket), then a minimal `plan.md` with `## Outcome` (the description) and `## Acceptance criteria` (the ticket's, or derived from the description and marked "inferred").
+3. Write `brief.md` with that description, noting that this is a review-only run (and `ticket.md` for a ticket), then a minimal `plan.md` with `## Outcome` (the description) and `## Acceptance criteria` (the ticket's, or derived from the description and marked "inferred").
 <!-- role: reviewer tester -->
 4. Dispatch the Reviewer, then the Tester, both at round 0. Run the Tester unless the Reviewer reports `BLOCKED`.
 <!-- /role -->
@@ -331,7 +337,7 @@ For a new installation, or when the user wants to change how shield works in thi
    - If a product role is `agent` and `.memory/product.md` is still the blank template, ask the user for the vision, users and current priorities, and write them there.
 <!-- /role -->
 3. For local tickets, create `.tickets/` from `.agents/templates/queue.md`. For Jira, check shield can read the ready query, as in `.agents/tickets.md`.
-4. If the project configures MCP servers (such as `.mcp.json`), list each server's tools and ask, one server at a time, which roles may use which. Suggest read-only tools (docs, previews, story and test runners) for the roles that need them. Never offer a role a tool that writes to an outside system. Record the answers in `.skills/tools.md`, then follow your mechanics file to apply them. If a server isn't running, ask the user to start it or skip it.
+4. If the project configures MCP servers (such as `.mcp.json`), list each server's tools and ask, one server at a time, which roles may use which. Suggest read-only tools (docs, previews, story and test runners) for the roles that need them. Never offer a role a tool that writes to an outside system. Record the answers in `.skills/tools.md`, then follow your tool's section in the shield command to apply them. If a server isn't running, ask the user to start it or skip it.
 5. Continue with **Initialise memory** if `.memory/project.md` is still the blank template.
 
 ### Initialise memory
@@ -353,16 +359,22 @@ For existing projects that have empty `.memory/` templates.
 <!-- role: !tester -->
 3. Write the approved content.
 <!-- /role -->
-<!-- role: architect -->
+<!-- role: architect|reviewer|tester -->
 
 ### Continuing a run
 
-If the user asks to continue a run, read its folder, work out the last completed phase from the files present, and resume from the next phase. A run that stopped after the plan still needs plan approval before Develop.
-<!-- role: !developer -->
-Without a coding role, the user's build is the Develop phase: a run waiting for their build, or for their fixes, continues at Develop for the next round.
+If the user asks to continue a run, read its folder, work out the last completed phase from the files present, and resume from the next phase.
+<!-- role: architect -->
+A run that stopped after the plan still needs plan approval before Develop.
 <!-- /role -->
-<!-- role: product-owner|product-manager -->
+<!-- role: architect !developer -->
+Without a coding role, the user's build is the Develop phase: a run waiting for their first build continues at Develop as round 0, and one waiting for their fixes continues at Develop for the next round.
+<!-- /role -->
+<!-- role: architect product-owner|product-manager -->
 A run paused for a product answer resumes in the plan phase with that answer.
+<!-- /role -->
+<!-- role: reviewer|tester -->
+A review-only run (`brief.md` says it is one) continues with its next check round, once the user has fixed the findings.
 <!-- /role -->
 <!-- /role -->
 
@@ -370,9 +382,12 @@ A run paused for a product answer resumes in the plan phase with that answer.
 
 If your tool cannot run a role in a fresh, separate context:
 
+- When you perform a role yourself, first read its agent file (`.agents/roles.md` says where each tool keeps them) and follow it.
 <!-- role: reviewer|tester|product-owner -->
 - You may perform the phases of the other installed roles in this session, announcing each role switch and still writing each report to the run folder.
-- The phases that check the work must happen in a new session that has not seen the implementation. After the build, stop and ask the user to open a fresh session and ask it to continue the run from the first check, giving the run folder path.
+<!-- role: architect|reviewer|tester -->
+- If this session built the work, the phases that check it must happen in a new session that has not seen the implementation. After the build, stop and ask the user to open a fresh session and ask it to continue the run from the first check, giving the run folder path. Work the user built or changed themselves can be checked in this session.
+<!-- /role -->
 - Never check work produced in the same context.
 <!-- /role -->
 <!-- role: !reviewer !tester !product-owner -->

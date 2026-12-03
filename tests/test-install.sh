@@ -57,11 +57,10 @@ CORE='.agents/README.md .agents/dispatcher.md .agents/handoffs.md .agents/ticket
 .skills/principles.md .skills/registry.md .skills/local.md .skills/tools.md
 .memory/README.md .memory/project.md .memory/product.md .memory/workflow.md .memory/commands.md
 .memory/decisions.md .memory/pitfalls.md AGENTS.md .gitignore'
-CLAUDE_FILES='CLAUDE.md .claude/skills/shield/mechanics.md'
-CODEX_FILES='.codex/shield-mechanics.md'
-CURSOR_FILES='.cursor/rules/shield-mechanics.mdc'
+CLAUDE_FILES='CLAUDE.md'
+CODEX_FILES=''
+CURSOR_FILES=''
 for r in $ROLES; do
-  CORE="$CORE .agents/$r.md"
   CLAUDE_FILES="$CLAUDE_FILES .claude/agents/shield-$r.md"
   CODEX_FILES="$CODEX_FILES .codex/agents/shield-$r.toml"
   CURSOR_FILES="$CURSOR_FILES .cursor/agents/shield-$r.md"
@@ -77,13 +76,13 @@ frontmatter() { # <file> <key>: value of a top-level frontmatter key
   awk -v k="$2" 'NR == 1 && $0 != "---" { exit } NR > 1 && $0 == "---" { exit } NR > 1 && index($0, k ": ") == 1 { print substr($0, length(k) + 3); exit }' "$1"
 }
 toml_value() { # <file> <key>: value of a top-level string key
-  awk -v k="$2" 'index($0, k " = \"") == 1 { v = substr($0, length(k) + 5); sub(/"$/, "", v); print v; exit }' "$1"
+  awk -v k="$2" 'index($0, k " = \"") == 1 { v = substr($0, length(k) + 5); sub(/"$/, "", v); gsub(/\\"/, "\"", v); gsub(/\\\\/, "\\", v); print v; exit }' "$1"
 }
 body_of() { # <file>: everything after the frontmatter, without the blank line that follows it
   awk 'n >= 2 { if (!started && $0 == "") next; started = 1; print; next } $0 == "---" { n++ }' "$1"
 }
 toml_body() { # <file>: developer_instructions
-  awk '$0 == "developer_instructions = \"\"\"" { on = 1; next } on && $0 == "\"\"\"" { exit } on { print }' "$1"
+  awk '$0 == "developer_instructions = '"'''"'" { on = 1; next } on && $0 == "'"'''"'" { exit } on { print }' "$1"
 }
 model_cell() { # <role> <field 3-7>: value from .agents/models.md, from the Claude Code model (3) to the Cursor model (7)
   awk -F '|' -v r="$1" -v c="$2" '{ n = $2; gsub(/^ +| +$/, "", n); n = tolower(n); gsub(/ /, "-", n) }
@@ -181,13 +180,13 @@ check "keeps .shield/ in .gitignore" grep -qx '.shield/' "$H/.gitignore"
 
 section "Clashing files"
 C=$(project clash)
-mkdir -p "$C/.agents"
-printf 'not shield\n' > "$C/.agents/architect.md"
+mkdir -p "$C/.claude/agents"
+printf 'not shield\n' > "$C/.claude/agents/shield-architect.md"
 before=$(snapshot "$C")
 check "install refuses to overwrite a file it didn't install" not inst --project "$C" --roles all
 check "refused install changes nothing" same_snapshot "$before" "$C"
 check "install with --force succeeds" inst --project "$C" --roles all --force
-check "--force replaces the clashing file" test "$(cat "$C/.agents/architect.md")" != 'not shield'
+check "--force replaces the clashing file" test "$(cat "$C/.claude/agents/shield-architect.md")" != 'not shield'
 check "--force installs the rendered file the manifest records" manifest_matches "$C"
 check "--force backs up the original" sh -c 'grep -rqx "not shield" "$1/.shield/backups"' _ "$C"
 
@@ -196,43 +195,44 @@ S="$WORK/source-v2"
 mkdir -p "$S"
 cp -R "$ROOT/." "$S"
 printf '0.2.0\n' > "$S/VERSION"
-printf '\nChanged in 0.2.0.\n' >> "$S/.agents/developer.md"
-printf '\nChanged in 0.2.0.\n' >> "$S/.agents/tester.md"
-rm "$S/.agents/designer.md"
-printf '# New role\n' > "$S/.agents/new-role.md"
+printf '\nChanged in 0.2.0.\n' >> "$S/.claude/agents/shield-developer.md"
+printf '\nChanged in 0.2.0.\n' >> "$S/.claude/agents/shield-tester.md"
+rm "$S/.agents/templates/queue.md"
+printf '# New doc\n' > "$S/.agents/new-doc.md"
 
 REF=$(project update-reference)
 "$SH" "$S/install.sh" --project "$REF" --roles all >/dev/null 2>&1
 U=$(project update)
 inst --project "$U" --roles all >/dev/null 2>&1
-printf '\nMy tweak.\n' >> "$U/.agents/developer.md"
-printf '\nMy tweak.\n' >> "$U/.agents/reviewer.md"
-cp "$U/.agents/developer.md" "$WORK/developer.edited"
-cp "$U/.agents/reviewer.md" "$WORK/reviewer.edited"
+printf '\nMy tweak.\n' >> "$U/.claude/agents/shield-developer.md"
+printf '\nMy tweak.\n' >> "$U/.claude/agents/shield-reviewer.md"
+cp "$U/.claude/agents/shield-developer.md" "$WORK/developer.edited"
+cp "$U/.claude/agents/shield-reviewer.md" "$WORK/reviewer.edited"
 check "update to 0.2.0 succeeds" "$SH" "$S/install.sh" --project "$U" --update
-check "keeps a file you edited" cmp -s "$U/.agents/developer.md" "$WORK/developer.edited"
-check "writes the new version beside it" cmp -s "$U/.agents/developer.md.shield-new" "$REF/.agents/developer.md"
-check "updates a file you didn't edit" cmp -s "$U/.agents/tester.md" "$S/.agents/tester.md"
-check "leaves an edited file alone when shield didn't change it" cmp -s "$U/.agents/reviewer.md" "$WORK/reviewer.edited"
-check "writes no .shield-new when shield didn't change the file" not test -e "$U/.agents/reviewer.md.shield-new"
-check "removes a file shield no longer ships" not test -e "$U/.agents/designer.md"
-check "adds a new file" test -f "$U/.agents/new-role.md"
+check "keeps a file you edited" cmp -s "$U/.claude/agents/shield-developer.md" "$WORK/developer.edited"
+check "writes the new version beside it" cmp -s "$U/.claude/agents/shield-developer.md.shield-new" "$REF/.claude/agents/shield-developer.md"
+check "updates a file you didn't edit" cmp -s "$U/.claude/agents/shield-tester.md" "$REF/.claude/agents/shield-tester.md"
+check "the update carries the new text" grep -q 'Changed in 0.2.0' "$U/.claude/agents/shield-tester.md"
+check "leaves an edited file alone when shield didn't change it" cmp -s "$U/.claude/agents/shield-reviewer.md" "$WORK/reviewer.edited"
+check "writes no .shield-new when shield didn't change the file" not test -e "$U/.claude/agents/shield-reviewer.md.shield-new"
+check "removes a file shield no longer ships" not test -e "$U/.agents/templates/queue.md"
+check "adds a new file" test -f "$U/.agents/new-doc.md"
 check "records the new version" grep -qx '# shield 0.2.0' "$U/.agents/shield.manifest"
 before=$(snapshot "$U")
 "$SH" "$S/install.sh" --project "$U" --update >/dev/null 2>&1
 check "repeating the update changes nothing" same_snapshot "$before" "$U"
 check "update with --force succeeds" "$SH" "$S/install.sh" --project "$U" --update --force
-check "--force replaces an edited file" cmp -s "$U/.agents/developer.md" "$REF/.agents/developer.md"
-check "--force restores an edited file shield didn't change" cmp -s "$U/.agents/reviewer.md" "$REF/.agents/reviewer.md"
-check "--force backs up your edits" sh -c 'find "$1/.shield/backups" -name developer.md | grep -q .' _ "$U"
+check "--force replaces an edited file" cmp -s "$U/.claude/agents/shield-developer.md" "$REF/.claude/agents/shield-developer.md"
+check "--force restores an edited file shield didn't change" cmp -s "$U/.claude/agents/shield-reviewer.md" "$REF/.claude/agents/shield-reviewer.md"
+check "--force backs up your edits" sh -c 'find "$1/.shield/backups" -name shield-developer.md | grep -q .' _ "$U"
 
 section "Uninstall keeps edited files"
 K=$(project kept)
 inst --project "$K" --roles all >/dev/null 2>&1
-printf '\nMy tweak.\n' >> "$K/.agents/developer.md"
+printf '\nMy tweak.\n' >> "$K/.claude/agents/shield-developer.md"
 check "uninstall succeeds" inst --project "$K" --uninstall
-check "keeps an edited file" test -f "$K/.agents/developer.md"
-check "removes unedited files" not test -e "$K/.agents/tester.md"
+check "keeps an edited file" test -f "$K/.claude/agents/shield-developer.md"
+check "removes unedited files" not test -e "$K/.claude/agents/shield-tester.md"
 
 section "Choosing tools"
 T=$(project tools)
@@ -265,6 +265,8 @@ check "update from a manifest without tools succeeds" inst --project "$O" --upda
 check "it then installs every tool" grep -qx '# tools: claude codex cursor' "$O/.agents/shield.manifest"
 
 section "Role tools"
+RR=$(project role-tools-reference)
+inst --project "$RR" --roles all >/dev/null 2>&1
 R=$(project role-tools)
 inst --project "$R" --roles all >/dev/null 2>&1
 check "seeds .skills/tools.md" cmp -s "$R/.skills/tools.md" "$ROOT/.skills/tools.md"
@@ -278,8 +280,8 @@ tools_of() { frontmatter "$R/.claude/agents/shield-$1.md" tools; }
 check "adds a whole server to the Developer" sh -c 'echo "$1" | grep -q ", mcp__storybook__\*, mcp__storybook__docs-list$"' _ "$(tools_of developer)"
 check "adds an exact tool to the Product Owner" test "$(tools_of product-owner)" = 'Read, Grep, Glob, Bash, WebFetch, WebSearch, Skill, mcp__storybook__docs-show'
 check "skips tools roles must not have" test "$(tools_of reviewer)" = 'Read, Grep, Glob, Bash, Skill, mcp__storybook__docs-list'
-check "leaves roles without extra tools alone" cmp -s "$R/.claude/agents/shield-tester.md" "$ROOT/.claude/agents/shield-tester.md"
-check "keeps the agent body unchanged" test "$(body_of "$R/.claude/agents/shield-developer.md")" = "$(body_of "$ROOT/.claude/agents/shield-developer.md")"
+check "leaves roles without extra tools alone" cmp -s "$R/.claude/agents/shield-tester.md" "$RR/.claude/agents/shield-tester.md"
+check "keeps the agent body unchanged" test "$(body_of "$R/.claude/agents/shield-developer.md")" = "$(body_of "$RR/.claude/agents/shield-developer.md")"
 check "leaves Codex agents alone" same_snapshot "$codex_before" "$R/.codex"
 check "never overwrites .skills/tools.md" cmp -s "$R/.skills/tools.md" "$WORK/tools.md"
 check "manifest records the merged agents" manifest_matches "$R"
@@ -294,7 +296,7 @@ check "keeps an agent you edited when the table changes" cmp -s "$R/.claude/agen
 check "puts the merged tools in its .shield-new" sh -c 'grep -q "^tools: .*, mcp__storybook__docs-show$" "$1"' _ "$R/.claude/agents/shield-developer.md.shield-new"
 sed 's/^| Product Owner | .*/| Product Owner | - |/' "$R/.skills/tools.md" > "$WORK/tools3.md" && cp "$WORK/tools3.md" "$R/.skills/tools.md"
 inst --project "$R" --update >/dev/null 2>&1
-check "removes tools taken out of the table" cmp -s "$R/.claude/agents/shield-product-owner.md" "$ROOT/.claude/agents/shield-product-owner.md"
+check "removes tools taken out of the table" cmp -s "$R/.claude/agents/shield-product-owner.md" "$RR/.claude/agents/shield-product-owner.md"
 check "uninstall with role tools succeeds" inst --project "$R" --uninstall
 check "uninstall removes merged agents" not test -e "$R/.claude/agents/shield-reviewer.md"
 check "uninstall keeps .skills/tools.md" test -f "$R/.skills/tools.md"
@@ -328,7 +330,7 @@ section "Choosing roles"
 inst_i() { env SHIELD_INTERACTIVE=1 "$SH" "$ROOT/install.sh" "$@"; }
 recorded_roles() { sed -n 's/^# roles: //p' "$1/.agents/shield.manifest"; }
 role_files() { # <id>: every file shield installs for a role, with all tools
-  printf '%s\n' ".agents/$1.md" ".claude/agents/shield-$1.md" ".codex/agents/shield-$1.toml" ".cursor/agents/shield-$1.md"
+  printf '%s\n' ".claude/agents/shield-$1.md" ".codex/agents/shield-$1.toml" ".cursor/agents/shield-$1.md"
 }
 has_role_files() { for f in $(role_files "$2"); do [ -f "$1/$f" ] || return 1; done; }
 has_no_role_files() { for f in $(role_files "$2"); do [ ! -e "$1/$f" ] || return 1; done; }
@@ -451,7 +453,7 @@ docs_match() { # <project> [managed]: no installed file names a role that isn't 
   pat='<!-- role:|<!-- /role'
   for r in $ROLES; do
     if has_installed "$dir" "$r"; then continue; fi
-    pat="$pat|(^|[^[:alnum:]_])$(role_name "$r")(s)?([^[:alnum:]_]|\$)|\\.agents/$r\\.md|shield-$r"
+    pat="$pat|(^|[^[:alnum:]])$(role_name "$r")(s)?([^[:alnum:]_]|_([^[:alnum:]]|\$)|\$)|\\.agents/$r\\.md|shield-$r"
   done
   hits=$(cd "$dir" && grep -Eil -e "$pat" $(shield_files "$dir" "${2:-}"))
   if [ -n "$hits" ]; then printf '%s\n' "$hits" >&2; return 1; fi
@@ -508,9 +510,9 @@ fallbacks_ok() { # <project>: each fallback phrase is in the dispatcher exactly 
   if [ "$a" = 0 ] && [ "$d" = 0 ] && ! grep -qF 'Dispatch the **Developer**' "$dir/.agents/dispatcher.md"; then return 1; fi
   if [ "$d" = 0 ]; then
     if [ "$t" = 1 ]; then
-      grep -qF 'No testing role is installed' "$dir/.agents/developer.md" && grep -qF 'full test suite' "$dir/.agents/developer.md" || return 1
+      grep -qF 'No testing role is installed' "$dir/.claude/agents/shield-developer.md" && grep -qF 'full test suite' "$dir/.claude/agents/shield-developer.md" || return 1
     else
-      ! grep -qF 'No testing role is installed' "$dir/.agents/developer.md" && ! grep -qF 'full test suite' "$dir/.agents/developer.md" || return 1
+      ! grep -qF 'No testing role is installed' "$dir/.claude/agents/shield-developer.md" && ! grep -qF 'full test suite' "$dir/.claude/agents/shield-developer.md" || return 1
     fi
   fi
   return 0
@@ -547,9 +549,39 @@ tickets_ok() { # <project>: ticket drafting fallbacks match the installed roles
   if ! has_installed "$dir" product-owner && ! has_installed "$dir" product-manager; then grep -qF 'reorder' "$f" || return 1; fi
   return 0
 }
+no_old_paths() { # <project>: no role file or mechanics file is installed, and no installed file mentions one
+  dir=$1
+  for r in $ROLES; do [ ! -e "$dir/.agents/$r.md" ] || return 1; done
+  for f in .claude/skills/shield/mechanics.md .codex/shield-mechanics.md .cursor/rules/shield-mechanics.mdc .claude/shield-mechanics.md .cursor/shield-mechanics.md; do
+    [ ! -e "$dir/$f" ] || return 1
+  done
+  ids=$(printf '%s' "$ROLES" | sed 's/ *$//; s/ /|/g')
+  hits=$(cd "$dir" && grep -El -e "\\.agents/($ids)\\.md|mechanics\\.mdc?|mechanics file|<!-- /?mechanics" $(shield_files "$dir"))
+  if [ -n "$hits" ]; then printf '%s\n' "$hits" >&2; return 1; fi
+  return 0
+}
+no_double_blanks() { # <project>: no installed Markdown or TOML file has two blank lines in a row
+  dir=$1
+  for f in $(shield_files "$dir" | grep -E '\.(md|toml)$'); do
+    awk 'prev && /^[ \t]*$/ { bad = 1 } { prev = ($0 ~ /^[ \t]*$/) } END { exit bad }' "$dir/$f" || { printf '%s\n' "$f" >&2; return 1; }
+  done
+  return 0
+}
+agents_agree() { # <project>: every installed role has the same instructions in all three tools
+  dir=$1
+  for r in $(recorded_roles "$dir"); do
+    a="$dir/.claude/agents/shield-$r.md"
+    [ -f "$a" ] && [ -f "$dir/.codex/agents/shield-$r.toml" ] && [ -f "$dir/.cursor/agents/shield-$r.md" ] || return 1
+    [ -n "$(body_of "$a")" ] || return 1
+    [ "$(toml_body "$dir/.codex/agents/shield-$r.toml")" = "$(body_of "$a")" ] || return 1
+    [ "$(body_of "$dir/.cursor/agents/shield-$r.md")" = "$(body_of "$a")" ] || return 1
+    grep -qF '.agents/handoffs.md' "$a" || return 1
+  done
+  return 0
+}
 for set in all delivery architect,developer,reviewer,tester architect,developer,reviewer,tester,product-owner architect,developer,reviewer,tester,product-manager delivery,product-owner \
   developer,reviewer,tester architect,reviewer,tester architect,designer,reviewer,tester,product-owner architect,designer,developer,tester architect,designer,developer,reviewer \
-  architect,developer architect developer reviewer tester product product-owner architect,product-manager reviewer,tester,product-owner architect,developer,product-owner; do
+  architect,developer architect developer reviewer tester product product-owner architect,product-manager reviewer,tester,product-owner architect,developer,product-owner reviewer,tester; do
   X=$(project "docs-$(printf '%s' "$set" | tr ',' '-')")
   inst --project "$X" --roles "$set" >/dev/null 2>&1
   check "$set: no installed file names a missing role" docs_match "$X"
@@ -559,13 +591,16 @@ for set in all delivery architect,developer,reviewer,tester architect,developer,
   check "$set: the dispatcher's fallbacks match the missing roles" fallbacks_ok "$X"
   check "$set: ticket drafting matches the installed roles" tickets_ok "$X"
   check "$set: wrap-up and the independence rule match the installed roles" checks_ok "$X"
+  check "$set: no role file or mechanics file is installed or mentioned" no_old_paths "$X"
+  check "$set: no installed file has two blank lines in a row" no_double_blanks "$X"
+  check "$set: every role's instructions agree across tools" agents_agree "$X"
 done
 X="$WORK/docs-all"
 Z="$WORK/docs-architect-developer-reviewer-tester"
 check "without a Designer, the Dispatcher skips the Design phase" grep -q 'skip the Design phase' "$Z/.agents/dispatcher.md"
-check "without a Designer, the Architect puts design decisions in the plan" grep -q 'put the design decisions in the plan' "$Z/.agents/architect.md"
+check "without a Designer, the Architect puts design decisions in the plan" grep -q 'put the design decisions in the plan' "$Z/.claude/agents/shield-architect.md"
 check "with a Designer, the Dispatcher doesn't skip the Design phase" not grep -q 'skip the Design phase' "$X/.agents/dispatcher.md"
-check "with a Designer, the Architect leaves design to it" not grep -q 'put the design decisions in the plan' "$X/.agents/architect.md"
+check "with a Designer, the Architect leaves design to it" not grep -q 'put the design decisions in the plan' "$X/.claude/agents/shield-architect.md"
 check "with a Designer, the Dispatcher dispatches it" grep -q 'Dispatch the \*\*Designer\*\*' "$X/.agents/dispatcher.md"
 check "without product roles, workflow.md sets neither" not grep -q 'Product Owner:\|Product Manager:' "$Z/.memory/workflow.md"
 check "with product roles, workflow.md sets both" grep -q '^- Product Manager: none' "$X/.memory/workflow.md"
@@ -589,7 +624,7 @@ for set in architect,developer reviewer,tester developer; do
 done
 check "without optional roles, the status table lists none of their statuses" not grep -q 'BRIEF_READY\|ANSWERED\|ACCEPTED\|CHANGES_REQUESTED\|BREAKDOWN_READY\|ORDER_READY' "$Z/.agents/handoffs.md"
 check "without the Product Owner, the tool fallback doesn't mention acceptance" not grep -qi 'testing and acceptance\|test and acceptance' "$Z/.agents/dispatcher.md"
-check "without the Product Owner, the Developer does not read acceptance reports" not grep -qi "acceptance reports" "$Z/.agents/developer.md"
+check "without the Product Owner, the Developer does not read acceptance reports" not grep -qi "acceptance reports" "$Z/.claude/agents/shield-developer.md"
 check "with all roles, the status table lists the optional statuses" grep -q 'BRIEF_READY' "$X/.agents/handoffs.md"
 check "without the Product Owner, there is no acceptance phase" not grep -qi 'acceptance mode\|^### Acceptance' "$Z/.agents/dispatcher.md"
 check "with the Product Owner, there is an acceptance phase" grep -q '^### Acceptance' "$X/.agents/dispatcher.md"
@@ -653,23 +688,23 @@ check "it records every role" test "$(recorded_roles "$X")" = "$(all_roles)"
 
 X=$(project upd-change)
 inst --project "$X" --roles all >/dev/null 2>&1
-printf '\nMy designer tweak.\n' >> "$X/.agents/designer.md"
+printf '\nMy designer tweak.\n' >> "$X/.claude/agents/shield-designer.md"
 printf '\nMy ticket tweak.\n' >> "$X/.agents/tickets.md"
 sed 's/^- Product Owner: none/- Product Owner: agent/' "$X/.memory/workflow.md" > "$WORK/workflow.md" && cp "$WORK/workflow.md" "$X/.memory/workflow.md"
 printf '\nMy note.\n' >> "$X/.skills/tools.md"
 mem_before=$(snapshot "$X/.memory")
 tools_before=$(cksum "$X/.skills/tools.md")
-cp "$X/.agents/designer.md" "$WORK/designer.edited"
+cp "$X/.claude/agents/shield-designer.md" "$WORK/designer.edited"
 out=$(inst --project "$X" --update --roles architect,developer,reviewer,tester 2>&1)
 rc=$?
 check "update to fewer roles succeeds" test "$rc" = 0
 removed_gone() { # the removed roles' unedited files are gone
   has_no_role_files "$1" product-owner && has_no_role_files "$1" product-manager \
-    && [ ! -e "$1/.claude/agents/shield-designer.md" ] && [ ! -e "$1/.codex/agents/shield-designer.toml" ] && [ ! -e "$1/.cursor/agents/shield-designer.md" ]
+    && [ ! -e "$1/.codex/agents/shield-designer.toml" ] && [ ! -e "$1/.cursor/agents/shield-designer.md" ]
 }
 check "it removes the unedited files of the removed roles" removed_gone "$X"
-check "it keeps the core roles' files" sh -c 'for r in architect developer reviewer tester; do test -f "$1/.agents/$r.md" || exit 1; done' _ "$X"
-check "it keeps an edited role file" cmp -s "$X/.agents/designer.md" "$WORK/designer.edited"
+check "it keeps the core roles' files" sh -c 'for r in architect developer reviewer tester; do test -f "$1/.claude/agents/shield-$r.md" || exit 1; done' _ "$X"
+check "it keeps an edited role file" cmp -s "$X/.claude/agents/shield-designer.md" "$WORK/designer.edited"
 check "it says the edited file is kept" sh -c 'printf "%s" "$1" | grep -q "kept .*designer.md"' _ "$out"
 check "it records the new roles" test "$(recorded_roles "$X")" = 'architect developer reviewer tester'
 check "it writes .shield-new beside an edited shared doc" test -f "$X/.agents/tickets.md.shield-new"
@@ -684,8 +719,8 @@ out=$(inst --project "$X" --update 2>&1)
 check "repeating the update changes nothing" same_snapshot "$before" "$X"
 check "repeating the update reports nothing new" sh -c 'printf "%s" "$1" | grep -q "Already up to date"' _ "$out"
 check "update to a set without the core roles succeeds" inst --project "$X" --update --roles product-owner
-check "it removes the unedited files of the six other roles" sh -c 'for r in architect developer reviewer tester product-manager; do for f in .agents/$r.md .claude/agents/shield-$r.md .codex/agents/shield-$r.toml .cursor/agents/shield-$r.md; do test ! -e "$1/$f" || exit 1; done; done' _ "$X"
-check "it keeps the edited Designer file" cmp -s "$X/.agents/designer.md" "$WORK/designer.edited"
+check "it removes the unedited files of the six other roles" sh -c 'for r in architect developer reviewer tester product-manager; do for f in .claude/agents/shield-$r.md .codex/agents/shield-$r.toml .cursor/agents/shield-$r.md; do test ! -e "$1/$f" || exit 1; done; done' _ "$X"
+check "it keeps the edited Designer file" cmp -s "$X/.claude/agents/shield-designer.md" "$WORK/designer.edited"
 check "it leaves the product role's files" has_role_files "$X" product-owner
 check "it records the one role" test "$(recorded_roles "$X")" = 'product-owner'
 check "it leaves .memory byte-identical" same_snapshot "$mem_before" "$X/.memory"
@@ -723,48 +758,237 @@ check "an update with recorded roles that miss a requirement is refused" not ins
 check "that refused update changes nothing" same_snapshot "$before" "$X"
 
 # ---------------------------------------------------------------------------
+section "One file per role"
+for r in $ROLES; do
+  check "$r has one agent file in each tool" sh -c 'test -f "$1/.claude/agents/shield-$2.md" && test -f "$1/.codex/agents/shield-$2.toml" && test -f "$1/.cursor/agents/shield-$2.md"' _ "$P" "$r"
+  check "$r has no separate role file" not test -e "$P/.agents/$r.md"
+done
+check "the Architect agent holds the whole role" sh -c 'grep -q "^## 1. Investigate before asking" "$1" && grep -q "^## Ticket mode" "$1"' _ "$P/.claude/agents/shield-architect.md"
+check "the Architect agent opens with the shield preamble" grep -q '^You are the \*\*Architect\*\* in S.H.I.E.L.D' "$P/.claude/agents/shield-architect.md"
+check "every role's instructions agree across tools" agents_agree "$P"
+check "no role file or mechanics file is installed or mentioned" no_old_paths "$P"
+check "the catalogue says where each role's instructions live" grep -q 'shield-<id>' "$P/.agents/roles.md"
+for r in $ROLES; do
+  a="$P/.claude/agents/shield-$r.md"
+  x="$P/.codex/agents/shield-$r.toml"
+  c="$P/.cursor/agents/shield-$r.md"
+  src="$ROOT/.claude/agents/shield-$r.md"
+  check "shield-$r Claude Code frontmatter drops the Cursor-only key" test -z "$(grep -n '^cursor-readonly:' "$a")"
+  check "shield-$r Claude Code name, description, tools, model and effort match the source" test "$(for k in name description tools model effort color; do frontmatter "$a" $k; done)" = "$(for k in name description tools model effort color; do frontmatter "$src" $k; done)"
+  check "shield-$r Codex name matches its file" test "$(toml_value "$x" name)" = "shield-$r"
+  check "shield-$r Codex description matches Claude Code's" test "$(toml_value "$x" description)" = "$(frontmatter "$a" description)"
+  check "shield-$r Codex model matches models.md" test "$(toml_value "$x" model)" = "$(model_cell "$r" 5)"
+  check "shield-$r Codex effort matches models.md" test "$(toml_value "$x" model_reasoning_effort)" = "$(model_cell "$r" 6 | sed 's/^-$//')"
+  check "shield-$r Codex instructions are a literal string" test "$(grep -cx "developer_instructions = '''" "$x")" = 1 -a "$(tail -n 1 "$x")" = "'''"
+  check "shield-$r Cursor name matches its file" test "$(frontmatter "$c" name)" = "shield-$r"
+  check "shield-$r Cursor description matches Claude Code's" test "$(frontmatter "$c" description)" = "$(frontmatter "$a" description)"
+  check "shield-$r Cursor model matches models.md" test "$(frontmatter "$c" model)" = "$(model_cell "$r" 7)"
+  check "shield-$r Cursor readonly matches the source" test "$(frontmatter "$c" readonly)" = "$(frontmatter "$src" cursor-readonly)"
+done
+if python3 -c 'import tomllib' >/dev/null 2>&1; then
+  check "every Codex agent parses as TOML" python3 -c 'import sys, tomllib
+for p in sys.argv[1:]:
+    with open(p, "rb") as f:
+        d = tomllib.load(f)
+    assert d["name"] and d["description"] and d["developer_instructions"].startswith("You are the **")' "$P"/.codex/agents/*.toml
+fi
+Z="$WORK/docs-architect-developer-reviewer-tester"
+check "a filtered install filters the agent text" grep -q 'put the design decisions in the plan' "$Z/.claude/agents/shield-architect.md"
+check "a filtered install keeps no marker in an agent" not grep -q '<!-- role' "$Z/.claude/agents/shield-architect.md" "$Z/.codex/agents/shield-architect.toml" "$Z/.cursor/agents/shield-architect.md"
+check "the Developer's full-suite line is there exactly without a Tester" sh -c 'grep -q "full test suite" "$1/.claude/agents/shield-developer.md" && ! grep -q "full test suite" "$2/.claude/agents/shield-developer.md"' _ "$WORK/docs-architect-developer" "$Z"
+
+QS="$WORK/quote-src"
+mkdir -p "$QS"
+for d in .agents .skills .memory .claude .codex .cursor templates; do cp -R "$ROOT/$d" "$QS/$d"; done
+cp "$ROOT/install.sh" "$ROOT/VERSION" "$QS/"
+printf "\nA stray ''' here.\n" >> "$QS/.claude/agents/shield-developer.md"
+refused "a role text with three single quotes" "three single quotes" architect,developer "$QS"
+sed 's/^\(| Developer .*\)| `claude-sonnet-5-5` |$/\1|  |/' "$ROOT/.agents/models.md" > "$QS/.agents/models.md"
+check "the models copy has an empty cell" grep -q '^| Developer .*|  |$' "$QS/.agents/models.md"
+cp "$ROOT/.claude/agents/shield-developer.md" "$QS/.claude/agents/shield-developer.md"
+refused "an empty model cell" "no Cursor model for developer" architect,developer "$QS"
+
+section "One file per skill"
+for s in $SKILLS; do
+  f="$P/.claude/skills/$s/SKILL.md"
+  check "$s is one file in Claude Code" test "$(find "$P/.claude/skills/$s" -type f | wc -l | tr -d ' ')" = 1
+  check "$s is one file for Codex and Cursor" test "$(find "$P/.agents/skills/$s" -type f | wc -l | tr -d ' ')" = 1
+  check "$s has a section for each installed tool" sh -c 'grep -qx "## In Claude Code" "$1" && grep -qx "## In Codex" "$1" && grep -qx "## In Cursor" "$1"' _ "$f"
+  check "$s doesn't point at a mechanics file" not grep -q 'mechanics' "$f"
+  check "the shared $s matches the Claude Code skill" sh -c 'grep -v "^argument-hint: " "$1" | cmp -s - "$2"' _ "$f" "$P/.agents/skills/$s/SKILL.md"
+done
+check "the Claude Code section tells the Dispatcher to use the Agent tool" grep -q 'Agent tool' "$P/.claude/skills/shield/SKILL.md"
+CL=$(project count-claude)
+check "a Claude Code only install succeeds" inst --project "$CL" --roles all --tools claude
+check "Claude Code only has just its own section" sh -c 'for s in $2; do f="$1/.claude/skills/$s/SKILL.md"; grep -qx "## In Claude Code" "$f" && ! grep -q "^## In Codex" "$f" && ! grep -q "^## In Cursor" "$f" || exit 1; done' _ "$CL" "$SKILLS"
+CX=$(project count-codex)
+check "a Codex only install succeeds" inst --project "$CX" --roles all --tools codex
+check "Codex only has just its own section" sh -c 'for s in $2; do f="$1/.agents/skills/$s/SKILL.md"; grep -qx "## In Codex" "$f" && ! grep -q "^## In Claude" "$f" && ! grep -q "^## In Cursor" "$f" || exit 1; done' _ "$CX" "$SKILLS"
+check "Codex only installs nothing for the other tools" sh -c 'test ! -e "$1/.claude" && test ! -e "$1/.cursor"' _ "$CX"
+CT=$(project count-all)
+inst --project "$CT" --roles all >/dev/null 2>&1
+count_files() { find "$1" -type f | wc -l | tr -d ' '; }
+count_md() { find "$1" -type f -name '*.md' | wc -l | tr -d ' '; }
+count_manifest() { grep -vc '^#' "$1/.agents/shield.manifest"; }
+check "Claude Code only: 35 files" test "$(count_files "$CL")" = 35
+check "Claude Code only: 23 manifest entries" test "$(count_manifest "$CL")" = 23
+check "Claude Code only: 33 Markdown files" test "$(count_md "$CL")" = 33
+check "all tools: 54 files" test "$(count_files "$CT")" = 54
+check "all tools: 42 manifest entries" test "$(count_manifest "$CT")" = 42
+check "all tools: 45 Markdown files" test "$(count_md "$CT")" = 45
+
+section "Migrating from 0.5.0"
+hash_of() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d ' ' -f 1; else shasum -a 256 "$1" | cut -d ' ' -f 1; fi; }
+add_old() { # <project> <path> <text>: writes a file shield 0.5.0 installed, and records it
+  mkdir -p "$(dirname "$1/$2")"
+  printf '%s\n' "$3" > "$1/$2"
+  printf '%s  %s\n' "$(hash_of "$1/$2")" "$2" >> "$1/.agents/shield.manifest"
+}
+old_layout() { # <project>: turns a fresh install into what 0.5.0 left behind
+  for r in $ROLES; do add_old "$1" ".agents/$r.md" "# Old $r"; done
+  add_old "$1" .claude/skills/shield/mechanics.md "old mechanics"
+  add_old "$1" .codex/shield-mechanics.md "old mechanics"
+  add_old "$1" .cursor/rules/shield-mechanics.mdc "old mechanics"
+  sed '1s/.*/# shield 0.5.0/' "$1/.agents/shield.manifest" > "$WORK/old-manifest.tmp" && cp "$WORK/old-manifest.tmp" "$1/.agents/shield.manifest"
+}
+
+M=$(project migrate)
+inst --project "$M" --roles all >/dev/null 2>&1
+old_layout "$M"
+printf '\nMy designer tweak.\n' >> "$M/.agents/designer.md"
+cp "$M/.agents/designer.md" "$WORK/old-designer.edited"
+out=$(inst --project "$M" --update 2>&1)
+check "the update from 0.5.0 says what it did" sh -c 'printf "%s" "$1" | grep -q "Updating shield 0.5.0 to"' _ "$out"
+check "it removes the unedited role files" sh -c 'for r in $2; do test "$r" = designer || test ! -e "$1/.agents/$r.md" || exit 1; done' _ "$M" "$ROLES"
+check "it removes the unedited mechanics files" sh -c 'cd "$1" && test ! -e .claude/skills/shield/mechanics.md && test ! -e .codex/shield-mechanics.md && test ! -e .cursor/rules/shield-mechanics.mdc && test ! -e .cursor/rules' _ "$M"
+check "it keeps an edited role file" cmp -s "$M/.agents/designer.md" "$WORK/old-designer.edited"
+check "it says shield no longer reads the edited role file" sh -c 'printf "%s" "$1" | grep "designer.md" | grep -qi "shield no longer reads it"' _ "$out"
+check "it names the agent file to move the edits to" sh -c 'printf "%s" "$1" | grep "designer.md" | grep -q ".claude/agents/shield-designer.md"' _ "$out"
+check "it drops the edited role file from the manifest" not grep -q '  \.agents/designer\.md$' "$M/.agents/shield.manifest"
+check "the new manifest matches the installed files" manifest_matches "$M"
+check "it installs the new agents with the full text" grep -q '^## 1. Investigate before asking' "$M/.claude/agents/shield-architect.md"
+before=$(snapshot "$M")
+out=$(inst --project "$M" --update 2>&1)
+check "repeating the update changes nothing" same_snapshot "$before" "$M"
+check "repeating the update says it is up to date" sh -c 'printf "%s" "$1" | grep -q "Already up to date"' _ "$out"
+
+M=$(project migrate-edited-agent)
+inst --project "$M" --roles all >/dev/null 2>&1
+old_layout "$M"
+A=.claude/agents/shield-architect.md
+printf -- '---\nname: shield-architect\ndescription: Old.\ntools: Read\nmodel: opus\n---\n\nRead `.agents/architect.md` and `.agents/handoffs.md`.\n' > "$M/$A"
+awk -v p="$A" -v h="$(hash_of "$M/$A")" '/^#/ { print; next } $2 == p { printf "%s  %s\n", h, p; next } { print }' "$M/.agents/shield.manifest" > "$WORK/old-manifest.tmp" && cp "$WORK/old-manifest.tmp" "$M/.agents/shield.manifest"
+printf '\nMy tweak.\n' >> "$M/$A"
+cp "$M/$A" "$WORK/old-architect.edited"
+out=$(inst --project "$M" --update 2>&1)
+check "an edited old agent is kept" cmp -s "$M/$A" "$WORK/old-architect.edited"
+check "its .shield-new holds the full new text" cmp -s "$M/$A.shield-new" "$P/$A"
+check "the role file it still reads is kept" test -f "$M/.agents/architect.md"
+check "that role file stays in the manifest" grep -q '  \.agents/architect\.md$' "$M/.agents/shield.manifest"
+check "the notice says the edited agent still reads it" sh -c 'printf "%s" "$1" | grep "architect.md" | grep -q "still reads it"' _ "$out"
+check "the notice names the agent that reads it" sh -c 'printf "%s" "$1" | grep "still reads it" | grep -q "shield-architect.md"' _ "$out"
+check "the other unedited role files are removed" sh -c 'for r in $2; do test "$r" = architect || test ! -e "$1/.agents/$r.md" || exit 1; done' _ "$M" "$ROLES"
+before=$(snapshot "$M")
+out=$(inst --project "$M" --update 2>&1)
+check "repeating the update changes nothing" same_snapshot "$before" "$M"
+check "repeating the update says it is up to date" sh -c 'printf "%s" "$1" | grep -q "Already up to date"' _ "$out"
+MU="$WORK/migrate-uninstall"
+cp -R "$M" "$MU"
+check "uninstall succeeds while the old file is carried" inst --project "$MU" --uninstall
+check "uninstall removes the carried role file when unedited" not test -e "$MU/.agents/architect.md"
+check "uninstall keeps the edited agent" test -f "$MU/$A"
+cp "$M/$A.shield-new" "$M/$A"
+rm -f "${M:?}/${A:?}.shield-new"
+out=$(inst --project "$M" --update 2>&1)
+check "after merging, the next update removes the role file" not test -e "$M/.agents/architect.md"
+check "after merging, the manifest drops it" not grep -q '  \.agents/architect\.md$' "$M/.agents/shield.manifest"
+check "after merging, the manifest checksums match" manifest_matches "$M"
+before=$(snapshot "$M")
+inst --project "$M" --update >/dev/null 2>&1
+check "after merging, repeating the update changes nothing" same_snapshot "$before" "$M"
+
+section "Review findings from the earlier runs"
+RT="$WORK/docs-reviewer-tester"
+AD="$WORK/docs-architect-developer"
+APO="$WORK/docs-architect-developer-product-owner"
+AR="$WORK/docs-architect-reviewer-tester"
+check "R3: with a Product Owner, the dispatcher doesn't say nothing checks the change" not grep -qF 'nothing checks the change' "$APO/.agents/dispatcher.md"
+check "R3: with a Product Owner, it says what does check the change" grep -qF "the only check is the Product Owner's acceptance" "$APO/.agents/dispatcher.md"
+check "R3: without one, it still says nothing checks the change" grep -qF 'nothing checks the change' "$AD/.agents/dispatcher.md"
+check "R4: without the Architect, the dispatcher can continue a run" grep -q '^### Continuing a run$' "$RT/.agents/dispatcher.md"
+check "R4: it covers a review-only run" grep -qF 'A review-only run' "$RT/.agents/dispatcher.md"
+check "R4: its rules don't refuse continuing a run" not grep -qF 'continuing a run, tell the user' "$RT/.agents/dispatcher.md"
+check "R4: its rules still refuse a full run and plan only" grep -qF 'For a full run or plan only' "$RT/.agents/dispatcher.md"
+check "R4: with no check role, the rules refuse continuing too" grep -qF 'plan only or continuing a run' "$WORK/docs-developer/.agents/dispatcher.md"
+check "R4: the fresh-session rule is for work built in this session" grep -qF 'If this session built the work' "$RT/.agents/dispatcher.md"
+check "R4: work the user built can be checked in the same session" grep -qF 'can be checked in this session' "$RT/.agents/dispatcher.md"
+check "R4: with the Architect, plan approval is still part of continuing" grep -qF 'still needs plan approval before Develop' "$Z/.agents/dispatcher.md"
+check "R4: without the Architect, plan approval isn't mentioned when continuing" not grep -qF 'still needs plan approval' "$RT/.agents/dispatcher.md"
+check "R4: Review only records that the run is a review-only run" grep -qF 'review-only run' "$Z/.agents/dispatcher.md"
+italic_project() { # <text>: a project without the Developer whose README ends with the text
+  I2=$(project "italic-$(printf '%s' "$1" | tr -c 'A-Za-z' '-')")
+  inst --project "$I2" --roles architect,reviewer,tester >/dev/null 2>&1
+  printf '%s\n' "$1" >> "$I2/.agents/README.md"
+  printf '%s' "$I2"
+}
+check "R5: docs_match passes on a project that doesn't name the Developer" docs_match "$AR"
+check "R5: docs_match catches a role name in italics" not docs_match "$(italic_project 'See _Developer_ for details.')"
+check "R5: docs_match still catches a plural" not docs_match "$(italic_project 'See Developers for details.')"
+check "R5: docs_match ignores a name inside a longer word" docs_match "$(italic_project 'A developer_tools value.')"
+check "R6: the first build without a Developer is round 0" grep -qF 'as round 0' "$AR/.agents/dispatcher.md"
+check "R6: the seeds don't say Plans read or Plans assign" not grep -q 'Plans read\|Plans assign' "$P/.skills/local.md" "$P/.skills/tools.md"
+check "R6: the seeds name whoever plans the change" grep -q 'Whoever plans the change' "$P/.skills/local.md" "$P/.skills/tools.md"
+check "R7: a passing Test goes to wrap-up without the Architect" grep -qF '`PASS` goes to wrap-up' "$RT/.agents/dispatcher.md"
+check "R7: the old wording is gone" not grep -qF 'the checks are done' "$RT/.agents/dispatcher.md"
+
+# ---------------------------------------------------------------------------
 section "Structure"
+check "no role file lives in .agents/" sh -c 'for r in $2; do test ! -e "$1/.agents/$r.md" || exit 1; done' _ "$ROOT" "$ROLES"
+check "no Codex or Cursor agent copies are kept" sh -c 'test ! -e "$1/.codex/agents" && test ! -e "$1/.cursor/agents"' _ "$ROOT"
+check "no shared skill copies are kept" not test -e "$ROOT/.agents/skills"
+check "the mechanics are not inside a skill" not test -e "$ROOT/.claude/skills/shield/mechanics.md"
 for role in $ROLES; do
   a="$ROOT/.claude/agents/shield-$role.md"
-  x="$ROOT/.codex/agents/shield-$role.toml"
-  c="$ROOT/.cursor/agents/shield-$role.md"
   check "shield-$role starts with frontmatter" test "$(head -n 1 "$a")" = '---'
   check "shield-$role name matches its file" test "$(frontmatter "$a" name)" = "shield-$role"
   check "shield-$role has a description" test -n "$(frontmatter "$a" description)"
   check "shield-$role sets a Claude Code model alias" sh -c 'echo "$1" | grep -Eqx "opus|sonnet|haiku|fable|inherit"' _ "$(frontmatter "$a" model)"
   check "shield-$role can't dispatch other agents" sh -c '! grep -Eq "^tools:.*(:|,) *Agent *(,|$)" "$1"' _ "$a"
-  check "shield-$role points at .agents/$role.md, which exists" sh -c 'grep -q ".agents/$2.md" "$1" && test -f "$3/.agents/$2.md"' _ "$a" "$role" "$ROOT"
+  check "shield-$role points at .agents/handoffs.md" grep -q '\.agents/handoffs\.md' "$a"
+  check "shield-$role holds its own role text" grep -qx "# $(role_name "$role")" "$a"
+  check "shield-$role has no triple single quote" not grep -q "'''" "$a"
   check "shield-$role has a row in models.md" test -n "$(model_cell "$role" 3)"
   check "shield-$role Claude Code model matches models.md" test "$(frontmatter "$a" model)" = "$(model_cell "$role" 3)"
   check "shield-$role Claude Code effort matches models.md" test "$(frontmatter "$a" effort)" = "$(model_cell "$role" 4 | sed 's/^-$//')"
-  check "shield-$role Codex name matches its file" test "$(toml_value "$x" name)" = "shield-$role"
-  check "shield-$role Codex description matches Claude Code's" test "$(toml_value "$x" description)" = "$(frontmatter "$a" description)"
-  check "shield-$role Codex model matches models.md" test "$(toml_value "$x" model)" = "$(model_cell "$role" 5)"
-  check "shield-$role Codex effort matches models.md" test "$(toml_value "$x" model_reasoning_effort)" = "$(model_cell "$role" 6 | sed 's/^-$//')"
-  check "shield-$role Codex instructions match Claude Code's" test "$(toml_body "$x")" = "$(body_of "$a")"
-  check "shield-$role Cursor name matches its file" test "$(frontmatter "$c" name)" = "shield-$role"
-  check "shield-$role Cursor description matches Claude Code's" test "$(frontmatter "$c" description)" = "$(frontmatter "$a" description)"
-  check "shield-$role Cursor model matches models.md" test "$(frontmatter "$c" model)" = "$(model_cell "$role" 7)"
-  check "shield-$role Cursor body matches Claude Code's" test "$(body_of "$c")" = "$(body_of "$a")"
+  check "shield-$role says whether Cursor may edit" sh -c 'echo "$1" | grep -Eqx "true|false"' _ "$(frontmatter "$a" cursor-readonly)"
 done
 for role in architect designer reviewer product-owner product-manager; do
-  check "shield-$role is read-only in Cursor" test "$(frontmatter "$ROOT/.cursor/agents/shield-$role.md" readonly)" = true
+  check "shield-$role is read-only in Cursor" test "$(frontmatter "$ROOT/.claude/agents/shield-$role.md" cursor-readonly)" = true
+done
+for role in developer tester; do
+  check "shield-$role may edit in Cursor" test "$(frontmatter "$ROOT/.claude/agents/shield-$role.md" cursor-readonly)" = false
 done
 for s in $SKILLS; do
-  check "skill $s name matches its folder" test "$(frontmatter "$ROOT/.claude/skills/$s/SKILL.md" name)" = "$s"
-  check "shared skill $s matches the Claude Code skill" sh -c 'grep -v "^argument-hint: " "$1" | cmp -s - "$2"' _ "$ROOT/.claude/skills/$s/SKILL.md" "$ROOT/.agents/skills/$s/SKILL.md"
-  check "skill $s names every tool's mechanics file" sh -c 'for m in .claude/skills/shield/mechanics.md .codex/shield-mechanics.md .cursor/rules/shield-mechanics.mdc; do grep -qF "$m" "$1" && test -f "$2/$m" || exit 1; done' _ "$ROOT/.claude/skills/$s/SKILL.md" "$ROOT"
+  f="$ROOT/.claude/skills/$s/SKILL.md"
+  check "skill $s name matches its folder" test "$(frontmatter "$f" name)" = "$s"
+  check "skill $s is one file" test "$(find "$ROOT/.claude/skills/$s" -type f | wc -l | tr -d ' ')" = 1
+  check "skill $s has exactly one mechanics block" test "$(grep -c '^<!-- mechanics -->$' "$f")" = 1 -a "$(grep -c '^<!-- /mechanics -->$' "$f")" = 1
+  check "skill $s names mechanics files that exist" sh -c 'p=$(sed -n "/^<!-- mechanics -->\$/,/^<!-- \/mechanics -->\$/p" "$1" | grep -o "\`[^\`]*\`" | tr -d "\`"); test -n "$p" && for m in $p; do test -f "$2/$m" || exit 1; done' _ "$f" "$ROOT"
+  check "skill $s says to use the tool's own section" grep -q "your tool's section" "$f"
 done
+check "the Claude Code mechanics start with their section heading" test "$(head -n 1 "$ROOT/.claude/shield-mechanics.md")" = '## In Claude Code'
+check "the Codex mechanics start with their section heading" test "$(head -n 1 "$ROOT/.codex/shield-mechanics.md")" = '## In Codex'
+check "the Cursor mechanics start with their section heading" test "$(head -n 1 "$ROOT/.cursor/shield-mechanics.md")" = '## In Cursor'
 check "every Claude Code agent uses an allowlist" sh -c 'for r in $2; do grep -q "^tools: " "$1/.claude/agents/shield-$r.md" && ! grep -q "^disallowedTools:" "$1/.claude/agents/shield-$r.md" || exit 1; done' _ "$ROOT" "$ROLES"
 check "read-only roles have no edit tools" sh -c 'for r in architect designer reviewer tester product-owner product-manager; do ! grep -Eq "^tools:.*(:|,) *(Edit|Write|NotebookEdit) *(,|$)" "$1/.claude/agents/shield-$r.md" || exit 1; done' _ "$ROOT"
 for role in $ROLES; do
   check "$role has a row in .skills/tools.md" grep -q "^| $(role_name "$role") |" "$ROOT/.skills/tools.md"
 done
-for a in "$ROOT"/.claude/agents/shield-*.md "$ROOT"/.codex/agents/shield-*.toml "$ROOT"/.cursor/agents/shield-*.md; do
+for a in "$ROOT"/.claude/agents/shield-*.md; do
   id=$(basename "$a")
   id=${id#shield-}
   id=${id%.*}
-  check "$(basename "$(dirname "$a")")/$(basename "$a") has a catalogue row" sh -c 'case " $2 " in *" $1 "*) exit 0 ;; esac; exit 1' _ "$id" "$ROLES"
+  check "$(basename "$a") has a catalogue row" sh -c 'case " $2 " in *" $1 "*) exit 0 ;; esac; exit 1' _ "$id" "$ROLES"
 done
 markers_ok() { # <file>: role markers are balanced and name only catalogue roles; blocks may nest
   awk -v ids=" $ROLES " '

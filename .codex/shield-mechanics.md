@@ -1,6 +1,6 @@
-# Shield in Codex
+## In Codex
 
-How to carry out `.agents/dispatcher.md` with Codex's tools. Every shield skill uses this file in Codex. Shield's agents are in `.codex/agents/`, which Codex loads only in trusted projects.
+How to carry out `.agents/dispatcher.md` with Codex's tools. Shield's agents are in `.codex/agents/`, which Codex loads only in trusted projects.
 
 | The procedure says | In Codex |
 |---|---|

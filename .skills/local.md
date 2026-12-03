@@ -1,6 +1,6 @@
 # Local Skills
 
-Skills and guidance specific to this project. Plans read this file alongside `registry.md` and assign entries to roles. Entries here take priority over the generic registry.
+Skills and guidance specific to this project. Whoever plans the change reads this file alongside `registry.md` and assigns entries to roles. Entries here take priority over the generic registry.
 
 Shield never overwrites this file.
 

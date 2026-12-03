@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0 (03/12/2026)
+
+- **One file per role.** Each role's full instructions now live in its agent file (`.claude/agents/shield-<role>.md`, `.codex/agents/shield-<role>.toml`, `.cursor/agents/shield-<role>.md`). `.agents/<role>.md` is no longer installed, and the agent files no longer send the role to read it. Roles still read `.agents/handoffs.md` first, and report `BLOCKED` if it is missing. In shield's own source one file per role (the Claude Code agent) is the source, and `install.sh` generates the Codex and Cursor agents from it with the models from `.agents/models.md`.
+- **Customising a role now means editing its agent file**, once in each tool you use. `install.sh --update` keeps an agent file you've edited and writes shield's new version beside it as `<file>.shield-new`.
+- **One file per command.** Each `shield*` command is a single `SKILL.md` with the steps for the installed tools written in as `## In <Tool>` sections. The three mechanics files (`.claude/skills/shield/mechanics.md`, `.codex/shield-mechanics.md`, `.cursor/rules/shield-mechanics.mdc`) are no longer installed. Claude Code only installs 35 files for all roles (was 43), and all three tools 54 (was 64).
+- **Updating from 0.5.0** removes the old role files and mechanics files if you haven't edited them. An edited file is kept, with a notice saying shield no longer reads it and where its content now belongs. An old file that one of your edited agents still reads is kept too, and removed by the next update once you've merged that agent's `.shield-new`.
+- **Review fixes from 0.5.0.** With a Product Owner but no Reviewer or Tester, the Dispatcher no longer says nothing checks the change (R3). Without the Architect, a review-only run can be continued, and the fresh-session rule applies only to work built in this session (R4). The docs check now catches role names in italics (R5). The user's first build is round 0, the seeds say "Whoever plans the change", and installed files no longer have double blank lines (R6). Without the Architect, a passing Test goes to wrap-up (R7).
+- Downgrading: running the 0.5.0 installer's `--update` restores the old role and mechanics files and replaces agent files you haven't edited.
+
 ## 0.5.0 (03/12/2026)
 
 - **Every role is optional.** Any set of roles is accepted if it meets the catalogue's `Requires` column (today only: the Designer needs the Architect). `--roles product` or `--roles reviewer,tester` now installs; the "required roles" rule, its prompt labels and its messages are gone. Installed documents describe only the installed roles, as before.

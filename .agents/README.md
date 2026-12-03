@@ -121,21 +121,21 @@ Each product role is `none`, `human` or `agent` in `.memory/workflow.md`. With `
 
 | Path | Purpose | Updated by `install.sh --update`? |
 |---|---|---|
-| `.agents/*.md`, `.agents/templates/` | Roles, Dispatcher procedure, handoffs, tickets, models, templates | Yes, unless you've edited them |
-| `.agents/skills/shield*/` | Commands for Codex and Cursor | Yes, unless you've edited them |
+| `.agents/*.md`, `.agents/templates/` | Dispatcher procedure, handoffs, tickets, models, role list, templates | Yes, unless you've edited them |
+| `.agents/skills/shield*/` | Commands for Codex and Cursor, one file each | Yes, unless you've edited them |
 | `.skills/principles.md`, `registry.md` | Shared engineering practices and skill routing | Yes, unless you've edited them |
 | `.skills/local.md` | This project's skills and guidance | Never |
 | `.skills/tools.md` | Project tools (such as MCP servers) each role may use | Never |
 | `.memory/*.md` | Project knowledge, product context and workflow settings | Never (except `README.md`) |
 | `.tickets/` | Local tickets, if you use them | Never |
-| `.claude/agents/`, `.claude/skills/shield*/` | Claude Code agents and commands | Yes, unless you've edited them |
-| `.codex/agents/`, `.codex/shield-mechanics.md` | Codex agents and how to run shield in Codex | Yes, unless you've edited them |
-| `.cursor/agents/`, `.cursor/rules/shield-mechanics.mdc` | Cursor agents and how to run shield in Cursor | Yes, unless you've edited them |
+| `.claude/agents/`, `.claude/skills/shield*/` | Claude Code agents (each holds a role's full instructions) and commands | Yes, unless you've edited them |
+| `.codex/agents/` | Codex agents | Yes, unless you've edited them |
+| `.cursor/agents/` | Cursor agents | Yes, unless you've edited them |
 | `.agents/shield.manifest` | Installed version, tools, roles and file checksums | Yes |
 
 ## Customising
 
-- **Change how a role works**: edit `.agents/<role>.md`. This applies in every tool.
+- **Change how a role works**: edit the role's agent file, once in each tool you use (`.claude/agents/shield-<role>.md`, `.codex/agents/shield-<role>.toml`, `.cursor/agents/shield-<role>.md`). The role's instructions are in that file.
 - **Change which roles are installed**: rerun `install.sh --update --roles <list>`. Files of removed roles are deleted unless you've edited them, and shared documents are rewritten to describe only the roles you keep.
 - **Change a role's model**: edit `.agents/models.md`.
 - **Give roles project MCP tools**: list them in `.skills/tools.md`, then rerun `install.sh --update` to apply them to the Claude Code agents.

@@ -2,6 +2,8 @@
 
 The roles installed in this project. Change them by rerunning `install.sh --update --roles <list>`. The Dispatcher is the main session, not a role: it coordinates the run and is the only one who talks to you.
 
+Each role's instructions are in its agent file: `.claude/agents/shield-<id>.md` (Claude Code), `.codex/agents/shield-<id>.toml` (Codex) or `.cursor/agents/shield-<id>.md` (Cursor), where `<id>` is the role's name in lower case with hyphens.
+
 | Role | Group | Requires | Job |
 |---|---|---|---|
 | Architect | delivery | - | Investigates the codebase, asks blocking questions and writes the plan. Edits no code |

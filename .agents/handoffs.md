@@ -39,7 +39,7 @@ Roles read earlier files from the run folder themselves rather than relying on w
 
 Every dispatch gives the role:
 
-- Its role name and role file: `.agents/<role>.md`, and the mode where the role has several
+- Its role name, and the mode where the role has several
 - The run folder path, and which files in it to read
 - The round number
 - For fix rounds: the finding IDs to address
@@ -59,7 +59,7 @@ Round: <n>
 Model: <model name if known, otherwise Unknown>
 ```
 
-The role's own sections follow (see each role file). Every report ends with:
+The role's own sections follow (see the role's instructions). Every report ends with:
 
 ```
 Memory updates: <durable facts proposed for .memory/, or None>
@@ -165,7 +165,7 @@ Only `blocker` and `major` findings need fixing before the change ships; the use
 <!-- /role -->
 ## Rules for every role
 
-1. Read your role file and this file before anything else.
+1. Read this file before anything else. Your role's instructions are in your agent definition.
 2. Read the `.memory/` files relevant to your job. They hold verified project knowledge: commands that work, decisions already made, known traps.
 3. Do your role's job only. Roles that plan don't code, the role that builds never approves its own work, and roles that check never fix.
 4. Do not edit anything in `.shield/`, `.memory/` or `.tickets/`. Propose memory updates in your report instead.
@@ -175,4 +175,4 @@ Only `blocker` and `major` findings need fixing before the change ships; the use
 8. Evidence over assertion. Say a check passed only if you ran it in this context and saw it pass. "Not run" and "not verified" are honest, acceptable answers.
 9. If a tool you need depends on a project server (such as a dev server), start it in the background as `.memory/commands.md` describes, check it serves this checkout, and stop it before you report. If it won't start, report what needed it as not run.
 10. If you cannot continue, report `NEEDS_CONTEXT` or `BLOCKED` with the smallest decision or thing you need. Do not guess.
-10. Write in the conventions set in `.memory/project.md`. If none are set, use British English.
+11. Write in the conventions set in `.memory/project.md`. If none are set, use British English.

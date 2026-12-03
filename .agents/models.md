@@ -16,7 +16,7 @@ Which model each role runs on, in each tool. This table is the single place to c
 
 ## How the table is used
 
-- The Dispatcher reads the row for the role and the columns for the tool it is running in, and passes that model and effort on every dispatch. Your tool's mechanics file says how.
+- The Dispatcher reads the row for the role and the columns for the tool it is running in, and passes that model and effort on every dispatch. Your tool's section in the shield command says how.
 - Each tool's agent files (`.claude/agents/`, `.codex/agents/`, `.cursor/agents/`) carry the same values as a fallback, for when a tool can't take a model per dispatch.
 - If a model isn't available, the dispatch falls back to the agent file's value or the session's model. The Dispatcher records the configured model and the actual one (or `Unknown`) in `summary.md`.
 
