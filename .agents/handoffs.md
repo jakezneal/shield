@@ -70,19 +70,27 @@ Each role's file says which of these it uses.
 | `PLAN_READY` | Plan is complete | Checkpoint with the user |
 | `DRAFT_READY` | Memory drafts are ready (init only) | Show the user |
 | `TICKET_READY` | Ticket drafts are ready | Show the user |
+<!-- role: product-manager -->
 | `BREAKDOWN_READY` | Product brief and ordered tickets are ready | Refine or show the user |
 | `ORDER_READY` | Proposed queue order is ready | Show the user |
+<!-- /role -->
+<!-- role: product-owner -->
 | `ANSWERED` | Product questions answered or marked `Escalate` | Return answers; ask the user the escalated ones |
+<!-- /role -->
 | `NEEDS_INPUT` | Blocking questions only the user can answer | Ask the user, return the answers |
+<!-- role: designer -->
 | `BRIEF_READY` | Design brief is complete | Develop |
+<!-- /role -->
 | `DONE` | Implemented, focused checks pass | Review |
 | `DONE_WITH_CONCERNS` | Implemented, with doubts the Reviewer should look at | Review, passing on the concerns |
 | `READY_FOR_TEST` | Meets the plan, no blocker or major findings | Test |
 | `NEEDS_CHANGES` | At least one blocker or major finding | Fix loop |
 | `PASS` | Fresh verification passed | Wrap-up |
 | `FAIL` | Verification failed | Fix loop |
+<!-- role: product-owner -->
 | `ACCEPTED` | The work meets the ticket | Wrap-up |
 | `CHANGES_REQUESTED` | At least one acceptance finding | Fix loop for blocker or major findings |
+<!-- /role -->
 | `NEEDS_CONTEXT` | Missing information needed to continue | Answer from the plan or memory, or ask the user |
 | `BLOCKED` | Cannot proceed: conflicting requirements, wrong plan, missing environment | Stop and tell the user |
 

@@ -476,9 +476,23 @@ check "without the Product Owner, workflow.md has no setting for it" not grep -q
 check "without the Product Manager, workflow.md has no setting for it" not grep -q 'Product Manager:' "$WORK/docs-architect-developer-reviewer-tester-product-owner/.memory/workflow.md"
 check "without product roles, the Architect drafts tickets" grep -q 'Architect in ticket mode' "$Z/.agents/tickets.md"
 check "without product roles, the user reorders tickets" grep -q 'reorder' "$Z/.agents/tickets.md"
+N=$(project next-steps)
+out=$(inst --project "$N" --roles architect,developer,reviewer,tester 2>&1)
+check "without product roles, the next steps don't mention them" not sh -c 'printf "%s" "$1" | grep -qi "product role"' _ "$out"
+check "without optional roles, the status table lists none of their statuses" not grep -q 'BRIEF_READY\|ANSWERED\|ACCEPTED\|CHANGES_REQUESTED\|BREAKDOWN_READY\|ORDER_READY' "$Z/.agents/handoffs.md"
+check "without the Product Owner, the tool fallback doesn't mention acceptance" not grep -qi 'testing and acceptance\|test and acceptance' "$Z/.agents/dispatcher.md"
+check "without the Product Owner, the Developer does not read acceptance reports" not grep -qi "acceptance reports" "$Z/.agents/developer.md"
+check "with all roles, the status table lists the optional statuses" grep -q 'BRIEF_READY' "$X/.agents/handoffs.md"
 check "without the Product Owner, there is no acceptance phase" not grep -qi 'acceptance mode\|^### Acceptance' "$Z/.agents/dispatcher.md"
 check "with the Product Owner, there is an acceptance phase" grep -q '^### Acceptance' "$X/.agents/dispatcher.md"
 check "without the Product Owner, a pass leads to wrap-up" grep -q '`PASS` goes to wrap-up' "$Z/.agents/dispatcher.md"
+
+BM="$WORK/bad-marker-src"
+mkdir -p "$BM"
+for d in .agents .skills .memory .claude .codex .cursor templates; do cp -R "$ROOT/$d" "$BM/$d"; done
+cp "$ROOT/install.sh" "$ROOT/VERSION" "$BM/"
+sed 's/^<!-- role: designer -->$/<!-- role: ! -->/' "$ROOT/.agents/dispatcher.md" > "$BM/.agents/dispatcher.md"
+refused "a marker with a bare !" "empty role" architect,developer,reviewer,tester "$BM"
 
 section "Updating roles"
 X=$(project upd-keep)
@@ -523,6 +537,7 @@ check "it leaves .memory byte-identical" same_snapshot "$mem_before" "$X/.memory
 check "it leaves .skills/tools.md untouched" test "$(cksum "$X/.skills/tools.md")" = "$tools_before"
 check "it warns about a product role still set to agent" sh -c 'printf "%s" "$1" | grep -q "Product Owner: agent"' _ "$out"
 check "it reminds you about .skills/tools.md" sh -c 'printf "%s" "$1" | grep -q "tools.md"' _ "$out"
+check "the tools.md notice uses the table names" sh -c 'printf "%s" "$1" | grep -q "remove the rows for Designer, Product Owner and Product Manager"' _ "$out"
 check "unedited shared docs no longer name removed roles" not grep -qi 'product owner\|product manager\|designer' "$X/.agents/dispatcher.md" "$X/.agents/README.md" "$X/.agents/models.md"
 before=$(snapshot "$X")
 out=$(inst --project "$X" --update 2>&1)
@@ -532,6 +547,20 @@ check "update to roles without the core roles is refused" not inst --project "$X
 check "the refused update changes nothing" same_snapshot "$before" "$X"
 check "update can add roles back" inst --project "$X" --update --roles all
 check "adding roles restores their files" installed_in "$X" $ROLES
+
+X=$(project upd-tamper)
+inst --project "$X" --roles all >/dev/null 2>&1
+sed 's/^# roles: .*/# roles: architect bogus/' "$X/.agents/shield.manifest" > "$WORK/tampered" && cp "$WORK/tampered" "$X/.agents/shield.manifest"
+before=$(snapshot "$X")
+out=$(inst --project "$X" --update 2>&1)
+rc=$?
+check "an update with an unknown recorded role is refused" test "$rc" != 0
+check "the refused update names the problem and the way out" sh -c 'printf "%s" "$1" | grep -q "Not a role: bogus" && printf "%s" "$1" | grep -q -- "--roles"' _ "$out"
+check "the refused update changes nothing" same_snapshot "$before" "$X"
+sed 's/^# roles: .*/# roles: designer/' "$X/.agents/shield.manifest" > "$WORK/tampered" && cp "$WORK/tampered" "$X/.agents/shield.manifest"
+before=$(snapshot "$X")
+check "an update with recorded roles missing the required ones is refused" not inst --project "$X" --update
+check "that refused update changes nothing" same_snapshot "$before" "$X"
 
 # ---------------------------------------------------------------------------
 section "Structure"
@@ -590,6 +619,7 @@ markers_ok() { # <file>: role markers are balanced, not nested, and name only ca
       for (i = 1; i <= n; i++) {
         x = t[i]
         sub(/^!/, "", x)
+        if (x == "") bad = 1
         m = split(x, a, "|")
         for (j = 1; j <= m; j++) if (index(ids, " " a[j] " ") == 0) bad = 1
       }

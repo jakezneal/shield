@@ -249,6 +249,13 @@ A run paused for a product answer resumes in the plan phase with that answer.
 
 If your tool cannot run a role in a fresh, separate context:
 
+<!-- role: product-owner -->
 - You may perform the phases of the installed roles other than review, testing and acceptance in this session, announcing each role switch and still writing each report to the run folder.
 - Review, Test and acceptance must happen in a new session that has not seen the implementation. After Develop, stop and ask the user to open a fresh session and ask it to continue the run from the review phase, giving the run folder path.
 - Never review, test or accept work produced in the same context.
+<!-- /role -->
+<!-- role: !product-owner -->
+- You may perform the phases of the installed roles other than review and testing in this session, announcing each role switch and still writing each report to the run folder.
+- Review and Test must happen in a new session that has not seen the implementation. After Develop, stop and ask the user to open a fresh session and ask it to continue the run from the review phase, giving the run folder path.
+- Never review or test work produced in the same context.
+<!-- /role -->

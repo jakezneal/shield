@@ -255,11 +255,7 @@ prompt_roles() {
 installed_roles() { # roles recorded at the last install or update; all of them for manifests that predate --roles
   r=$(sed -n 's/^# roles: //p' "$TARGET/$MANIFEST" | head -n 1)
   if [ -z "$r" ]; then printf '%s' "$ALL_IDS"; return 0; fi
-  out=''
-  for id in $ALL_IDS; do
-    case " $r " in *" $id "*) out="$out $id" ;; esac
-  done
-  printf '%s' "${out# }"
+  printf '%s' "$r"
 }
 
 has_role() { case " $ROLES " in *" $1 "*) return 0 ;; esac; return 1; }
@@ -280,8 +276,8 @@ role_changes() { # <old roles>: tells the user what to do by hand when the roles
       if [ "$was" = 0 ]; then added="$added $id"; fi
     elif [ "$was" = 1 ]; then removed="$removed $id"; fi
   done
-  if [ -n "$added" ]; then notice note ".skills/tools.md is never changed by shield: add rows for$(printf '%s' "$added" | sed 's/ /, /g' | sed 's/^,//')"; fi
-  if [ -n "$removed" ]; then notice note ".skills/tools.md is never changed by shield: remove the rows for$(printf '%s' "$removed" | sed 's/ /, /g' | sed 's/^,//')"; fi
+  if [ -n "$added" ]; then notice note ".skills/tools.md is never changed by shield: add rows for $(join_names $added)"; fi
+  if [ -n "$removed" ]; then notice note ".skills/tools.md is never changed by shield: remove the rows for $(join_names $removed)"; fi
   for id in $ALL_IDS; do
     if has_role "$id"; then continue; fi
     n=$(role_name "$id")
@@ -447,6 +443,7 @@ render_doc() { # <managed path> <output file>: keeps only what applies to the in
       for (i = 1; i <= n; i++) {
         x = t[i]; neg = 0
         if (substr(x, 1, 1) == "!") { neg = 1; x = substr(x, 2) }
+        if (x == "") fail("empty role in marker")
         m = split(x, a, "|")
         if (neg && m > 1) fail("a negated role condition takes one role")
         any = 0
@@ -745,7 +742,7 @@ case $MODE in
     if [ "$ROLES_GIVEN" = 1 ]; then
       resolve_roles "$ROLES_ARG" || die "$ROLES_ERR. $(role_hint)"
     else
-      ROLES=$OLD_ROLES
+      resolve_roles "$OLD_ROLES" || die "the roles recorded in $MANIFEST are not valid ($ROLES_ERR). Pass --roles to choose them again. $(role_hint)"
     fi
     list_managed > "$TMP/managed"
     say "Updating shield $(installed_version) to $VERSION in $TARGET for: $TOOLS (roles: $ROLES)"
@@ -793,8 +790,8 @@ case $MODE in
     if has_tool codex; then
       say "     In Codex, trust the project so it loads .codex/agents/."
     fi
-    say "  3. Run /shield-init (\$shield-init in Codex) to choose tickets and product"
-    say "     roles, and to fill in .memory/."
+    say "  3. Run /shield-init (\$shield-init in Codex) to choose tickets and how"
+    say "     roles are used, and to fill in .memory/."
     say "  4. Try /shield <request> (\$shield <request> in Codex)."
     ;;
   update)
