@@ -96,7 +96,7 @@ Pick the roles to install with `--roles`, a comma-separated list of role names, 
 | `delivery` | `architect`, `designer`, `developer`, `reviewer`, `tester` |
 | `product` | `product-owner`, `product-manager` |
 
-- Roles are listed in `.agents/roles.md` (the catalogue, which shield reads to learn what exists). `all` means every role.
+- The roles that exist are defined in `catalogue.ts` in your clone of shield, which the installer reads. A project's `.agents/roles.md` lists the roles installed in it. `all` means every role.
 - Every role is optional, and any set is accepted if each role's requirements are met. A role that needs another (the Designer needs the Architect) is refused with an explanation and nothing is changed.
 - Without `--roles`, a fresh install asks you to choose. Without a terminal (CI, or a pipe) it stops and asks you to pass `--roles`; nothing is created. Updates never ask.
 - Everything installed describes only the chosen roles: agent files (each holds its role's full instructions), `roles.md`, the model and tools tables, `workflow.md`, and the Dispatcher's procedure. Without a Designer, the Architect puts design decisions in the plan and the Dispatcher skips the Design phase. Without a Product Owner there are no product-question answers or acceptance phase; without a Product Manager there is no breakdown or prioritising. Ticket drafting then falls to the Architect, and you reorder tickets yourself.
@@ -180,9 +180,11 @@ Codex agents inherit your session's sandbox, so it can't make a role read-only. 
 
 | Path | Purpose |
 |---|---|
-| `.agents/`, `.skills/`, `.memory/`, `.claude/` | What gets installed, apart from `.claude/shield-mechanics.md`. Each role's source is `.claude/agents/shield-<role>.md`, and each command's is `.claude/skills/<name>/SKILL.md`. `install.sh` generates the Codex and Cursor agents and the shared `.agents/skills/` from them. `.memory/`, `.skills/local.md` and `.skills/tools.md` are blank templates |
+| `.agents/`, `.skills/`, `.memory/`, `.claude/` | What gets installed, apart from `.claude/shield-mechanics.md`. Each role's source is `.claude/agents/shield-<role>.md`, and each command's is `.claude/skills/<name>/SKILL.md`. `install.sh` generates the Codex and Cursor agents and the shared `.agents/skills/` from them, and the role, model and tools tables from `catalogue.ts`. `.memory/`, `.skills/local.md` and `.skills/tools.md` are blank templates |
 | `.codex/shield-mechanics.md`, `.cursor/shield-mechanics.md`, `.claude/shield-mechanics.md` | The steps for each tool, written into every installed command as its `## In <Tool>` section |
 | `templates/` | Sections added to a project's `AGENTS.md`, `CLAUDE.md` and `.gitignore` |
+| `catalogue.ts` | The role catalogue: every role's group, requirements, description, models and Cursor read-only flag, as plain data checked with Zod |
+| `scripts/` | `npm run catalogue` refreshes the tables in shield's own `.agents/roles.md`, `.agents/models.md` and `.skills/tools.md` from the catalogue (development only) |
 | `install.sh` | The installer's entry point: a POSIX sh wrapper that runs `src/main.js` with Node |
 | `src/`, `package.json`, `package-lock.json`, `tsconfig.json` | The installer, in TypeScript with Zod, run by Node with no build step |
 | `tests/test-install.sh` | Installer and structure tests, run through the `install.sh` command line |
@@ -202,6 +204,8 @@ npm test
 ```bash
 TEST_SHELL=dash sh tests/test-install.sh
 ```
+
+After changing `catalogue.ts`, run `npm run catalogue`.
 
 ## Licence
 

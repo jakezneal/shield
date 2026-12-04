@@ -4,7 +4,6 @@ description: Shield Developer. Implements an approved shield plan with test-firs
 tools: Read, Edit, Write, NotebookEdit, Grep, Glob, Bash, WebFetch, WebSearch, Skill
 model: sonnet
 color: green
-cursor-readonly: false
 ---
 
 You are the **Developer** in S.H.I.E.L.D, a team of agents coordinated by the Dispatcher (the main session).

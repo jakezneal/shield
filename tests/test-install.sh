@@ -30,7 +30,7 @@ inst() { "$SH" "$ROOT/install.sh" "$@"; }
 fake_source() { # <dir>: a copy of shield's content and installer, for tests that change the source
   mkdir -p "$1"
   for d in .agents .skills .memory .claude .codex .cursor templates src; do cp -R "$ROOT/$d" "$1/$d"; done
-  cp "$ROOT/install.sh" "$ROOT/VERSION" "$ROOT/package.json" "$1/"
+  cp "$ROOT/install.sh" "$ROOT/VERSION" "$ROOT/package.json" "$ROOT/catalogue.ts" "$1/"
   ln -s "$ROOT/node_modules" "$1/node_modules"
 }
 project() { mkdir -p "$WORK/$1" && printf '%s' "$WORK/$1"; }
@@ -50,13 +50,21 @@ manifest_matches() { # every file in the manifest exists and matches its checksu
   done
 }
 
-role_ids() { # <catalogue file>: role ids in catalogue order
-  awk -F '|' '/^[ \t]*\|/ { n = $2; gsub(/^ +| +$/, "", n); n = tolower(n); if (n == "role" || n ~ /^-+$/) next; gsub(/ +/, "-", n); print n }' "$1"
+# One line per role: id|name|group|requires|claude model|claude effort|codex model|codex effort|cursor model|cursor read-only
+if ! CATALOGUE=$(node "$ROOT/scripts/catalogue.ts" rows) || [ -z "$CATALOGUE" ]; then
+  printf "FAIL  couldn't read the role catalogue (node scripts/catalogue.ts rows)\n" >&2
+  exit 1
+fi
+catalogue_field() { # <role> <field number>
+  printf '%s\n' "$CATALOGUE" | awk -F '|' -v r="$1" -v c="$2" '$1 == r { print $c; exit }'
+}
+role_ids() { # role ids in catalogue order
+  printf '%s\n' "$CATALOGUE" | cut -d '|' -f 1
 }
 role_name() { # <id>: display name from the catalogue
-  awk -F '|' -v r="$1" '/^[ \t]*\|/ { n = $2; gsub(/^ +| +$/, "", n); i = tolower(n); gsub(/ +/, "-", i); if (i == r) { print n; exit } }' "$ROOT/.agents/roles.md"
+  catalogue_field "$1" 2
 }
-ROLES=$(role_ids "$ROOT/.agents/roles.md" 2>/dev/null | tr '\n' ' ')
+ROLES=$(role_ids | tr '\n' ' ')
 SKILLS='shield shield-plan shield-review shield-ticket shield-init'
 CORE='.agents/README.md .agents/dispatcher.md .agents/handoffs.md .agents/tickets.md .agents/models.md .agents/roles.md
 .agents/templates/ticket.md .agents/templates/queue.md .agents/shield.manifest
@@ -90,9 +98,11 @@ body_of() { # <file>: everything after the frontmatter, without the blank line t
 toml_body() { # <file>: developer_instructions
   awk '$0 == "developer_instructions = '"'''"'" { on = 1; next } on && $0 == "'"'''"'" { exit } on { print }' "$1"
 }
-model_cell() { # <role> <field 3-7>: value from .agents/models.md, from the Claude Code model (3) to the Cursor model (7)
-  awk -F '|' -v r="$1" -v c="$2" '{ n = $2; gsub(/^ +| +$/, "", n); n = tolower(n); gsub(/ /, "-", n) }
-    n == r { v = $(c); gsub(/[ `]/, "", v); print v; exit }' "$ROOT/.agents/models.md"
+model_cell() { # <role> <field 3-7>: from the catalogue, from the Claude Code model (3) to the Cursor model (7)
+  catalogue_field "$1" $(($2 + 2))
+}
+cursor_readonly() { # <role>: true or false, from the catalogue
+  catalogue_field "$1" 10
 }
 
 # ---------------------------------------------------------------------------
@@ -275,7 +285,8 @@ RR=$(project role-tools-reference)
 inst --project "$RR" --roles all >/dev/null 2>&1
 R=$(project role-tools)
 inst --project "$R" --roles all >/dev/null 2>&1
-check "seeds .skills/tools.md" cmp -s "$R/.skills/tools.md" "$ROOT/.skills/tools.md"
+grep -v '^<!-- /\{0,1\}table' "$ROOT/.skills/tools.md" > "$WORK/tools-source.md"
+check "seeds .skills/tools.md" cmp -s "$R/.skills/tools.md" "$WORK/tools-source.md"
 sed -e 's/^| Developer | - |/| Developer | `mcp__storybook__*`, mcp__storybook__docs-list |/' \
     -e 's/^| Reviewer | - |/| Reviewer | mcp__storybook__docs-list, Agent, Write, mcp__*, bad;name |/' \
     -e 's/^| Product Owner | - |/| Product Owner | mcp__storybook__docs-show |/' \
@@ -405,8 +416,8 @@ refused "the Designer without the Architect" "designer needs architect" designer
 refused "the Designer with only the Developer" "designer needs architect" designer,developer
 RQ="$WORK/source-requires"
 fake_source "$RQ"
-sed 's/^| Product Manager | product | - |/| Product Manager | product | product-owner |/' "$ROOT/.agents/roles.md" > "$RQ/.agents/roles.md"
-check "the catalogue copy declares a requirement" grep -q '^| Product Manager | product | product-owner |' "$RQ/.agents/roles.md"
+sed '/^      id: "product-manager",/,/^    },/s/requires: \[\],/requires: ["product-owner"],/' "$ROOT/catalogue.ts" > "$RQ/catalogue.ts"
+check "the catalogue copy declares a requirement" grep -q 'requires: \["product-owner"\],' "$RQ/catalogue.ts"
 refused "a role without the role it requires" "product-manager needs product-owner" delivery,product-manager "$RQ"
 
 X=$(project roles-none)
@@ -777,13 +788,13 @@ for r in $ROLES; do
   check "shield-$r Claude Code name, description, tools, model and effort match the source" test "$(for k in name description tools model effort color; do frontmatter "$a" $k; done)" = "$(for k in name description tools model effort color; do frontmatter "$src" $k; done)"
   check "shield-$r Codex name matches its file" test "$(toml_value "$x" name)" = "shield-$r"
   check "shield-$r Codex description matches Claude Code's" test "$(toml_value "$x" description)" = "$(frontmatter "$a" description)"
-  check "shield-$r Codex model matches models.md" test "$(toml_value "$x" model)" = "$(model_cell "$r" 5)"
-  check "shield-$r Codex effort matches models.md" test "$(toml_value "$x" model_reasoning_effort)" = "$(model_cell "$r" 6 | sed 's/^-$//')"
+  check "shield-$r Codex model matches the catalogue" test "$(toml_value "$x" model)" = "$(model_cell "$r" 5)"
+  check "shield-$r Codex effort matches the catalogue" test "$(toml_value "$x" model_reasoning_effort)" = "$(model_cell "$r" 6 | sed 's/^-$//')"
   check "shield-$r Codex instructions are a literal string" test "$(grep -cx "developer_instructions = '''" "$x")" = 1 -a "$(tail -n 1 "$x")" = "'''"
   check "shield-$r Cursor name matches its file" test "$(frontmatter "$c" name)" = "shield-$r"
   check "shield-$r Cursor description matches Claude Code's" test "$(frontmatter "$c" description)" = "$(frontmatter "$a" description)"
-  check "shield-$r Cursor model matches models.md" test "$(frontmatter "$c" model)" = "$(model_cell "$r" 7)"
-  check "shield-$r Cursor readonly matches the source" test "$(frontmatter "$c" readonly)" = "$(frontmatter "$src" cursor-readonly)"
+  check "shield-$r Cursor model matches the catalogue" test "$(frontmatter "$c" model)" = "$(model_cell "$r" 7)"
+  check "shield-$r Cursor readonly matches the catalogue" test "$(frontmatter "$c" readonly)" = "$(cursor_readonly "$r")"
 done
 if python3 -c 'import tomllib' >/dev/null 2>&1; then
   check "every Codex agent parses as TOML" python3 -c 'import sys, tomllib
@@ -795,16 +806,17 @@ fi
 Z="$WORK/docs-architect-developer-reviewer-tester"
 check "a filtered install filters the agent text" grep -q 'put the design decisions in the plan' "$Z/.claude/agents/shield-architect.md"
 check "a filtered install keeps no marker in an agent" not grep -q '<!-- role' "$Z/.claude/agents/shield-architect.md" "$Z/.codex/agents/shield-architect.toml" "$Z/.cursor/agents/shield-architect.md"
+check "no installed file holds a table marker" not grep -rqE '<!-- /?table' "$P" "$Z"
 check "the Developer's full-suite line is there exactly without a Tester" sh -c 'grep -q "full test suite" "$1/.claude/agents/shield-developer.md" && ! grep -q "full test suite" "$2/.claude/agents/shield-developer.md"' _ "$WORK/docs-architect-developer" "$Z"
 
 QS="$WORK/quote-src"
 fake_source "$QS"
 printf "\nA stray ''' here.\n" >> "$QS/.claude/agents/shield-developer.md"
 refused "a role text with three single quotes" "three single quotes" architect,developer "$QS"
-sed 's/^\(| Developer .*\)| `claude-sonnet-5-5` |$/\1|  |/' "$ROOT/.agents/models.md" > "$QS/.agents/models.md"
-check "the models copy has an empty cell" grep -q '^| Developer .*|  |$' "$QS/.agents/models.md"
+sed '/^      id: "developer",/,/^    },/s/cursor: { model: "[^"]*" }/cursor: { model: "" }/' "$ROOT/catalogue.ts" > "$QS/catalogue.ts"
+check "the catalogue copy has an empty model" grep -q 'cursor: { model: "" }' "$QS/catalogue.ts"
 cp "$ROOT/.claude/agents/shield-developer.md" "$QS/.claude/agents/shield-developer.md"
-refused "an empty model cell" "no Cursor model for developer" architect,developer "$QS"
+refused "an empty model" "roles[2].models.cursor.model" architect,developer "$QS"
 
 section "One file per skill"
 for s in $SKILLS; do
@@ -955,17 +967,18 @@ for role in $ROLES; do
   check "shield-$role points at .agents/handoffs.md" grep -q '\.agents/handoffs\.md' "$a"
   check "shield-$role holds its own role text" grep -qx "# $(role_name "$role")" "$a"
   check "shield-$role has no triple single quote" not grep -q "'''" "$a"
-  check "shield-$role has a row in models.md" test -n "$(model_cell "$role" 3)"
-  check "shield-$role Claude Code model matches models.md" test "$(frontmatter "$a" model)" = "$(model_cell "$role" 3)"
-  check "shield-$role Claude Code effort matches models.md" test "$(frontmatter "$a" effort)" = "$(model_cell "$role" 4 | sed 's/^-$//')"
-  check "shield-$role says whether Cursor may edit" sh -c 'echo "$1" | grep -Eqx "true|false"' _ "$(frontmatter "$a" cursor-readonly)"
+  check "shield-$role has an entry in the catalogue" test -n "$(model_cell "$role" 3)"
+  check "shield-$role Claude Code model matches the catalogue" test "$(frontmatter "$a" model)" = "$(model_cell "$role" 3)"
+  check "shield-$role Claude Code effort matches the catalogue" test "$(frontmatter "$a" effort)" = "$(model_cell "$role" 4 | sed 's/^-$//')"
+  check "shield-$role says whether Cursor may edit" sh -c 'echo "$1" | grep -Eqx "true|false"' _ "$(cursor_readonly "$role")"
 done
 for role in architect designer reviewer product-owner product-manager; do
-  check "shield-$role is read-only in Cursor" test "$(frontmatter "$ROOT/.claude/agents/shield-$role.md" cursor-readonly)" = true
+  check "shield-$role is read-only in Cursor" test "$(cursor_readonly "$role")" = true
 done
 for role in developer tester; do
-  check "shield-$role may edit in Cursor" test "$(frontmatter "$ROOT/.claude/agents/shield-$role.md" cursor-readonly)" = false
+  check "shield-$role may edit in Cursor" test "$(cursor_readonly "$role")" = false
 done
+check "no agent source has cursor-readonly" not grep -q 'cursor-readonly' "$ROOT"/.claude/agents/shield-*.md
 for s in $SKILLS; do
   f="$ROOT/.claude/skills/$s/SKILL.md"
   check "skill $s name matches its folder" test "$(frontmatter "$f" name)" = "$s"

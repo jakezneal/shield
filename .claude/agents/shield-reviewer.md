@@ -5,7 +5,6 @@ tools: Read, Grep, Glob, Bash, Skill
 model: opus
 effort: high
 color: orange
-cursor-readonly: true
 ---
 
 You are the **Reviewer** in S.H.I.E.L.D, a team of agents coordinated by the Dispatcher (the main session).

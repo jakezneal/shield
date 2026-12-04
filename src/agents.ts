@@ -1,4 +1,4 @@
-import { checkModel } from "./catalogue.ts";
+import type { Role } from "./catalogue.ts";
 import { Die } from "./die.ts";
 import { lines, lower, unlines } from "./text.ts";
 
@@ -74,7 +74,27 @@ export function fmBody(text: string): string {
   return unlines(out);
 }
 
-/** The Claude Code agent: drops the Cursor-only key and adds the role's extra tools to its tools: line. */
+/**
+ * Refuses a role's source that lacks frontmatter naming and describing it, or any text
+ * after it: the generated agents would have no instructions. Every frontmatter line must
+ * be a key, so a missing closing --- isn't made up for by a rule later in the text.
+ */
+export function checkAgentSource(role: string, rendered: string): void {
+  const all = lines(rendered);
+  const close = all.indexOf("---", 1);
+  const complete =
+    all[0] === "---" &&
+    close > 0 &&
+    all.slice(1, close).every((line) => /^[a-z][A-Za-z0-9_-]*: ?/.test(line)) &&
+    fmValue(rendered, "name") === `shield-${role}` &&
+    fmValue(rendered, "description").trim() !== "" &&
+    fmBody(rendered).trim() !== "";
+  if (!complete) {
+    throw new Die(`.claude/agents/shield-${role}.md needs frontmatter (--- lines) with name and description, then the role's text`);
+  }
+}
+
+/** The Claude Code agent: its source, with the role's extra tools added to its tools: line. */
 export function renderAgent(text: string, extra: string): string {
   const out: string[] = [];
   let inFrontmatter = false;
@@ -85,8 +105,6 @@ export function renderAgent(text: string, extra: string): string {
     } else if (inFrontmatter && line === "---") {
       inFrontmatter = false;
       out.push(line);
-    } else if (inFrontmatter && line.startsWith("cursor-readonly: ")) {
-      // Cursor only
     } else if (inFrontmatter && extra !== "" && line.startsWith("tools: ")) {
       const seen = new Set(line.slice(7).split(/, */));
       let merged = line;
@@ -104,16 +122,8 @@ export function renderAgent(text: string, extra: string): string {
   return unlines(out);
 }
 
-export interface CodexModel {
-  model: string;
-  effort: string;
-}
-
 /** The Codex agent: a TOML file whose developer_instructions hold the role's text. */
-export function genCodex(role: string, rendered: string, models: CodexModel): string {
-  checkModel(role, "Codex model", models.model);
-  const effort = models.effort === "-" ? "" : models.effort;
-  if (effort !== "") checkModel(role, "Codex effort", effort);
+export function genCodex(role: string, rendered: string, { model, effort }: Role["models"]["codex"]): string {
   const description = fmValue(rendered, "description").replace(/\\/g, "\\\\").replace(/"/g, '\\"');
   const body = fmBody(rendered);
   if (body.includes("'''")) {
@@ -121,8 +131,8 @@ export function genCodex(role: string, rendered: string, models: CodexModel): st
   }
   let out = `name = "shield-${role}"\n`;
   out += `description = "${description}"\n`;
-  out += `model = "${models.model}"\n`;
-  if (effort !== "") out += `model_reasoning_effort = "${effort}"\n`;
+  out += `model = "${model}"\n`;
+  if (effort !== undefined) out += `model_reasoning_effort = "${effort}"\n`;
   out += "developer_instructions = '''\n";
   out += body;
   out += "'''\n";
@@ -130,12 +140,7 @@ export function genCodex(role: string, rendered: string, models: CodexModel): st
 }
 
 /** The Cursor agent: frontmatter with the model and read-only flag, then the role's text. */
-export function genCursor(role: string, rendered: string, model: string): string {
-  checkModel(role, "Cursor model", model);
-  const readonly = fmValue(rendered, "cursor-readonly");
-  if (readonly !== "true" && readonly !== "false") {
-    throw new Die(`.claude/agents/shield-${role}.md needs cursor-readonly: true or false`);
-  }
+export function genCursor(role: string, rendered: string, model: string, readonly: boolean): string {
   let out = "---\n";
   out += `name: shield-${role}\n`;
   out += `description: ${fmValue(rendered, "description")}\n`;

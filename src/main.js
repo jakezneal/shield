@@ -10,4 +10,4 @@ if (!process.features.typescript) {
 // is named the way the user reached it, even when part of the path is a symlink.
 const srcDir = dirname(dirname(resolve(process.argv[1])));
 const { main } = await import("./install.ts");
-process.exit(main(process.argv.slice(2), srcDir));
+process.exit(await main(process.argv.slice(2), srcDir));

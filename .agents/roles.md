@@ -4,6 +4,7 @@ The roles installed in this project. Change them by rerunning `install.sh --upda
 
 Each role's instructions are in its agent file: `.claude/agents/shield-<id>.md` (Claude Code), `.codex/agents/shield-<id>.toml` (Codex) or `.cursor/agents/shield-<id>.md` (Cursor), where `<id>` is the role's name in lower case with hyphens.
 
+<!-- table: roles -->
 | Role | Group | Requires | Job |
 |---|---|---|---|
 | Architect | delivery | - | Investigates the codebase, asks blocking questions and writes the plan. Edits no code |
@@ -13,3 +14,4 @@ Each role's instructions are in its agent file: `.claude/agents/shield-<id>.md` 
 | Tester | delivery | - | Verifies the change with fresh test runs. Edits no code |
 | Product Owner | product | - | Writes tickets, answers product questions and accepts finished work. Edits no code |
 | Product Manager | product | - | Shapes larger ideas into a brief and ordered tickets, and proposes priorities. Edits no code |
+<!-- /table -->

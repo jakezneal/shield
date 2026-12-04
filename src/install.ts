@@ -2,10 +2,10 @@ import { spawnSync } from "node:child_process";
 import { readFileSync, realpathSync } from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
 import { isatty } from "node:tty";
-import { parseCatalogue } from "./catalogue.ts";
+import { loadCatalogue } from "./catalogue.ts";
 import { ALL_TOOLS, type Context, GI_END, GI_START, hasRole, hasTool, MANIFEST, MD_END, MD_START } from "./context.ts";
 import { Die } from "./die.ts";
-import { at, isDirectory, isFile, notice, readText } from "./files.ts";
+import { at, isDirectory, isFile, notice } from "./files.ts";
 import { createLineReader, readStdinChunk, writeErr, writeOut } from "./io.ts";
 import { checkManifestPaths, installedRoles, installedTools, installedVersion, manifestPaths } from "./manifest.ts";
 import { checkWritePaths, installManaged, listManaged, newVersionPaths, roleChanges, seedFiles, stageFiles, uninstallManaged, updateManaged, writeManifest } from "./managed.ts";
@@ -181,7 +181,7 @@ function isGitRepository(target: string): boolean | undefined {
   return result.status === 0;
 }
 
-function run(args: readonly string[], srcDir: string): void {
+async function run(args: readonly string[], srcDir: string): Promise<void> {
   let version: string;
   try {
     version = readFileSync(join(srcDir, "VERSION"), "utf8").replace(/\n+$/, "");
@@ -213,11 +213,9 @@ function run(args: readonly string[], srcDir: string): void {
     keptEdits: false,
   };
 
-  const catalogueText = readText(join(srcDir, ".agents/roles.md"));
-  if (catalogueText === undefined) throw new Die(`shield's role catalogue wasn't found (.agents/roles.md in ${srcDir})`);
-  ctx.catalogue = parseCatalogue(catalogueText);
+  ctx.catalogue = await loadCatalogue(srcDir);
   const { catalogue } = ctx;
-  const groupList = catalogue.groups.join(", ");
+  const groupList = catalogue.groups.map((g) => g.id).join(", ");
   const manifestPath = at(ctx, MANIFEST);
 
   if (ctx.dryRun) say("Dry run: nothing will be changed.");
@@ -340,9 +338,9 @@ function summary(ctx: Context, mode: Options["mode"]): void {
 }
 
 /** Runs the installer and returns its exit code. */
-export function main(args: readonly string[], srcDir: string): number {
+export async function main(args: readonly string[], srcDir: string): Promise<number> {
   try {
-    run(args, srcDir);
+    await run(args, srcDir);
     return 0;
   } catch (e) {
     if (e instanceof Exit) return e.code;

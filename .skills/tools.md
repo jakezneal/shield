@@ -12,6 +12,7 @@ Shield never overwrites this file.
 
 ## Tools
 
+<!-- table: tools -->
 | Role | Extra tools |
 |---|---|
 | Architect | - |
@@ -21,3 +22,4 @@ Shield never overwrites this file.
 | Tester | - |
 | Product Owner | - |
 | Product Manager | - |
+<!-- /table -->

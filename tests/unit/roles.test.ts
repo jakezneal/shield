@@ -1,17 +1,24 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { parseCatalogue } from "../../src/catalogue.ts";
 import { Die } from "../../src/die.ts";
 import { joinNames, promptIntro, promptRoles, resolveRoles, roleHint } from "../../src/roles.ts";
+import { validateCatalogue } from "../../src/schema.ts";
 
-const c = parseCatalogue(`| Role | Group | Requires | Job |
-|---|---|---|---|
-| Architect | delivery | - | Plans |
-| Designer | delivery | architect | Designs |
-| Developer | delivery | - | Builds |
-| Product Owner | product | - | Writes tickets |
-| Product Manager | product | product-owner | Shapes work |
-`);
+const models = { claude: { model: "m" }, codex: { model: "m" }, cursor: { model: "m" } };
+const role = (id: string, name: string, group: string, job: string, requires: string[] = []) => ({ id, name, group, requires, job, cursorReadonly: true, models });
+const c = validateCatalogue({
+  groups: [
+    { id: "delivery", name: "Delivery" },
+    { id: "product", name: "Product work" },
+  ],
+  roles: [
+    role("architect", "Architect", "delivery", "Plans"),
+    role("designer", "Designer", "delivery", "Designs", ["architect"]),
+    role("developer", "Developer", "delivery", "Builds"),
+    role("product-owner", "Product Owner", "product", "Writes tickets"),
+    role("product-manager", "Product Manager", "product", "Shapes work", ["product-owner", "architect"]),
+  ],
+});
 
 function roles(list: string): string[] {
   const r = resolveRoles(c, list);
@@ -31,7 +38,7 @@ describe("resolving roles", () => {
   });
 
   it("accepts a group, all, spaces, commas, any case and repeats", () => {
-    assert.deepEqual(roles("product"), ["product-owner", "product-manager"]);
+    assert.deepEqual(roles("product,architect"), ["architect", "product-owner", "product-manager"]);
     assert.deepEqual(roles("all"), c.ids);
     assert.deepEqual(roles(" Developer , ARCHITECT  developer"), ["architect", "developer"]);
     assert.deepEqual(roles("delivery,product"), c.ids);
@@ -49,22 +56,8 @@ describe("resolving roles", () => {
 
   it("refuses a role whose requirements are missing, naming each", () => {
     assert.equal(refused("designer"), "Missing roles: designer needs architect");
-    assert.equal(refused("designer,product-manager"), "Missing roles: designer needs architect; product-manager needs product-owner");
+    assert.equal(refused("designer,product-manager"), "Missing roles: designer needs architect; product-manager needs product-owner; product-manager needs architect");
     assert.deepEqual(roles("designer,architect"), ["architect", "designer"]);
-  });
-
-  it("treats an empty requirement entry as a missing role", () => {
-    const odd = parseCatalogue("| A | g | b, | job |\n| B | g | - | job |\n");
-    assert.deepEqual(resolveRoles(odd, "a,b"), { ok: false, error: "Missing roles: a needs " });
-    const odd2 = parseCatalogue("| A | g | b,,b | job |\n| B | g | - | job |\n");
-    assert.deepEqual(resolveRoles(odd2, "a,b"), { ok: false, error: "Missing roles: a needs " });
-  });
-
-  it("keeps only the last of a repeated id when picked by name, and all when picked by group", () => {
-    const dup = parseCatalogue("| A | g | - | one |\n| B | h | - | two |\n| A | g | - | three |\n");
-    assert.deepEqual(dup.ids, ["a", "b", "a"]);
-    assert.deepEqual(resolveRoles(dup, "a"), { ok: true, roles: ["a"] });
-    assert.deepEqual(resolveRoles(dup, "g"), { ok: true, roles: ["a", "a"] });
   });
 
   it("does not mistake object property names for roles", () => {
@@ -84,7 +77,7 @@ describe("role text", () => {
     assert.equal(joinNames(c, ["architect", "designer", "product-owner"]), "Architect, Designer and Product Owner");
   });
 
-  it("describes each role under its group in the prompt", () => {
+  it("describes each role under its group's name in the prompt", () => {
     assert.deepEqual(promptIntro(c), [
       "Choose the roles to install: names separated by commas, a group (delivery, product) or all.",
       "",
@@ -93,9 +86,9 @@ describe("role text", () => {
       "  designer        Designs (needs architect)",
       "  developer       Builds",
       "",
-      "Product",
+      "Product work",
       "  product-owner   Writes tickets",
-      "  product-manager Shapes work (needs product-owner)",
+      "  product-manager Shapes work (needs product-owner, architect)",
       "",
     ]);
   });

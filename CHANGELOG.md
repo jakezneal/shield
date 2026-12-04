@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.8.0 (04/12/2026)
+
+- **The role catalogue is now `catalogue.ts`**, plain data in shield's folder, checked with Zod when the installer loads it. It holds the groups, and for each role its requirements, description, models per tool and Cursor read-only flag. The installer generates the roles, models and tools tables from it for the installed roles. Adding a role takes one catalogue entry and one agent source. **Nothing that is installed into a project changes**, apart from the version line in `.agents/shield.manifest`: `tests/parity.sh`, leaving out the three groups of scenarios that 0.7.0 can't run or differs in, finds no differences from 0.7.0. (In two scenarios with a deliberately broken agent source, it first removes the old `cursor-readonly` line from both copies.)
+- **Changed for edited copies of shield's source:**
+  - The installer no longer reads the Markdown tables. In shield's source they sit between table markers and are refreshed from the catalogue with `npm run catalogue`; change `catalogue.ts` instead.
+  - `cursor-readonly` is gone from the Claude Code agent sources; it is `cursorReadonly` in the catalogue.
+  - A line number in a role marker error in an agent source is now one lower.
+  - The whole catalogue is now checked on every run, and every problem is reported with its field, such as `roles[2].models.cursor.model`. Any bad entry refuses the run, including a bad model for a role or tool you aren't installing, a repeated id or a requirement that isn't a role. A broken table marker is refused too.
+  - An agent source of an installed role is now refused, for every tool and before anything is written, unless it starts with a `---` line, has a closing `---`, has only `key: value` lines between them, including `name: shield-<role>` and a description, and has text after them. 0.7.0 refused some of these only when installing for Cursor, and otherwise installed agents without a description or instructions.
+- **Hardening:** install and update now refuse, before writing anything and in a dry run too, when there is a folder where they would write the manifest or a `.shield-new` file, or, with `--force`, a managed file. 0.7.0 stopped partway. An update without `--force` over a folder at a managed path still writes the new version beside it, as before.
+- Development: `npm run catalogue`; `tests/parity.sh` gains `--skip`, scenarios for symlinked, unreadable and folder paths, and a check that neither installer changed its own source.
+- Downgrading: running the 0.7.0 installer's `--update` only rewrites the manifest's version line.
+
 ## 0.7.0 (03/12/2026)
 
 - **The installer is now TypeScript, run by Node.** `install.sh` is a small POSIX sh wrapper that runs `src/main.js`; the installer's logic moved from sh and awk into typed modules in `src/`, validated with Zod. Across the parity matrix, behaviour is unchanged: the 554 installer runs of `tests/parity.sh` (installs, updates, uninstalls, migrations and refusals) write byte-identical files and print identical messages and exit codes to 0.6.0, and the 984 checks in `tests/test-install.sh` pass. Known differences in edge cases outside the matrix are listed below. **Nothing that is installed into a project changes**, apart from the version line in `.agents/shield.manifest`.

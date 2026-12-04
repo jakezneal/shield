@@ -1,4 +1,5 @@
-// Faulty project files: managed files that can't be read, and symlinks that point to nothing.
+// Faulty project files (managed files that can't be read, symlinks that point to nothing,
+// folders in the way) and faulty or extended copies of shield's own source.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
@@ -33,14 +34,20 @@ let work: string;
 let newer: string;
 let count = 0;
 
+/** A copy of shield's content and installer, for tests that change the source. */
+function copySource(name: string): string {
+  const dir = join(work, name);
+  for (const part of [".agents", ".skills", ".memory", ".claude", ".codex", ".cursor", "templates", "src", "install.sh", "package.json", "catalogue.ts", "VERSION"]) {
+    cpSync(join(ROOT, part), join(dir, part), { recursive: true });
+  }
+  symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"));
+  return dir;
+}
+
 before(() => {
   work = mkdtempSync(join(tmpdir(), "shield-faults-"));
   // A later release of shield, with new text for the Tester's agent.
-  newer = join(work, "newer");
-  for (const name of [".agents", ".skills", ".memory", ".claude", ".codex", ".cursor", "templates", "src", "install.sh", "package.json"]) {
-    cpSync(join(ROOT, name), join(newer, name), { recursive: true });
-  }
-  symlinkSync(join(ROOT, "node_modules"), join(newer, "node_modules"));
+  newer = copySource("newer");
   writeFileSync(join(newer, "VERSION"), "99.0.0\n");
   appendFileSync(join(newer, AGENT), "\nA new line from a later release.\n");
 });
@@ -67,14 +74,16 @@ function installed(roles = "tester") {
   return t;
 }
 
-/** Every file and symlink below a folder, with its content hash or link target. */
+/** Everything below a folder: files with their content hash, symlinks with their target, and folders. */
 function snapshot(dir: string): Record<string, string> {
   const out: Record<string, string> = {};
   const walk = (rel: string) => {
     for (const entry of readdirSync(join(dir, rel), { withFileTypes: true })) {
       const path = rel === "" ? entry.name : `${rel}/${entry.name}`;
-      if (entry.isDirectory()) walk(path);
-      else if (entry.isSymbolicLink()) out[path] = `-> ${readlinkSync(join(dir, path))}`;
+      if (entry.isDirectory()) {
+        out[path] = "folder";
+        walk(path);
+      } else if (entry.isSymbolicLink()) out[path] = `-> ${readlinkSync(join(dir, path))}`;
       else out[path] = lstatSync(join(dir, path)).mode & 0o400 ? sha256(readFileSync(join(dir, path))) : "unreadable";
     }
   };
@@ -371,5 +380,210 @@ describe("a project file shield reads but doesn't manage, when unreadable", { sk
     assert.equal(r.status, 0, r.stderr);
     assert.ok(r.stderr.includes("couldn't read CLAUDE.md"), r.stderr);
     assert.match(readFileSync(join(t.project, MANIFEST), "utf8"), /^# tools: codex$/m);
+  });
+});
+
+/** Puts a folder, holding a file, at a project path. */
+function folder(project: string, rel: string): void {
+  rmSync(join(project, rel), { recursive: true, force: true });
+  mkdirSync(join(project, rel), { recursive: true });
+  writeFileSync(join(project, rel, "mine"), "mine\n");
+}
+
+describe("a folder where shield would write a file", () => {
+  const SKILL = ".claude/skills/shield/SKILL.md";
+
+  function refused(r: ReturnType<typeof installer>, paths: string[]) {
+    assert.equal(r.status, 1, r.stdout);
+    assert.equal(
+      r.stderr,
+      "shield can't write a file where there is a folder:\n" +
+        paths.map((p) => `  ${p}\n`).join("") +
+        "error: nothing was changed. Move or remove these folders, then rerun.\n",
+    );
+  }
+
+  /** Runs the installer, with and without a dry run, and expects the paths refused and nothing changed. */
+  function refusedUnchanged(project: string, source: string, args: string[], paths: string[]) {
+    for (const dry of [[], ["--dry-run"]]) {
+      const before = snapshot(project);
+      refused(installer(source, "--project", project, ...args, ...dry), paths);
+      assert.deepEqual(snapshot(project), before);
+    }
+  }
+
+  for (const extra of [[], ["--force"]]) {
+    it(`at the manifest stops an install ${extra.join(" ")}`, () => {
+      const t = empty();
+      folder(t.project, MANIFEST);
+      refusedUnchanged(t.project, ROOT, ["--roles", "tester", ...extra], [MANIFEST]);
+    });
+  }
+
+  it("at managed paths stops a forced install, listing each", () => {
+    const t = empty();
+    folder(t.project, AGENT);
+    folder(t.project, SKILL);
+    folder(t.project, MANIFEST);
+    refusedUnchanged(t.project, ROOT, ["--roles", "tester", "--force"], [MANIFEST, AGENT, SKILL]);
+  });
+
+  it("at a managed path stops a forced update", () => {
+    const t = installed();
+    folder(t.project, AGENT);
+    refusedUnchanged(t.project, newer, ["--update", "--force"], [AGENT]);
+    refusedUnchanged(t.project, ROOT, ["--update", "--force"], [AGENT]);
+  });
+
+  it("at a .shield-new path stops an update that would write it", () => {
+    const t = installed();
+    appendFileSync(join(t.project, AGENT), "My edit.\n");
+    folder(t.project, `${AGENT}.shield-new`);
+    refusedUnchanged(t.project, newer, ["--update"], [`${AGENT}.shield-new`]);
+  });
+
+  it("is listed after any symlink that points to nothing", () => {
+    const t = empty();
+    link(t.project, SKILL, join(t.outside, "target"));
+    folder(t.project, MANIFEST);
+    const r = installer(ROOT, "--project", t.project, "--roles", "tester");
+    assert.equal(r.status, 1);
+    assert.equal(
+      r.stderr,
+      `shield won't write through symlinks that point to nothing:\n  ${SKILL}\n` +
+        `shield can't write a file where there is a folder:\n  ${MANIFEST}\n` +
+        "error: nothing was changed. Remove or repair these links, and move or remove these folders, then rerun.\n",
+    );
+  });
+
+  it("at a .shield-new path is ignored by an update that wouldn't write it", () => {
+    const t = installed();
+    appendFileSync(join(t.project, AGENT), "My edit.\n");
+    folder(t.project, `${AGENT}.shield-new`);
+    for (const [source, extra] of [
+      [ROOT, []],
+      [newer, ["--force"]],
+    ] as const) {
+      const r = installer(source, "--project", t.project, "--update", ...extra);
+      assert.equal(r.status, 0, r.stderr);
+    }
+    assert.equal(readFileSync(join(t.project, `${AGENT}.shield-new`, "mine"), "utf8"), "mine\n");
+  });
+
+  it("at a managed path still gets the new version beside it from an update without --force", () => {
+    const t = installed();
+    folder(t.project, AGENT);
+    const r = installer(newer, "--project", t.project, "--update");
+    assert.equal(r.status, 0, r.stderr);
+    assert.ok(existsSync(join(t.project, `${AGENT}.shield-new`)));
+  });
+});
+
+describe("shield's own source", () => {
+  const CATALOGUE = "catalogue.ts";
+
+  function edit(source: string, rel: string, from: string, to: string): void {
+    const text = readFileSync(join(source, rel), "utf8");
+    assert.ok(text.includes(from), `${rel} doesn't hold ${from}`);
+    writeFileSync(join(source, rel), text.replace(from, to));
+  }
+
+  it("with a bad catalogue entry is refused, naming each field, before anything is written", () => {
+    const source = copySource("bad-catalogue");
+    edit(source, CATALOGUE, 'codex: { model: "gpt-6.2-sol", effort: "medium" },\n        cursor: { model: "claude-sonnet-5-5" },\n      },\n    },\n    {\n      id: "developer"', 'codex: { model: "a b", effort: "-" },\n        cursor: { model: "claude-sonnet-5-5" },\n      },\n    },\n    {\n      id: "developer"');
+    const t = empty();
+    const r = installer(source, "--project", t.project, "--roles", "tester");
+    assert.equal(r.status, 1, r.stdout);
+    assert.equal(
+      r.stderr,
+      "error: catalogue.ts: roles[1].models.codex.model: 'a b' isn't a valid model name\n" +
+        "error: catalogue.ts: roles[1].models.codex.effort: '-' isn't an effort; leave it out for the tool's default\n" +
+        "error: shield's role catalogue (catalogue.ts) is not valid\n",
+    );
+    assert.deepEqual(snapshot(t.project), {});
+  });
+
+  it("without a catalogue is refused, but still gives its help and version", () => {
+    const source = copySource("no-catalogue");
+    rmSync(join(source, CATALOGUE));
+    const t = empty();
+    const r = installer(source, "--project", t.project, "--roles", "tester");
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /^error: shield's role catalogue wasn't found \(catalogue\.ts in .*no-catalogue\)\n$/);
+    assert.deepEqual(snapshot(t.project), {});
+    for (const flag of ["--help", "--version"]) assert.equal(installer(source, flag).status, 0);
+  });
+
+  it("with a broken table block is refused, naming the file, before anything is written", () => {
+    const source = copySource("bad-table");
+    edit(source, ".agents/models.md", "<!-- table: models -->", "<!-- table: modles -->");
+    const t = empty();
+    const r = installer(source, "--project", t.project, "--roles", "tester");
+    assert.equal(r.status, 1);
+    assert.equal(r.stderr, "error: .agents/models.md: unknown table: modles\nerror: couldn't prepare .agents/models.md for these roles\n");
+    assert.deepEqual(snapshot(t.project), {});
+  });
+
+  for (const [what, from] of [
+    ["opening", /^---\n/],
+    ["closing", /\n---\n/],
+  ] as const) {
+    it(`with an agent source missing its ${what} --- is refused for every tool, before anything is written`, () => {
+      const source = copySource(`no-${what}-fence`);
+      const file = join(source, AGENT);
+      const text = readFileSync(file, "utf8");
+      assert.match(text, from);
+      writeFileSync(file, text.replace(from, "\n"));
+      for (const tool of ["claude", "codex", "cursor"]) {
+        const t = empty();
+        const r = installer(source, "--project", t.project, "--roles", "tester", "--tools", tool);
+        assert.equal(r.status, 1, `${tool}: ${r.stdout}`);
+        assert.equal(r.stderr, `error: ${AGENT} needs frontmatter (--- lines) with name and description, then the role's text\n`);
+        assert.deepEqual(snapshot(t.project), {});
+      }
+    });
+  }
+
+  it("gains a role from one catalogue entry and one agent source", () => {
+    const source = copySource("new-role");
+    edit(
+      source,
+      CATALOGUE,
+      "\n  ],\n} satisfies CatalogueInput;",
+      `
+    {
+      id: "scribe",
+      name: "Scribe",
+      group: "product",
+      requires: ["architect"],
+      job: "Writes the notes",
+      cursorReadonly: true,
+      models: {
+        claude: { model: "haiku" },
+        codex: { model: "codex-new", effort: "low" },
+        cursor: { model: "cursor-new" },
+      },
+    },
+  ],
+} satisfies CatalogueInput;`,
+    );
+    writeFileSync(join(source, ".claude/agents/shield-scribe.md"), "---\nname: shield-scribe\ndescription: Shield Scribe.\ntools: Read\nmodel: haiku\n---\n\n# Scribe\n\nRead `.agents/handoffs.md`.\n");
+    const t = empty();
+    const r = installer(source, "--project", t.project, "--roles", "all");
+    assert.equal(r.status, 0, r.stderr);
+    const read = (rel: string) => readFileSync(join(t.project, rel), "utf8");
+    assert.match(read(".claude/agents/shield-scribe.md"), /^model: haiku$/m);
+    assert.match(read(".codex/agents/shield-scribe.toml"), /^model = "codex-new"\nmodel_reasoning_effort = "low"$/m);
+    assert.match(read(".cursor/agents/shield-scribe.md"), /^model: cursor-new\nreadonly: true$/m);
+    assert.match(read(".agents/roles.md"), /^\| Scribe \| product \| architect \| Writes the notes \|$/m);
+    assert.match(read(".agents/models.md"), /^\| Scribe \| `haiku` \| `-` \| `codex-new` \| `low` \| `cursor-new` \|$/m);
+    assert.match(read(".skills/tools.md"), /^\| Scribe \| - \|$/m);
+    for (const rel of Object.keys(snapshot(t.project))) {
+      if (!lstatSync(join(t.project, rel)).isFile()) continue;
+      assert.ok(!/<!-- \/?table/.test(read(rel)), `${rel} holds a table marker`);
+    }
+    for (const rel of [".agents/roles.md", ".agents/models.md", ".skills/tools.md"]) {
+      assert.equal(readFileSync(join(source, rel), "utf8"), readFileSync(join(ROOT, rel), "utf8"), rel);
+    }
   });
 });

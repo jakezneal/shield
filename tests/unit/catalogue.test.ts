@@ -1,98 +1,113 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
-import { checkModel, modelCell, parseCatalogue, roleName } from "../../src/catalogue.ts";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { after, before, describe, it } from "node:test";
+import { catalogue as data } from "../../catalogue.ts";
+import { fmValue } from "../../src/agents.ts";
+import { loadCatalogue, roleName } from "../../src/catalogue.ts";
 import { Die } from "../../src/die.ts";
+import { refreshSource, SOURCE_TABLES } from "../../src/tables.ts";
 
-const ROLES_MD = `# Roles
+const ROOT = resolve(import.meta.dirname, "../..");
+const read = (rel: string) => readFileSync(join(ROOT, rel), "utf8");
+const catalogue = await loadCatalogue(ROOT);
 
-| Role | Group | Requires | Job |
-|---|---|---|---|
-| Architect | delivery | - | Plans |
-| Designer | Delivery | Architect | Designs |
-| Product Owner | product | - | Writes tickets |
-|   Product   Manager | product | product-owner, architect | Shapes work |
-`;
+describe("loading the catalogue", () => {
+  let work: string;
+  before(() => {
+    work = mkdtempSync(join(tmpdir(), "shield-catalogue-"));
+  });
+  after(() => rmSync(work, { recursive: true, force: true }));
 
-describe("the role catalogue", () => {
-  it("reads one role per table row, in order", () => {
-    const c = parseCatalogue(ROLES_MD);
-    assert.deepEqual(c.ids, ["architect", "designer", "product-owner", "product-manager"]);
-    assert.deepEqual(c.groups, ["delivery", "product"]);
-    assert.deepEqual(c.roles[1], { id: "designer", group: "delivery", requires: "architect", name: "Designer", job: "Designs" });
-    assert.equal(c.roles[3]!.requires, "product-owner,architect");
-    assert.equal(c.roles[3]!.name, "Product   Manager");
+  /** A source folder whose catalogue.ts holds the text, or that has none. */
+  function source(text?: string): string {
+    const dir = mkdtempSync(join(work, "src-"));
+    writeFileSync(join(dir, "package.json"), '{ "type": "module" }\n');
+    if (text !== undefined) writeFileSync(join(dir, "catalogue.ts"), text);
+    return dir;
+  }
+
+  it("gives shield's own catalogue", () => {
+    assert.deepEqual(catalogue.roles, data.roles);
+    assert.deepEqual(catalogue.groups, data.groups);
+    assert.deepEqual(catalogue.ids, data.roles.map((r) => r.id));
   });
 
-  it("skips the header and the separator row", () => {
-    assert.equal(parseCatalogue(ROLES_MD).roles.length, 4);
-    assert.equal(parseCatalogue("|:--|---:|:-:|---|\n| A | b | - | job |\n").roles.length, 1);
+  it("names a missing file", async () => {
+    const dir = source();
+    await assert.rejects(loadCatalogue(dir), new Die(`shield's role catalogue wasn't found (catalogue.ts in ${dir})`));
   });
 
-  it("ignores text that is not a table row, but reads indented rows", () => {
-    const c = parseCatalogue("prose | with a pipe\n  | A | b | - | job |\n");
-    assert.deepEqual(c.ids, ["a"]);
+  it("names a file that fails to load, with the first line of the reason", async () => {
+    await assert.rejects(loadCatalogue(source("export const catalogue = {\n  a b\n};\n")), (e: Die) => {
+      assert.match(e.message, /^catalogue\.ts couldn't be loaded \([^\n]+\)$/);
+      return e instanceof Die;
+    });
+    await assert.rejects(loadCatalogue(source("export const catalogue = missing;\n")), new Die("catalogue.ts couldn't be loaded (missing is not defined)"));
   });
 
-  it("looks up a role's display name, using the first row for a repeated id", () => {
-    const c = parseCatalogue("| A B | g | - | one |\n| a-b | g | - | two |\n");
-    assert.equal(roleName(c, "a-b"), "A B");
-    assert.equal(roleName(c, "missing"), "");
+  it("refuses a file that doesn't export a catalogue", async () => {
+    await assert.rejects(loadCatalogue(source("export const roles = [];\n")), new Die("catalogue.ts doesn't export a catalogue"));
   });
 
-  it("refuses a malformed row", () => {
-    for (const row of [
-      "| Oops | delivery | - |",
-      "| Bad Id! | g | - | job |",
-      "| A | Bad_Group | - | job |",
-      "| A | g | - |  |",
-      "| A | g | -x | job |",
-      "| 9a | g | - | job |",
-    ]) {
-      assert.throws(() => parseCatalogue(`| A | g | - | job |\n${row}\n`), new Die(".agents/roles.md has a malformed row"), row);
-    }
-  });
-
-  it("refuses a catalogue with no roles", () => {
-    assert.throws(() => parseCatalogue("# Roles\n\n| Role | Group | Requires | Job |\n|---|---|---|---|\n"), new Die(".agents/roles.md lists no roles"));
-    assert.throws(() => parseCatalogue(""), new Die(".agents/roles.md lists no roles"));
+  it("looks up a role's display name", () => {
+    assert.equal(roleName(catalogue, "product-owner"), "Product Owner");
+    assert.equal(roleName(catalogue, "missing"), "");
   });
 });
 
-const MODELS_MD = `| Role | Claude Code model | Claude Code effort | Codex model | Codex effort | Cursor model |
-|---|---|---|---|---|---|
-| Architect | \`opus\` | \`high\` | \`gpt-6.2-astra\` | \`high\` | \`claude-opus-5-5[effort=high]\` |
-| Product Owner | \`sonnet\` | \`-\` | \`gpt-6.2-sol\` | \`medium\` | \`claude-sonnet-5-5\` |
-| Short | \`x\` |
-`;
+/**
+ * The value written in a catalogue module, if it is plain data: one `import type`,
+ * then an object literal of strings, booleans, lists and objects, and nothing else.
+ */
+function literalData(text: string): unknown {
+  const body = /^(?:\/\/[^\n]*\n)*import type \{ CatalogueInput \} from "\.\/src\/schema\.ts";\n\nexport const catalogue = (\{[\s\S]*\}) satisfies CatalogueInput;\n$/.exec(text);
+  assert.ok(body, "catalogue.ts must be comments, one import type and `export const catalogue = {...} satisfies CatalogueInput;`");
+  const tokens = body[1]!.match(/"(?:[^"\\\n]|\\.)*"|\/\/[^\n]*|[A-Za-z_]\w*|\s+|[\s\S]/g)!.filter((t) => !/^(\s|\/\/)/.test(t));
+  const json = tokens.map((t, i) => {
+    if (t.startsWith('"') || /^[{}[\]:]$/.test(t) || t === "true" || t === "false") return t;
+    if (t === ",") return /^[}\]]$/.test(tokens[i + 1] ?? "") ? "" : t;
+    assert.ok(/^[A-Za-z_]\w*$/.test(t) && tokens[i + 1] === ":", `catalogue.ts holds something that isn't data: ${t}`);
+    return JSON.stringify(t);
+  });
+  return JSON.parse(json.join(""));
+}
 
-describe("the models table", () => {
-  it("reads a cell by role and column, without backticks or spaces", () => {
-    assert.equal(modelCell(MODELS_MD, "architect", 3), "opus");
-    assert.equal(modelCell(MODELS_MD, "architect", 7), "claude-opus-5-5[effort=high]");
-    assert.equal(modelCell(MODELS_MD, "product-owner", 4), "-");
+describe("catalogue.ts", () => {
+  it("is data only", () => {
+    assert.deepEqual(literalData(read("catalogue.ts")), data);
   });
 
-  it("gives an empty string for a missing role or column", () => {
-    assert.equal(modelCell(MODELS_MD, "tester", 3), "");
-    assert.equal(modelCell(MODELS_MD, "short", 7), "");
-  });
-
-  it("accepts the characters a model name may hold", () => {
-    assert.doesNotThrow(() => checkModel("architect", "Cursor model", "claude-opus-5-5[effort=high]"));
-    assert.doesNotThrow(() => checkModel("architect", "Cursor model", "a.b_c:d=e/f-g"));
-  });
-
-  it("refuses an empty model name", () => {
-    assert.throws(() => checkModel("developer", "Cursor model", ""), new Die(".agents/models.md has no Cursor model for developer"));
-  });
-
-  it("refuses characters that could break an agent file", () => {
-    for (const bad of ['a"b', "a b", "a;b", "a\\b", "a$b", "a'b", "a`b", "a|b"]) {
-      assert.throws(
-        () => checkModel("developer", "Codex model", bad),
-        new Die(`.agents/models.md: '${bad}' isn't a valid Codex model for developer`),
-        bad,
-      );
+  it("would be caught holding anything else", () => {
+    const wrap = (value: string) => `import type { CatalogueInput } from "./src/schema.ts";\n\nexport const catalogue = { a: ${value} } satisfies CatalogueInput;\n`;
+    assert.deepEqual(literalData(wrap('["(x) => 1", true, { b: "c" },]')), { a: ["(x) => 1", true, { b: "c" }] });
+    for (const bad of ["() => 1", "function () {}", '"a" + "b"', "other", "`x`", "...rest", "1", "{ [key]: 1 }", '{ f() { return "" } }']) {
+      assert.throws(() => literalData(wrap(bad)), bad);
     }
+    assert.throws(() => literalData(`import { x } from "y";\n${wrap("true")}`));
   });
+
+  it("has an agent source for every role, and a role for every agent source", () => {
+    const sources = readdirSync(join(ROOT, ".claude/agents")).filter((f) => /^shield-.*\.md$/.test(f));
+    assert.deepEqual(sources.sort(), catalogue.ids.map((id) => `shield-${id}.md`).sort());
+  });
+
+  for (const role of catalogue.roles) {
+    it(`agrees with the frontmatter of shield-${role.id}.md, which holds no cursor-readonly`, () => {
+      const text = read(`.claude/agents/shield-${role.id}.md`);
+      assert.equal(fmValue(text, "model"), role.models.claude.model);
+      assert.equal(fmValue(text, "effort"), role.models.claude.effort ?? "");
+      assert.ok(!text.includes("cursor-readonly"));
+    });
+  }
+
+  for (const [file, name] of SOURCE_TABLES) {
+    it(`matches the ${name} table in ${file}`, () => {
+      const text = read(file);
+      const fresh = refreshSource(file, name, text, catalogue);
+      assert.ok(fresh.ok, fresh.ok ? "" : fresh.error);
+      assert.equal(text, fresh.text, `${file} is out of date: run npm run catalogue`);
+    });
+  }
 });

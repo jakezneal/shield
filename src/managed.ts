@@ -1,7 +1,7 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname as dirnameOf, join } from "node:path";
-import { genCodex, genCursor, renderAgent, roleTools } from "./agents.ts";
-import { modelCell, roleName } from "./catalogue.ts";
+import { checkAgentSource, genCodex, genCursor, renderAgent, roleTools } from "./agents.ts";
+import { roleName } from "./catalogue.ts";
 import { type Context, hasRole, hasTool, MANIFEST, SEED_FILES, toolList } from "./context.ts";
 import { Die } from "./die.ts";
 import { at, backup, copyIn, exists, hashFile, isDangling, isFile, notice, readFailure, readOptional, readText, removeFile, report, sameAsStaged } from "./files.ts";
@@ -10,6 +10,7 @@ import { manifestPaths, recordedHash, serialiseManifest, sha256 } from "./manife
 import { renderDoc } from "./markers.ts";
 import { joinNames } from "./roles.ts";
 import { buildMechanics, stageSkill } from "./skills.ts";
+import { fillTables, tablesFor } from "./tables.ts";
 import { lines, sortUnique } from "./text.ts";
 
 // ---------------------------------------------------------------- the managed files
@@ -58,9 +59,9 @@ export function listManaged(ctx: Context): string[] {
 
 // ---------------------------------------------------------------- staging
 // Every file is installed from the stage: shield's own copy filtered to the chosen
-// roles, except that agents and commands are generated (one file per role and tool,
-// one file per command), and Claude Code agents get the project's extra tools from
-// .skills/tools.md.
+// roles, with its tables generated from the catalogue, except that agents and
+// commands are generated (one file per role and tool, one file per command), and
+// Claude Code agents get the project's extra tools from .skills/tools.md.
 
 function readSource(ctx: Context, rel: string): string | undefined {
   return readText(join(ctx.srcDir, rel));
@@ -68,7 +69,9 @@ function readSource(ctx: Context, rel: string): string | undefined {
 
 /** Renders a document for the installed roles, or says why it can't, as the installer always has. */
 function renderOrDie(ctx: Context, label: string, text: string | undefined, dieLabel: string): string {
-  const result = text === undefined ? ({ ok: false, error: "" } as const) : renderDoc(label, text, ctx.roles, ctx.catalogue.ids);
+  let result = text === undefined ? ({ ok: false, error: "" } as const) : renderDoc(label, text, ctx.roles, ctx.catalogue.ids);
+  // tables are filled afterwards, so that marker errors give the source's line numbers
+  if (result.ok) result = fillTables(label, result.text, tablesFor(ctx.catalogue, ctx.roles));
   if (!result.ok) {
     if (result.error !== "") writeErr(`error: ${result.error}\n`);
     throw new Die(`couldn't prepare ${dieLabel} for these roles`);
@@ -80,19 +83,19 @@ function globMatch(path: string, prefix: string, suffix: string): boolean {
   return path.length >= prefix.length + suffix.length && path.startsWith(prefix) && path.endsWith(suffix);
 }
 
-function stageAgent(ctx: Context, tool: string, path: string, models: () => string, toolsTable: () => string | undefined): string {
+function stageAgent(ctx: Context, tool: string, path: string, toolsTable: () => string | undefined): string {
   let id = path.slice(path.lastIndexOf("/shield-") + "/shield-".length);
   if (id.includes(".")) id = id.slice(0, id.lastIndexOf("."));
   const source = `.claude/agents/shield-${id}.md`;
   const base = renderOrDie(ctx, source, readSource(ctx, source), source);
+  checkAgentSource(id, base);
   if (tool === "claude") {
     const extra = roleTools(toolsTable(), id, (m) => writeErr(`warning: ${m}\n`));
     return renderAgent(base, extra);
   }
-  if (tool === "codex") {
-    return genCodex(id, base, { model: modelCell(models(), id, 5), effort: modelCell(models(), id, 6) });
-  }
-  return genCursor(id, base, modelCell(models(), id, 7));
+  const role = ctx.catalogue.roles.find((r) => r.id === id)!; // only catalogue roles have managed agents
+  if (tool === "codex") return genCodex(id, base, role.models.codex);
+  return genCursor(id, base, role.models.cursor.model, role.cursorReadonly);
 }
 
 function stageSkillFile(ctx: Context, source: string, mechanics: string, dropHint: boolean): string {
@@ -112,17 +115,15 @@ export function stageFiles(ctx: Context): void {
   }
   const mechanics = buildMechanics(parts);
 
-  let modelsText: string | undefined;
-  const models = () => (modelsText ??= readSource(ctx, ".agents/models.md") ?? "");
   let toolsTable: string | undefined | null = null;
   const tools = () => (toolsTable === null ? (toolsTable = readOptional(ctx, ".skills/tools.md")) : toolsTable);
 
   ctx.stage = new Map();
   for (const f of [...ctx.managed, ...SEED_FILES]) {
     let content: string;
-    if (globMatch(f, ".claude/agents/shield-", ".md")) content = stageAgent(ctx, "claude", f, models, tools);
-    else if (globMatch(f, ".codex/agents/shield-", ".toml")) content = stageAgent(ctx, "codex", f, models, tools);
-    else if (globMatch(f, ".cursor/agents/shield-", ".md")) content = stageAgent(ctx, "cursor", f, models, tools);
+    if (globMatch(f, ".claude/agents/shield-", ".md")) content = stageAgent(ctx, "claude", f, tools);
+    else if (globMatch(f, ".codex/agents/shield-", ".toml")) content = stageAgent(ctx, "codex", f, tools);
+    else if (globMatch(f, ".cursor/agents/shield-", ".md")) content = stageAgent(ctx, "cursor", f, tools);
     else if (globMatch(f, ".claude/skills/", "/SKILL.md")) content = stageSkillFile(ctx, f, mechanics, false);
     else if (globMatch(f, ".agents/skills/", "/SKILL.md")) {
       content = stageSkillFile(ctx, `.claude/skills/${f.slice(".agents/skills/".length)}`, mechanics, true);
@@ -177,16 +178,25 @@ export function newVersionPaths(ctx: Context): string[] {
 }
 
 /**
- * Refuses, before anything is written, to write through a symlink that points to
- * nothing: that would create a file wherever it points, even outside the project.
- * Checks the managed and seed paths, and any others the run is going to write.
+ * Refuses, before anything is written, two things in the way of a write. A symlink
+ * that points to nothing, at a managed or seed path or another the run is going to
+ * write: writing through it would create a file wherever it points, even outside the
+ * project. And a folder (or anything else that isn't a file) where the run would
+ * write a file: at one of the others, or with --force at a managed path.
  * The marked sections skip every symlink, and backups check their own path.
  */
 export function checkWritePaths(ctx: Context, others: readonly string[]): void {
   const dangling = [...ctx.managed, ...SEED_FILES, ...others].filter((p) => isDangling(at(ctx, p)));
-  if (dangling.length === 0) return;
-  writeErr(`shield won't write through symlinks that point to nothing:\n${dangling.map((p) => `  ${p}\n`).join("")}`);
-  throw new Die("nothing was changed. Remove or repair these links, then rerun.");
+  const folders = [...others, ...(ctx.force ? ctx.managed : [])].filter((p) => exists(at(ctx, p)) && !isFile(at(ctx, p)));
+  const list = (paths: readonly string[]) => paths.map((p) => `  ${p}\n`).join("");
+  if (dangling.length > 0) writeErr(`shield won't write through symlinks that point to nothing:\n${list(dangling)}`);
+  if (folders.length > 0) writeErr(`shield can't write a file where there is a folder:\n${list(folders)}`);
+  const remedies: string[] = [];
+  if (dangling.length > 0) remedies.push("remove or repair these links");
+  if (folders.length > 0) remedies.push("move or remove these folders");
+  if (remedies.length === 0) return;
+  const remedy = remedies.join(", and ");
+  throw new Die(`nothing was changed. ${remedy.charAt(0).toUpperCase()}${remedy.slice(1)}, then rerun.`);
 }
 
 export function installManaged(ctx: Context): void {

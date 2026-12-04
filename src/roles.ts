@@ -7,9 +7,8 @@ export type Resolved = { ok: true; roles: string[] } | { ok: false; error: strin
 /** Turns a --roles list (names, groups or all) into role ids in catalogue order, or says what is wrong. */
 export function resolveRoles(catalogue: Catalogue, list: string): Resolved {
   const { roles } = catalogue;
-  const index = new Map<string, number>(); // last row wins for a repeated id
-  roles.forEach((r, i) => index.set(r.id, i));
-  const groups = new Set(roles.map((r) => r.group));
+  const index = new Map(roles.map((r, i) => [r.id, i]));
+  const groups = new Set(catalogue.groups.map((g) => g.id));
   const given = words(lower(list.replace(/,/g, " ")));
   if (given.length === 0) return { ok: false, error: "No roles given" };
 
@@ -26,18 +25,21 @@ export function resolveRoles(catalogue: Catalogue, list: string): Resolved {
 
   let need = "";
   roles.forEach((r, i) => {
-    if (!picked.has(i) || r.requires === "-") return;
-    for (const q of r.requires.split(",")) {
-      const at = index.get(q);
-      if (at === undefined || !picked.has(at)) need += `${need === "" ? "" : "; "}${r.id} needs ${q}`;
+    if (!picked.has(i)) return;
+    for (const q of r.requires) {
+      if (!picked.has(index.get(q)!)) need += `${need === "" ? "" : "; "}${r.id} needs ${q}`;
     }
   });
   if (need !== "") return { ok: false, error: `Missing roles: ${need}` };
   return { ok: true, roles: roles.filter((_, i) => picked.has(i)).map((r) => r.id) };
 }
 
+function groupIds(catalogue: Catalogue): string {
+  return catalogue.groups.map((g) => g.id).join(", ");
+}
+
 export function roleHint(catalogue: Catalogue): string {
-  return `Choose from roles (${catalogue.ids.join(" ")}), groups (${catalogue.groups.join(", ")}) or all.`;
+  return `Choose from roles (${catalogue.ids.join(" ")}), groups (${groupIds(catalogue)}) or all.`;
 }
 
 /** "A, B and C" from role ids. */
@@ -54,12 +56,12 @@ export function joinNames(catalogue: Catalogue, ids: readonly string[]): string 
 
 /** The lines the role prompt prints before it asks. */
 export function promptIntro(catalogue: Catalogue): string[] {
-  const out = [`Choose the roles to install: names separated by commas, a group (${catalogue.groups.join(", ")}) or all.`];
+  const out = [`Choose the roles to install: names separated by commas, a group (${groupIds(catalogue)}) or all.`];
   for (const group of catalogue.groups) {
-    out.push("", group.charAt(0).toUpperCase() + group.slice(1));
+    out.push("", group.name);
     for (const r of catalogue.roles) {
-      if (r.group !== group) continue;
-      const label = r.requires === "-" ? "" : ` (needs ${r.requires.replace(/,/g, ", ")})`;
+      if (r.group !== group.id) continue;
+      const label = r.requires.length === 0 ? "" : ` (needs ${r.requires.join(", ")})`;
       out.push(`  ${padEnd(r.id, 16)}${r.job}${label}`);
     }
   }

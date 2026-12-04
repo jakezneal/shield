@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { fmBody, fmValue, genCodex, genCursor, renderAgent, roleTools } from "../../src/agents.ts";
+import { checkAgentSource, fmBody, fmValue, genCodex, genCursor, renderAgent, roleTools } from "../../src/agents.ts";
 import { Die } from "../../src/die.ts";
 
 function tools(table: string | undefined, role: string): { value: string; warnings: string[] } {
@@ -78,7 +78,6 @@ const agent = [
   "tools: Read, Edit,Write",
   "model: sonnet",
   "color: green",
-  "cursor-readonly: false",
   "---",
   "",
   "",
@@ -92,7 +91,7 @@ const agent = [
 describe("frontmatter helpers", () => {
   it("reads a top-level key's value", () => {
     assert.equal(fmValue(agent, "name"), "shield-developer");
-    assert.equal(fmValue(agent, "cursor-readonly"), "false");
+    assert.equal(fmValue(agent, "color"), "green");
     assert.equal(fmValue(agent, "missing"), "");
   });
 
@@ -111,12 +110,36 @@ describe("frontmatter helpers", () => {
   });
 });
 
+describe("an agent source", () => {
+  const refused = new Die(".claude/agents/shield-developer.md needs frontmatter (--- lines) with name and description, then the role's text");
+  const ok = "---\nname: shield-developer\ndescription: d\n---\n\nText.\n";
+
+  it("is accepted with frontmatter, its name, a description and a body", () => {
+    assert.doesNotThrow(() => checkAgentSource("developer", ok));
+    assert.doesNotThrow(() => checkAgentSource("developer", agent));
+  });
+
+  for (const [what, text] of [
+    ["no opening ---", ok.replace("---\n", "")],
+    ["no closing ---", ok.replace("---\n\n", "\n")],
+    ["no closing --- but a later one in the body", `${ok.replace("---\n\n", "\n")}\n---\n\nTail.\n`],
+    ["no name", ok.replace("name: shield-developer\n", "")],
+    ["another role's name", ok.replace("shield-developer", "shield-tester")],
+    ["no description", ok.replace("description: d\n", "")],
+    ["a blank description", ok.replace("description: d", "description:   ")],
+    ["no body", ok.replace("Text.\n", "")],
+    ["a blank body", ok.replace("Text.", "  \t")],
+    ["nothing at all", ""],
+  ] as const) {
+    it(`is refused with ${what}`, () => {
+      assert.throws(() => checkAgentSource("developer", text), refused);
+    });
+  }
+});
+
 describe("the Claude Code agent", () => {
-  it("drops the Cursor-only key and leaves the rest alone", () => {
-    const out = renderAgent(agent, "");
-    assert.ok(!out.includes("cursor-readonly"));
-    assert.equal(out.split("\n").length, agent.split("\n").length - 1);
-    assert.ok(out.includes("tools: Read, Edit,Write\n"));
+  it("is its source, unchanged, without extra tools", () => {
+    assert.equal(renderAgent(agent, ""), agent);
   });
 
   it("appends extra tools that are not already there", () => {
@@ -127,8 +150,8 @@ describe("the Claude Code agent", () => {
   it("treats ', ' and ',' alike when finding existing tools, and keeps text outside the frontmatter", () => {
     const out = renderAgent(agent, "Write");
     assert.ok(out.includes("tools: Read, Edit,Write\n"));
-    const body = renderAgent("---\ntools: A\n---\ntools: B\ncursor-readonly: x\n", "C");
-    assert.equal(body, "---\ntools: A, C\n---\ntools: B\ncursor-readonly: x\n");
+    const body = renderAgent("---\ntools: A\n---\ntools: B\n", "C");
+    assert.equal(body, "---\ntools: A, C\n---\ntools: B\n");
   });
 
   it("adds a final newline", () => {
@@ -158,9 +181,8 @@ describe("the Codex agent", () => {
     );
   });
 
-  it("leaves out the effort when it is - or empty", () => {
-    assert.ok(!genCodex("developer", agent, { model: "m", effort: "-" }).includes("model_reasoning_effort"));
-    assert.ok(!genCodex("developer", agent, { model: "m", effort: "" }).includes("model_reasoning_effort"));
+  it("leaves out the effort when there is none", () => {
+    assert.ok(!genCodex("developer", agent, { model: "m" }).includes("model_reasoning_effort"));
   });
 
   it("refuses three single quotes in the text", () => {
@@ -168,12 +190,6 @@ describe("the Codex agent", () => {
       () => genCodex("developer", `${agent}It's '''bad'''.\n`, models),
       new Die("the text for the developer role contains three single quotes, which Codex's developer_instructions can't hold"),
     );
-  });
-
-  it("refuses an empty or unsafe model or effort", () => {
-    assert.throws(() => genCodex("developer", agent, { model: "", effort: "-" }), new Die(".agents/models.md has no Codex model for developer"));
-    assert.throws(() => genCodex("developer", agent, { model: "a b", effort: "-" }), new Die(".agents/models.md: 'a b' isn't a valid Codex model for developer"));
-    assert.throws(() => genCodex("developer", agent, { model: "m", effort: 'x"y' }), new Die(`.agents/models.md: 'x"y' isn't a valid Codex effort for developer`));
   });
 
   it("ends with the closing quotes even when there is no body", () => {
@@ -184,7 +200,7 @@ describe("the Codex agent", () => {
 describe("the Cursor agent", () => {
   it("writes frontmatter with the model and read-only flag, then the body", () => {
     assert.equal(
-      genCursor("developer", agent, "claude-sonnet-5-5"),
+      genCursor("developer", agent, "claude-sonnet-5-5", false),
       [
         "---",
         "name: shield-developer",
@@ -202,17 +218,7 @@ describe("the Cursor agent", () => {
     );
   });
 
-  it("refuses a missing or unsafe model", () => {
-    assert.throws(() => genCursor("developer", agent, ""), new Die(".agents/models.md has no Cursor model for developer"));
-    assert.throws(() => genCursor("developer", agent, "a;b"), new Die(".agents/models.md: 'a;b' isn't a valid Cursor model for developer"));
-  });
-
-  it("needs cursor-readonly to be true or false", () => {
-    const bad = (value: string) => agent.replace("cursor-readonly: false", `cursor-readonly: ${value}`);
-    for (const value of ["maybe", "", "True"]) {
-      assert.throws(() => genCursor("developer", bad(value), "m"), new Die(".claude/agents/shield-developer.md needs cursor-readonly: true or false"));
-    }
-    assert.throws(() => genCursor("developer", agent.replace("cursor-readonly: false\n", ""), "m"), Die);
-    assert.ok(genCursor("developer", bad("true"), "m").includes("readonly: true\n"));
+  it("is read-only when the catalogue says so", () => {
+    assert.ok(genCursor("developer", agent, "m", true).includes("readonly: true\n"));
   });
 });

@@ -5,7 +5,6 @@ tools: Read, Grep, Glob, Bash, WebFetch, WebSearch, Skill
 model: opus
 effort: high
 color: blue
-cursor-readonly: true
 ---
 
 You are the **Architect** in S.H.I.E.L.D, a team of agents coordinated by the Dispatcher (the main session).

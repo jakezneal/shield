@@ -1,22 +1,55 @@
 #!/bin/sh
 # Parity check between two copies of shield's installer. Development only: it is not installed.
 #
-#   sh tests/parity.sh <old source> <new source>
+#   sh tests/parity.sh [--skip <group,...>] <old source> <new source>
 #
 # Runs the same matrix of installs, updates, uninstalls, migrations and refusals
 # with each source, then compares every resulting file (content, permissions,
-# symlinks), and every command's stdout, stderr and exit code, byte for byte.
+# symlinks), and every command's stdout, stderr and exit code, byte for byte. It
+# also fails if either installer changes its own source folder.
 # The two sources must report the same VERSION. A TypeScript source needs its
 # node_modules (npm ci). Build the old one outside the repository, for example:
 #
-#   mkdir /tmp/old && git archive 9639a42 | tar -x -C /tmp/old
+#   mkdir /tmp/old && git archive b9e9816 | tar -x -C /tmp/old
+#
+# --skip leaves out groups of scenarios that a source can't run or is meant to
+# differ in, and the summary names them:
+#   catalogue-sources    scenarios that edit catalogue.ts (needs it on both sides)
+#   write-path-folders   folders where a .shield-new file or the manifest should
+#                        be written, and --force over a folder at a managed path
+#   agent-frontmatter    agent sources without complete frontmatter and text
+# Against 0.7.0 or earlier, skip all three.
+#
+# Not covered: how lines on stdout and stderr interleave (they are recorded
+# separately), the role prompt at a real terminal (SHIELD_INTERACTIVE stands in),
+# and any platform but macOS: parity has only been shown there.
 #
 # Paths, and the .shield/backups/<timestamp> names, are normalised before comparing.
 # PARITY_KEEP=1 keeps the output folder. TEST_SHELL=dash runs the installers under dash.
 
 set -u
 
-[ $# -eq 2 ] || { printf 'usage: sh tests/parity.sh <old source> <new source>\n' >&2; exit 2; }
+usage() { printf 'usage: sh tests/parity.sh [--skip <group,...>] <old source> <new source>\n' >&2; exit 2; }
+GROUPS_KNOWN='catalogue-sources write-path-folders agent-frontmatter'
+SKIP=''
+add_skip() { # <group,...>
+  for g in $(printf '%s' "$1" | tr ',' ' '); do
+    case " $GROUPS_KNOWN " in
+      *" $g "*) SKIP="${SKIP:+$SKIP }$g" ;;
+      *) printf 'unknown group in --skip: %s (choose from: %s)\n' "$g" "$GROUPS_KNOWN" >&2; exit 2 ;;
+    esac
+  done
+}
+while [ $# -gt 0 ]; do
+  case $1 in
+    --skip) [ $# -ge 2 ] || usage; add_skip "$2"; shift 2 ;;
+    --skip=*) add_skip "${1#--skip=}"; shift ;;
+    -*) usage ;;
+    *) break ;;
+  esac
+done
+skipped() { case " $SKIP " in *" $1 "*) return 0 ;; esac; return 1; }
+[ $# -eq 2 ] || usage
 OLD=$(CDPATH='' cd -- "$1" && pwd) || exit 2
 NEW=$(CDPATH='' cd -- "$2" && pwd) || exit 2
 SH=${TEST_SHELL:-sh}
@@ -26,6 +59,14 @@ if [ "${PARITY_KEEP:-}" = 1 ]; then printf 'Output kept in %s\n' "$OUT"; else tr
 if [ "$(cat "$OLD/VERSION")" != "$(cat "$NEW/VERSION")" ]; then
   printf 'The two sources report different versions (%s and %s). Set VERSION equal in a scratch copy first.\n' "$(cat "$OLD/VERSION")" "$(cat "$NEW/VERSION")" >&2
   exit 2
+fi
+if ! skipped catalogue-sources; then
+  for side in "$OLD" "$NEW"; do
+    if [ ! -f "$side/catalogue.ts" ]; then
+      printf '%s has no catalogue.ts. Pass --skip catalogue-sources to compare it.\n' "$side" >&2
+      exit 2
+    fi
+  done
 fi
 
 # ---------------------------------------------------------------- helpers
@@ -64,6 +105,32 @@ copy_src() { # <dest>: a copy of this side's source without history, run folders
 variant() { # <name>: a fresh copy of the source in $AUX/<name>, which is returned in V
   V=$AUX/$1
   copy_src "$V"
+}
+broken() { # <message>: a scenario doesn't do what it says, so the comparison means nothing
+  printf 'parity.sh: %s\n' "$1" >&2
+  : > "$OUT/broken"
+  exit 2
+}
+cat_edit() { # <catalogue.ts> <role id> <from> <to>: a sed substitution within that role's entry
+  cp "$1" "$AUX/catalogue.before"
+  sedi "$1" "/^      id: \"$2\",/,/^    },/s#$3#$4#"
+  if cmp -s "$1" "$AUX/catalogue.before"; then broken "editing $2 in catalogue.ts changed nothing: $3"; fi
+}
+# Sources up to 0.7.0 hold a cursor-readonly line in each agent's frontmatter. A variant whose
+# result would depend on it drops it first, so that both sides edit the same text.
+drop_readonly() { # <agent source>
+  sedi "$1" '/^cursor-readonly: /d'
+}
+said() { # <text>: the last call's stderr holds the text
+  last=$(printf '%03d' "$(cat "$LOG/.n")")
+  grep -qF -- "$1" "$LOG/$last"-*.err || broken "call $last didn't write to stderr: $1"
+}
+source_state() { # <source>: every file, symlink and folder of a source, except history, run folders and packages
+  (cd "$1" && find . \( -name .git -o -name .shield -o -name node_modules -o -name .DS_Store \) -prune -o -print | LC_ALL=C sort | while IFS= read -r f; do
+    if [ -L "$f" ]; then printf 'link %s -> %s\n' "$f" "$(readlink "$f")"
+    elif [ -f "$f" ]; then printf '%s %s %s\n' "$(ls -ld "$f" | cut -c1-10)" "$(cksum < "$f")" "$f"
+    else printf 'folder %s\n' "$f"; fi
+  done)
 }
 
 ROLE_SETS='all delivery architect,developer,reviewer,tester architect,developer,reviewer,tester,product-owner architect,developer,reviewer,tester,product-manager delivery,product-owner
@@ -380,17 +447,17 @@ scenario_roles() {
   ins "designer alone" r-none --roles designer
   ins "designer with the developer" r-none --roles designer,developer
   ins "update on a project that isn't installed" r-none --update --roles all
-  for src in rq; do
-    variant $src
-    sedi "$V/.agents/roles.md" 's/^| Product Manager | product | - |/| Product Manager | product | product-owner |/'
+  if ! skipped catalogue-sources; then
+    variant rq
+    cat_edit "$V/catalogue.ts" product-manager 'requires: \[\],' 'requires: ["product-owner"],'
     (FROM=$V; ins "a role without the role it requires" r-none --roles delivery,product-manager)
     (FROM=$V; ins "two roles missing requirements" r-none --roles product-manager,designer)
     (FROM=$V; ins "requirements met" r-none --roles product,delivery)
-  done
-  variant rq2
-  sedi "$V/.agents/roles.md" -e 's/^| Product Manager | product | - |/| Product Manager | product | product-owner,ghost |/'
-  (FROM=$V; ins "a requirement that isn't a role" r-none --roles all)
-  (FROM=$V; ins "a requirement that isn't a role, product only" r-none --roles product-manager)
+    variant rq2
+    cat_edit "$V/catalogue.ts" product-manager 'requires: \[\],' 'requires: ["product-owner", "ghost"],'
+    (FROM=$V; ins "a requirement that isn't a role" r-none --roles all)
+    (FROM=$V; ins "a requirement that isn't a role, product only" r-none --roles product-manager)
+  fi
 
   # the prompt
   proj prompt-delivery
@@ -430,10 +497,11 @@ scenario_update_roles() {
   printf '\nMy designer tweak.\n' >> "$P/upd-change/.claude/agents/shield-designer.md"
   printf '\nMy ticket tweak.\n' >> "$P/upd-change/.agents/tickets.md"
   sedi "$P/upd-change/.memory/workflow.md" 's/^- Product Owner: none/- Product Owner: agent/'
-  sedi "$P/upd-change/.memory/workflow.md" 's/^- Designer: none/- Designer: human/'
+  printf -- '- Designer: human\n' >> "$P/upd-change/.memory/workflow.md"
   printf '\nMy note.\n' >> "$P/upd-change/.skills/tools.md"
   ins "dry-run update to fewer roles" upd-change --update --roles architect,developer,reviewer,tester --dry-run
   ins "update to fewer roles" upd-change --update --roles architect,developer,reviewer,tester
+  said 'sets Designer: human'
   ins "repeat" upd-change --update
   ins "update to the Product Owner alone" upd-change --update --roles product-owner
   ins "repeat that" upd-change --update
@@ -576,6 +644,7 @@ upper
   done
   # marker errors in the other kinds of source file
   variant marker-agent
+  drop_readonly "$V/.claude/agents/shield-tester.md"
   printf '\n<!-- role: cto -->\n' >> "$V/.claude/agents/shield-tester.md"
   (FROM=$V; ins "marker error in an agent" bs --roles tester --dry-run)
   (FROM=$V; ins "marker error in an agent that isn't installed" bs --roles developer --dry-run)
@@ -624,58 +693,15 @@ upper
   printf "\n<!-- role: designer -->\nA stray ''' here.\n<!-- /role -->\n" >> "$V/.claude/agents/shield-developer.md"
   (FROM=$V; ins "three single quotes in a dropped block" bs --roles developer)
   (FROM=$V; ins "three single quotes in a kept block" bs --roles architect,designer,developer)
-  variant models-empty
-  sedi "$V/.agents/models.md" 's/^\(| Developer .*\)| `claude-sonnet-5-5` |$/\1|  |/'
-  (FROM=$V; ins "an empty Cursor model" bs --roles architect,developer)
-  (FROM=$V; ins "an empty Cursor model, other tools" bs --roles architect,developer --tools claude,codex)
-  (FROM=$V; ins "an empty Cursor model, role not installed" bs --roles architect)
-  variant models-codex
-  sedi "$V/.agents/models.md" 's/^\(| Developer | `sonnet` | `-` | \)`gpt-6.2-sol`/\1`gpt 6;x`/'
-  (FROM=$V; ins "a bad Codex model" bs --roles developer --tools codex)
-  variant models-effort
-  sedi "$V/.agents/models.md" 's/^\(| Developer | `sonnet` | `-` | `gpt-6.2-sol` | \)`medium`/\1`me"dium`/'
-  (FROM=$V; ins "a bad Codex effort" bs --roles developer --tools codex)
-  variant models-effort2
-  sedi "$V/.agents/models.md" 's/^\(| Developer | `sonnet` | `-` | `gpt-6.2-sol` | \)`medium`/\1  /'
-  (FROM=$V; ins "an empty Codex effort" bs --roles developer --tools codex)
-  variant models-effort3
-  sedi "$V/.agents/models.md" 's/^\(| Developer | `sonnet` | `-` | `gpt-6.2-sol` | \)`medium`/\1`-`/'
-  (FROM=$V; ins "a dash Codex effort" bs --roles developer)
-  proj bs-dash
-  (FROM=$V; ins "a dash Codex effort, real" bs-dash --roles developer)
-  variant models-chars
-  sedi "$V/.agents/models.md" 's/^\(| Developer | `sonnet` | `-` | `gpt-6.2-sol` | `medium` | \)`claude-sonnet-5-5`/\1`a[b]c.d_e:f=g\/h-i`/'
-  proj bs-chars
-  (FROM=$V; ins "model characters that are allowed" bs-chars --roles developer)
-  variant models-chars2
-  sedi "$V/.agents/models.md" 's/^\(| Developer | `sonnet` | `-` | `gpt-6.2-sol` | `medium` | \)`claude-sonnet-5-5`/\1`a\\b`/'
-  (FROM=$V; ins "a backslash in a model" bs --roles developer)
-  variant models-chars3
-  sedi "$V/.agents/models.md" 's/^\(| Developer | `sonnet` | `-` | `gpt-6.2-sol` | `medium` | \)`claude-sonnet-5-5`/\1`a\$b`/'
-  (FROM=$V; ins "a dollar sign in a model" bs --roles developer)
-  variant models-missing
-  sedi "$V/.agents/models.md" '/^| Developer /d'
-  (FROM=$V; ins "no row for a role in models.md" bs --roles developer)
-  (FROM=$V; ins "no row for a role in models.md, Claude Code only" bs --roles developer --tools claude)
-  variant readonly
-  sedi "$V/.claude/agents/shield-developer.md" 's/^cursor-readonly: false$/cursor-readonly: maybe/'
-  (FROM=$V; ins "a bad cursor-readonly" bs --roles developer)
-  (FROM=$V; ins "a bad cursor-readonly, other tools" bs --roles developer --tools codex,claude)
-  variant readonly2
-  sedi "$V/.claude/agents/shield-developer.md" '/^cursor-readonly: /d'
-  (FROM=$V; ins "no cursor-readonly" bs --roles developer)
   variant desc
   sedi "$V/.claude/agents/shield-developer.md" 's/^description: .*/description: A "quoted" \\ back\\slash description with `ticks` and a | pipe./'
   proj bs-desc
   (FROM=$V; ins "description escaping" bs-desc --roles developer)
-  variant nofm
-  sedi "$V/.claude/agents/shield-developer.md" '1d'
-  proj bs-nofm
-  (FROM=$V; ins "an agent without frontmatter" bs-nofm --roles developer)
   variant fm2
+  drop_readonly "$V/.claude/agents/shield-developer.md"
   awk '{ print } /^color:/ { print "---"; print "extra: 1"; print "---" }' "$V/.claude/agents/shield-developer.md" > "$AUX.fm2" && cp "$AUX.fm2" "$V/.claude/agents/shield-developer.md"
   proj bs-fm2
-  (FROM=$V; ins "an agent with a second frontmatter fence" bs-fm2 --roles developer)
+  (FROM=$V; ins "an agent with a second frontmatter fence" bs-fm2 --roles developer --tools claude,codex)
   variant tools-dup
   sedi "$V/.claude/agents/shield-developer.md" 's/^tools: .*/tools: Read,Edit,  Write,Read , Bash/'
   proj bs-tools
@@ -684,38 +710,6 @@ upper
   (FROM=$V; ins "install over a source with an odd tools line" bs-tools --update)
 
   # missing pieces
-  variant no-catalogue
-  rm "$V/.agents/roles.md"
-  (FROM=$V; ins "no role catalogue" bs --roles all)
-  variant cat-bad
-  printf '| Oops | delivery | - |\n' >> "$V/.agents/roles.md"
-  (FROM=$V; ins "a malformed catalogue row" bs --roles all)
-  variant cat-bad2
-  sedi "$V/.agents/roles.md" 's/^| Tester | delivery/| Tester | Delivery Group/'
-  (FROM=$V; ins "a bad group" bs --roles all)
-  variant cat-bad3
-  sedi "$V/.agents/roles.md" 's/^| Tester | delivery | - |/| Tester | delivery | Architect |/'
-  (FROM=$V; ins "an upper-case requirement" bs --roles tester,architect)
-  (FROM=$V; ins "an upper-case requirement, unmet" bs --roles tester)
-  variant cat-bad4
-  sedi "$V/.agents/roles.md" 's/^| Tester | delivery | - | .* |$/| Tester | delivery | - |  |/'
-  (FROM=$V; ins "an empty job" bs --roles all)
-  variant cat-empty
-  sedi "$V/.agents/roles.md" '/^|/d'
-  (FROM=$V; ins "a catalogue with no roles" bs --roles all)
-  variant cat-ids
-  sedi "$V/.agents/roles.md" 's/^| Product Owner |/| Product   Owner |/'
-  proj bs-ids
-  (FROM=$V; ins "a role name with extra spaces" bs-ids --roles product-owner)
-  variant cat-extra
-  sedi "$V/.agents/roles.md" 's/^| Tester | delivery | - |/| Tester | delivery | architect, designer |/'
-  (FROM=$V; ins "requirements with spaces" bs --roles tester,architect)
-  variant cat-dup
-  printf '| Tester | delivery | - | again |\n' >> "$V/.agents/roles.md"
-  (FROM=$V; ins "a duplicate role" bs --roles tester)
-  variant cat-order
-  sedi "$V/.agents/roles.md" -e 's/^| Architect |/| ZZ-Architect |/'
-  (FROM=$V; ins "an unknown role in the catalogue only" bs --roles tester)
   variant no-dispatcher
   rm "$V/.agents/dispatcher.md"
   (FROM=$V; ins "no dispatcher" bs --roles all)
@@ -770,6 +764,198 @@ upper
   ins "update back" bs-extraskill --update
 }
 
+scenario_catalogue_sources() { # bad and unusual values in catalogue.ts
+  proj cs
+  dev_model() { # <name> <from> <to>: a variant with one edit to the Developer's entry
+    variant "$1"
+    cat_edit "$V/catalogue.ts" developer "$2" "$3"
+  }
+  CURSOR='cursor: { model: "claude-sonnet-5-5" }'
+  CODEX_MODEL='codex: { model: "gpt-6.2-sol"'
+  CODEX_EFFORT='\(codex: { model: "gpt-6.2-sol", effort: \)"medium"'
+  dev_model models-empty "$CURSOR" 'cursor: { model: "" }'
+  (FROM=$V; ins "an empty Cursor model" cs --roles architect,developer)
+  (FROM=$V; ins "an empty Cursor model, other tools" cs --roles architect,developer --tools claude,codex)
+  (FROM=$V; ins "an empty Cursor model, role not installed" cs --roles architect)
+  dev_model models-codex "$CODEX_MODEL" 'codex: { model: "gpt 6;x"'
+  (FROM=$V; ins "a bad Codex model" cs --roles developer --tools codex)
+  dev_model models-effort "$CODEX_EFFORT" '\1"me\\"dium"'
+  (FROM=$V; ins "a bad Codex effort" cs --roles developer --tools codex)
+  dev_model models-effort2 "$CODEX_EFFORT" '\1""'
+  (FROM=$V; ins "an empty Codex effort" cs --roles developer --tools codex)
+  dev_model models-effort3 "$CODEX_EFFORT" '\1"-"'
+  (FROM=$V; ins "a dash Codex effort" cs --roles developer)
+  dev_model models-no-effort '\(codex: { model: "gpt-6.2-sol"\), effort: "medium"' '\1'
+  proj cs-no-effort
+  (FROM=$V; ins "no Codex effort, real" cs-no-effort --roles developer)
+  dev_model models-chars "$CURSOR" 'cursor: { model: "a[b]c.d_e:f=g/h-i" }'
+  proj cs-chars
+  (FROM=$V; ins "model characters that are allowed" cs-chars --roles developer)
+  dev_model models-chars2 "$CURSOR" 'cursor: { model: "a\\\\b" }'
+  (FROM=$V; ins "a backslash in a model" cs --roles developer)
+  dev_model models-chars3 "$CURSOR" 'cursor: { model: "a$b" }'
+  (FROM=$V; ins "a dollar sign in a model" cs --roles developer)
+  dev_model models-missing 'models: {' 'nomodels: {'
+  (FROM=$V; ins "no models for a role" cs --roles developer)
+  (FROM=$V; ins "no models for a role, Claude Code only" cs --roles developer --tools claude)
+  dev_model readonly 'cursorReadonly: false,' 'cursorReadonly: "maybe",'
+  (FROM=$V; ins "a bad cursorReadonly" cs --roles developer)
+  (FROM=$V; ins "a bad cursorReadonly, other tools" cs --roles developer --tools codex,claude)
+  dev_model readonly2 'cursorReadonly: false,' ''
+  (FROM=$V; ins "no cursorReadonly" cs --roles developer)
+  variant no-catalogue
+  mv "$V/catalogue.ts" "$AUX/catalogue.gone"
+  (FROM=$V; ins "no role catalogue" cs --roles all)
+  (FROM=$V; run "no role catalogue, help" --help)
+  variant cat-bad
+  cat_edit "$V/catalogue.ts" tester 'job: ' 'jobb: '
+  (FROM=$V; ins "a malformed catalogue entry" cs --roles all)
+  variant cat-bad2
+  cat_edit "$V/catalogue.ts" tester 'group: "delivery"' 'group: "Delivery Group"'
+  (FROM=$V; ins "a bad group" cs --roles all)
+  variant cat-bad4
+  cat_edit "$V/catalogue.ts" tester 'job: ".*",' 'job: "",'
+  (FROM=$V; ins "an empty job" cs --roles all)
+  variant cat-empty
+  printf 'export const catalogue = { groups: [], roles: [] };\n' > "$V/catalogue.ts"
+  (FROM=$V; ins "a catalogue with no roles" cs --roles all)
+  variant cat-dup
+  cat_edit "$V/catalogue.ts" developer 'name: "Developer"' 'name: "Tester"'
+  cat_edit "$V/catalogue.ts" developer 'id: "developer"' 'id: "tester"'
+  (FROM=$V; ins "a duplicate role" cs --roles tester)
+  variant cat-order
+  cat_edit "$V/catalogue.ts" designer 'requires: \["architect"\]' 'requires: ["zz-architect"]'
+  cat_edit "$V/catalogue.ts" architect 'name: "Architect"' 'name: "ZZ-Architect"'
+  cat_edit "$V/catalogue.ts" architect 'id: "architect"' 'id: "zz-architect"'
+  (FROM=$V; ins "an unknown role in the catalogue only" cs --roles tester)
+}
+
+scenario_agent_frontmatter() { # agent sources that would give agents without a description or instructions
+  proj af
+  A=.claude/agents/shield-developer.md
+  refused() { # <name> <sed script>: a variant with the Developer's source edited, refused for each tool
+    variant "$1"
+    cp "$V/$A" "$AUX/agent.before"
+    sedi "$V/$A" "$2"
+    if cmp -s "$V/$A" "$AUX/agent.before"; then broken "editing the Developer's source changed nothing: $2"; fi
+    for tl in claude codex cursor; do
+      (FROM=$V; ins "$1, $tl" af --roles developer --tools "$tl")
+      said "$A needs frontmatter"
+    done
+  }
+  refused af-no-opening '1d'
+  refused af-no-closing '2,/^---$/{/^---$/d;}'
+  refused af-no-name '/^name: /d'
+  refused af-no-description '/^description: /d'
+  refused af-no-body '/^color: /{n;q;}'
+}
+
+folder_at() { # <project> <path>: a folder, holding a file, where there is a file or nothing
+  mkdir -p "$(dirname "$P/$1/$2")"
+  if [ -f "$P/$1/$2" ]; then mv "$P/$1/$2" "$AUX/displaced"; fi
+  mkdir "$P/$1/$2"
+  printf 'mine\n' > "$P/$1/$2/mine"
+}
+
+scenario_write_path_folders() { # needs the 0.2.0 copy that scenario_update builds
+  A=.claude/agents/shield-developer.md
+  proj wf-manifest
+  folder_at wf-manifest .agents/shield.manifest
+  ins "dry-run install with a folder at the manifest" wf-manifest --roles all --dry-run
+  ins "install with a folder at the manifest" wf-manifest --roles all
+  said "shield can't write a file where there is a folder:"
+  ins "install --force with a folder at the manifest" wf-manifest --roles all --force
+  proj wf-new
+  ins "install" wf-new --roles all
+  printf '\nMy tweak.\n' >> "$P/wf-new/$A"
+  folder_at wf-new "$A.shield-new"
+  ins "update that wouldn't write the .shield-new" wf-new --update
+  (FROM=$V2; ins "dry-run update with a folder at a .shield-new" wf-new --update --dry-run)
+  (FROM=$V2; ins "update with a folder at a .shield-new" wf-new --update)
+  said "shield can't write a file where there is a folder:"
+  (FROM=$V2; ins "update --force with a folder at an unneeded .shield-new" wf-new --update --force)
+  proj wf-force
+  folder_at wf-force "$A"
+  folder_at wf-force .claude/skills/shield/SKILL.md
+  ins "dry-run install --force over folders at managed paths" wf-force --roles all --force --dry-run
+  ins "install --force over folders at managed paths" wf-force --roles all --force
+  said "shield can't write a file where there is a folder:"
+  proj wf-force-update
+  ins "install" wf-force-update --roles all
+  folder_at wf-force-update "$A"
+  (FROM=$V2; ins "dry-run update --force over a folder at a managed path" wf-force-update --update --force --dry-run)
+  (FROM=$V2; ins "update --force over a folder at a managed path" wf-force-update --update --force)
+  said "shield can't write a file where there is a folder:"
+}
+
+# Targets outside the projects are kept in the compared side folder, and reached by
+# relative links, so that both sides hold the same link text.
+scenario_faulty_files() { # needs the 0.2.0 copy that scenario_update builds
+  A=.claude/agents/shield-developer.md
+  UP=../../../../outside # from <side>/p/<project>/.claude/agents to <side>/outside
+  linked() { # <name>: puts a symlink to a file outside the project at its Developer agent
+    mkdir -p "$P/$1/.claude/agents"
+    printf 'mine\n' > "$P/../outside/$1.md"
+    ln -sf "$UP/$1.md" "$P/$1/$A"
+  }
+  linked ff-force
+  ins "install over a symlink to a file outside" ff-force --roles all
+  ins "dry-run install --force over a symlink to a file outside" ff-force --roles all --force --dry-run
+  ins "install --force over a symlink to a file outside" ff-force --roles all --force
+  (FROM=$V2; ins "update through the symlink" ff-force --update)
+  ins "uninstall over the symlink" ff-force --uninstall
+  proj ff-update
+  ins "install" ff-update --roles all
+  linked ff-update
+  (FROM=$V2; ins "update over a symlink to an edited file outside" ff-update --update)
+  (FROM=$V2; ins "update --force over a symlink to a file outside" ff-update --update --force)
+  proj ff-uninstall
+  ins "install" ff-uninstall --roles all
+  linked ff-uninstall
+  ins "uninstall over a symlink to a file outside" ff-uninstall --uninstall
+  ins "install again over it" ff-uninstall --roles all
+  proj ff-uninstall-force
+  ins "install" ff-uninstall-force --roles all
+  linked ff-uninstall-force
+  ins "uninstall --force over a symlink to a file outside" ff-uninstall-force --uninstall --force
+
+  proj ff-seed
+  mkdir -p "$P/ff-seed/.memory"
+  ln -s ../../../outside/no-such-seed.md "$P/ff-seed/.memory/project.md"
+  ins "install with a dangling seed symlink" ff-seed --roles all
+  said 'symlinks that point to nothing'
+  ins "install --force with a dangling seed symlink" ff-seed --roles all --force
+  proj ff-seed-update
+  ins "install" ff-seed-update --roles all
+  ln -sf ../../../outside/no-such-seed.md "$P/ff-seed-update/.memory/project.md"
+  (FROM=$V2; ins "update with a dangling seed symlink" ff-seed-update --update)
+  said 'symlinks that point to nothing'
+  ins "uninstall with a dangling seed symlink" ff-seed-update --uninstall
+
+  if [ "$(id -u)" != 0 ]; then # permissions don't stop root from reading a file
+    proj ff-unreadable
+    ins "install" ff-unreadable --roles all
+    chmod 000 "$P/ff-unreadable/$A"
+    ins "update with an unreadable file and nothing new" ff-unreadable --update
+    said "couldn't read $A (permission denied)"
+    (FROM=$V2; ins "dry-run update with an unreadable file" ff-unreadable --update --dry-run)
+    (FROM=$V2; ins "update with an unreadable file" ff-unreadable --update)
+    ins "uninstall with an unreadable file" ff-unreadable --uninstall
+    chmod 644 "$P/ff-unreadable/$A" # so that it can be compared
+  fi
+
+  proj ff-folder
+  folder_at ff-folder "$A"
+  ins "install over a folder at a managed path" ff-folder --roles all
+  proj ff-folder-update
+  ins "install" ff-folder-update --roles all
+  folder_at ff-folder-update "$A"
+  ins "update over a folder with nothing new" ff-folder-update --update
+  said "couldn't read $A (it's a folder)"
+  (FROM=$V2; ins "update over a folder at a managed path" ff-folder-update --update)
+  ins "uninstall over a folder at a managed path" ff-folder-update --uninstall
+}
+
 scenario_modes() {
   # file permissions: new files take the default, edited targets keep theirs
   proj perms
@@ -801,7 +987,7 @@ run_side() { # <side> <source>
   P=$OUT/$SIDE/p
   LOG=$OUT/$SIDE/log
   AUX=$OUT/$SIDE-aux
-  mkdir -p "$P" "$LOG" "$AUX" "$OUT/$SIDE/modes"
+  mkdir -p "$P" "$LOG" "$AUX" "$OUT/$SIDE/modes" "$OUT/$SIDE/outside"
   scenario_basics
   scenario_update
   scenario_tools
@@ -813,6 +999,10 @@ run_side() { # <side> <source>
   scenario_update_roles
   scenario_migrate
   scenario_bad_sources
+  if ! skipped catalogue-sources; then scenario_catalogue_sources; fi
+  if ! skipped write-path-folders; then scenario_write_path_folders; fi
+  if ! skipped agent-frontmatter; then scenario_agent_frontmatter; fi
+  scenario_faulty_files
   scenario_modes
   # normalise what legitimately differs between the two runs
   for d in "$P"/*; do
@@ -826,7 +1016,7 @@ run_side() { # <side> <source>
   for f in "$LOG"/*; do
     sed -E -e "s|$AUX|<AUX>|g" -e "s|$SRC|<SRC>|g" -e "s|$OUT/$SIDE|<SIDE>|g" -e 's/[0-9]{8}-[0-9]{6}/<STAMP>/g' "$f" > "$f.n" && mv "$f.n" "$f"
   done
-  for d in "$P"/*; do if [ -d "$d" ]; then modes "$d" > "$OUT/$SIDE/modes/$(basename "$d")"; fi; done
+  for d in "$P"/* "$OUT/$SIDE/outside"; do if [ -d "$d" ]; then modes "$d" > "$OUT/$SIDE/modes/$(basename "$d")"; fi; done
   mv "$LOG/.n" "$OUT/$SIDE/count"
 }
 
@@ -849,15 +1039,30 @@ run_matrix_side() { # <side> <source>
 # scenario_modes needs the 0.2.0 copy that scenario_update builds
 V2=''
 
+source_state "$OLD" > "$OUT/source-old"
+source_state "$NEW" > "$OUT/source-new"
+
 printf 'Running the matrix with both installers (this takes a few minutes)...\n'
 ( run_side old "$OLD" ) &
 ( run_side new "$NEW" ) &
 ( run_matrix_side old "$OLD" ) &
 ( run_matrix_side new "$NEW" ) &
 wait
+[ ! -e "$OUT/broken" ] || { printf 'Parity: NOT COMPARED, a scenario is broken (see above).\n' >&2; exit 2; }
 
 total=0
 status=0
+changed=0
+for side in old new; do
+  if [ "$side" = old ]; then src=$OLD; else src=$NEW; fi
+  source_state "$src" > "$OUT/source-$side.after"
+  if ! diff "$OUT/source-$side" "$OUT/source-$side.after" > "$OUT/source-$side.diff"; then
+    status=1
+    changed=1
+    printf 'The source folder of the %s installer changed during the run (%s):\n' "$side" "$src"
+    head -n 40 "$OUT/source-$side.diff"
+  fi
+done
 for part in '' -m; do
   a=$(cat "$OUT/old$part/count" 2>/dev/null || echo 0)
   b=$(cat "$OUT/new$part/count" 2>/dev/null || echo 0)
@@ -876,6 +1081,8 @@ done
 files=$(find "$OUT/old" "$OUT/old-m" -type f | wc -l | tr -d ' ')
 fails=$(cat "$OUT"/old/log/*.rc "$OUT"/old-m/log/*.rc | grep -vc '^0$')
 printf '%s installer calls per side, %s files compared per side, %s of the calls exited non-zero.\n' "$total" "$files" "$fails"
+if [ "$changed" = 0 ]; then printf 'Neither source folder changed.\n'; fi
+printf 'Skipped groups: %s.\n' "${SKIP:-none}"
 if [ "$status" = 0 ]; then
   printf 'Parity: no differences in files, permissions, stdout, stderr or exit codes.\n'
 else

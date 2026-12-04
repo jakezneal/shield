@@ -2,6 +2,7 @@
 
 Which model each role runs on, in each tool. This table is the single place to change a role's model.
 
+<!-- table: models -->
 | Role | Claude Code model | Claude Code effort | Codex model | Codex effort | Cursor model |
 |---|---|---|---|---|---|
 | Architect | `opus` | `high` | `gpt-6.2-astra` | `high` | `claude-opus-5-5[effort=high]` |
@@ -11,6 +12,7 @@ Which model each role runs on, in each tool. This table is the single place to c
 | Tester | `sonnet` | `-` | `gpt-6.2-sol` | `medium` | `claude-sonnet-5-5` |
 | Product Owner | `sonnet` | `-` | `gpt-6.2-sol` | `medium` | `claude-sonnet-5-5` |
 | Product Manager | `opus` | `-` | `gpt-6.2-astra` | `medium` | `claude-opus-5-5` |
+<!-- /table -->
 
 `-` means the tool's default. The Dispatcher runs on whatever model your session uses.
 
