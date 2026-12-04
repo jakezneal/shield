@@ -2,7 +2,7 @@
 
 Shield's own work queue, top to bottom. Not installed into projects. Any item that changes an installed file bumps `VERSION`, adds a `CHANGELOG.md` entry and passes "Verify" in `AGENTS.md`. Claude Code comes first. Word counts were measured on an all-roles 0.8.0 install; savings are hypotheses until measured against `scripts/token-baseline.md`.
 
-> **A1 is built (0.12.0).** Nothing further is authorised to be built.
+> **A1 is built (0.12.0). T8 is being planned; running it is not yet authorised.** T6 is shelved.
 
 ## Goals
 
@@ -14,12 +14,11 @@ Shield is mainly for its author for now: building new codebases and improving ex
 
 1. R: Run shield on a real project and measure it
 2. A1: Add roles to an installed project
-3. T6: Each role's rules in its agent body
-4. D1: Roles and messaging
-5. T8: Benchmark the Architect and Reviewer on Sonnet
-6. C1a: Research advisers
+3. T8: Benchmark the Architect and Reviewer on Sonnet
+4. D1: Roles and messaging (can run alongside)
+5. C1a: Research advisers
 
-Later: M1 model scenarios, M2 developer seniorities and escalation, C1b business roles and hiring, T2, T7, known issues.
+Later: M1 model scenarios, M2 developer seniorities and escalation, C1b business roles and hiring, T6, T2, T7, known issues.
 
 ## R. Run shield on a real project and measure it
 
@@ -72,15 +71,6 @@ C1 to C9 check, in order: the frontmatter Stop hook runs as `SubagentStop`; `age
 
 **Gate overridden by the user:** counted as passed, and T4 built. C2 failed only because the three auto-mode `SubagentStop` inputs had no `last_assistant_message`; `agent_type` and `agent_id` were well formed on all nine records. The check was stricter than the design, which never reads that field in auto mode, where the report comes from the hand-back.
 
-## T6. Each role's rules in its agent body; the Architect reads by mode
-
-1. The installer writes the parts of `handoffs.md` each role needs into its agent body, every tool: at most 600 words per role, all roles installed.
-2. Agents no longer read `handoffs.md`; the Dispatcher still does. A test checks every status word in a role's report format appears in its body.
-3. Plan mode reads project, decisions, pitfalls and commands memory, and `product.md` only for product behaviour. Ticket and init modes read `project.md` and what the task names.
-4. `handoffs.md` and `README.md` say where each copy lives, and that an edit to an installed `handoffs.md` no longer reaches roles.
-
-**Depends on:** T1's baseline (done). Before C1a. No longer waits for T2.
-
 ## T8. Benchmark the Architect and Reviewer on Sonnet
 
 1. At least three past runs replayed from their base commits, review findings as the answer key.
@@ -88,7 +78,7 @@ C1 to C9 check, in order: the frontmatter Stop hook runs as `SubagentStop`; `age
 3. Models in `catalogue.ts` change only if Sonnet catches every known blocker and major finding.
 4. Decision recorded, including what it means for M1. No context ticket lands between paired runs.
 
-**Depends on:** T1 (done), T3, T5 (done), after T6.
+**Depends on:** T1, T3, T5 (done).
 
 ## C1a. Research advisers
 
@@ -100,7 +90,7 @@ C1 to C9 check, in order: the frontmatter Stop hook runs as `SubagentStop`; `age
 4. Business context lives in a `.memory/` file that is seeded once and never overwritten, even with `--force`.
 5. Nothing reaches outside the repository; reading the web, where a role needs it, is decided in D1.
 
-**Depends on:** D1, T6. Not on M1 or T8.
+**Depends on:** D1. Not on M1, T6 or T8.
 
 ## M1. Model scenarios
 
@@ -157,7 +147,18 @@ C1 to C9 check, in order: the frontmatter Stop hook runs as `SubagentStop`; `age
 2. All roles, Claude Code only: `/shield-init` reads at most 1,800 words at start, `/shield-ticket` at most 3,000.
 3. Every cross-reference resolves to a file the command reads; an edited `dispatcher.md` gets a `.shield-new`.
 
-**Depends on:** T1 (done) showing these commands matter (else drop), after T6. Not before the new roles.
+**Depends on:** T1 (done) showing these commands matter (else drop). Not before the new roles.
+
+## T6. Each role's rules in its agent body; the Architect reads by mode
+
+1. The installer writes the parts of `handoffs.md` each role needs into its agent body, every tool: at most 600 words per role, all roles installed.
+2. Agents no longer read `handoffs.md`; the Dispatcher still does. A test checks every status word in a role's report format appears in its body.
+3. Plan mode reads project, decisions, pitfalls and commands memory, and `product.md` only for product behaviour. Ticket and init modes read `project.md` and what the task names.
+4. `handoffs.md` and `README.md` say where each copy lives, and that an edit to an installed `handoffs.md` no longer reaches roles.
+
+**Depends on:** T1's baseline (done).
+
+**Status:** shelved on 04/12/2026. Its plan measured the saving at about 750 to 850 words per dispatch, roughly 1% of a run's cached tokens.
 
 ## Known issues
 
