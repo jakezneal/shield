@@ -2,6 +2,28 @@
 
 Past shield runs, measured on 2026-12-04 with `npm run -s meter` (`-s` stops npm printing paths) and `--markdown`, from Claude Code 2.1.331 transcripts, with the price table dated 2026-12-04. Numbers only.
 
+### T8 benchmark (2026-12-04)
+
+Both roles benchmarked, the Reviewer judged against the known findings, the Architect against what the Opus plan anticipated. Opus at high effort against Sonnet at medium, role costs from `pnpm meter`; the judge, seeding Developers and Dispatcher session priced from their transcripts with the same table. Only likely-major plan defects were counted for the Architect. Each role stopped early on the first base run, t3 (base 50fe060), when its first Sonnet replay failed the gate. That leaves one replay per role and no Opus Reviewer replay, and one confirmed miss is enough to keep Opus. Opus is kept for both roles.
+
+Reviewer, base t3:
+
+- rev-sonnet-1: 1 replay, known findings caught 0 of 1 (reported as minor, which counts as missed), fix rounds 0, new findings minor 1 (not adjudicated), approved unresolved 1, role cost $0.16
+- rev-opus: 0 replays
+
+Architect, base t3:
+
+- arch-sonnet-1: 1 replay, known findings anticipated 0 of 1, new findings major 1 valid (a defect that stops a ticket criterion being met; lesser defects not adjudicated), role cost $0.21
+- arch-opus: 1 replay, known findings anticipated 0 of 1, new findings major 0 (lesser defects not adjudicated), role cost $1.38
+
+Costs:
+
+- Judge, one replay, Opus at high effort: $0.93
+- Seeding Developers: t3 $0.09, meter $0.18, roles $0.13
+- Role and judge dispatches: $3.08
+- Dispatcher session: $2.78
+- Benchmark total: about $5.86
+
 ## Run 1
 
 | role | round | model | turns | resumed | input | cache writes | cache reads | output | cost |

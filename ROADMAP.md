@@ -2,7 +2,7 @@
 
 Shield's own work queue, top to bottom. Not installed into projects. Any item that changes an installed file bumps `VERSION`, adds a `CHANGELOG.md` entry and passes "Verify" in `AGENTS.md`. Claude Code comes first. Word counts were measured on an all-roles 0.8.0 install; savings are hypotheses until measured against `scripts/token-baseline.md`.
 
-> **A1 is built (0.12.0). T8 is authorised (full version) and not yet run.** Nothing after it is. T6 is shelved.
+> **A1 is built (0.12.0). T8 is done: Opus is kept for the Architect and the Reviewer.** Nothing after it is. T6 is shelved.
 
 ## Goals
 
@@ -14,7 +14,7 @@ Shield is mainly for its author for now: building new codebases and improving ex
 
 1. R: Run shield on a real project and measure it
 2. A1: Add roles to an installed project
-3. T8: Benchmark the Architect and Reviewer on Sonnet
+3. T8: Benchmark the Architect and Reviewer on Sonnet (done, no change)
 4. D1: Roles and messaging (can run alongside)
 5. C1a: Research advisers
 
@@ -80,6 +80,16 @@ C1 to C9 check, in order: the frontmatter Stop hook runs as `SubagentStop`; `age
 
 **Depends on:** T1, T3, T5 (done).
 
+**Status:** done on 04/12/2026, no version change. Both roles benchmarked; each Sonnet plan was judged against what the Opus plan anticipated. Benchmark cost about $5.86 (estimate was $40 to $80).
+
+**Decision:** keep Opus at high effort for both roles.
+- Reviewer: Sonnet at medium missed the known finding on the t3 base (0 of 1; it reported it as minor, which counts as missed) and approved with one known finding unresolved.
+- Architect: Sonnet at medium anticipated 0 of 1, as Opus did, but its plan could not meet a ticket AC (a confirmed likely-major defect that the Opus plan avoids), so it failed the gate.
+
+**Method:** each role's first Sonnet replay failed its gate on the first base run (t3), so the remaining replays were skipped. That leaves one replay per role and no Opus Reviewer replay, and one confirmed miss is enough to keep Opus. Figures are in `scripts/token-baseline.md`. The meter and roles base runs were seeded but not replayed.
+
+**For M1:** the floor for both the Reviewer and the Architect is Opus at high effort, the lowest settings T8 found safe. Sonnet was not shown safe for either role.
+
 ## C1a. Research advisers
 
 **Outcome:** optional roles that help research viable business opportunities: a market researcher, an evidence reviewer and a venture planner. The user's first roles beyond software.
@@ -99,10 +109,10 @@ C1 to C9 check, in order: the frontmatter Stop hook runs as `SubagentStop`; `age
 1. `catalogue.ts` defines a few scenarios (for example `copy`, `standard`, `cross-cutting`, `high-risk`), each with a "use when" line and models and effort per role and tool, validated by Zod; `pnpm catalogue` generates a table in `.agents/models.md`.
 2. Plans gain a `## Scenario` section: name and one-sentence reason. Plan approval shows it and the user can change it.
 3. The Dispatcher uses the scenario for the roles it covers and the normal table for the rest; with no scenario, nothing changes.
-4. No scenario puts the Reviewer or Tester below the settings T8 found safe.
+4. No scenario puts the Reviewer or Architect below Opus at high effort, the lowest settings T8 found safe. The Tester is not covered by T8; its floor is decided here.
 5. T1 reports cost per accepted ticket for at least one run per scenario.
 
-**Depends on:** T8, T1 (done). Developer seniorities (M2) map onto these scenarios.
+**Depends on:** T8 (done), T1 (done). Developer seniorities (M2) map onto these scenarios.
 
 ## M2. Developer seniorities and escalation
 
@@ -185,7 +195,7 @@ Open minor findings from 0.9.1 to 0.11.0:
 
 ## Done
 
-0.4.0 choose roles; 0.5.0 every role optional; 0.6.0 one file per role and per command; 0.7.0 installer in TypeScript; 0.8.0 role catalogue in `catalogue.ts`; 0.9.0 and 0.9.1 reports saved by a hook (T4, still open until R); 0.10.0 plans with the contract first (T3); 0.11.0 command output in logs and the Reviewer listing files first (T5).
+0.4.0 choose roles; 0.5.0 every role optional; 0.6.0 one file per role and per command; 0.7.0 installer in TypeScript; 0.8.0 role catalogue in `catalogue.ts`; 0.9.0 and 0.9.1 reports saved by a hook (T4, still open until R); 0.10.0 plans with the contract first (T3); 0.11.0 command output in logs and the Reviewer listing files first (T5); 0.12.0 add roles to an installed project (A1); T8 model benchmark, Opus kept for the Architect and Reviewer (no version).
 
 T3's paired measurement was dropped on 04/12/2026 in favour of real-project figures (R), so its saving is never shown on its own. Its protocol is in this file's history at f52065a.
 
