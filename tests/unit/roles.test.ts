@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { Die } from '../../src/die.ts';
 import {
+    addRoles,
     joinNames,
     promptIntro,
     promptRoles,
@@ -101,6 +102,66 @@ describe('resolving roles', () => {
     it('does not mistake object property names for roles', () => {
         assert.equal(refused('constructor'), 'Not a role: constructor');
         assert.equal(refused('__proto__'), 'Not a role: ??proto??');
+    });
+});
+
+describe('adding roles', () => {
+    function added(installed: string[], list: string): string[] {
+        const r = addRoles(c, installed, list);
+        assert.ok(r.ok, r.ok ? '' : r.error);
+        return r.roles;
+    }
+
+    function rejected(installed: string[], list: string): string {
+        const r = addRoles(c, installed, list);
+        assert.equal(r.ok, false);
+        return r.ok ? '' : r.error;
+    }
+
+    it('merges the new roles in catalogue order', () => {
+        assert.deepEqual(added(['developer'], 'architect'), [
+            'architect',
+            'developer',
+        ]);
+    });
+
+    it('lets an installed role satisfy a requirement', () => {
+        assert.deepEqual(added(['architect'], 'designer'), [
+            'architect',
+            'designer',
+        ]);
+    });
+
+    it('refuses a missing requirement', () => {
+        assert.equal(
+            rejected(['developer'], 'designer'),
+            'Missing roles: designer needs architect',
+        );
+    });
+
+    it('accepts a group and all', () => {
+        assert.deepEqual(added(['architect'], 'Product'), [
+            'architect',
+            'product-owner',
+            'product-manager',
+        ]);
+        assert.deepEqual(added(['developer'], 'all'), c.ids);
+    });
+
+    it('refuses an unknown word', () => {
+        assert.equal(rejected(['architect'], 'cto'), 'Not a role: cto');
+    });
+
+    it('refuses an empty list', () => {
+        assert.equal(rejected(['architect'], ''), 'No roles given');
+        assert.equal(rejected(['architect'], ','), 'No roles given');
+    });
+
+    it('returns the same roles when adding an installed one', () => {
+        assert.deepEqual(added(['architect', 'developer'], 'developer'), [
+            'architect',
+            'developer',
+        ]);
     });
 });
 

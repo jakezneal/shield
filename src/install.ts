@@ -36,7 +36,7 @@ import {
     updateManaged,
     writeManifest,
 } from './managed.ts';
-import { promptRoles, resolveRoles, roleHint } from './roles.ts';
+import { addRoles, promptRoles, resolveRoles, roleHint } from './roles.ts';
 import { ensureBlocks, removeBlockFrom } from './sections.ts';
 
 // Safety rules this program keeps:
@@ -82,7 +82,12 @@ Options:
   --roles <list> Which roles to install, comma-separated: role names, a group
                 (delivery, product) or all. Asked for when it isn't given on a
                 fresh install. Any set is accepted if each role's requirements
-                are met. Updates keep the roles chosen last time.
+                are met. Updates keep the roles chosen last time, and --update
+                --roles replaces them.
+  --add-roles <list>
+                Add roles to an existing installation, keeping the roles it
+                has. Takes the same list as --roles and runs an update, so
+                every file also moves to this version.
   --tools <list> Which tools to install adapters for, comma-separated, from
                 claude, codex and cursor. Default: all three on install, and
                 the tools chosen last time on update.
@@ -109,6 +114,8 @@ interface Options {
     tools: string;
     rolesArg: string;
     rolesGiven: boolean;
+    addRolesArg: string;
+    addRolesGiven: boolean;
 }
 
 /** The working folder as the shell's pwd shows it: PWD when that is this folder, otherwise the real path. */
@@ -134,6 +141,14 @@ function parseArguments(args: readonly string[], version: string): Options {
         tools: '',
         rolesArg: '',
         rolesGiven: false,
+        addRolesArg: '',
+        addRolesGiven: false,
+    };
+    const addToRoles = (list: string) => {
+        options.addRolesArg = options.addRolesGiven
+            ? `${options.addRolesArg},${list}`
+            : list;
+        options.addRolesGiven = true;
     };
     const setMode = (mode: Exclude<ModeType, typeof Mode.Install>) => {
         if (options.mode !== Mode.Install)
@@ -169,6 +184,15 @@ function parseArguments(args: readonly string[], version: string): Options {
         } else if (arg.startsWith('--roles=')) {
             options.rolesArg = arg.slice('--roles='.length);
             options.rolesGiven = true;
+        } else if (arg === '--add-roles') {
+            if (rest < 2)
+                throw new Die(
+                    '--add-roles needs a list, such as product-owner or product',
+                );
+            addToRoles(args[i + 1]!);
+            i++;
+        } else if (arg.startsWith('--add-roles=')) {
+            addToRoles(arg.slice('--add-roles='.length));
         } else if (arg === '--update') setMode(Mode.Update);
         else if (arg === '--uninstall') setMode(Mode.Uninstall);
         else if (arg === '--dry-run') options.dryRun = true;
@@ -183,6 +207,13 @@ function parseArguments(args: readonly string[], version: string): Options {
             writeErr(usage(version));
             throw new Die(`unknown option: ${arg}`);
         }
+    }
+    if (options.addRolesGiven) {
+        if (options.rolesGiven)
+            throw new Die('choose only one of --roles and --add-roles');
+        if (options.mode === Mode.Uninstall)
+            throw new Die('choose only one of --add-roles and --uninstall');
+        options.mode = Mode.Update;
     }
     if (options.target === '') {
         writeErr(usage(version));
@@ -329,7 +360,9 @@ async function run(args: readonly string[], srcDir: string): Promise<void> {
         case Mode.Update: {
             if (!isFile(manifestPath))
                 throw new Die(
-                    `shield isn't installed in ${target}. Run without --update to install it.`,
+                    options.addRolesGiven
+                        ? `shield isn't installed in ${target}. Install it with --roles instead of --add-roles.`
+                        : `shield isn't installed in ${target}. Run without --update to install it.`,
                 );
             ctx.oldManifest = readFileSync(manifestPath, 'utf8');
             checkManifestPaths(manifestPaths(ctx.oldManifest), MANIFEST);
@@ -339,22 +372,42 @@ async function run(args: readonly string[], srcDir: string): Promise<void> {
                     : ctx.tools;
             const oldRoles =
                 installedRoles(ctx.oldManifest) || catalogue.ids.join(' ');
-            if (options.rolesGiven) {
-                chooseRoles(
-                    options.rolesArg,
-                    (error) => `${error}. ${roleHint(catalogue)}`,
-                );
-            } else {
+            let nothingToAdd = false;
+            const keepRecordedRoles = () =>
                 chooseRoles(
                     oldRoles,
                     (error) =>
                         `the roles recorded in ${MANIFEST} are not valid (${error}). Pass --roles to choose them again. ${roleHint(catalogue)}`,
                 );
+            if (options.rolesGiven) {
+                chooseRoles(
+                    options.rolesArg,
+                    (error) => `${error}. ${roleHint(catalogue)}`,
+                );
+            } else if (options.addRolesGiven) {
+                keepRecordedRoles();
+                const recorded = ctx.roles;
+                const result = addRoles(
+                    catalogue,
+                    recorded,
+                    options.addRolesArg,
+                );
+                if (!result.ok)
+                    throw new Die(`${result.error}. ${roleHint(catalogue)}`);
+                ctx.roles = result.roles;
+                nothingToAdd = result.roles.length === recorded.length;
+            } else {
+                keepRecordedRoles();
             }
             ctx.managed = listManaged(ctx);
             say(
                 `Updating shield ${installedVersion(ctx.oldManifest)} to ${version} in ${target} for: ${ctx.tools} (roles: ${ctx.roles.join(' ')})`,
             );
+            if (nothingToAdd)
+                notice(
+                    'note',
+                    'every role given to --add-roles is already installed',
+                );
             stageFiles(ctx);
             checkWritePaths(ctx, newVersionPaths(ctx));
             updateManaged(ctx);

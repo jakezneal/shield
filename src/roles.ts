@@ -42,6 +42,17 @@ export function resolveRoles(catalogue: Catalogue, list: string): Resolved {
     };
 }
 
+/** `installed` must already be valid, so that any unknown word comes from `list`. */
+export function addRoles(
+    catalogue: Catalogue,
+    installed: readonly string[],
+    list: string,
+): Resolved {
+    if (words(lower(list.replace(/,/g, ' '))).length === 0)
+        return { ok: false, error: 'No roles given' };
+    return resolveRoles(catalogue, `${installed.join(' ')} ${list}`);
+}
+
 function groupIds(catalogue: Catalogue): string {
     return catalogue.groups.map((g) => g.id).join(', ');
 }

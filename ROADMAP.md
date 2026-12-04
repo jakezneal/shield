@@ -2,7 +2,7 @@
 
 Shield's own work queue, top to bottom. Not installed into projects. Any item that changes an installed file bumps `VERSION`, adds a `CHANGELOG.md` entry and passes "Verify" in `AGENTS.md`. Claude Code comes first. Word counts were measured on an all-roles 0.8.0 install; savings are hypotheses until measured against `scripts/token-baseline.md`.
 
-> **A1 is authorised to be built.** Nothing after it is.
+> **A1 is built (0.12.0).** Nothing further is authorised to be built.
 
 ## Goals
 
@@ -26,6 +26,8 @@ Later: M1 model scenarios, M2 developer seniorities and escalation, C1b business
 The user runs shield on one of their own projects in a fresh Claude Code session. `pnpm meter` gives the cost; add the numbers (numbers only) to `scripts/token-baseline.md`. The run also settles T4's AC4.
 
 ## A1. Add roles to an installed project
+
+**Status:** built in 0.12.0.
 
 **Outcome:** the user adds roles to a project that already has shield without restating the roles it has (`--add-roles`). Today `--update --roles <list>` replaces the whole list.
 

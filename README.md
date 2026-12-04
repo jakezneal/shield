@@ -91,6 +91,14 @@ Pick the roles to install with `--roles`, a comma-separated list of role names, 
 ~/Code/shield/install.sh --here --roles architect,reviewer,tester   # you write the code; shield plans and checks it
 ```
 
+To add roles to a project that already has shield, without restating the ones it has, use `--add-roles`:
+
+```bash
+~/Code/shield/install.sh --here --add-roles product-owner
+```
+
+It keeps the installed roles, accepts the same names, groups and `all` as `--roles`, and checks requirements against the combined set. It runs an update, so every file also moves to your clone's version. It can't be combined with `--roles` or `--uninstall`.
+
 | Group | Roles |
 |---|---|
 | `delivery` | `architect`, `designer`, `developer`, `reviewer`, `tester` |
@@ -108,7 +116,7 @@ By default shield installs adapters for all three tools. To install only some:
 ~/Code/shield/install.sh --here --tools claude,cursor
 ```
 
-Updates remember the choice; pass `--tools` again with `--update` to change it. Roles work the same way: updates keep the roles you chose, and `--update --roles <list>` changes them.
+Updates remember the choice; pass `--tools` again with `--update` to change it. Roles work the same way: updates keep the roles you chose, `--add-roles <list>` adds to them and `--update --roles <list>` replaces them.
 
 ### What it adds to a project
 
@@ -139,7 +147,7 @@ To change how a role works, edit its agent file (`.claude/agents/shield-<role>.m
 ~/Code/shield/install.sh --project /path/to/your/project --update
 ```
 
-Files you haven't edited are updated. Files you have edited are kept, and the new version is written beside them as `<file>.shield-new` for you to merge. `.memory/`, `.skills/local.md`, `.skills/tools.md` and `.tickets/` are never touched. Changing roles with `--roles` adds the new roles' files and removes those of dropped roles unless you've edited them; shield then tells you which rows to add to or remove from `.skills/tools.md`, and warns if `.memory/workflow.md` still sets a dropped product role to `human` or `agent` (shield treats it as `none`). Each Claude Code agent gets the extra tools `.skills/tools.md` lists for its role. Updating from 0.5.0 removes the old `.agents/<role>.md` and mechanics files unless you've edited them; an edited one is kept with a notice saying where its content now belongs (the role's agent file). Add `--force` to replace edited files instead; your versions are backed up under `.shield/backups/`.
+Files you haven't edited are updated. Files you have edited are kept, and the new version is written beside them as `<file>.shield-new` for you to merge. `.memory/`, `.skills/local.md`, `.skills/tools.md` and `.tickets/` are never touched. Adding roles with `--add-roles` or changing them with `--roles` adds the new roles' files and removes those of dropped roles unless you've edited them; shield then tells you which rows to add to or remove from `.skills/tools.md`, and warns if `.memory/workflow.md` still sets a dropped product role to `human` or `agent` (shield treats it as `none`). Each Claude Code agent gets the extra tools `.skills/tools.md` lists for its role. Updating from 0.5.0 removes the old `.agents/<role>.md` and mechanics files unless you've edited them; an edited one is kept with a notice saying where its content now belongs (the role's agent file). Add `--force` to replace edited files instead; your versions are backed up under `.shield/backups/`.
 
 ### Uninstall
 

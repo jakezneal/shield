@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.12.0 (04/12/2026)
+
+- **Add roles without restating the ones you have:** `install.sh --add-roles <list>` takes the roles recorded in `.agents/shield.manifest`, adds the listed ones and runs an update, so every file also moves to this version. It takes the same names, groups and `all` as `--roles`, and giving it more than once adds every list. If every role given is already installed, it says so.
+- **Requirements are checked against the combined set** and never added for you. A missing one is refused and nothing is changed.
+- It works with or without `--update`, and with `--tools`, `--dry-run` and `--force` as an update does. It can't be combined with `--roles` or `--uninstall`, and needs shield to be installed already. `--update --roles <list>` still replaces the set, and is how roles are removed.
+- `roles.md`, `.agents/README.md` and `dispatcher.md` now point to `--add-roles` for adding roles.
+- Every other option behaves as before, apart from the usage text, as shown by `tests/parity.sh`.
+- An edited `dispatcher.md`, `roles.md` or `README.md` in `.agents/` keeps its text until you merge its `.shield-new`.
+
 ## 0.11.0 (04/12/2026)
 
 - **Long command output now goes to a log.** The Developer and Tester send test suites, linters, type checks, builds and other long output to `<run folder>/logs/<role>-<round>-<n>.log`. Their reports give each command, its exit code, pass and fail counts, up to 20 failure lines and the log path. Logs stay in the gitignored run folder on your machine and can be deleted.

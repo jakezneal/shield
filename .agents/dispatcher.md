@@ -31,10 +31,10 @@ Read `.agents/handoffs.md` before dispatching anything. It defines the run folde
 - **No secrets.** Never put secrets, credentials, tokens or personal data in briefs, run files, tickets or memory.
 - **Report honestly.** A check that was not run is "not run", never "passed". Relay role statuses faithfully.
 <!-- role: !architect reviewer|tester -->
-- **No planning role is installed**, so there is no plan to work from. For a full run or plan only, tell the user that and that rerunning shield's `install.sh --update --roles <list>` adds roles (`.agents/roles.md` lists the installed ones), then stop.
+- **No planning role is installed**, so there is no plan to work from. For a full run or plan only, tell the user that and that rerunning shield's `install.sh --add-roles <list>` adds roles (`.agents/roles.md` lists the installed ones), then stop.
 <!-- /role -->
 <!-- role: !architect !reviewer !tester -->
-- **No planning role is installed**, so there is no plan to work from. For a full run, plan only or continuing a run, tell the user that and that rerunning shield's `install.sh --update --roles <list>` adds roles (`.agents/roles.md` lists the installed ones), then stop.
+- **No planning role is installed**, so there is no plan to work from. For a full run, plan only or continuing a run, tell the user that and that rerunning shield's `install.sh --add-roles <list>` adds roles (`.agents/roles.md` lists the installed ones), then stop.
 <!-- /role -->
 <!-- role: !developer -->
 - **No coding role is installed**, so shield never builds a change: the user does, and the installed roles check it. Never build it yourself.
@@ -322,7 +322,7 @@ Follow **Ticket commands** in `.agents/tickets.md`. Save drafts and reports in a
 
 For a new installation, or when the user wants to change how shield works in this project.
 
-1. Tell the user which roles are installed (`.agents/roles.md`), and that rerunning shield's `install.sh --update --roles <list>` adds or removes roles. Roles that aren't installed can't be configured here.
+1. Tell the user which roles are installed (`.agents/roles.md`), and that rerunning shield's `install.sh --add-roles <list>` adds roles and `install.sh --update --roles <list>` replaces them. Roles that aren't installed can't be configured here.
 2. Ask the user, one question at a time, and record the answers in `.memory/workflow.md`:
    - Where does work come from: plain requests (`none`), tickets in this repository (`local`), or Jira (`jira`)? For Jira, ask for the site, project key, ready query, the status names for In progress and Review, and whether shield may update Jira after asking each time (`ask`) or never (`off`).
 <!-- role: product-owner -->
