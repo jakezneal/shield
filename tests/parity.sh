@@ -8,7 +8,8 @@
 # symlinks), and every command's stdout, stderr and exit code, byte for byte. It
 # also fails if either installer changes its own source folder.
 # The two sources must report the same VERSION. A TypeScript source needs its
-# node_modules (npm ci). Build the old one outside the repository, for example:
+# node_modules; for an old one, a symlink to this clone's will do. Build the old
+# one outside the repository, for example:
 #
 #   mkdir /tmp/old && git archive b9e9816 | tar -x -C /tmp/old
 #
@@ -69,7 +70,6 @@ if ! skipped catalogue-sources; then
   done
 fi
 
-# ---------------------------------------------------------------- helpers
 # Everything below runs once per side, with SRC, SIDE, P (projects), LOG and AUX set.
 
 sedi() { # <file> <sed args...>
@@ -138,8 +138,6 @@ developer,reviewer,tester architect,reviewer,tester architect,designer,reviewer,
 architect,developer architect developer reviewer tester product product-owner architect,product-manager reviewer,tester,product-owner architect,developer,product-owner reviewer,tester'
 TOOL_SETS='claude codex cursor codex,cursor claude,codex,cursor'
 
-# ---------------------------------------------------------------- scenarios
-
 scenario_matrix() {
   for set in $ROLE_SETS; do
     for tl in $TOOL_SETS; do
@@ -154,7 +152,6 @@ scenario_matrix() {
           ;;
       esac
     done
-    # the default tool set, with the roles given in another order and case
     name=m-default-$(slug "$set")
     proj "$name"
     ins "install $name" "$name" --roles "$set"
@@ -250,7 +247,6 @@ scenario_update() {
     ins "update back" "$name" --update
     ins "update back, repeated" "$name" --update
   done
-  # the new version beside an edited file, then merged
   proj u-merge
   ins "install" u-merge --roles delivery
   printf '\nMy tweak.\n' >> "$P/u-merge/.claude/agents/shield-developer.md"
@@ -259,7 +255,6 @@ scenario_update() {
   rm -f "$P/u-merge/.claude/agents/shield-developer.md.shield-new"
   (FROM=$V2; ins "update after merging" u-merge --update)
   ins "uninstall after update" u-merge --uninstall
-  # a missing file is restored, and one with no recorded hash is added
   proj u-restore
   ins "install" u-restore --roles all
   rm "$P/u-restore/.agents/handoffs.md" "$P/u-restore/.claude/agents/shield-tester.md"
@@ -459,7 +454,6 @@ scenario_roles() {
     (FROM=$V; ins "a requirement that isn't a role, product only" r-none --roles product-manager)
   fi
 
-  # the prompt
   proj prompt-delivery
   STDIN=$AUX/in1 ; printf 'delivery\n' > "$STDIN"
   (EXTRA=SHIELD_INTERACTIVE=1; ins "prompt: delivery" prompt-delivery)
@@ -597,7 +591,6 @@ scenario_migrate() {
   ins "repeat after merging" migrate-edited --update
   cp -R "$P/migrate-edited" "$P/migrate-force"
   ins "update --force" migrate-force --update --force
-  # an edited agent that is not the old one, still naming a role file
   proj migrate-two
   ins "install" migrate-two --roles all
   old_layout migrate-two
@@ -609,7 +602,6 @@ scenario_migrate() {
 
 scenario_bad_sources() {
   proj bs
-  # marker errors, appended to a shared doc
   i=0
   for text in '<!-- role: architect -->' '<!-- /role -->' '<!-- role: cto -->
 x
@@ -642,7 +634,6 @@ upper
     (FROM=$V; ins "marker error $i, developer" bs --roles developer --dry-run)
     rm -rf "$V"
   done
-  # marker errors in the other kinds of source file
   variant marker-agent
   drop_readonly "$V/.claude/agents/shield-tester.md"
   printf '\n<!-- role: cto -->\n' >> "$V/.claude/agents/shield-tester.md"
@@ -659,7 +650,6 @@ upper
   sedi "$V/.agents/dispatcher.md" 's/^<!-- role: designer -->$/<!-- role: ! -->/'
   (FROM=$V; ins "a marker with a bare !" bs --roles architect,developer,reviewer,tester)
 
-  # tables and blank lines
   variant tables
   printf '# Table test\n\n| Item | Architect | Developer | Product Owner |\n|---|---|---|---|\n| one | a | d | p |\n| Developer | x | y | z |\n| Product Owner | q | r | s |\n|  Designer  | 1 | 2 | 3 |\n| Product Manager | 1 | 2 | 3 |\n\ntext\n\n\n  | indented | Reviewer |\n  | --- | --- |\n  | x | y |\n| Designer | Reviewer |\n|---|---|\n| Tester | x |\n\n\n\nend\n<!-- role: tester -->\nt only\n\n\n\n<!-- /role -->\n\n\n<!-- role: !tester -->\nnot t\n<!-- /role -->\n\n\nlast line without newline' > "$V/.agents/table-test.md"
   printf '| not a table | Architect\n|\n| |\n|| Tester |\n| tester |\n| Role Name | Tester |\n| Role-Name | x |\n| Product-Owner | x |\n\n' >> "$V/.agents/table-test.md"
@@ -671,7 +661,6 @@ upper
     (FROM=$V; ins "tables $set, real" "tables-$(slug "$set")" --roles "$set")
   done
 
-  # nested markers
   variant nest
   printf '# Nest test\n\nbefore\n<!-- role: architect -->\nouter\n<!-- role: !tester -->\ninner\n<!-- /role -->\nafter inner\n<!-- /role -->\nafter all\n' > "$V/.agents/nest-test.md"
   for set in architect architect,tester tester developer; do
@@ -683,7 +672,6 @@ upper
   printf '# Nest test\n<!-- /role -->\n' > "$V/.agents/nest-test.md"
   (FROM=$V; ins "an extra closing marker" bs --roles architect,tester)
 
-  # generated agents
   variant quote
   printf "\nA stray ''' here.\n" >> "$V/.claude/agents/shield-developer.md"
   (FROM=$V; ins "three single quotes" bs --roles architect,developer)
@@ -709,7 +697,6 @@ upper
   sedi "$P/bs-tools/.skills/tools.md" 's/^| Developer | - |/| Developer | Read, Bash, mcp__a__b |/'
   (FROM=$V; ins "install over a source with an odd tools line" bs-tools --update)
 
-  # missing pieces
   variant no-dispatcher
   rm "$V/.agents/dispatcher.md"
   (FROM=$V; ins "no dispatcher" bs --roles all)
@@ -764,7 +751,7 @@ upper
   ins "update back" bs-extraskill --update
 }
 
-scenario_catalogue_sources() { # bad and unusual values in catalogue.ts
+scenario_catalogue_sources() {
   proj cs
   dev_model() { # <name> <from> <to>: a variant with one edit to the Developer's entry
     variant "$1"
@@ -957,7 +944,6 @@ scenario_faulty_files() { # needs the 0.2.0 copy that scenario_update builds
 }
 
 scenario_modes() {
-  # file permissions: new files take the default, edited targets keep theirs
   proj perms
   ins "install" perms --roles delivery
   chmod 755 "$P/perms/.agents/dispatcher.md" "$P/perms/AGENTS.md"
@@ -972,8 +958,6 @@ scenario_modes() {
   chmod 600 "$P/perms/.gitignore" "$P/perms/CLAUDE.md"
   ins "uninstall with odd permissions" perms --uninstall --force
 }
-
-# ---------------------------------------------------------------- run
 
 modes() { # lists permissions and symlinks, so they are compared too
   (cd "$1" && find . -name .git -prune -o \( -type f -o -type l \) -print | LC_ALL=C sort | while IFS= read -r f; do

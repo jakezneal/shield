@@ -1,35 +1,62 @@
 // The role sets whose installed documents are checked, and the checks run on each. The sets are
 // shared between the matrix files so that they run in parallel.
-import assert from "node:assert/strict";
-import { it } from "node:test";
-import { agentsAgree, checksOk, docsMatch, fallbacksOk, fixture, noDoubleBlanks, noEmptySections, noOldPaths, rowsMatch, ticketsOk } from "./docs.ts";
-import { manifestMatches } from "./fs.ts";
+import assert from 'node:assert/strict';
+import { it } from 'node:test';
+import {
+    agentsAgree,
+    checksOk,
+    docsMatch,
+    fallbacksOk,
+    fixture,
+    noDoubleBlanks,
+    noEmptySections,
+    noOldPaths,
+    rowsMatch,
+    ticketsOk,
+} from './docs.ts';
+import { manifestMatches } from './fs.ts';
 
 export const ROLE_SETS = [
-  "all", "delivery", "architect,developer,reviewer,tester", "architect,developer,reviewer,tester,product-owner",
-  "architect,developer,reviewer,tester,product-manager", "delivery,product-owner",
-  "developer,reviewer,tester", "architect,reviewer,tester", "architect,designer,reviewer,tester,product-owner",
-  "architect,designer,developer,tester", "architect,designer,developer,reviewer",
-  "architect,developer", "architect", "developer", "reviewer", "tester", "product", "product-owner",
-  "architect,product-manager", "reviewer,tester,product-owner", "architect,developer,product-owner", "reviewer,tester",
+    'all',
+    'delivery',
+    'architect,developer,reviewer,tester',
+    'architect,developer,reviewer,tester,product-owner',
+    'architect,developer,reviewer,tester,product-manager',
+    'delivery,product-owner',
+    'developer,reviewer,tester',
+    'architect,reviewer,tester',
+    'architect,designer,reviewer,tester,product-owner',
+    'architect,designer,developer,tester',
+    'architect,designer,developer,reviewer',
+    'architect,developer',
+    'architect',
+    'developer',
+    'reviewer',
+    'tester',
+    'product',
+    'product-owner',
+    'architect,product-manager',
+    'reviewer,tester,product-owner',
+    'architect,developer,product-owner',
+    'reviewer,tester',
 ];
 
-const CHECKS: [string, (dir: string) => boolean][] = [
-  ["no installed file names a missing role", (d) => docsMatch(d)],
-  ["no section is left empty", noEmptySections],
-  ["tables list exactly the installed roles", rowsMatch],
-  ["manifest checksums match", manifestMatches],
-  ["the dispatcher's fallbacks match the missing roles", fallbacksOk],
-  ["ticket drafting matches the installed roles", ticketsOk],
-  ["wrap-up and the independence rule match the installed roles", checksOk],
-  ["no role file or mechanics file is installed or mentioned", noOldPaths],
-  ["no installed file has two blank lines in a row", noDoubleBlanks],
-  ["every role's instructions agree across tools", agentsAgree],
-];
+const CHECKS = [
+    ['no installed file names a missing role', (d) => docsMatch(d)],
+    ['no section is left empty', noEmptySections],
+    ['tables list exactly the installed roles', rowsMatch],
+    ['manifest checksums match', manifestMatches],
+    ["the dispatcher's fallbacks match the missing roles", fallbacksOk],
+    ['ticket drafting matches the installed roles', ticketsOk],
+    ['wrap-up and the independence rule match the installed roles', checksOk],
+    ['no role file or mechanics file is installed or mentioned', noOldPaths],
+    ['no installed file has two blank lines in a row', noDoubleBlanks],
+    ["every role's instructions agree across tools", agentsAgree],
+] satisfies [string, (dir: string) => boolean][];
 
-/** Registers every check for one slice of three of the role sets. */
 export function matrix(slice: 0 | 1 | 2): void {
-  for (const set of ROLE_SETS.filter((_, i) => i % 3 === slice)) {
-    for (const [title, ok] of CHECKS) it(`${set}: ${title}`, () => assert.ok(ok(fixture(set))));
-  }
+    for (const set of ROLE_SETS.filter((_, i) => i % 3 === slice)) {
+        for (const [title, ok] of CHECKS)
+            it(`${set}: ${title}`, () => assert.ok(ok(fixture(set))));
+    }
 }

@@ -1,180 +1,290 @@
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname as dirnameOf, join } from "node:path";
-import { checkAgentSource, genCodex, genCursor, renderAgent, roleTools } from "./agents.ts";
-import { roleName } from "./catalogue.ts";
-import { type Context, hasRole, hasTool, MANIFEST, SEED_FILES, toolList } from "./context.ts";
-import { Die } from "./die.ts";
-import { at, backup, copyIn, exists, hashFile, isDangling, isFile, notice, readFailure, readOptional, readText, removeFile, report, sameAsStaged } from "./files.ts";
-import { writeErr } from "./io.ts";
-import { manifestPaths, recordedHash, serialiseManifest, sha256 } from "./manifest.ts";
-import { renderDoc } from "./markers.ts";
-import { joinNames } from "./roles.ts";
-import { buildMechanics, stageSkill } from "./skills.ts";
-import { fillTables, tablesFor } from "./tables.ts";
-import { lines, sortUnique } from "./text.ts";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname as dirnameOf, join } from 'node:path';
+import {
+    checkAgentSource,
+    genCodex,
+    genCursor,
+    renderAgent,
+    roleTools,
+} from './agents.ts';
+import { roleName } from './catalogue.ts';
+import {
+    type Context,
+    hasRole,
+    hasTool,
+    MANIFEST,
+    SEED_FILES,
+    toolList,
+} from './context.ts';
+import { Die } from './die.ts';
+import {
+    at,
+    backup,
+    copyIn,
+    exists,
+    hashFile,
+    isDangling,
+    isFile,
+    notice,
+    readFailure,
+    readOptional,
+    readText,
+    removeFile,
+    report,
+    sameAsStaged,
+} from './files.ts';
+import { writeErr } from './io.ts';
+import {
+    manifestPaths,
+    recordedHash,
+    serialiseManifest,
+    sha256,
+} from './manifest.ts';
+import { renderDoc } from './markers.ts';
+import { joinNames } from './roles.ts';
+import { buildMechanics, stageSkill } from './skills.ts';
+import { fillTables, tablesFor } from './tables.ts';
+import { lines, sortUnique } from './text.ts';
 
-// ---------------------------------------------------------------- the managed files
-
-/** The regular files below a folder of the source, as paths from the source folder. Symlinks are not followed. */
+/** Paths are from the source folder. Symlinks are not followed. */
 function filesBelow(srcDir: string, rel: string): string[] {
-  const out: string[] = [];
-  let entries;
-  try {
-    entries = readdirSync(join(srcDir, rel), { withFileTypes: true });
-  } catch {
+    const out: string[] = [];
+    let entries;
+    try {
+        entries = readdirSync(join(srcDir, rel), { withFileTypes: true });
+    } catch {
+        return out;
+    }
+    for (const entry of entries) {
+        const path = `${rel}/${entry.name}`;
+        if (entry.isDirectory()) out.push(...filesBelow(srcDir, path));
+        else if (entry.isFile()) out.push(path);
+    }
     return out;
-  }
-  for (const entry of entries) {
-    const path = `${rel}/${entry.name}`;
-    if (entry.isDirectory()) out.push(...filesBelow(srcDir, path));
-    else if (entry.isFile()) out.push(path);
-  }
-  return out;
 }
 
 function skillFiles(ctx: Context): string[] {
-  return filesBelow(ctx.srcDir, ".claude/skills").filter((p) => p.endsWith("/SKILL.md") && p.startsWith(".claude/skills/shield"));
+    return filesBelow(ctx.srcDir, '.claude/skills').filter(
+        (p) => p.endsWith('/SKILL.md') && p.startsWith('.claude/skills/shield'),
+    );
 }
 
-/** The managed paths for the chosen tools and roles. Agents and commands are generated from their sources. */
 export function listManaged(ctx: Context): string[] {
-  for (const id of ctx.roles) {
-    if (!isFile(join(ctx.srcDir, `.claude/agents/shield-${id}.md`))) {
-      throw new Die(`the source for the ${id} role wasn't found (.claude/agents/shield-${id}.md in ${ctx.srcDir})`);
+    for (const id of ctx.roles) {
+        if (!isFile(join(ctx.srcDir, `.claude/agents/shield-${id}.md`))) {
+            throw new Die(
+                `the source for the ${id} role wasn't found (.claude/agents/shield-${id}.md in ${ctx.srcDir})`,
+            );
+        }
     }
-  }
-  const paths = filesBelow(ctx.srcDir, ".agents").filter((p) => p.endsWith(".md"));
-  paths.push(".skills/principles.md", ".skills/registry.md", ".memory/README.md");
-  for (const id of ctx.roles) {
-    if (hasTool(ctx, "claude")) paths.push(`.claude/agents/shield-${id}.md`);
-    if (hasTool(ctx, "codex")) paths.push(`.codex/agents/shield-${id}.toml`);
-    if (hasTool(ctx, "cursor")) paths.push(`.cursor/agents/shield-${id}.md`);
-  }
-  if (hasTool(ctx, "claude")) paths.push(...skillFiles(ctx));
-  if (hasTool(ctx, "codex") || hasTool(ctx, "cursor")) {
-    paths.push(...skillFiles(ctx).map((p) => p.replace(/^\.claude\/skills\//, ".agents/skills/")));
-  }
-  return sortUnique(paths);
+    const paths = filesBelow(ctx.srcDir, '.agents').filter((p) =>
+        p.endsWith('.md'),
+    );
+    paths.push(
+        '.skills/principles.md',
+        '.skills/registry.md',
+        '.memory/README.md',
+    );
+    for (const id of ctx.roles) {
+        if (hasTool(ctx, 'claude'))
+            paths.push(`.claude/agents/shield-${id}.md`);
+        if (hasTool(ctx, 'codex'))
+            paths.push(`.codex/agents/shield-${id}.toml`);
+        if (hasTool(ctx, 'cursor'))
+            paths.push(`.cursor/agents/shield-${id}.md`);
+    }
+    if (hasTool(ctx, 'claude')) paths.push(...skillFiles(ctx));
+    if (hasTool(ctx, 'codex') || hasTool(ctx, 'cursor')) {
+        paths.push(
+            ...skillFiles(ctx).map((p) =>
+                p.replace(/^\.claude\/skills\//, '.agents/skills/'),
+            ),
+        );
+    }
+    return sortUnique(paths);
 }
 
-// ---------------------------------------------------------------- staging
 // Every file is installed from the stage: shield's own copy filtered to the chosen
 // roles, with its tables generated from the catalogue, except that agents and
 // commands are generated (one file per role and tool, one file per command), and
 // Claude Code agents get the project's extra tools from .skills/tools.md.
 
 function readSource(ctx: Context, rel: string): string | undefined {
-  return readText(join(ctx.srcDir, rel));
+    return readText(join(ctx.srcDir, rel));
 }
 
 /** Renders a document for the installed roles, or says why it can't, as the installer always has. */
-function renderOrDie(ctx: Context, label: string, text: string | undefined, dieLabel: string): string {
-  let result = text === undefined ? ({ ok: false, error: "" } as const) : renderDoc(label, text, ctx.roles, ctx.catalogue.ids);
-  // tables are filled afterwards, so that marker errors give the source's line numbers
-  if (result.ok) result = fillTables(label, result.text, tablesFor(ctx.catalogue, ctx.roles));
-  if (!result.ok) {
-    if (result.error !== "") writeErr(`error: ${result.error}\n`);
-    throw new Die(`couldn't prepare ${dieLabel} for these roles`);
-  }
-  return result.text;
+function renderOrDie(
+    ctx: Context,
+    label: string,
+    text: string | undefined,
+    dieLabel: string,
+): string {
+    let result =
+        text === undefined
+            ? ({ ok: false, error: '' } as const)
+            : renderDoc(label, text, ctx.roles, ctx.catalogue.ids);
+    // tables are filled afterwards, so that marker errors give the source's line numbers
+    if (result.ok)
+        result = fillTables(
+            label,
+            result.text,
+            tablesFor(ctx.catalogue, ctx.roles),
+        );
+    if (!result.ok) {
+        if (result.error !== '') writeErr(`error: ${result.error}\n`);
+        throw new Die(`couldn't prepare ${dieLabel} for these roles`);
+    }
+    return result.text;
 }
 
 function globMatch(path: string, prefix: string, suffix: string): boolean {
-  return path.length >= prefix.length + suffix.length && path.startsWith(prefix) && path.endsWith(suffix);
+    return (
+        path.length >= prefix.length + suffix.length &&
+        path.startsWith(prefix) &&
+        path.endsWith(suffix)
+    );
 }
 
-function stageAgent(ctx: Context, tool: string, path: string, toolsTable: () => string | undefined): string {
-  let id = path.slice(path.lastIndexOf("/shield-") + "/shield-".length);
-  if (id.includes(".")) id = id.slice(0, id.lastIndexOf("."));
-  const source = `.claude/agents/shield-${id}.md`;
-  const base = renderOrDie(ctx, source, readSource(ctx, source), source);
-  checkAgentSource(id, base);
-  if (tool === "claude") {
-    const extra = roleTools(toolsTable(), id, (m) => writeErr(`warning: ${m}\n`));
-    return renderAgent(base, extra);
-  }
-  const role = ctx.catalogue.roles.find((r) => r.id === id)!; // only catalogue roles have managed agents
-  if (tool === "codex") return genCodex(id, base, role.models.codex);
-  return genCursor(id, base, role.models.cursor.model, role.cursorReadonly);
+function stageAgent(
+    ctx: Context,
+    tool: string,
+    path: string,
+    toolsTable: () => string | undefined,
+): string {
+    let id = path.slice(path.lastIndexOf('/shield-') + '/shield-'.length);
+    if (id.includes('.')) id = id.slice(0, id.lastIndexOf('.'));
+    const source = `.claude/agents/shield-${id}.md`;
+    const base = renderOrDie(ctx, source, readSource(ctx, source), source);
+    checkAgentSource(id, base);
+    if (tool === 'claude') {
+        const extra = roleTools(toolsTable(), id, (m) =>
+            writeErr(`warning: ${m}\n`),
+        );
+        return renderAgent(base, extra);
+    }
+    const role = ctx.catalogue.roles.find((r) => r.id === id)!; // only catalogue roles have managed agents
+    if (tool === 'codex') return genCodex(id, base, role.models.codex);
+    return genCursor(id, base, role.models.cursor.model, role.cursorReadonly);
 }
 
-function stageSkillFile(ctx: Context, source: string, mechanics: string, dropHint: boolean): string {
-  const text = readSource(ctx, source);
-  const filled = text === undefined ? null : stageSkill(text, mechanics, dropHint);
-  if (filled === null) throw new Die(`${source} needs exactly one complete mechanics block`);
-  return renderOrDie(ctx, source, filled, source);
+function stageSkillFile(
+    ctx: Context,
+    source: string,
+    mechanics: string,
+    dropHint: boolean,
+): string {
+    const text = readSource(ctx, source);
+    const filled =
+        text === undefined ? null : stageSkill(text, mechanics, dropHint);
+    if (filled === null)
+        throw new Die(`${source} needs exactly one complete mechanics block`);
+    return renderOrDie(ctx, source, filled, source);
 }
 
-/** Builds every file to install in memory. */
 export function stageFiles(ctx: Context): void {
-  const parts: string[] = [];
-  for (const tool of toolList(ctx.tools)) {
-    const text = isFile(join(ctx.srcDir, `.${tool}/shield-mechanics.md`)) ? readSource(ctx, `.${tool}/shield-mechanics.md`) : undefined;
-    if (text === undefined) throw new Die(`shield's steps for ${tool} weren't found (.${tool}/shield-mechanics.md in ${ctx.srcDir})`);
-    parts.push(text);
-  }
-  const mechanics = buildMechanics(parts);
+    const parts: string[] = [];
+    for (const tool of toolList(ctx.tools)) {
+        const text = isFile(join(ctx.srcDir, `.${tool}/shield-mechanics.md`))
+            ? readSource(ctx, `.${tool}/shield-mechanics.md`)
+            : undefined;
+        if (text === undefined)
+            throw new Die(
+                `shield's steps for ${tool} weren't found (.${tool}/shield-mechanics.md in ${ctx.srcDir})`,
+            );
+        parts.push(text);
+    }
+    const mechanics = buildMechanics(parts);
 
-  let toolsTable: string | undefined | null = null;
-  const tools = () => (toolsTable === null ? (toolsTable = readOptional(ctx, ".skills/tools.md")) : toolsTable);
+    let toolsTable: string | undefined | null = null;
+    const tools = () =>
+        toolsTable === null
+            ? (toolsTable = readOptional(ctx, '.skills/tools.md'))
+            : toolsTable;
 
-  ctx.stage = new Map();
-  for (const f of [...ctx.managed, ...SEED_FILES]) {
-    let content: string;
-    if (globMatch(f, ".claude/agents/shield-", ".md")) content = stageAgent(ctx, "claude", f, tools);
-    else if (globMatch(f, ".codex/agents/shield-", ".toml")) content = stageAgent(ctx, "codex", f, tools);
-    else if (globMatch(f, ".cursor/agents/shield-", ".md")) content = stageAgent(ctx, "cursor", f, tools);
-    else if (globMatch(f, ".claude/skills/", "/SKILL.md")) content = stageSkillFile(ctx, f, mechanics, false);
-    else if (globMatch(f, ".agents/skills/", "/SKILL.md")) {
-      content = stageSkillFile(ctx, `.claude/skills/${f.slice(".agents/skills/".length)}`, mechanics, true);
-    } else if (f.endsWith(".md")) content = renderOrDie(ctx, f, readSource(ctx, f), f);
-    else content = readSource(ctx, f) ?? "";
-    ctx.stage.set(f, content);
-  }
+    ctx.stage = new Map();
+    for (const f of [...ctx.managed, ...SEED_FILES]) {
+        let content: string;
+        if (globMatch(f, '.claude/agents/shield-', '.md'))
+            content = stageAgent(ctx, 'claude', f, tools);
+        else if (globMatch(f, '.codex/agents/shield-', '.toml'))
+            content = stageAgent(ctx, 'codex', f, tools);
+        else if (globMatch(f, '.cursor/agents/shield-', '.md'))
+            content = stageAgent(ctx, 'cursor', f, tools);
+        else if (globMatch(f, '.claude/skills/', '/SKILL.md'))
+            content = stageSkillFile(ctx, f, mechanics, false);
+        else if (globMatch(f, '.agents/skills/', '/SKILL.md')) {
+            content = stageSkillFile(
+                ctx,
+                `.claude/skills/${f.slice('.agents/skills/'.length)}`,
+                mechanics,
+                true,
+            );
+        } else if (f.endsWith('.md'))
+            content = renderOrDie(ctx, f, readSource(ctx, f), f);
+        else content = readSource(ctx, f) ?? '';
+        ctx.stage.set(f, content);
+    }
 }
 
-// ---------------------------------------------------------------- managed files
-
-/** The hash shield would record for a file: that of its staged text. */
 function stagedHash(ctx: Context, rel: string): string {
-  return sha256(ctx.stage.get(rel) ?? "");
+    return sha256(ctx.stage.get(rel) ?? '');
 }
 
 /** The hash of a project file, or "" when it can't be read: shield then treats it as edited and carries on. */
 function currentHash(ctx: Context, rel: string): string {
-  try {
-    return hashFile(at(ctx, rel));
-  } catch (e) {
-    writeErr(`warning: couldn't read ${rel} (${readFailure(e)}), so it is treated as edited\n`);
-    return "";
-  }
+    try {
+        return hashFile(at(ctx, rel));
+    } catch (e) {
+        writeErr(
+            `warning: couldn't read ${rel} (${readFailure(e)}), so it is treated as edited\n`,
+        );
+        return '';
+    }
 }
 
-type UpdateAction = "none" | "update" | "replace" | "keep" | "write-beside";
+const UpdateAction = {
+    None: 'none',
+    Update: 'update',
+    Replace: 'replace',
+    Keep: 'keep',
+    WriteBeside: 'write-beside',
+} as const;
+type UpdateActionType = (typeof UpdateAction)[keyof typeof UpdateAction];
 
-/** What an update does with a file that exists, from its current, new and recorded hashes. */
-function updateAction(current: string, next: string, recorded: string, force: boolean): UpdateAction {
-  if (current === next) return "none";
-  if (recorded !== "" && current === recorded) return "update";
-  if (force) return "replace";
-  if (recorded !== "" && next === recorded) return "keep"; // edited locally, and shield has nothing new for it
-  return "write-beside";
+function updateAction(
+    current: string,
+    next: string,
+    recorded: string,
+    force: boolean,
+): UpdateActionType {
+    if (current === next) return UpdateAction.None;
+    if (recorded !== '' && current === recorded) return UpdateAction.Update;
+    if (force) return UpdateAction.Replace;
+    if (recorded !== '' && next === recorded) return UpdateAction.Keep; // edited locally, and shield has nothing new for it
+    return UpdateAction.WriteBeside;
 }
 
-/** The .shield-new files an update is going to write. */
 export function newVersionPaths(ctx: Context): string[] {
-  return ctx.managed
-    .filter((f) => {
-      if (!exists(at(ctx, f))) return false;
-      let current = "";
-      try {
-        current = hashFile(at(ctx, f));
-      } catch {
-        // updateManaged warns about it
-      }
-      return updateAction(current, stagedHash(ctx, f), recordedHash(ctx.oldManifest, f), ctx.force) === "write-beside";
-    })
-    .map((f) => `${f}.shield-new`);
+    return ctx.managed
+        .filter((f) => {
+            if (!exists(at(ctx, f))) return false;
+            let current = '';
+            try {
+                current = hashFile(at(ctx, f));
+            } catch {
+                // updateManaged warns about it
+            }
+            return (
+                updateAction(
+                    current,
+                    stagedHash(ctx, f),
+                    recordedHash(ctx.oldManifest, f),
+                    ctx.force,
+                ) === UpdateAction.WriteBeside
+            );
+        })
+        .map((f) => `${f}.shield-new`);
 }
 
 /**
@@ -186,201 +296,266 @@ export function newVersionPaths(ctx: Context): string[] {
  * The marked sections skip every symlink, and backups check their own path.
  */
 export function checkWritePaths(ctx: Context, others: readonly string[]): void {
-  const dangling = [...ctx.managed, ...SEED_FILES, ...others].filter((p) => isDangling(at(ctx, p)));
-  const folders = [...others, ...(ctx.force ? ctx.managed : [])].filter((p) => exists(at(ctx, p)) && !isFile(at(ctx, p)));
-  const list = (paths: readonly string[]) => paths.map((p) => `  ${p}\n`).join("");
-  if (dangling.length > 0) writeErr(`shield won't write through symlinks that point to nothing:\n${list(dangling)}`);
-  if (folders.length > 0) writeErr(`shield can't write a file where there is a folder:\n${list(folders)}`);
-  const remedies: string[] = [];
-  if (dangling.length > 0) remedies.push("remove or repair these links");
-  if (folders.length > 0) remedies.push("move or remove these folders");
-  if (remedies.length === 0) return;
-  const remedy = remedies.join(", and ");
-  throw new Die(`nothing was changed. ${remedy.charAt(0).toUpperCase()}${remedy.slice(1)}, then rerun.`);
+    const dangling = [...ctx.managed, ...SEED_FILES, ...others].filter((p) =>
+        isDangling(at(ctx, p)),
+    );
+    const folders = [...others, ...(ctx.force ? ctx.managed : [])].filter(
+        (p) => exists(at(ctx, p)) && !isFile(at(ctx, p)),
+    );
+    const list = (paths: readonly string[]) =>
+        paths.map((p) => `  ${p}\n`).join('');
+    if (dangling.length > 0)
+        writeErr(
+            `shield won't write through symlinks that point to nothing:\n${list(dangling)}`,
+        );
+    if (folders.length > 0)
+        writeErr(
+            `shield can't write a file where there is a folder:\n${list(folders)}`,
+        );
+    const remedies: string[] = [];
+    if (dangling.length > 0) remedies.push('remove or repair these links');
+    if (folders.length > 0) remedies.push('move or remove these folders');
+    if (remedies.length === 0) return;
+    const remedy = remedies.join(', and ');
+    throw new Die(
+        `nothing was changed. ${remedy.charAt(0).toUpperCase()}${remedy.slice(1)}, then rerun.`,
+    );
 }
 
 export function installManaged(ctx: Context): void {
-  let conflicts = "";
-  for (const f of ctx.managed) {
-    if (exists(at(ctx, f)) && !sameAsStaged(ctx, f, at(ctx, f))) conflicts += `  ${f}\n`;
-  }
-  if (conflicts !== "" && !ctx.force) {
-    writeErr(`These files already exist and were not installed by shield:\n${conflicts}`);
-    throw new Die("nothing was changed. Move them aside, or rerun with --force to back them up and replace them.");
-  }
-  for (const f of ctx.managed) {
-    if (!exists(at(ctx, f))) {
-      copyIn(ctx, f);
-      report(ctx, "added", f);
-    } else if (!sameAsStaged(ctx, f, at(ctx, f))) {
-      backup(ctx, f);
-      copyIn(ctx, f);
-      report(ctx, "replaced", `${f} (original saved in .shield/backups/${ctx.stamp}/)`);
+    let conflicts = '';
+    for (const f of ctx.managed) {
+        if (exists(at(ctx, f)) && !sameAsStaged(ctx, f, at(ctx, f)))
+            conflicts += `  ${f}\n`;
     }
-    ctx.newManifest.push(`${stagedHash(ctx, f)}  ${f}`);
-  }
+    if (conflicts !== '' && !ctx.force) {
+        writeErr(
+            `These files already exist and were not installed by shield:\n${conflicts}`,
+        );
+        throw new Die(
+            'nothing was changed. Move them aside, or rerun with --force to back them up and replace them.',
+        );
+    }
+    for (const f of ctx.managed) {
+        if (!exists(at(ctx, f))) {
+            copyIn(ctx, f);
+            report(ctx, 'added', f);
+        } else if (!sameAsStaged(ctx, f, at(ctx, f))) {
+            backup(ctx, f);
+            copyIn(ctx, f);
+            report(
+                ctx,
+                'replaced',
+                `${f} (original saved in .shield/backups/${ctx.stamp}/)`,
+            );
+        }
+        ctx.newManifest.push(`${stagedHash(ctx, f)}  ${f}`);
+    }
 }
 
-/** Where the role's instructions are, in the first installed tool. */
 function agentFileFor(ctx: Context, id: string): string {
-  const first = toolList(ctx.tools)[0];
-  if (first === "claude") return `.claude/agents/shield-${id}.md`;
-  if (first === "codex") return `.codex/agents/shield-${id}.toml`;
-  if (first === "cursor") return `.cursor/agents/shield-${id}.md`;
-  return "";
+    const first = toolList(ctx.tools)[0];
+    if (first === 'claude') return `.claude/agents/shield-${id}.md`;
+    if (first === 'codex') return `.codex/agents/shield-${id}.toml`;
+    if (first === 'cursor') return `.cursor/agents/shield-${id}.md`;
+    return '';
 }
 
 /** An edited file kept in this update that still mentions the path: it would stop working without it. */
-function readBy(ctx: Context, keptEdited: readonly string[], path: string): string {
-  for (const k of keptEdited) {
-    if (k === path) continue;
-    try {
-      if (readFileSync(at(ctx, k)).includes(Buffer.from(path))) return k;
-    } catch {
-      // unreadable: it can't mention the file
+function readBy(
+    ctx: Context,
+    keptEdited: readonly string[],
+    path: string,
+): string {
+    for (const k of keptEdited) {
+        if (k === path) continue;
+        try {
+            if (readFileSync(at(ctx, k)).includes(Buffer.from(path))) return k;
+        } catch {
+            // unreadable: it can't mention the file
+        }
     }
-  }
-  return "";
+    return '';
 }
 
-/** Why an edited file that shield no longer ships is being left for the user. */
 function retiredNote(ctx: Context, path: string): string {
-  if (path.startsWith(".agents/") && path.endsWith(".md")) {
-    const id = path.slice(".agents/".length, -".md".length);
-    if (` ${ctx.catalogue.ids.join(" ")} `.includes(` ${id} `)) {
-      if (hasRole(ctx, id)) {
-        return `you edited it. Shield no longer reads it: the role's text is now in ${agentFileFor(ctx, id)}. Move your changes there, then delete it`;
-      }
-      return "you edited it. Shield no longer reads it: a role's text is now in its agent file. Delete it when ready";
+    if (path.startsWith('.agents/') && path.endsWith('.md')) {
+        const id = path.slice('.agents/'.length, -'.md'.length);
+        if (` ${ctx.catalogue.ids.join(' ')} `.includes(` ${id} `)) {
+            if (hasRole(ctx, id)) {
+                return `you edited it. Shield no longer reads it: the role's text is now in ${agentFileFor(ctx, id)}. Move your changes there, then delete it`;
+            }
+            return "you edited it. Shield no longer reads it: a role's text is now in its agent file. Delete it when ready";
+        }
     }
-  }
-  if (path === ".claude/skills/shield/mechanics.md" || path === ".codex/shield-mechanics.md" || path === ".cursor/rules/shield-mechanics.mdc") {
-    return "you edited it. Shield no longer reads it: each shield command now holds the steps for your tools. Delete it when ready";
-  }
-  return "you edited it; no longer part of shield for these tools and roles, so delete it when ready";
+    if (
+        path === '.claude/skills/shield/mechanics.md' ||
+        path === '.codex/shield-mechanics.md' ||
+        path === '.cursor/rules/shield-mechanics.mdc'
+    ) {
+        return 'you edited it. Shield no longer reads it: each shield command now holds the steps for your tools. Delete it when ready';
+    }
+    return 'you edited it; no longer part of shield for these tools and roles, so delete it when ready';
 }
 
 export function updateManaged(ctx: Context): void {
-  const keptEdited: string[] = [];
-  for (const f of ctx.managed) {
-    const srcHash = stagedHash(ctx, f);
-    const oldHash = recordedHash(ctx.oldManifest, f);
-    if (!exists(at(ctx, f))) {
-      copyIn(ctx, f);
-      report(ctx, oldHash !== "" ? "restored" : "added", f);
-    } else {
-      const action = updateAction(currentHash(ctx, f), srcHash, oldHash, ctx.force);
-      if (action === "update") {
-        copyIn(ctx, f);
-        report(ctx, "updated", f);
-      } else if (action === "replace") {
-        backup(ctx, f);
-        copyIn(ctx, f);
-        report(ctx, "replaced", `${f} (your version saved in .shield/backups/${ctx.stamp}/)`);
-      } else if (action === "keep") {
-        keptEdited.push(f);
-      } else if (action === "write-beside") {
-        copyIn(ctx, f, `${f}.shield-new`);
-        report(ctx, "kept", `${f} (you edited it; new version in ${f}.shield-new)`);
-        keptEdited.push(f);
-        ctx.keptEdits = true;
-      }
+    const keptEdited: string[] = [];
+    for (const f of ctx.managed) {
+        const srcHash = stagedHash(ctx, f);
+        const oldHash = recordedHash(ctx.oldManifest, f);
+        if (!exists(at(ctx, f))) {
+            copyIn(ctx, f);
+            report(ctx, oldHash !== '' ? 'restored' : 'added', f);
+        } else {
+            const action = updateAction(
+                currentHash(ctx, f),
+                srcHash,
+                oldHash,
+                ctx.force,
+            );
+            if (action === UpdateAction.Update) {
+                copyIn(ctx, f);
+                report(ctx, 'updated', f);
+            } else if (action === UpdateAction.Replace) {
+                backup(ctx, f);
+                copyIn(ctx, f);
+                report(
+                    ctx,
+                    'replaced',
+                    `${f} (your version saved in .shield/backups/${ctx.stamp}/)`,
+                );
+            } else if (action === UpdateAction.Keep) {
+                keptEdited.push(f);
+            } else if (action === UpdateAction.WriteBeside) {
+                copyIn(ctx, f, `${f}.shield-new`);
+                report(
+                    ctx,
+                    'kept',
+                    `${f} (you edited it; new version in ${f}.shield-new)`,
+                );
+                keptEdited.push(f);
+                ctx.keptEdits = true;
+            }
+        }
+        ctx.newManifest.push(`${srcHash}  ${f}`);
     }
-    ctx.newManifest.push(`${srcHash}  ${f}`);
-  }
 
-  // Files shield no longer ships. One that an edited file you kept still mentions
-  // stays (and stays in the manifest) until you've merged that file.
-  const managed = new Set(ctx.managed);
-  for (const f of manifestPaths(ctx.oldManifest)) {
-    if (managed.has(f)) continue;
-    if (!exists(at(ctx, f))) continue;
-    const by = readBy(ctx, keptEdited, f);
-    if (by !== "") {
-      ctx.newManifest.push(`${recordedHash(ctx.oldManifest, f)}  ${f}`);
-      notice(
-        "kept",
-        `${f} (shield no longer ships it, but your edited ${by} still reads it. Merge shield's new version of that file, and the next update removes this one)`,
-      );
-    } else if (currentHash(ctx, f) === recordedHash(ctx.oldManifest, f)) {
-      removeFile(ctx, f);
-      report(ctx, "removed", `${f} (no longer part of shield for these tools and roles)`);
-    } else {
-      notice("kept", `${f} (${retiredNote(ctx, f)})`);
+    // Files shield no longer ships. One that an edited file you kept still mentions
+    // stays (and stays in the manifest) until you've merged that file.
+    const managed = new Set(ctx.managed);
+    for (const f of manifestPaths(ctx.oldManifest)) {
+        if (managed.has(f)) continue;
+        if (!exists(at(ctx, f))) continue;
+        const by = readBy(ctx, keptEdited, f);
+        if (by !== '') {
+            ctx.newManifest.push(`${recordedHash(ctx.oldManifest, f)}  ${f}`);
+            notice(
+                'kept',
+                `${f} (shield no longer ships it, but your edited ${by} still reads it. Merge shield's new version of that file, and the next update removes this one)`,
+            );
+        } else if (currentHash(ctx, f) === recordedHash(ctx.oldManifest, f)) {
+            removeFile(ctx, f);
+            report(
+                ctx,
+                'removed',
+                `${f} (no longer part of shield for these tools and roles)`,
+            );
+        } else {
+            notice('kept', `${f} (${retiredNote(ctx, f)})`);
+        }
     }
-  }
 }
 
 export function uninstallManaged(ctx: Context): void {
-  for (const f of manifestPaths(ctx.oldManifest)) {
-    if (exists(at(ctx, `${f}.shield-new`))) {
-      removeFile(ctx, `${f}.shield-new`);
-      report(ctx, "removed", `${f}.shield-new`);
+    for (const f of manifestPaths(ctx.oldManifest)) {
+        if (exists(at(ctx, `${f}.shield-new`))) {
+            removeFile(ctx, `${f}.shield-new`);
+            report(ctx, 'removed', `${f}.shield-new`);
+        }
+        if (!exists(at(ctx, f))) continue;
+        if (currentHash(ctx, f) === recordedHash(ctx.oldManifest, f)) {
+            removeFile(ctx, f);
+            report(ctx, 'removed', f);
+        } else if (ctx.force) {
+            backup(ctx, f);
+            removeFile(ctx, f);
+            report(
+                ctx,
+                'removed',
+                `${f} (your version saved in .shield/backups/${ctx.stamp}/)`,
+            );
+        } else {
+            notice(
+                'kept',
+                `${f} (you edited it; delete it yourself, or rerun with --force)`,
+            );
+        }
     }
-    if (!exists(at(ctx, f))) continue;
-    if (currentHash(ctx, f) === recordedHash(ctx.oldManifest, f)) {
-      removeFile(ctx, f);
-      report(ctx, "removed", f);
-    } else if (ctx.force) {
-      backup(ctx, f);
-      removeFile(ctx, f);
-      report(ctx, "removed", `${f} (your version saved in .shield/backups/${ctx.stamp}/)`);
-    } else {
-      notice("kept", `${f} (you edited it; delete it yourself, or rerun with --force)`);
-    }
-  }
-  removeFile(ctx, MANIFEST);
-  report(ctx, "removed", MANIFEST);
+    removeFile(ctx, MANIFEST);
+    report(ctx, 'removed', MANIFEST);
 }
 
-/** Creates the write-once files (memory and local skills) that are missing. */
+/** Write-once: only missing files are created. */
 export function seedFiles(ctx: Context): void {
-  for (const f of SEED_FILES) {
-    if (!exists(at(ctx, f))) {
-      copyIn(ctx, f);
-      report(ctx, "created", f);
+    for (const f of SEED_FILES) {
+        if (!exists(at(ctx, f))) {
+            copyIn(ctx, f);
+            report(ctx, 'created', f);
+        }
     }
-  }
 }
 
 export function writeManifest(ctx: Context): void {
-  const out = serialiseManifest(ctx.version, ctx.tools, ctx.roles.join(" "), ctx.newManifest);
-  const path = at(ctx, MANIFEST);
-  if (isFile(path) && Buffer.from(out).equals(readFileSync(path))) return;
-  if (!ctx.dryRun) {
-    mkdirSync(dirnameOf(path), { recursive: true });
-    writeFileSync(path, out);
-  }
-  report(ctx, "written", MANIFEST);
+    const out = serialiseManifest(
+        ctx.version,
+        ctx.tools,
+        ctx.roles.join(' '),
+        ctx.newManifest,
+    );
+    const path = at(ctx, MANIFEST);
+    if (isFile(path) && Buffer.from(out).equals(readFileSync(path))) return;
+    if (!ctx.dryRun) {
+        mkdirSync(dirnameOf(path), { recursive: true });
+        writeFileSync(path, out);
+    }
+    report(ctx, 'written', MANIFEST);
 }
 
-// ---------------------------------------------------------------- roles that changed
-
-/** Tells the user what to do by hand when the roles changed: tools.md rows, and workflow.md settings. */
 export function roleChanges(ctx: Context, oldRoles: string): void {
-  const was = ` ${oldRoles} `;
-  const added: string[] = [];
-  const removed: string[] = [];
-  for (const id of ctx.catalogue.ids) {
-    const before = was.includes(` ${id} `);
-    if (hasRole(ctx, id)) {
-      if (!before) added.push(id);
-    } else if (before) removed.push(id);
-  }
-  if (added.length > 0) notice("note", `.skills/tools.md is never changed by shield: add rows for ${joinNames(ctx.catalogue, added)}`);
-  if (removed.length > 0) notice("note", `.skills/tools.md is never changed by shield: remove the rows for ${joinNames(ctx.catalogue, removed)}`);
-  let workflow: string | undefined | null = null; // read only when a role is missing
-  for (const id of ctx.catalogue.ids) {
-    if (hasRole(ctx, id)) continue;
-    if (workflow === null) workflow = readOptional(ctx, ".memory/workflow.md");
-    if (workflow === undefined) continue;
-    const name = roleName(ctx.catalogue, id);
-    const prefix = `- ${name}:`;
-    const line = lines(workflow).find((l) => l.startsWith(prefix));
-    if (line === undefined) continue;
-    const value = line.slice(prefix.length).replace(/[ \t]/g, "");
-    if (value === "agent" || value === "human") {
-      writeErr(`warning: .memory/workflow.md sets ${name}: ${value}, but that role isn't installed, so shield treats it as none. Set it to none.\n`);
+    const was = ` ${oldRoles} `;
+    const added: string[] = [];
+    const removed: string[] = [];
+    for (const id of ctx.catalogue.ids) {
+        const before = was.includes(` ${id} `);
+        if (hasRole(ctx, id)) {
+            if (!before) added.push(id);
+        } else if (before) removed.push(id);
     }
-  }
+    if (added.length > 0)
+        notice(
+            'note',
+            `.skills/tools.md is never changed by shield: add rows for ${joinNames(ctx.catalogue, added)}`,
+        );
+    if (removed.length > 0)
+        notice(
+            'note',
+            `.skills/tools.md is never changed by shield: remove the rows for ${joinNames(ctx.catalogue, removed)}`,
+        );
+    let workflow: string | undefined | null = null; // read only when a role is missing
+    for (const id of ctx.catalogue.ids) {
+        if (hasRole(ctx, id)) continue;
+        if (workflow === null)
+            workflow = readOptional(ctx, '.memory/workflow.md');
+        if (workflow === undefined) continue;
+        const name = roleName(ctx.catalogue, id);
+        const prefix = `- ${name}:`;
+        const line = lines(workflow).find((l) => l.startsWith(prefix));
+        if (line === undefined) continue;
+        const value = line.slice(prefix.length).replace(/[ \t]/g, '');
+        if (value === 'agent' || value === 'human') {
+            writeErr(
+                `warning: .memory/workflow.md sets ${name}: ${value}, but that role isn't installed, so shield treats it as none. Set it to none.\n`,
+            );
+        }
+    }
 }

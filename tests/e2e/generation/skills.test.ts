@@ -1,55 +1,102 @@
-import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
-import { join } from "node:path";
-import { describe, it } from "node:test";
-import { SKILLS } from "../helpers/catalogue.ts";
-import { fixture } from "../helpers/docs.ts";
-import { count, files, grep, lines, read } from "../helpers/fs.ts";
-import { inst, project } from "../helpers/run.ts";
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, it } from 'node:test';
+import { SKILLS } from '../helpers/catalogue.ts';
+import { fixture } from '../helpers/docs.ts';
+import { count, files, grep, lines, read } from '../helpers/fs.ts';
+import { inst, project } from '../helpers/run.ts';
 
-const claudeSkill = (dir: string, s: string) => join(dir, `.claude/skills/${s}/SKILL.md`);
-const sharedSkill = (dir: string, s: string) => join(dir, `.agents/skills/${s}/SKILL.md`);
+const claudeSkill = (dir: string, s: string) =>
+    join(dir, `.claude/skills/${s}/SKILL.md`);
+const sharedSkill = (dir: string, s: string) =>
+    join(dir, `.agents/skills/${s}/SKILL.md`);
 
-describe("One file per skill", () => {
-  const P = () => fixture("all");
-  for (const s of SKILLS) {
-    const f = () => claudeSkill(P(), s);
-    it(`${s} is one file in Claude Code`, () => assert.equal(files(join(P(), `.claude/skills/${s}`)).length, 1));
-    it(`${s} is one file for Codex and Cursor`, () => assert.equal(files(join(P(), `.agents/skills/${s}`)).length, 1));
-    it(`${s} has a section for each installed tool`, () => {
-      assert.ok([/^## In Claude Code$/, /^## In Codex$/, /^## In Cursor$/].every((h) => grep(f(), h)));
+describe('One file per skill', () => {
+    const P = () => fixture('all');
+    for (const s of SKILLS) {
+        const f = () => claudeSkill(P(), s);
+        it(`${s} is one file in Claude Code`, () =>
+            assert.equal(files(join(P(), `.claude/skills/${s}`)).length, 1));
+        it(`${s} is one file for Codex and Cursor`, () =>
+            assert.equal(files(join(P(), `.agents/skills/${s}`)).length, 1));
+        it(`${s} has a section for each installed tool`, () => {
+            assert.ok(
+                [
+                    /^## In Claude Code$/,
+                    /^## In Codex$/,
+                    /^## In Cursor$/,
+                ].every((h) => grep(f(), h)),
+            );
+        });
+        it(`${s} doesn't point at a mechanics file`, () =>
+            assert.ok(!grep(f(), 'mechanics')));
+        it(`the shared ${s} matches the Claude Code skill`, () => {
+            const kept = lines(read(f()))
+                .filter((l) => !l.startsWith('argument-hint: '))
+                .map((l) => `${l}\n`)
+                .join('');
+            assert.equal(read(sharedSkill(P(), s)), kept);
+        });
+    }
+    it('the Claude Code section tells the Dispatcher to use the Agent tool', () =>
+        assert.ok(grep(claudeSkill(P(), 'shield'), 'Agent tool')));
+
+    const onlySection = (
+        path: (s: string) => string,
+        own: RegExp,
+        others: RegExp[],
+    ) =>
+        SKILLS.every(
+            (s) => grep(path(s), own) && others.every((o) => !grep(path(s), o)),
+        );
+    const CL = project('count-claude');
+    const CX = project('count-codex');
+    it('a Claude Code only install succeeds', () =>
+        assert.equal(
+            inst('--project', CL, '--roles', 'all', '--tools', 'claude').status,
+            0,
+        ));
+    it('Claude Code only has just its own section', () => {
+        assert.ok(
+            onlySection((s) => claudeSkill(CL, s), /^## In Claude Code$/, [
+                /^## In Codex/,
+                /^## In Cursor/,
+            ]),
+        );
     });
-    it(`${s} doesn't point at a mechanics file`, () => assert.ok(!grep(f(), "mechanics")));
-    it(`the shared ${s} matches the Claude Code skill`, () => {
-      const kept = lines(read(f())).filter((l) => !l.startsWith("argument-hint: ")).map((l) => `${l}\n`).join("");
-      assert.equal(read(sharedSkill(P(), s)), kept);
-    });
-  }
-  it("the Claude Code section tells the Dispatcher to use the Agent tool", () => assert.ok(grep(claudeSkill(P(), "shield"), "Agent tool")));
+    it('a Codex only install succeeds', () =>
+        assert.equal(
+            inst('--project', CX, '--roles', 'all', '--tools', 'codex').status,
+            0,
+        ));
+    it('Codex only has just its own section', () =>
+        assert.ok(
+            onlySection((s) => sharedSkill(CX, s), /^## In Codex$/, [
+                /^## In Claude/,
+                /^## In Cursor/,
+            ]),
+        ));
+    it('Codex only installs nothing for the other tools', () =>
+        assert.ok(
+            !existsSync(join(CX, '.claude')) &&
+                !existsSync(join(CX, '.cursor')),
+        ));
 
-  /** Does every command hold this tool's section and neither of the others'? */
-  const onlySection = (path: (s: string) => string, own: RegExp, others: RegExp[]) =>
-    SKILLS.every((s) => grep(path(s), own) && others.every((o) => !grep(path(s), o)));
-  const CL = project("count-claude");
-  const CX = project("count-codex");
-  it("a Claude Code only install succeeds", () => assert.equal(inst("--project", CL, "--roles", "all", "--tools", "claude").status, 0));
-  it("Claude Code only has just its own section", () => {
-    assert.ok(onlySection((s) => claudeSkill(CL, s), /^## In Claude Code$/, [/^## In Codex/, /^## In Cursor/]));
-  });
-  it("a Codex only install succeeds", () => assert.equal(inst("--project", CX, "--roles", "all", "--tools", "codex").status, 0));
-  it("Codex only has just its own section", () => assert.ok(onlySection((s) => sharedSkill(CX, s), /^## In Codex$/, [/^## In Claude/, /^## In Cursor/])));
-  it("Codex only installs nothing for the other tools", () => assert.ok(!existsSync(join(CX, ".claude")) && !existsSync(join(CX, ".cursor"))));
-
-  const fileCount = (dir: string) => files(dir).length;
-  const markdownCount = (dir: string) => files(dir).filter((f) => f.endsWith(".md")).length;
-  const manifestCount = (dir: string) => lines(read(join(dir, ".agents/shield.manifest"))).length - count(read(join(dir, ".agents/shield.manifest")), /^#/);
-  const counts: [string, () => string, (dir: string) => number, number][] = [
-    ["Claude Code only: 35 files", () => CL, fileCount, 35],
-    ["Claude Code only: 23 manifest entries", () => CL, manifestCount, 23],
-    ["Claude Code only: 33 Markdown files", () => CL, markdownCount, 33],
-    ["all tools: 54 files", P, fileCount, 54],
-    ["all tools: 42 manifest entries", P, manifestCount, 42],
-    ["all tools: 45 Markdown files", P, markdownCount, 45],
-  ];
-  for (const [title, dir, measure, expected] of counts) it(title, () => assert.equal(measure(dir()), expected));
+    const fileCount = (dir: string) => files(dir).length;
+    const markdownCount = (dir: string) =>
+        files(dir).filter((f) => f.endsWith('.md')).length;
+    const manifestCount = (dir: string) =>
+        lines(read(join(dir, '.agents/shield.manifest'))).length -
+        count(read(join(dir, '.agents/shield.manifest')), /^#/);
+    const counts = [
+        ['Claude Code only: 35 files', () => CL, fileCount, 35],
+        ['Claude Code only: 23 manifest entries', () => CL, manifestCount, 23],
+        ['Claude Code only: 33 Markdown files', () => CL, markdownCount, 33],
+        ['all tools: 54 files', P, fileCount, 54],
+        ['all tools: 42 manifest entries', P, manifestCount, 42],
+        ['all tools: 45 Markdown files', P, markdownCount, 45],
+    ] satisfies [string, () => string, (dir: string) => number, number][];
+    for (const [title, dir, measure, expected] of counts)
+        it(title, () => assert.equal(measure(dir()), expected));
 });

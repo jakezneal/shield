@@ -1,0 +1,10 @@
+# Markdown: installed bytes, role markers, generated tables and blank templates must stay as written.
+*.md
+# Tests and tests/parity.sh edit the catalogue line by line, and it must stay plain double-quoted data.
+/catalogue.ts
+# Blocks written into projects byte for byte.
+/templates/
+# A frozen record of the earlier shell suite.
+/tests/e2e/inventory/
+# Written by pnpm.
+/pnpm-lock.yaml

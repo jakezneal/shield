@@ -64,10 +64,10 @@ Clone this repository, then run the installer against your project:
 
 ```bash
 git clone https://github.com/jakezneal/shield ~/Code/shield
-cd ~/Code/shield && npm ci
+cd ~/Code/shield && pnpm install
 ```
 
-The installer is TypeScript run directly by Node (22.18 or later, no build step), so `npm ci` installs its one dependency, `zod`. Run it again after a pull that changes `package-lock.json`.
+The installer is TypeScript run directly by Node (22.18 or later, no build step), so `pnpm install` only fetches its packages (`zod` to run it, the rest to develop shield). Run it again after a pull that changes `pnpm-lock.yaml`.
 
 ```bash
 ~/Code/shield/install.sh --project /path/to/your/project
@@ -149,7 +149,7 @@ Removes shield's files and marked sections. Keeps `.memory/`, `.skills/local.md`
 
 ### Requirements
 
-- macOS or Linux with a POSIX shell (for `install.sh`, a small wrapper) and Node.js 22.18 or later with npm (for the installer itself). Run `npm ci` once in your clone of shield. Installed projects need neither Node nor npm. Windows should work through WSL or Git Bash, but is untested.
+- macOS or Linux with a POSIX shell (for `install.sh`, a small wrapper), Node.js 22.18 or later (for the installer itself) and pnpm. Run `pnpm install` once in your clone of shield. Installed projects need neither Node nor pnpm. Windows should work through WSL or Git Bash, but is untested.
 - Claude Code, Codex or Cursor, recent enough to support subagents and skills. Codex only loads `.codex/` in projects you trust.
 - For Jira: the Atlassian MCP server or the Atlassian CLI (`acli`), signed in. Your Atlassian admin may need to allow the MCP server.
 
@@ -184,9 +184,10 @@ Codex agents inherit your session's sandbox, so it can't make a role read-only. 
 | `.codex/shield-mechanics.md`, `.cursor/shield-mechanics.md`, `.claude/shield-mechanics.md` | The steps for each tool, written into every installed command as its `## In <Tool>` section |
 | `templates/` | Sections added to a project's `AGENTS.md`, `CLAUDE.md` and `.gitignore` |
 | `catalogue.ts` | The role catalogue: every role's group, requirements, description, models and Cursor read-only flag, as plain data checked with Zod |
-| `scripts/` | `npm run catalogue` refreshes the tables in shield's own `.agents/roles.md`, `.agents/models.md` and `.skills/tools.md` from the catalogue. `npm run -s meter` reports a run's token use from Claude Code transcripts (`-s` stops npm printing the paths you pass), with past runs in `scripts/token-baseline.md` (development only) |
+| `scripts/` | `pnpm catalogue` refreshes the tables in shield's own `.agents/roles.md`, `.agents/models.md` and `.skills/tools.md` from the catalogue. `pnpm meter` reports a run's token use from Claude Code transcripts, with past runs in `scripts/token-baseline.md` (development only) |
 | `install.sh` | The installer's entry point: a POSIX sh wrapper that runs `src/main.js` with Node |
-| `src/`, `package.json`, `package-lock.json`, `tsconfig.json` | The installer, in TypeScript with Zod, run by Node with no build step |
+| `src/`, `package.json`, `pnpm-lock.yaml`, `tsconfig.json` | The installer, in TypeScript with Zod, run by Node with no build step |
+| `.prettierrc.json`, `.prettierignore`, `.oxlintrc.json` | Formatting and lint settings (development only) |
 | `tests/e2e/` | Installer and structure tests, a folder per behaviour, run through the `install.sh` command line (`node --test`) |
 | `tests/unit/` | Unit tests for the installer's modules (`node --test`) |
 | `tests/parity.sh` | Compares two versions of the installer over a matrix of installs, updates and refusals (development only) |
@@ -195,14 +196,14 @@ Codex agents inherit your session's sandbox, so it can't make a role read-only. 
 ## Testing
 
 ```bash
-npm ci
-npm test
+pnpm install --frozen-lockfile
+pnpm test
 ```
 
-`npm test` type-checks the installer, runs the unit tests and then the end-to-end tests. Also run those with the installer under `dash`:
+`pnpm test` checks the formatting (`pnpm format` fixes it), lints, type-checks, runs the unit tests and then the end-to-end tests. Also run those with the installer under `dash`:
 
 ```bash
-npm run test:e2e:dash
+pnpm test:e2e:dash
 ```
 
 To run one file or folder alone:
@@ -212,7 +213,7 @@ node --test tests/e2e/install/fresh.test.ts
 node --test "tests/e2e/roles/**/*.test.ts"
 ```
 
-After changing `catalogue.ts`, run `npm run catalogue`.
+After changing `catalogue.ts`, run `pnpm catalogue`.
 
 ## Licence
 

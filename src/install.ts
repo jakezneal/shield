@@ -1,22 +1,44 @@
-import { spawnSync } from "node:child_process";
-import { readFileSync, realpathSync } from "node:fs";
-import { isAbsolute, join, resolve } from "node:path";
-import { isatty } from "node:tty";
-import { loadCatalogue } from "./catalogue.ts";
-import { ALL_TOOLS, type Context, GI_END, GI_START, hasRole, hasTool, MANIFEST, MD_END, MD_START } from "./context.ts";
-import { Die } from "./die.ts";
-import { at, isDirectory, isFile, notice } from "./files.ts";
-import { createLineReader, readStdinChunk, writeErr, writeOut } from "./io.ts";
-import { checkManifestPaths, installedRoles, installedTools, installedVersion, manifestPaths } from "./manifest.ts";
-import { checkWritePaths, installManaged, listManaged, newVersionPaths, roleChanges, seedFiles, stageFiles, uninstallManaged, updateManaged, writeManifest } from "./managed.ts";
-import { promptRoles, resolveRoles, roleHint } from "./roles.ts";
-import { ensureBlocks, removeBlockFrom } from "./sections.ts";
+import { spawnSync } from 'node:child_process';
+import { readFileSync, realpathSync } from 'node:fs';
+import { isAbsolute, join, resolve } from 'node:path';
+import { isatty } from 'node:tty';
+import { loadCatalogue } from './catalogue.ts';
+import {
+    ALL_TOOLS,
+    type Context,
+    GI_END,
+    GI_START,
+    hasRole,
+    hasTool,
+    MANIFEST,
+    MD_END,
+    MD_START,
+} from './context.ts';
+import { Die } from './die.ts';
+import { at, isDirectory, isFile, notice } from './files.ts';
+import { createLineReader, readStdinChunk, writeErr, writeOut } from './io.ts';
+import {
+    checkManifestPaths,
+    installedRoles,
+    installedTools,
+    installedVersion,
+    manifestPaths,
+} from './manifest.ts';
+import {
+    checkWritePaths,
+    installManaged,
+    listManaged,
+    newVersionPaths,
+    roleChanges,
+    seedFiles,
+    stageFiles,
+    uninstallManaged,
+    updateManaged,
+    writeManifest,
+} from './managed.ts';
+import { promptRoles, resolveRoles, roleHint } from './roles.ts';
+import { ensureBlocks, removeBlockFrom } from './sections.ts';
 
-// S.H.I.E.L.D installer: install, update or remove shield in a project.
-//
-// Run it from a local clone of the shield repository, through install.sh:
-//   ./install.sh --project /path/to/project
-//
 // Safety rules this program keeps:
 //   - It only touches files listed in its manifest, plus clearly marked sections
 //     of AGENTS.md, CLAUDE.md and .gitignore.
@@ -35,15 +57,15 @@ import { ensureBlocks, removeBlockFrom } from "./sections.ts";
 
 /** Thrown to end the run early with an exit code and nothing more to print. */
 class Exit extends Error {
-  code: number;
-  constructor(code: number) {
-    super(`exit ${code}`);
-    this.code = code;
-  }
+    code: number;
+    constructor(code: number) {
+        super(`exit ${code}`);
+        this.code = code;
+    }
 }
 
 function usage(version: string): string {
-  return `S.H.I.E.L.D installer ${version}
+    return `S.H.I.E.L.D installer ${version}
 
 Usage:
   install.sh --project <path> [options]
@@ -72,283 +94,369 @@ Options:
 `;
 }
 
+const Mode = {
+    Install: 'install',
+    Update: 'update',
+    Uninstall: 'uninstall',
+} as const;
+type ModeType = (typeof Mode)[keyof typeof Mode];
+
 interface Options {
-  mode: "install" | "update" | "uninstall";
-  target: string;
-  dryRun: boolean;
-  force: boolean;
-  tools: string;
-  rolesArg: string;
-  rolesGiven: boolean;
+    mode: ModeType;
+    target: string;
+    dryRun: boolean;
+    force: boolean;
+    tools: string;
+    rolesArg: string;
+    rolesGiven: boolean;
 }
 
 /** The working folder as the shell's pwd shows it: PWD when that is this folder, otherwise the real path. */
 function logicalCwd(): string {
-  const cwd = process.cwd();
-  const pwd = process.env.PWD;
-  if (pwd !== undefined && isAbsolute(pwd)) {
-    try {
-      if (realpathSync(pwd) === realpathSync(cwd)) return pwd;
-    } catch {
-      // not a valid PWD
+    const cwd = process.cwd();
+    const pwd = process.env.PWD;
+    if (pwd !== undefined && isAbsolute(pwd)) {
+        try {
+            if (realpathSync(pwd) === realpathSync(cwd)) return pwd;
+        } catch {
+            // not a valid PWD
+        }
     }
-  }
-  return cwd;
+    return cwd;
 }
 
 function parseArguments(args: readonly string[], version: string): Options {
-  const options: Options = { mode: "install", target: "", dryRun: false, force: false, tools: "", rolesArg: "", rolesGiven: false };
-  const setMode = (mode: "update" | "uninstall") => {
-    if (options.mode !== "install") throw new Die("choose only one of --update and --uninstall");
-    options.mode = mode;
-  };
-  for (let i = 0; i < args.length; i++) {
-    const arg = args[i]!;
-    const rest = args.length - i;
-    if (arg === "--project") {
-      if (rest < 2) throw new Die("--project needs a path");
-      options.target = args[i + 1]!;
-      i++;
-    } else if (arg.startsWith("--project=")) {
-      options.target = arg.slice("--project=".length);
-    } else if (arg === "--here") {
-      options.target = logicalCwd();
-    } else if (arg === "--tools") {
-      if (rest < 2) throw new Die("--tools needs a list, such as claude,cursor");
-      options.tools = args[i + 1]!;
-      i++;
-    } else if (arg.startsWith("--tools=")) {
-      options.tools = arg.slice("--tools=".length);
-    } else if (arg === "--roles") {
-      if (rest < 2) throw new Die("--roles needs a list, such as delivery or architect,developer,reviewer,tester");
-      options.rolesArg = args[i + 1]!;
-      options.rolesGiven = true;
-      i++;
-    } else if (arg.startsWith("--roles=")) {
-      options.rolesArg = arg.slice("--roles=".length);
-      options.rolesGiven = true;
-    } else if (arg === "--update") setMode("update");
-    else if (arg === "--uninstall") setMode("uninstall");
-    else if (arg === "--dry-run") options.dryRun = true;
-    else if (arg === "--force") options.force = true;
-    else if (arg === "-h" || arg === "--help") {
-      writeOut(usage(version));
-      throw new Exit(0);
-    } else if (arg === "--version") {
-      writeOut(`${version}\n`);
-      throw new Exit(0);
-    } else {
-      writeErr(usage(version));
-      throw new Die(`unknown option: ${arg}`);
+    const options: Options = {
+        mode: Mode.Install,
+        target: '',
+        dryRun: false,
+        force: false,
+        tools: '',
+        rolesArg: '',
+        rolesGiven: false,
+    };
+    const setMode = (mode: Exclude<ModeType, typeof Mode.Install>) => {
+        if (options.mode !== Mode.Install)
+            throw new Die('choose only one of --update and --uninstall');
+        options.mode = mode;
+    };
+    for (let i = 0; i < args.length; i++) {
+        const arg = args[i]!;
+        const rest = args.length - i;
+        if (arg === '--project') {
+            if (rest < 2) throw new Die('--project needs a path');
+            options.target = args[i + 1]!;
+            i++;
+        } else if (arg.startsWith('--project=')) {
+            options.target = arg.slice('--project='.length);
+        } else if (arg === '--here') {
+            options.target = logicalCwd();
+        } else if (arg === '--tools') {
+            if (rest < 2)
+                throw new Die('--tools needs a list, such as claude,cursor');
+            options.tools = args[i + 1]!;
+            i++;
+        } else if (arg.startsWith('--tools=')) {
+            options.tools = arg.slice('--tools='.length);
+        } else if (arg === '--roles') {
+            if (rest < 2)
+                throw new Die(
+                    '--roles needs a list, such as delivery or architect,developer,reviewer,tester',
+                );
+            options.rolesArg = args[i + 1]!;
+            options.rolesGiven = true;
+            i++;
+        } else if (arg.startsWith('--roles=')) {
+            options.rolesArg = arg.slice('--roles='.length);
+            options.rolesGiven = true;
+        } else if (arg === '--update') setMode(Mode.Update);
+        else if (arg === '--uninstall') setMode(Mode.Uninstall);
+        else if (arg === '--dry-run') options.dryRun = true;
+        else if (arg === '--force') options.force = true;
+        else if (arg === '-h' || arg === '--help') {
+            writeOut(usage(version));
+            throw new Exit(0);
+        } else if (arg === '--version') {
+            writeOut(`${version}\n`);
+            throw new Exit(0);
+        } else {
+            writeErr(usage(version));
+            throw new Die(`unknown option: ${arg}`);
+        }
     }
-  }
-  if (options.target === "") {
-    writeErr(usage(version));
-    throw new Die("choose a target with --project <path> or --here");
-  }
-  return options;
+    if (options.target === '') {
+        writeErr(usage(version));
+        throw new Die('choose a target with --project <path> or --here');
+    }
+    return options;
 }
 
-/** The known tools from a --tools list, in a fixed order. */
+/** Space-separated, in a fixed order. */
 function normaliseTools(list: string): string {
-  const given = list.replace(/,/g, " ");
-  if (given.replace(/ /g, "") === "") throw new Die("--tools needs at least one of: claude, codex, cursor");
-  const words = given.split(/[ \t\n]+/).filter((t) => t !== "");
-  for (const t of words) {
-    if (t !== "claude" && t !== "codex" && t !== "cursor") {
-      throw new Die(`unknown tool in --tools: ${t} (choose from claude, codex, cursor)`);
+    const given = list.replace(/,/g, ' ');
+    if (given.replace(/ /g, '') === '')
+        throw new Die('--tools needs at least one of: claude, codex, cursor');
+    const words = given.split(/[ \t\n]+/).filter((t) => t !== '');
+    for (const t of words) {
+        if (t !== 'claude' && t !== 'codex' && t !== 'cursor') {
+            throw new Die(
+                `unknown tool in --tools: ${t} (choose from claude, codex, cursor)`,
+            );
+        }
     }
-  }
-  return ALL_TOOLS.split(" ")
-    .filter((t) => words.includes(t))
-    .join(" ");
+    return ALL_TOOLS.split(' ')
+        .filter((t) => words.includes(t))
+        .join(' ');
 }
 
 function timestamp(): string {
-  const d = new Date();
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+    const d = new Date();
+    const p = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
 function say(text: string): void {
-  writeOut(`${text}\n`);
+    writeOut(`${text}\n`);
 }
 
-/** True unless the project is known not to be a git repository. */
 function isGitRepository(target: string): boolean | undefined {
-  const result = spawnSync("git", ["-C", target, "rev-parse", "--git-dir"], { stdio: "ignore" });
-  if (result.error !== undefined) return undefined; // git isn't installed
-  return result.status === 0;
+    const result = spawnSync('git', ['-C', target, 'rev-parse', '--git-dir'], {
+        stdio: 'ignore',
+    });
+    if (result.error !== undefined) return undefined; // git isn't installed
+    return result.status === 0;
 }
 
 async function run(args: readonly string[], srcDir: string): Promise<void> {
-  let version: string;
-  try {
-    version = readFileSync(join(srcDir, "VERSION"), "utf8").replace(/\n+$/, "");
-  } catch {
-    version = "unknown";
-  }
-  const options = parseArguments(args, version);
-  const tools = options.tools === "" ? "" : normaliseTools(options.tools);
-  if (!isDirectory(options.target)) throw new Die(`target is not a directory: ${options.target}`);
-  const target = resolve(logicalCwd(), options.target);
-  if (target === srcDir) throw new Die("refusing to install shield into its own source folder");
-  if (!isFile(join(srcDir, ".agents/dispatcher.md"))) throw new Die(`shield's files weren't found next to install.sh (${srcDir})`);
-
-  const ctx: Context = {
-    srcDir,
-    target,
-    version,
-    dryRun: options.dryRun,
-    force: options.force,
-    stamp: timestamp(),
-    tools,
-    roles: [],
-    catalogue: { roles: [], ids: [], groups: [] },
-    stage: new Map(),
-    managed: [],
-    oldManifest: "",
-    newManifest: [],
-    changes: 0,
-    keptEdits: false,
-  };
-
-  ctx.catalogue = await loadCatalogue(srcDir);
-  const { catalogue } = ctx;
-  const groupList = catalogue.groups.map((g) => g.id).join(", ");
-  const manifestPath = at(ctx, MANIFEST);
-
-  if (ctx.dryRun) say("Dry run: nothing will be changed.");
-
-  /** Sets the roles from a list, or stops with the reason and the hint. */
-  const chooseRoles = (list: string, otherwise: (error: string) => string) => {
-    const result = resolveRoles(catalogue, list);
-    if (!result.ok) throw new Die(otherwise(result.error));
-    ctx.roles = result.roles;
-  };
-
-  switch (options.mode) {
-    case "install": {
-      if (isFile(manifestPath)) {
-        throw new Die(`shield ${installedVersion(readFileSync(manifestPath, "utf8"))} is already installed in ${target}. Use --update to update it.`);
-      }
-      ctx.tools = ctx.tools === "" ? ALL_TOOLS : ctx.tools;
-      if (options.rolesGiven) {
-        chooseRoles(options.rolesArg, (error) => `${error}. ${roleHint(catalogue)}`);
-      } else if (isatty(0) || process.env.SHIELD_INTERACTIVE === "1") {
-        const readLine = createLineReader(readStdinChunk);
-        ctx.roles = promptRoles(catalogue, { write: writeOut, warn: writeErr, readLine });
-      } else {
-        throw new Die(`choose roles with --roles, for example --roles delivery or --roles all (roles: ${catalogue.ids.join(" ")}; groups: ${groupList}, all).`);
-      }
-      ctx.managed = listManaged(ctx);
-      say(`Installing shield ${version} into ${target} for: ${ctx.tools} (roles: ${ctx.roles.join(" ")})`);
-      stageFiles(ctx);
-      if (isGitRepository(target) === false) {
-        notice("note", "this isn't a git repository; shield's branch and review steps work best with git");
-      }
-      checkWritePaths(ctx, [MANIFEST]);
-      installManaged(ctx);
-      seedFiles(ctx);
-      ensureBlocks(ctx);
-      writeManifest(ctx);
-      break;
-    }
-    case "update": {
-      if (!isFile(manifestPath)) throw new Die(`shield isn't installed in ${target}. Run without --update to install it.`);
-      ctx.oldManifest = readFileSync(manifestPath, "utf8");
-      checkManifestPaths(manifestPaths(ctx.oldManifest), MANIFEST);
-      ctx.tools = ctx.tools === "" ? installedTools(ctx.oldManifest) || ALL_TOOLS : ctx.tools;
-      const oldRoles = installedRoles(ctx.oldManifest) || catalogue.ids.join(" ");
-      if (options.rolesGiven) {
-        chooseRoles(options.rolesArg, (error) => `${error}. ${roleHint(catalogue)}`);
-      } else {
-        chooseRoles(
-          oldRoles,
-          (error) => `the roles recorded in ${MANIFEST} are not valid (${error}). Pass --roles to choose them again. ${roleHint(catalogue)}`,
+    let version: string;
+    try {
+        version = readFileSync(join(srcDir, 'VERSION'), 'utf8').replace(
+            /\n+$/,
+            '',
         );
-      }
-      ctx.managed = listManaged(ctx);
-      say(`Updating shield ${installedVersion(ctx.oldManifest)} to ${version} in ${target} for: ${ctx.tools} (roles: ${ctx.roles.join(" ")})`);
-      stageFiles(ctx);
-      checkWritePaths(ctx, newVersionPaths(ctx));
-      updateManaged(ctx);
-      roleChanges(ctx, oldRoles);
-      seedFiles(ctx);
-      ensureBlocks(ctx);
-      writeManifest(ctx);
-      break;
+    } catch {
+        version = 'unknown';
     }
-    case "uninstall": {
-      if (!isFile(manifestPath)) throw new Die(`shield isn't installed in ${target}.`);
-      ctx.oldManifest = readFileSync(manifestPath, "utf8");
-      checkManifestPaths(manifestPaths(ctx.oldManifest), MANIFEST);
-      say(`Removing shield ${installedVersion(ctx.oldManifest)} from ${target}`);
-      uninstallManaged(ctx);
-      removeBlockFrom(ctx, "AGENTS.md", MD_START, MD_END);
-      removeBlockFrom(ctx, "CLAUDE.md", MD_START, MD_END);
-      if (isDirectory(at(ctx, ".shield"))) {
-        notice("kept", ".gitignore entry for .shield/ (the folder still holds run history)");
-      } else {
-        removeBlockFrom(ctx, ".gitignore", GI_START, GI_END);
-      }
-      break;
-    }
-  }
+    const options = parseArguments(args, version);
+    const tools = options.tools === '' ? '' : normaliseTools(options.tools);
+    if (!isDirectory(options.target))
+        throw new Die(`target is not a directory: ${options.target}`);
+    const target = resolve(logicalCwd(), options.target);
+    if (target === srcDir)
+        throw new Die('refusing to install shield into its own source folder');
+    if (!isFile(join(srcDir, '.agents/dispatcher.md')))
+        throw new Die(
+            `shield's files weren't found next to install.sh (${srcDir})`,
+        );
 
-  summary(ctx, options.mode);
+    const ctx: Context = {
+        srcDir,
+        target,
+        version,
+        dryRun: options.dryRun,
+        force: options.force,
+        stamp: timestamp(),
+        tools,
+        roles: [],
+        catalogue: { roles: [], ids: [], groups: [] },
+        stage: new Map(),
+        managed: [],
+        oldManifest: '',
+        newManifest: [],
+        changes: 0,
+        keptEdits: false,
+    };
+
+    ctx.catalogue = await loadCatalogue(srcDir);
+    const { catalogue } = ctx;
+    const groupList = catalogue.groups.map((g) => g.id).join(', ');
+    const manifestPath = at(ctx, MANIFEST);
+
+    if (ctx.dryRun) say('Dry run: nothing will be changed.');
+
+    const chooseRoles = (
+        list: string,
+        otherwise: (error: string) => string,
+    ) => {
+        const result = resolveRoles(catalogue, list);
+        if (!result.ok) throw new Die(otherwise(result.error));
+        ctx.roles = result.roles;
+    };
+
+    switch (options.mode) {
+        case Mode.Install: {
+            if (isFile(manifestPath)) {
+                throw new Die(
+                    `shield ${installedVersion(readFileSync(manifestPath, 'utf8'))} is already installed in ${target}. Use --update to update it.`,
+                );
+            }
+            ctx.tools = ctx.tools === '' ? ALL_TOOLS : ctx.tools;
+            if (options.rolesGiven) {
+                chooseRoles(
+                    options.rolesArg,
+                    (error) => `${error}. ${roleHint(catalogue)}`,
+                );
+            } else if (isatty(0) || process.env.SHIELD_INTERACTIVE === '1') {
+                const readLine = createLineReader(readStdinChunk);
+                ctx.roles = promptRoles(catalogue, {
+                    write: writeOut,
+                    warn: writeErr,
+                    readLine,
+                });
+            } else {
+                throw new Die(
+                    `choose roles with --roles, for example --roles delivery or --roles all (roles: ${catalogue.ids.join(' ')}; groups: ${groupList}, all).`,
+                );
+            }
+            ctx.managed = listManaged(ctx);
+            say(
+                `Installing shield ${version} into ${target} for: ${ctx.tools} (roles: ${ctx.roles.join(' ')})`,
+            );
+            stageFiles(ctx);
+            if (isGitRepository(target) === false) {
+                notice(
+                    'note',
+                    "this isn't a git repository; shield's branch and review steps work best with git",
+                );
+            }
+            checkWritePaths(ctx, [MANIFEST]);
+            installManaged(ctx);
+            seedFiles(ctx);
+            ensureBlocks(ctx);
+            writeManifest(ctx);
+            break;
+        }
+        case Mode.Update: {
+            if (!isFile(manifestPath))
+                throw new Die(
+                    `shield isn't installed in ${target}. Run without --update to install it.`,
+                );
+            ctx.oldManifest = readFileSync(manifestPath, 'utf8');
+            checkManifestPaths(manifestPaths(ctx.oldManifest), MANIFEST);
+            ctx.tools =
+                ctx.tools === ''
+                    ? installedTools(ctx.oldManifest) || ALL_TOOLS
+                    : ctx.tools;
+            const oldRoles =
+                installedRoles(ctx.oldManifest) || catalogue.ids.join(' ');
+            if (options.rolesGiven) {
+                chooseRoles(
+                    options.rolesArg,
+                    (error) => `${error}. ${roleHint(catalogue)}`,
+                );
+            } else {
+                chooseRoles(
+                    oldRoles,
+                    (error) =>
+                        `the roles recorded in ${MANIFEST} are not valid (${error}). Pass --roles to choose them again. ${roleHint(catalogue)}`,
+                );
+            }
+            ctx.managed = listManaged(ctx);
+            say(
+                `Updating shield ${installedVersion(ctx.oldManifest)} to ${version} in ${target} for: ${ctx.tools} (roles: ${ctx.roles.join(' ')})`,
+            );
+            stageFiles(ctx);
+            checkWritePaths(ctx, newVersionPaths(ctx));
+            updateManaged(ctx);
+            roleChanges(ctx, oldRoles);
+            seedFiles(ctx);
+            ensureBlocks(ctx);
+            writeManifest(ctx);
+            break;
+        }
+        case Mode.Uninstall: {
+            if (!isFile(manifestPath))
+                throw new Die(`shield isn't installed in ${target}.`);
+            ctx.oldManifest = readFileSync(manifestPath, 'utf8');
+            checkManifestPaths(manifestPaths(ctx.oldManifest), MANIFEST);
+            say(
+                `Removing shield ${installedVersion(ctx.oldManifest)} from ${target}`,
+            );
+            uninstallManaged(ctx);
+            removeBlockFrom(ctx, 'AGENTS.md', MD_START, MD_END);
+            removeBlockFrom(ctx, 'CLAUDE.md', MD_START, MD_END);
+            if (isDirectory(at(ctx, '.shield'))) {
+                notice(
+                    'kept',
+                    '.gitignore entry for .shield/ (the folder still holds run history)',
+                );
+            } else {
+                removeBlockFrom(ctx, '.gitignore', GI_START, GI_END);
+            }
+            break;
+        }
+    }
+
+    summary(ctx, options.mode);
 }
 
-function summary(ctx: Context, mode: Options["mode"]): void {
-  say("");
-  if (ctx.changes === 0) {
-    say("Already up to date.");
-    return;
-  }
-  if (ctx.dryRun) {
-    say(`Dry run complete: ${ctx.changes} change(s) would be made.`);
-    return;
-  }
-  switch (mode) {
-    case "install":
-      say(`Installed shield ${ctx.version}.`);
-      say("");
-      say("Next steps:");
-      say("  1. Review the new files (git status) and commit them.");
-      say("  2. Start a new session in your tool so it loads the shield agents and skills.");
-      if (hasTool(ctx, "codex")) say("     In Codex, trust the project so it loads .codex/agents/.");
-      say("  3. Run /shield-init ($shield-init in Codex) to choose tickets and how");
-      say("     roles are used, and to fill in .memory/.");
-      if (hasRole(ctx, "architect")) say("  4. Try /shield <request> ($shield <request> in Codex).");
-      else if (hasRole(ctx, "reviewer") || hasRole(ctx, "tester")) say("  4. Try /shield-review on your own changes ($shield-review in Codex).");
-      break;
-    case "update":
-      say(`Updated shield to ${ctx.version}.`);
-      if (ctx.keptEdits) {
-        say("");
-        say("Some files you've edited were kept. Merge each <file>.shield-new into");
-        say("its file, then delete the .shield-new copy.");
-      }
-      say("Start a new session in your tool to pick up the changes.");
-      break;
-    case "uninstall":
-      say("Removed shield. Kept .memory/, .skills/local.md, .skills/tools.md and any .shield/ run history.");
-      break;
-  }
+function summary(ctx: Context, mode: ModeType): void {
+    say('');
+    if (ctx.changes === 0) {
+        say('Already up to date.');
+        return;
+    }
+    if (ctx.dryRun) {
+        say(`Dry run complete: ${ctx.changes} change(s) would be made.`);
+        return;
+    }
+    switch (mode) {
+        case Mode.Install:
+            say(`Installed shield ${ctx.version}.`);
+            say('');
+            say('Next steps:');
+            say('  1. Review the new files (git status) and commit them.');
+            say(
+                '  2. Start a new session in your tool so it loads the shield agents and skills.',
+            );
+            if (hasTool(ctx, 'codex'))
+                say(
+                    '     In Codex, trust the project so it loads .codex/agents/.',
+                );
+            say(
+                '  3. Run /shield-init ($shield-init in Codex) to choose tickets and how',
+            );
+            say('     roles are used, and to fill in .memory/.');
+            if (hasRole(ctx, 'architect'))
+                say('  4. Try /shield <request> ($shield <request> in Codex).');
+            else if (hasRole(ctx, 'reviewer') || hasRole(ctx, 'tester'))
+                say(
+                    '  4. Try /shield-review on your own changes ($shield-review in Codex).',
+                );
+            break;
+        case Mode.Update:
+            say(`Updated shield to ${ctx.version}.`);
+            if (ctx.keptEdits) {
+                say('');
+                say(
+                    "Some files you've edited were kept. Merge each <file>.shield-new into",
+                );
+                say('its file, then delete the .shield-new copy.');
+            }
+            say('Start a new session in your tool to pick up the changes.');
+            break;
+        case Mode.Uninstall:
+            say(
+                'Removed shield. Kept .memory/, .skills/local.md, .skills/tools.md and any .shield/ run history.',
+            );
+            break;
+    }
 }
 
-/** Runs the installer and returns its exit code. */
-export async function main(args: readonly string[], srcDir: string): Promise<number> {
-  try {
-    await run(args, srcDir);
-    return 0;
-  } catch (e) {
-    if (e instanceof Exit) return e.code;
-    if (e instanceof Die) {
-      writeErr(`error: ${e.message}\n`);
-      return e.code;
+export async function main(
+    args: readonly string[],
+    srcDir: string,
+): Promise<number> {
+    try {
+        await run(args, srcDir);
+        return 0;
+    } catch (e) {
+        if (e instanceof Exit) return e.code;
+        if (e instanceof Die) {
+            writeErr(`error: ${e.message}\n`);
+            return e.code;
+        }
+        writeErr(`error: ${e instanceof Error ? e.message : String(e)}\n`);
+        return 1;
     }
-    writeErr(`error: ${e instanceof Error ? e.message : String(e)}\n`);
-    return 1;
-  }
 }

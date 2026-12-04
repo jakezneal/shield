@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.1 (04/12/2026)
+
+- **Shield's clone uses pnpm instead of npm.** `package.json` pins pnpm 12.26.0, which pnpm downloads by default when yours is another version. In an existing clone, delete `node_modules` and run `pnpm install`. Without the installer's packages, `install.sh` now says to run `pnpm install`.
+- **Installed projects need nothing, and nothing installed changes**, apart from the version line in `.agents/shield.manifest`: `tests/parity.sh` finds no differences from 0.8.0.
+- Development: code is formatted with Prettier (`@jakezneal/prettier-config`) and linted with oxlint, and `pnpm test` checks both. Shield's code rules (`as const` enums, no `any`, declared return types, `satisfies`, why-only comments) are applied and recorded in `AGENTS.md`.
+
 ## 0.8.0 (04/12/2026)
 
 - **The role catalogue is now `catalogue.ts`**, plain data in shield's folder, checked with Zod when the installer loads it. It holds the groups, and for each role its requirements, description, models per tool and Cursor read-only flag. The installer generates the roles, models and tools tables from it for the installed roles. Adding a role takes one catalogue entry and one agent source. **Nothing that is installed into a project changes**, apart from the version line in `.agents/shield.manifest`: `tests/parity.sh`, leaving out the three groups of scenarios that 0.7.0 can't run or differs in, finds no differences from 0.7.0. (In two scenarios with a deliberately broken agent source, it first removes the old `cursor-readonly` line from both copies.)

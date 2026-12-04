@@ -1,6 +1,6 @@
 // shield's role catalogue: the single list of roles, in display order.
 // Data only: src/schema.ts checks it when the installer loads it. Keep the layout,
-// which tests edit line by line. After a change, run `npm run catalogue`.
+// which tests edit line by line. After a change, run `pnpm catalogue`.
 import type { CatalogueInput } from "./src/schema.ts";
 
 export const catalogue = {

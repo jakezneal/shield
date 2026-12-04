@@ -1,75 +1,89 @@
-import { createHash } from "node:crypto";
-import { z } from "zod";
-import { Die } from "./die.ts";
-import { lines } from "./text.ts";
+import { createHash } from 'node:crypto';
+import { z } from 'zod';
+import { Die } from './die.ts';
+import { lines } from './text.ts';
 
 export function sha256(data: string | Buffer): string {
-  return createHash("sha256").update(data).digest("hex");
+    return createHash('sha256').update(data).digest('hex');
 }
 
 function fields(line: string): string[] {
-  return line.split(/[ \t]+/).filter((f) => f !== "");
+    return line.split(/[ \t]+/).filter((f) => f !== '');
 }
 
 function entries(text: string): string[][] {
-  return lines(text)
-    .filter((line) => !line.startsWith("#"))
-    .map(fields);
+    return lines(text)
+        .filter((line) => !line.startsWith('#'))
+        .map(fields);
 }
 
 function headerValue(text: string, prefix: string): string {
-  const line = lines(text).find((l) => l.startsWith(prefix));
-  return line === undefined ? "" : line.slice(prefix.length);
+    const line = lines(text).find((l) => l.startsWith(prefix));
+    return line === undefined ? '' : line.slice(prefix.length);
 }
 
-/** The shield version recorded on the first line, or "". */
+/** "" when the first line records none. */
 export function installedVersion(text: string): string {
-  const first = lines(text)[0];
-  return first?.startsWith("# shield ") ? first.slice("# shield ".length) : "";
+    const first = lines(text)[0];
+    return first?.startsWith('# shield ')
+        ? first.slice('# shield '.length)
+        : '';
 }
 
 /** The tools recorded at the last install or update, or "" for a manifest that predates --tools. */
 export function installedTools(text: string): string {
-  return headerValue(text, "# tools: ");
+    return headerValue(text, '# tools: ');
 }
 
 /** The roles recorded at the last install or update, or "" for a manifest that predates --roles. */
 export function installedRoles(text: string): string {
-  return headerValue(text, "# roles: ");
+    return headerValue(text, '# roles: ');
 }
 
-/** The hash recorded for a path, or "". */
+/** "" when none is recorded. */
 export function recordedHash(text: string, path: string): string {
-  for (const f of entries(text)) if (f[1] === path) return f[0] ?? "";
-  return "";
+    for (const f of entries(text)) if (f[1] === path) return f[0] ?? '';
+    return '';
 }
 
-/** The files the manifest lists: lines of exactly two fields, a hash and a path. */
+/** Only lines of exactly two fields, a hash and a path, count. */
 export function manifestPaths(text: string): string[] {
-  return entries(text)
-    .filter((f) => f.length === 2)
-    .map((f) => f[1]!);
+    return entries(text)
+        .filter((f) => f.length === 2)
+        .map((f) => f[1]!);
 }
 
-const insideProject = z.string().refine((p) => !p.startsWith("/") && !p.split("/").includes(".."));
+const insideProject = z
+    .string()
+    .refine((p) => !p.startsWith('/') && !p.split('/').includes('..'));
 
 /** Refuses a manifest that lists a path outside the project, before anything is changed. */
-export function checkManifestPaths(paths: readonly string[], manifest: string): void {
-  for (const path of paths) {
-    if (!insideProject.safeParse(path).success) {
-      throw new Die(`${manifest} lists a path outside the project (${path}), so nothing was changed. Check the file, or delete it and reinstall.`);
+export function checkManifestPaths(
+    paths: readonly string[],
+    manifest: string,
+): void {
+    for (const path of paths) {
+        if (!insideProject.safeParse(path).success) {
+            throw new Die(
+                `${manifest} lists a path outside the project (${path}), so nothing was changed. Check the file, or delete it and reinstall.`,
+            );
+        }
     }
-  }
 }
 
-export function serialiseManifest(version: string, tools: string, roles: string, fileLines: readonly string[]): string {
-  return [
-    `# shield ${version}`,
-    `# tools: ${tools}`,
-    `# roles: ${roles}`,
-    "# Checksums of the shield files installed here, used by install.sh --update and --uninstall. Do not edit.",
-    ...fileLines,
-  ]
-    .map((l) => `${l}\n`)
-    .join("");
+export function serialiseManifest(
+    version: string,
+    tools: string,
+    roles: string,
+    fileLines: readonly string[],
+): string {
+    return [
+        `# shield ${version}`,
+        `# tools: ${tools}`,
+        `# roles: ${roles}`,
+        '# Checksums of the shield files installed here, used by install.sh --update and --uninstall. Do not edit.',
+        ...fileLines,
+    ]
+        .map((l) => `${l}\n`)
+        .join('');
 }

@@ -1,4 +1,4 @@
-import { describe } from "node:test";
-import { matrix } from "../helpers/matrix.ts";
+import { describe } from 'node:test';
+import { matrix } from '../helpers/matrix.ts';
 
-describe("Docs match installed roles", () => matrix(2));
+describe('Docs match installed roles', () => matrix(2));

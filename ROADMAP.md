@@ -2,13 +2,13 @@
 
 Shield's own work queue, top to bottom. Not installed into projects. Any item that changes an installed file bumps `VERSION`, adds a `CHANGELOG.md` entry and passes "Verify" in `AGENTS.md`. Claude Code comes first. Word counts were measured on an all-roles 0.8.0 install; savings are hypotheses until measured against `scripts/token-baseline.md`.
 
-> **Stop point: the user asked for work to stop before T2.** T2 onwards waits for the user.
+> **T4 is next.** Its plan needs the user's approval, and the user wants to be asked before and after it, as usual. Nothing else is authorised.
 
 ## Queue
 
-1. **Stop here. T2 needs the user's go-ahead.**
-2. T2: Each command carries only its own tool's steps
-3. T3, T4, T5 (re-rank with T1's baseline)
+1. T4: Save reports without the Dispatcher rewriting them
+2. T3, T5 (re-rank with T1's baseline)
+3. T2: Each command carries only its own tool's steps
 4. T6: Each role's rules in its agent body
 5. T7: Dispatcher procedures loaded on demand
 6. T8: Benchmark the Architect and Reviewer on Sonnet
@@ -91,7 +91,7 @@ Shield's own work queue, top to bottom. Not installed into projects. Any item th
 
 **Outcome:** the Architect recommends a named scenario per plan, with a reason from its context, and the Dispatcher uses its models. A copy change might run on a small model at low effort; a change crossing service boundaries on a stronger model or higher effort.
 
-1. `catalogue.ts` defines a few scenarios (for example `copy`, `standard`, `cross-cutting`, `high-risk`), each with a "use when" line and models and effort per role and tool, validated by Zod; `npm run catalogue` generates a table in `.agents/models.md`.
+1. `catalogue.ts` defines a few scenarios (for example `copy`, `standard`, `cross-cutting`, `high-risk`), each with a "use when" line and models and effort per role and tool, validated by Zod; `pnpm catalogue` generates a table in `.agents/models.md`.
 2. Plans gain a `## Scenario` section: name and one-sentence reason. Plan approval shows it and the user can change it.
 3. The Dispatcher uses the scenario for the roles it covers and the normal table for the rest; with no scenario, nothing changes.
 4. No scenario puts the Reviewer or Tester below the settings T8 found safe.
@@ -148,4 +148,4 @@ Open notes from 0.8.0:
 
 0.4.0 choose roles; 0.5.0 every role optional; 0.6.0 one file per role and per command; 0.7.0 installer in TypeScript; 0.8.0 role catalogue in `catalogue.ts`.
 
-Development only, no version: T1 token meter (`npm run -s meter`) with its baseline in `scripts/token-baseline.md`, and the parity command in `AGENTS.md` fixed (N1).
+Development only, no version: T1 token meter (`pnpm meter`) with its baseline in `scripts/token-baseline.md`, and the parity command in `AGENTS.md` fixed (N1).

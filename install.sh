@@ -3,10 +3,10 @@
 #
 # POSIX sh wrapper. The installer itself is TypeScript in src/, run by Node 22.18
 # or later with no build step. Run it from a local clone of the shield repository,
-# after `npm ci` there:
+# after `pnpm install` there:
 #   ./install.sh --project /path/to/project
 #
-# See src/install.ts for what it does and the safety rules it keeps.
+# See src/install.ts for the safety rules it keeps.
 
 set -eu
 
@@ -17,7 +17,7 @@ if ! command -v node >/dev/null 2>&1 || ! node -e 'process.exit(process.features
   exit 1
 fi
 if [ ! -d "$SRC_DIR/node_modules/zod" ]; then
-  printf 'error: run npm ci in %s first\n' "$SRC_DIR" >&2
+  printf 'error: run pnpm install in %s first\n' "$SRC_DIR" >&2
   exit 1
 fi
 

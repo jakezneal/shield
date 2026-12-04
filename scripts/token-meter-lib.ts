@@ -1,505 +1,750 @@
-// Reads Claude Code session transcripts and measures the tokens of one shield run.
 // Development only: it is not installed.
 //
 // Transcripts are private. Nothing read from one reaches the output or an error
 // message, apart from counts, role ids and model ids.
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { basename, join, resolve } from "node:path";
-import { z } from "zod";
-import { Die } from "../src/die.ts";
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { basename, join, resolve } from 'node:path';
+import { z } from 'zod';
+import { Die } from '../src/die.ts';
+import { isRecord } from '../src/guards.ts';
 
-export const CONFIRMED_VERSION = "2.1.331";
+export const CONFIRMED_VERSION = '2.1.331';
 
-/** List prices in USD per million tokens. */
-export const PRICES = {
-  date: "2026-12-04",
-  models: {
-    "claude-opus-5-5": { input: 4, write5m: 5, write1h: 8, read: 0.2, output: 20 },
-    "claude-sonnet-5-5": { input: 2, write5m: 2.5, write1h: 4, read: 0.1, output: 10 },
-  } as Record<string, { input: number; write5m: number; write1h: number; read: number; output: number }>,
+interface Price {
+    input: number;
+    write5m: number;
+    write1h: number;
+    read: number;
+    output: number;
+}
+
+const MODEL_PRICES: Record<string, Price> = {
+    'claude-opus-5-5': {
+        input: 4,
+        write5m: 5,
+        write1h: 8,
+        read: 0.2,
+        output: 20,
+    },
+    'claude-sonnet-5-5': {
+        input: 2,
+        write5m: 2.5,
+        write1h: 4,
+        read: 0.1,
+        output: 10,
+    },
 };
 
-export type Count = number | "unknown";
+/** List prices in USD per million tokens. */
+export const PRICES = { date: '2026-12-04', models: MODEL_PRICES };
+
+export type Count = number | 'unknown';
 
 export interface Usage {
-  turns: Count;
-  input: Count;
-  cacheWrites: Count;
-  cacheReads: Count;
-  output: Count;
-  cost: Count;
+    turns: Count;
+    input: Count;
+    cacheWrites: Count;
+    cacheReads: Count;
+    output: Count;
+    cost: Count;
 }
 
 export interface Row extends Usage {
-  role: string;
-  round: Count | "-";
-  model: string;
-  resumed: number | "-";
+    role: string;
+    round: Count | '-';
+    model: string;
+    resumed: number | '-';
 }
 
 export interface Findings {
-  blocker: number;
-  major: number;
-  minor: number;
-  unclassified: number;
+    blocker: number;
+    major: number;
+    minor: number;
+    unclassified: number;
 }
 
 export interface Report {
-  rows: Row[];
-  dispatcher: Row;
-  byRole: Row[];
-  total: Row;
-  fixRounds: Count;
-  findings: { name: string; counts: Findings | "unknown" }[];
-  notes: string[];
+    rows: Row[];
+    dispatcher: Row;
+    byRole: Row[];
+    total: Row;
+    fixRounds: Count;
+    findings: { name: string; counts: Findings | 'unknown' }[];
+    notes: string[];
 }
-
-// --- transcript format -------------------------------------------------------
 
 const lineSchema = z.object({ type: z.string() });
 const assistantSchema = z.object({
-  message: z.object({
-    id: z.string(),
-    model: z.string(),
-    usage: z.record(z.string(), z.unknown()).optional(),
-    content: z.unknown(),
-  }),
+    message: z.object({
+        id: z.string(),
+        model: z.string(),
+        usage: z.record(z.string(), z.unknown()).optional(),
+        content: z.unknown(),
+    }),
 });
-const agentSchema = z.object({ id: z.string(), input: z.object({ subagent_type: z.string(), prompt: z.string() }) });
-const metaSchema = z.object({ toolUseId: z.string(), agentType: z.string(), spawnDepth: z.unknown().optional() });
+const agentSchema = z.object({
+    id: z.string(),
+    input: z.object({ subagent_type: z.string(), prompt: z.string() }),
+});
+const metaSchema = z.object({
+    toolUseId: z.string(),
+    agentType: z.string(),
+    spawnDepth: z.unknown().optional(),
+});
 
 /** The only reasons a refusal gives, keyed by the path of a Zod issue. */
 const REASONS: Record<string, string> = {
-  type: "a line has no string type",
-  message: "a response has no message",
-  "message.id": "a response has no message id",
-  "message.model": "a response has no model",
-  "message.usage": "a response's usage is not an object",
-  id: "a dispatch has no id",
-  input: "a dispatch has no input",
-  "input.subagent_type": "a dispatch has no subagent type",
-  "input.prompt": "a dispatch has no prompt",
-  toolUseId: "a meta file has no toolUseId",
-  agentType: "a meta file has no agentType",
+    type: 'a line has no string type',
+    message: 'a response has no message',
+    'message.id': 'a response has no message id',
+    'message.model': 'a response has no model',
+    'message.usage': "a response's usage is not an object",
+    id: 'a dispatch has no id',
+    input: 'a dispatch has no input',
+    'input.subagent_type': 'a dispatch has no subagent type',
+    'input.prompt': 'a dispatch has no prompt',
+    toolUseId: 'a meta file has no toolUseId',
+    agentType: 'a meta file has no agentType',
 };
 
 function refuse(label: string, reason: string, line?: number): never {
-  const at = line === undefined ? "" : `, line ${line}`;
-  throw new Die(`${label}: unrecognised Claude Code transcript format (${reason}${at}). Confirmed on Claude Code ${CONFIRMED_VERSION}.`, 2);
+    const at = line === undefined ? '' : `, line ${line}`;
+    throw new Die(
+        `${label}: unrecognised Claude Code transcript format (${reason}${at}). Confirmed on Claude Code ${CONFIRMED_VERSION}.`,
+        2,
+    );
 }
 
-function check<T>(schema: z.ZodType<T>, value: unknown, label: string, line: number): T {
-  const result = schema.safeParse(value);
-  if (result.success) return result.data;
-  const path = result.error.issues[0]?.path.join(".") ?? "";
-  return refuse(label, REASONS[path] ?? "unexpected shape", line);
+function check<T>(
+    schema: z.ZodType<T>,
+    value: unknown,
+    label: string,
+    line: number,
+): T {
+    const result = schema.safeParse(value);
+    if (result.success) return result.data;
+    const path = result.error.issues[0]?.path.join('.') ?? '';
+    return refuse(label, REASONS[path] ?? 'unexpected shape', line);
 }
 
 function readText(path: string, label: string): string {
-  try {
-    return readFileSync(path, "utf8");
-  } catch {
-    throw new Die(`${label}: cannot be read`, 2);
-  }
+    try {
+        return readFileSync(path, 'utf8');
+    } catch {
+        throw new Die(`${label}: cannot be read`, 2);
+    }
 }
 
-function parseObject(text: string, label: string, what: string, line: number): Record<string, unknown> {
-  let value: unknown;
-  try {
-    value = JSON.parse(text);
-  } catch {
-    // never the parser's message: it quotes the input
-    return refuse(label, `${what} is not JSON`, line);
-  }
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return refuse(label, `${what} is not an object`, line);
-  return value as Record<string, unknown>;
+function parseObject(
+    text: string,
+    label: string,
+    what: string,
+    line: number,
+): Record<string, unknown> {
+    let value: unknown;
+    try {
+        value = JSON.parse(text);
+    } catch {
+        // never the parser's message: it quotes the input
+        return refuse(label, `${what} is not JSON`, line);
+    }
+    if (!isRecord(value) || Array.isArray(value))
+        return refuse(label, `${what} is not an object`, line);
+    return value;
 }
 
 interface ToolUse {
-  id: unknown;
-  name: string;
-  input: unknown;
-  line: number;
+    id: unknown;
+    name: string;
+    input: unknown;
+    line: number;
 }
 
 interface Response {
-  id: string;
-  model: string;
-  usage: Record<string, unknown>;
-  hasUsage: boolean;
-  tools: ToolUse[];
+    id: string;
+    model: string;
+    usage: Record<string, unknown>;
+    hasUsage: boolean;
+    tools: ToolUse[];
 }
 
 interface Transcript {
-  /** One per message id, in order of first appearance. */
-  responses: Response[];
-  otherVersion: boolean;
+    /** One per message id, in order of first appearance. */
+    responses: Response[];
+    otherVersion: boolean;
 }
 
 function readTranscript(path: string, label: string): Transcript {
-  const responses = new Map<string, Response>();
-  let otherVersion = false;
-  readText(path, label)
-    .split("\n")
-    .forEach((text, index) => {
-      if (text.trim() === "") return;
-      const n = index + 1;
-      const line = parseObject(text, label, "a line", n);
-      const { type } = check(lineSchema, line, label, n);
-      if (line.version !== undefined && line.version !== CONFIRMED_VERSION) otherVersion = true;
-      if (type !== "assistant" || line.isApiErrorMessage) return;
-      if ((line.message as { model?: unknown } | undefined)?.model === "<synthetic>") return;
-      const { message } = check(assistantSchema, line, label, n);
-      let response = responses.get(message.id);
-      if (!response) {
-        response = { id: message.id, model: message.model, usage: {}, hasUsage: false, tools: [] };
-        responses.set(message.id, response);
-      }
-      // one response is split over several lines, each repeating its usage
-      if (message.usage) {
-        response.usage = message.usage;
-        response.hasUsage = true;
-      }
-      if (!Array.isArray(message.content)) return;
-      for (const block of message.content) {
-        if (block?.type === "tool_use") response.tools.push({ id: block.id, name: String(block.name), input: block.input, line: n });
-      }
-    });
-  return { responses: [...responses.values()], otherVersion };
+    const responses = new Map<string, Response>();
+    let otherVersion = false;
+    readText(path, label)
+        .split('\n')
+        .forEach((text, index) => {
+            if (text.trim() === '') return;
+            const n = index + 1;
+            const line = parseObject(text, label, 'a line', n);
+            const { type } = check(lineSchema, line, label, n);
+            if (
+                line.version !== undefined &&
+                line.version !== CONFIRMED_VERSION
+            )
+                otherVersion = true;
+            if (type !== 'assistant' || line.isApiErrorMessage) return;
+            if (isRecord(line.message) && line.message.model === '<synthetic>')
+                return;
+            const { message } = check(assistantSchema, line, label, n);
+            let response = responses.get(message.id);
+            if (!response) {
+                response = {
+                    id: message.id,
+                    model: message.model,
+                    usage: {},
+                    hasUsage: false,
+                    tools: [],
+                };
+                responses.set(message.id, response);
+            }
+            // one response is split over several lines, each repeating its usage
+            if (message.usage) {
+                response.usage = message.usage;
+                response.hasUsage = true;
+            }
+            if (!Array.isArray(message.content)) return;
+            for (const block of message.content) {
+                if (isRecord(block) && block.type === 'tool_use')
+                    response.tools.push({
+                        id: block.id,
+                        name: String(block.name),
+                        input: block.input,
+                        line: n,
+                    });
+            }
+        });
+    return { responses: [...responses.values()], otherVersion };
 }
 
 interface Dispatch {
-  toolUseId: string;
-  role: string;
-  round: Count;
-  run: string | null;
+    toolUseId: string;
+    role: string;
+    round: Count;
+    run: string | null;
 }
 
 function toDispatch(use: ToolUse, label: string): Dispatch {
-  const { id, input } = check(agentSchema, use, label, use.line);
-  const role = /^shield-([a-z-]+)$/.exec(input.subagent_type)?.[1] ?? "other";
-  const round = /Round:\s*(\d+)/.exec(input.prompt)?.[1];
-  const folder = /Run folder:\s*`?([^`\s]+)/.exec(input.prompt)?.[1];
-  const run = folder ? basename(folder.replace(/[/.,;:]+$/, "")) : null;
-  return { toolUseId: id, role, round: round === undefined ? "unknown" : Number(round), run };
+    const { id, input } = check(agentSchema, use, label, use.line);
+    const role = /^shield-([a-z-]+)$/.exec(input.subagent_type)?.[1] ?? 'other';
+    const round = /Round:\s*(\d+)/.exec(input.prompt)?.[1];
+    const folder = /Run folder:\s*`?([^`\s]+)/.exec(input.prompt)?.[1];
+    const run = folder ? basename(folder.replace(/[/.,;:]+$/, '')) : null;
+    return {
+        toolUseId: id,
+        role,
+        round: round === undefined ? 'unknown' : Number(round),
+        run,
+    };
 }
 
 interface Session {
-  main: Transcript;
-  dispatches: Dispatch[];
-  /** toolUseId to agent id and transcript path (null when the file is missing). */
-  agents: Map<string, { agentId: string; path: string | null }>;
-  metas: { agentId: string; toolUseId: string; nested: boolean }[];
-  label: string;
+    main: Transcript;
+    dispatches: Dispatch[];
+    /** toolUseId to agent id and transcript path (null when the file is missing). */
+    agents: Map<string, { agentId: string; path: string | null }>;
+    metas: { agentId: string; toolUseId: string; nested: boolean }[];
+    label: string;
 }
 
 function readSession(path: string, label: string): Session {
-  const main = readTranscript(path, label);
-  if (!main.responses.some((r) => r.hasUsage)) refuse(label, "no response has usage");
-  const uses = main.responses.flatMap((r) => r.tools).filter((t) => t.name === "Agent");
-  const dispatches = uses.map((use) => toDispatch(use, label));
-  const agents: Session["agents"] = new Map();
-  const metas: Session["metas"] = [];
-  const folder = join(path.replace(/\.jsonl$/, ""), "subagents");
-  const hasFolder = existsSync(folder) && statSync(folder).isDirectory();
-  if (uses.length > 0 && !hasFolder) refuse(label, "it has dispatches but no subagents folder", uses[0]!.line);
-  if (hasFolder) {
-    for (const name of readdirSync(folder).sort()) {
-      const agentId = /^agent-(.+)\.meta\.json$/.exec(name)?.[1];
-      if (agentId === undefined) continue;
-      const metaLabel = `${label}, meta file`;
-      const meta = check(metaSchema, parseObject(readText(join(folder, name), metaLabel), metaLabel, "a meta file", 1), metaLabel, 1);
-      const file = join(folder, `agent-${agentId}.jsonl`);
-      agents.set(meta.toolUseId, { agentId, path: existsSync(file) ? file : null });
-      metas.push({ agentId, toolUseId: meta.toolUseId, nested: typeof meta.spawnDepth === "number" && meta.spawnDepth > 1 });
+    const main = readTranscript(path, label);
+    if (!main.responses.some((r) => r.hasUsage))
+        refuse(label, 'no response has usage');
+    const uses = main.responses
+        .flatMap((r) => r.tools)
+        .filter((t) => t.name === 'Agent');
+    const dispatches = uses.map((use) => toDispatch(use, label));
+    const agents: Session['agents'] = new Map();
+    const metas: Session['metas'] = [];
+    const folder = join(path.replace(/\.jsonl$/, ''), 'subagents');
+    const hasFolder = existsSync(folder) && statSync(folder).isDirectory();
+    if (uses.length > 0 && !hasFolder)
+        refuse(
+            label,
+            'it has dispatches but no subagents folder',
+            uses[0]!.line,
+        );
+    if (hasFolder) {
+        for (const name of readdirSync(folder).sort()) {
+            const agentId = /^agent-(.+)\.meta\.json$/.exec(name)?.[1];
+            if (agentId === undefined) continue;
+            const metaLabel = `${label}, meta file`;
+            const meta = check(
+                metaSchema,
+                parseObject(
+                    readText(join(folder, name), metaLabel),
+                    metaLabel,
+                    'a meta file',
+                    1,
+                ),
+                metaLabel,
+                1,
+            );
+            const file = join(folder, `agent-${agentId}.jsonl`);
+            agents.set(meta.toolUseId, {
+                agentId,
+                path: existsSync(file) ? file : null,
+            });
+            metas.push({
+                agentId,
+                toolUseId: meta.toolUseId,
+                nested:
+                    typeof meta.spawnDepth === 'number' && meta.spawnDepth > 1,
+            });
+        }
     }
-  }
-  return { main, dispatches, agents, metas, label };
+    return { main, dispatches, agents, metas, label };
 }
 
-// --- usage and cost ----------------------------------------------------------
+const count = (value: unknown): Count =>
+    typeof value === 'number' && Number.isFinite(value) && value >= 0
+        ? value
+        : 'unknown';
 
-const count = (value: unknown): Count => (typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : "unknown");
-
-const add = (values: Count[]): Count => values.reduce<Count>((sum, v) => (sum === "unknown" || v === "unknown" ? "unknown" : sum + v), 0);
+const add = (values: Count[]): Count =>
+    values.reduce<Count>(
+        (sum, v) =>
+            sum === 'unknown' || v === 'unknown' ? 'unknown' : sum + v,
+        0,
+    );
 
 function costOf({ model, usage }: Response): Count {
-  if (!Object.hasOwn(PRICES.models, model)) return "unknown";
-  const price = PRICES.models[model]!;
-  const { speed, inference_geo: geo, server_tool_use: server } = usage;
-  if (speed !== undefined && speed !== null && speed !== "standard") return "unknown";
-  if (geo !== undefined && geo !== null && geo !== "global") return "unknown";
-  // server tools such as web search are charged per use, which the table does not price
-  if (Object.values(server ?? {}).some((n) => typeof n === "number" && n > 0)) return "unknown";
-  const split = (usage.cache_creation ?? {}) as Record<string, unknown>;
-  const parts: [unknown, number][] = [
-    [usage.input_tokens, price.input],
-    [split.ephemeral_5m_input_tokens, price.write5m],
-    [split.ephemeral_1h_input_tokens, price.write1h],
-    [usage.cache_read_input_tokens, price.read],
-    [usage.output_tokens, price.output],
-  ];
-  return add(
-    parts.map(([tokens, rate]) => {
-      const n = count(tokens);
-      return n === "unknown" ? n : (n * rate) / 1_000_000;
-    }),
-  );
+    if (!Object.hasOwn(PRICES.models, model)) return 'unknown';
+    const price = PRICES.models[model]!;
+    const { speed, inference_geo: geo, server_tool_use: server } = usage;
+    if (speed !== undefined && speed !== null && speed !== 'standard')
+        return 'unknown';
+    if (geo !== undefined && geo !== null && geo !== 'global') return 'unknown';
+    // server tools such as web search are charged per use, which the table does not price
+    if (Object.values(server ?? {}).some((n) => typeof n === 'number' && n > 0))
+        return 'unknown';
+    const split = isRecord(usage.cache_creation) ? usage.cache_creation : {};
+    const parts = [
+        [usage.input_tokens, price.input],
+        [split.ephemeral_5m_input_tokens, price.write5m],
+        [split.ephemeral_1h_input_tokens, price.write1h],
+        [usage.cache_read_input_tokens, price.read],
+        [usage.output_tokens, price.output],
+    ] satisfies [unknown, number][];
+    return add(
+        parts.map(([tokens, rate]) => {
+            const n = count(tokens);
+            return n === 'unknown' ? n : (n * rate) / 1_000_000;
+        }),
+    );
 }
 
 function sumResponses(responses: Response[]): Usage {
-  const field = (name: string): Count => add(responses.map((r) => count(r.usage[name])));
-  return {
-    turns: responses.length,
-    input: field("input_tokens"),
-    cacheWrites: field("cache_creation_input_tokens"),
-    cacheReads: field("cache_read_input_tokens"),
-    output: field("output_tokens"),
-    cost: add(responses.map(costOf)),
-  };
+    const field = (name: string): Count =>
+        add(responses.map((r) => count(r.usage[name])));
+    return {
+        turns: responses.length,
+        input: field('input_tokens'),
+        cacheWrites: field('cache_creation_input_tokens'),
+        cacheReads: field('cache_read_input_tokens'),
+        output: field('output_tokens'),
+        cost: add(responses.map(costOf)),
+    };
 }
 
-const NO_USAGE: Usage = { turns: "unknown", input: "unknown", cacheWrites: "unknown", cacheReads: "unknown", output: "unknown", cost: "unknown" };
+const NO_USAGE = {
+    turns: 'unknown',
+    input: 'unknown',
+    cacheWrites: 'unknown',
+    cacheReads: 'unknown',
+    output: 'unknown',
+    cost: 'unknown',
+} satisfies Usage;
 
 /** Model ids only: anything else a transcript holds in that field is not printed. */
 function modelsOf(responses: Response[]): string {
-  const ids = responses.map((r) => (/^claude-[a-z0-9-]{1,60}$/.test(r.model) ? r.model : "other"));
-  return [...new Set(ids)].join("+") || "unknown";
+    const ids = responses.map((r) =>
+        /^claude-[a-z0-9-]{1,60}$/.test(r.model) ? r.model : 'other',
+    );
+    return [...new Set(ids)].join('+') || 'unknown';
 }
 
-function rowFor(role: string, round: Row["round"], resumed: Row["resumed"], responses: Response[] | null): Row {
-  if (!responses) return { role, round, model: "unknown", resumed, ...NO_USAGE };
-  // with nothing to count, the tokens are not known to be zero
-  const usage = responses.length > 0 ? sumResponses(responses) : { ...NO_USAGE, turns: 0 };
-  return { role, round, model: modelsOf(responses), resumed, ...usage };
+function rowFor(
+    role: string,
+    round: Row['round'],
+    resumed: Row['resumed'],
+    responses: Response[] | null,
+): Row {
+    if (!responses)
+        return { role, round, model: 'unknown', resumed, ...NO_USAGE };
+    // with nothing to count, the tokens are not known to be zero
+    const usage =
+        responses.length > 0
+            ? sumResponses(responses)
+            : { ...NO_USAGE, turns: 0 };
+    return { role, round, model: modelsOf(responses), resumed, ...usage };
 }
 
 function sumRows(role: string, rows: Row[]): Row {
-  const column = (key: keyof Usage): Count => add(rows.map((r) => r[key]));
-  return {
-    role,
-    round: "-",
-    model: "-",
-    // the dispatcher is never resumed, so its own total stays "-"
-    resumed: rows.every((r) => r.resumed === "-") ? "-" : rows.reduce((n, r) => n + (r.resumed === "-" ? 0 : r.resumed), 0),
-    turns: column("turns"),
-    input: column("input"),
-    cacheWrites: column("cacheWrites"),
-    cacheReads: column("cacheReads"),
-    output: column("output"),
-    cost: column("cost"),
-  };
+    const column = (key: keyof Usage): Count => add(rows.map((r) => r[key]));
+    return {
+        role,
+        round: '-',
+        model: '-',
+        // the dispatcher is never resumed, so its own total stays "-"
+        resumed: rows.every((r) => r.resumed === '-')
+            ? '-'
+            : rows.reduce((n, r) => n + (r.resumed === '-' ? 0 : r.resumed), 0),
+        turns: column('turns'),
+        input: column('input'),
+        cacheWrites: column('cacheWrites'),
+        cacheReads: column('cacheReads'),
+        output: column('output'),
+        cost: column('cost'),
+    };
 }
 
-/**
- * The main-session responses from the run's first to its last reference, leaving
- * out those whose most recent run reference is to another run. An estimate.
- */
+/** An estimate: a main-session response doesn't say which run it belongs to. */
 function dispatcherResponses(responses: Response[], slug: string): Response[] {
-  let current: string | null = null;
-  const seen = responses.map((response) => {
-    const refs = response.tools.flatMap((t) =>
-      [...(JSON.stringify(t.input) ?? "").matchAll(/\.shield\/runs\/(\d{4}-\d{2}-\d{2}-[a-z0-9-]+)/g)].map((m) => m[1]!),
-    );
-    current = refs.at(-1) ?? current;
-    return { response, own: refs.includes(slug), current };
-  });
-  const first = seen.findIndex((s) => s.own);
-  if (first === -1) return [];
-  const last = seen.findLastIndex((s) => s.own);
-  return seen.slice(first, last + 1).filter((s) => s.current === slug).map((s) => s.response);
+    let current: string | null = null;
+    const seen = responses.map((response) => {
+        const refs = response.tools.flatMap((t) =>
+            [
+                ...(JSON.stringify(t.input) ?? '').matchAll(
+                    /\.shield\/runs\/(\d{4}-\d{2}-\d{2}-[a-z0-9-]+)/g,
+                ),
+            ].map((m) => m[1]!),
+        );
+        current = refs.at(-1) ?? current;
+        return { response, own: refs.includes(slug), current };
+    });
+    const first = seen.findIndex((s) => s.own);
+    if (first === -1) return [];
+    const last = seen.findLastIndex((s) => s.own);
+    return seen
+        .slice(first, last + 1)
+        .filter((s) => s.current === slug)
+        .map((s) => s.response);
 }
 
-// --- run folder --------------------------------------------------------------
+const FindingLetter = { review: 'R', test: 'T', acceptance: 'P' } as const;
+type FindingLetterType = (typeof FindingLetter)[keyof typeof FindingLetter];
+
+const Severity = {
+    Blocker: 'blocker',
+    Major: 'major',
+    Minor: 'minor',
+} as const;
+type SeverityType = (typeof Severity)[keyof typeof Severity];
+
+function isSeverity(word: string): word is SeverityType {
+    return Object.values(Severity).some((severity) => severity === word);
+}
 
 /**
- * Counts the entries of a report's Findings section, or unknown without one or with
- * an entry for a range of ids, which has no reliable count. Only ids with the
- * report's own letter count: others refer to another report's findings.
+ * Unknown for an entry that covers a range of ids, which has no reliable count. Only
+ * ids with the report's own letter count: others refer to another report's findings.
  */
-export function countFindings(markdown: string, letter: "R" | "T" | "P"): Findings | "unknown" {
-  // unindented, plain, bold, a list item or the text of a heading below Findings
-  const entry = new RegExp(`^(?:[-*] |\\d+\\. )?(?:\\*\\*)?${letter}\\d+\\b`);
-  const range = new RegExp(`${entry.source}\\s*(?:to\\b|-|\u2013)\\s*${letter}?\\d`);
-  const counts: Findings = { blocker: 0, major: 0, minor: 0, unclassified: 0 };
-  const severity = /\b(blocker|major|minor)\b/i;
-  let level = 0; // of the Findings heading we are under, or 0
-  let found = false;
-  let fenced = false;
-  let open = false; // an entry still waiting for its severity
-  const close = () => {
-    if (open) counts.unclassified++;
-    open = false;
-  };
-  const record = (word: string) => {
-    counts[word.toLowerCase() as "blocker" | "major" | "minor"]++;
-    open = false;
-  };
-  for (const line of markdown.split("\n")) {
-    if (/^\s*```/.test(line)) fenced = !fenced;
-    const heading = fenced ? null : /^(#{1,6})\s+(.*?)\s*$/.exec(line);
-    if (heading) {
-      const depth = heading[1]!.length;
-      if (level && depth <= level) {
-        close();
-        level = 0;
-      }
-      if (!level && heading[2]!.toLowerCase() === "findings") {
-        level = depth;
-        found = true;
-      }
-      if (!level || depth <= level) continue;
+export function countFindings(
+    markdown: string,
+    letter: FindingLetterType,
+): Findings | 'unknown' {
+    const entry = new RegExp(`^(?:[-*] |\\d+\\. )?(?:\\*\\*)?${letter}\\d+\\b`);
+    const range = new RegExp(
+        `${entry.source}\\s*(?:to\\b|-|\u2013)\\s*${letter}?\\d`,
+    );
+    const counts = {
+        blocker: 0,
+        major: 0,
+        minor: 0,
+        unclassified: 0,
+    } satisfies Findings;
+    const severity = /\b(blocker|major|minor)\b/i;
+    let level = 0; // of the Findings heading we are under, or 0
+    let found = false;
+    let fenced = false;
+    let open = false;
+    const close = () => {
+        if (open) counts.unclassified++;
+        open = false;
+    };
+    const record = (word: string) => {
+        const lowered = word.toLowerCase();
+        if (isSeverity(lowered)) counts[lowered]++;
+        open = false;
+    };
+    for (const line of markdown.split('\n')) {
+        if (/^\s*```/.test(line)) fenced = !fenced;
+        const heading = fenced ? null : /^(#{1,6})\s+(.*?)\s*$/.exec(line);
+        if (heading) {
+            const depth = heading[1]!.length;
+            if (level && depth <= level) {
+                close();
+                level = 0;
+            }
+            if (!level && heading[2]!.toLowerCase() === 'findings') {
+                level = depth;
+                found = true;
+            }
+            if (!level || depth <= level) continue;
+        }
+        if (!level || fenced) continue;
+        const text = heading ? heading[2]! : line;
+        if (range.test(text)) return 'unknown';
+        if (entry.test(text)) {
+            close();
+            open = true;
+            const word = severity.exec(text)?.[1];
+            if (word) record(word);
+        } else if (open) {
+            const rest = /^\s*(?:- )?\*\*Severity(?:\*\*:|:\*\*)(.*)/i.exec(
+                line,
+            )?.[1];
+            const word =
+                rest === undefined ? undefined : severity.exec(rest)?.[1];
+            if (word) record(word);
+        }
     }
-    if (!level || fenced) continue;
-    const text = heading ? heading[2]! : line;
-    if (range.test(text)) return "unknown";
-    if (entry.test(text)) {
-      close();
-      open = true;
-      const word = severity.exec(text)?.[1];
-      if (word) record(word);
-    } else if (open) {
-      const rest = /^\s*(?:- )?\*\*Severity(?:\*\*:|:\*\*)(.*)/i.exec(line)?.[1];
-      const word = rest === undefined ? undefined : severity.exec(rest)?.[1];
-      if (word) record(word);
-    }
-  }
-  close();
-  return found ? counts : "unknown";
+    close();
+    return found ? counts : 'unknown';
 }
 
-const LETTERS = { review: "R", test: "T", acceptance: "P" } as const;
-const ORDER = Object.keys(LETTERS);
+const ORDER = Object.keys(FindingLetter);
 
-function readRun(folder: string): { rounds: number[]; findings: Report["findings"] } {
-  let names: string[];
-  try {
-    names = readdirSync(folder);
-  } catch {
-    throw new Die("run folder: cannot be read", 2);
-  }
-  const reports = names
-    .flatMap((file) => {
-      const m = /^(develop|review|test|acceptance)-(\d+)\.md$/.exec(file);
-      return m ? [{ file, kind: m[1]!, round: Number(m[2]) }] : [];
-    })
-    .sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind) || a.round - b.round);
-  const findings = reports
-    .filter((r): r is typeof r & { kind: keyof typeof LETTERS } => r.kind !== "develop")
-    .map((r) => {
-      const name = `${r.kind}-${r.round}`;
-      return { name, counts: countFindings(readText(join(folder, r.file), `run folder, ${name}`), LETTERS[r.kind]) };
-    });
-  return { rounds: reports.map((r) => r.round), findings };
+function readRun(folder: string): {
+    rounds: number[];
+    findings: Report['findings'];
+} {
+    let names: string[];
+    try {
+        names = readdirSync(folder);
+    } catch {
+        throw new Die('run folder: cannot be read', 2);
+    }
+    const reports = names
+        .flatMap((file) => {
+            const m = /^(develop|review|test|acceptance)-(\d+)\.md$/.exec(file);
+            return m ? [{ file, kind: m[1]!, round: Number(m[2]) }] : [];
+        })
+        .sort(
+            (a, b) =>
+                ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind) ||
+                a.round - b.round,
+        );
+    const findings = reports
+        .filter(
+            (r): r is typeof r & { kind: keyof typeof FindingLetter } =>
+                r.kind !== 'develop',
+        )
+        .map((r) => {
+            const name = `${r.kind}-${r.round}`;
+            return {
+                name,
+                counts: countFindings(
+                    readText(join(folder, r.file), `run folder, ${name}`),
+                    FindingLetter[r.kind],
+                ),
+            };
+        });
+    return { rounds: reports.map((r) => r.round), findings };
 }
-
-// --- report ------------------------------------------------------------------
 
 /** Subagents whose tokens no row may hold: unjoined meta files, and nested subagents. */
 function subagentNotes(sessions: Session[]): string[] {
-  const joined = new Set(sessions.flatMap((s) => s.dispatches.map((d) => d.toolUseId)));
-  const metas = [...new Map(sessions.flatMap((s) => s.metas).map((m) => [m.agentId, m])).values()];
-  const unjoined = metas.filter((m) => !joined.has(m.toolUseId)).length;
-  const nested = metas.filter((m) => m.nested).length;
-  if (unjoined === 0 && nested === 0) return [];
-  return [`note: subagent meta files that join no dispatch: ${unjoined}; with spawnDepth above 1: ${nested}. Their tokens may be missing from this report.`];
+    const joined = new Set(
+        sessions.flatMap((s) => s.dispatches.map((d) => d.toolUseId)),
+    );
+    const metas = [
+        ...new Map(
+            sessions.flatMap((s) => s.metas).map((m) => [m.agentId, m]),
+        ).values(),
+    ];
+    const unjoined = metas.filter((m) => !joined.has(m.toolUseId)).length;
+    const nested = metas.filter((m) => m.nested).length;
+    if (unjoined === 0 && nested === 0) return [];
+    return [
+        `note: subagent meta files that join no dispatch: ${unjoined}; with spawnDepth above 1: ${nested}. Their tokens may be missing from this report.`,
+    ];
 }
 
 export function measure(runFolder: string, sessionPaths: string[]): Report {
-  const slug = basename(resolve(runFolder));
-  const { rounds, findings } = readRun(runFolder);
-  const sessions = sessionPaths.map((path, i) => readSession(path, `session ${i + 1}`));
-  let otherVersion = sessions.some((s) => s.main.otherVersion);
+    const slug = basename(resolve(runFolder));
+    const { rounds, findings } = readRun(runFolder);
+    const sessions = sessionPaths.map((path, i) =>
+        readSession(path, `session ${i + 1}`),
+    );
+    let otherVersion = sessions.some((s) => s.main.otherVersion);
 
-  // a resumed session may repeat earlier history, so everything is counted by id
-  const dispatches = new Map<string, Dispatch>();
-  const sends = new Map<string, string>();
-  const dispatcher = new Map<string, Response>();
-  for (const session of sessions) {
-    for (const d of session.dispatches) if (d.run === slug) dispatches.set(d.toolUseId, d);
-    for (const use of session.main.responses.flatMap((r) => r.tools)) {
-      const to = (use.input as { to?: unknown } | undefined)?.to;
-      if (use.name === "SendMessage" && typeof to === "string") sends.set(String(use.id), to);
+    // a resumed session may repeat earlier history, so everything is counted by id
+    const dispatches = new Map<string, Dispatch>();
+    const sends = new Map<string, string>();
+    const dispatcher = new Map<string, Response>();
+    for (const session of sessions) {
+        for (const d of session.dispatches)
+            if (d.run === slug) dispatches.set(d.toolUseId, d);
+        for (const use of session.main.responses.flatMap((r) => r.tools)) {
+            const to = isRecord(use.input) ? use.input.to : undefined;
+            if (use.name === 'SendMessage' && typeof to === 'string')
+                sends.set(String(use.id), to);
+        }
+        for (const response of dispatcherResponses(
+            session.main.responses,
+            slug,
+        ))
+            dispatcher.set(response.id, response);
     }
-    for (const response of dispatcherResponses(session.main.responses, slug)) dispatcher.set(response.id, response);
-  }
-  if (dispatches.size === 0) throw new Die("no dispatch in the given transcripts names this run folder", 1);
+    if (dispatches.size === 0)
+        throw new Die(
+            'no dispatch in the given transcripts names this run folder',
+            1,
+        );
 
-  const rows = [...dispatches.values()].map((d) => {
-    const agentIds = new Set<string>();
-    const files: { path: string; label: string }[] = [];
-    for (const s of sessions) {
-      const agent = s.agents.get(d.toolUseId);
-      if (agent) agentIds.add(agent.agentId);
-    }
-    for (const s of sessions) {
-      for (const agent of s.agents.values()) {
-        if (agentIds.has(agent.agentId) && agent.path) files.push({ path: agent.path, label: `${s.label}, subagent file` });
-      }
-    }
-    const resumed = [...sends.values()].filter((to) => agentIds.has(to)).length;
-    if (files.length === 0) return rowFor(d.role, d.round, resumed, null);
-    const responses = new Map<string, Response>();
-    for (const file of files) {
-      const transcript = readTranscript(file.path, file.label);
-      otherVersion ||= transcript.otherVersion;
-      for (const response of transcript.responses) responses.set(response.id, response);
-    }
-    return rowFor(d.role, d.round, resumed, [...responses.values()]);
-  });
+    const rows = [...dispatches.values()].map((d) => {
+        const agentIds = new Set<string>();
+        const files: { path: string; label: string }[] = [];
+        for (const s of sessions) {
+            const agent = s.agents.get(d.toolUseId);
+            if (agent) agentIds.add(agent.agentId);
+        }
+        for (const s of sessions) {
+            for (const agent of s.agents.values()) {
+                if (agentIds.has(agent.agentId) && agent.path)
+                    files.push({
+                        path: agent.path,
+                        label: `${s.label}, subagent file`,
+                    });
+            }
+        }
+        const resumed = [...sends.values()].filter((to) =>
+            agentIds.has(to),
+        ).length;
+        if (files.length === 0) return rowFor(d.role, d.round, resumed, null);
+        const responses = new Map<string, Response>();
+        for (const file of files) {
+            const transcript = readTranscript(file.path, file.label);
+            otherVersion ||= transcript.otherVersion;
+            for (const response of transcript.responses)
+                responses.set(response.id, response);
+        }
+        return rowFor(d.role, d.round, resumed, [...responses.values()]);
+    });
 
-  const main = rowFor("dispatcher", "-", "-", dispatcher.size > 0 ? [...dispatcher.values()] : null);
-  const all = [...rows, main];
-  const roles = [...new Set(all.map((r) => r.role))];
-  const known = [...rounds, ...[...dispatches.values()].map((d) => d.round).filter((r) => r !== "unknown")];
-  return {
-    rows,
-    dispatcher: main,
-    byRole: roles.map((role) => sumRows(role, all.filter((r) => r.role === role))),
-    total: sumRows("total", all),
-    fixRounds: known.length > 0 ? Math.max(...known) : "unknown",
-    findings,
-    notes: [
-      ...(otherVersion ? [`note: some lines are not from Claude Code ${CONFIRMED_VERSION}, the version this format was confirmed on`] : []),
-      ...subagentNotes(sessions),
-    ],
-  };
+    const main = rowFor(
+        'dispatcher',
+        '-',
+        '-',
+        dispatcher.size > 0 ? [...dispatcher.values()] : null,
+    );
+    const all = [...rows, main];
+    const roles = [...new Set(all.map((r) => r.role))];
+    const known = [
+        ...rounds,
+        ...[...dispatches.values()]
+            .map((d) => d.round)
+            .filter((r) => r !== 'unknown'),
+    ];
+    return {
+        rows,
+        dispatcher: main,
+        byRole: roles.map((role) =>
+            sumRows(
+                role,
+                all.filter((r) => r.role === role),
+            ),
+        ),
+        total: sumRows('total', all),
+        fixRounds: known.length > 0 ? Math.max(...known) : 'unknown',
+        findings,
+        notes: [
+            ...(otherVersion
+                ? [
+                      `note: some lines are not from Claude Code ${CONFIRMED_VERSION}, the version this format was confirmed on`,
+                  ]
+                : []),
+            ...subagentNotes(sessions),
+        ],
+    };
 }
 
 function table(header: string[], rows: string[][], markdown: boolean): string {
-  if (markdown) {
-    const line = (cells: string[]) => `| ${cells.join(" | ")} |`;
-    return [line(header), `|${header.map(() => "---").join("|")}|`, ...rows.map(line)].join("\n");
-  }
-  const widths = header.map((h, i) => Math.max(h.length, ...rows.map((r) => r[i]!.length)));
-  const left = new Set(["role", "model"]);
-  return [header, ...rows]
-    .map((cells) => cells.map((c, i) => (left.has(header[i]!) ? c.padEnd(widths[i]!) : c.padStart(widths[i]!))).join("  ").trimEnd())
-    .join("\n");
+    if (markdown) {
+        const line = (cells: string[]) => `| ${cells.join(' | ')} |`;
+        return [
+            line(header),
+            `|${header.map(() => '---').join('|')}|`,
+            ...rows.map(line),
+        ].join('\n');
+    }
+    const widths = header.map((h, i) =>
+        Math.max(h.length, ...rows.map((r) => r[i]!.length)),
+    );
+    const left = new Set(['role', 'model']);
+    return [header, ...rows]
+        .map((cells) =>
+            cells
+                .map((c, i) =>
+                    left.has(header[i]!)
+                        ? c.padEnd(widths[i]!)
+                        : c.padStart(widths[i]!),
+                )
+                .join('  ')
+                .trimEnd(),
+        )
+        .join('\n');
 }
 
-const USAGE_HEADER = ["turns", "resumed", "input", "cache writes", "cache reads", "output", "cost"];
+const USAGE_HEADER = [
+    'turns',
+    'resumed',
+    'input',
+    'cache writes',
+    'cache reads',
+    'output',
+    'cost',
+];
 
 function usageCells(r: Row): string[] {
-  const cost = r.cost === "unknown" ? r.cost : `$${r.cost.toFixed(2)}`;
-  return [r.turns, r.resumed, r.input, r.cacheWrites, r.cacheReads, r.output].map(String).concat(cost);
+    const cost = r.cost === 'unknown' ? r.cost : `$${r.cost.toFixed(2)}`;
+    return [r.turns, r.resumed, r.input, r.cacheWrites, r.cacheReads, r.output]
+        .map(String)
+        .concat(cost);
 }
 
 export function render(report: Report, markdown: boolean): string {
-  const rows = [...report.rows, report.dispatcher];
-  const findings = report.findings.map(({ name, counts }) =>
-    counts === "unknown"
-      ? `${name}: unknown`
-      : `${name}: blocker ${counts.blocker}, major ${counts.major}, minor ${counts.minor}, unclassified ${counts.unclassified}`,
-  );
-  const blocks = [
-    table(["role", "round", "model", ...USAGE_HEADER], rows.map((r) => [r.role, String(r.round), r.model, ...usageCells(r)]), markdown),
-    table(["role", ...USAGE_HEADER], [...report.byRole, report.total].map((r) => [r.role, ...usageCells(r)]), markdown),
-    [`Fix rounds: ${report.fixRounds}`, ...findings].map((l) => (markdown ? `- ${l}` : l)).join("\n"),
-    [
-      "The dispatcher row is an estimate: main-session responses between the run's first and last reference.",
-      `Estimated cost at list prices of ${PRICES.date}, USD per million tokens. A subscription bills differently.`,
-    ].join(markdown ? " " : "\n"),
-  ];
-  return `${blocks.join("\n\n")}\n`;
+    const rows = [...report.rows, report.dispatcher];
+    const findings = report.findings.map(({ name, counts }) =>
+        counts === 'unknown'
+            ? `${name}: unknown`
+            : `${name}: blocker ${counts.blocker}, major ${counts.major}, minor ${counts.minor}, unclassified ${counts.unclassified}`,
+    );
+    const blocks = [
+        table(
+            ['role', 'round', 'model', ...USAGE_HEADER],
+            rows.map((r) => [
+                r.role,
+                String(r.round),
+                r.model,
+                ...usageCells(r),
+            ]),
+            markdown,
+        ),
+        table(
+            ['role', ...USAGE_HEADER],
+            [...report.byRole, report.total].map((r) => [
+                r.role,
+                ...usageCells(r),
+            ]),
+            markdown,
+        ),
+        [`Fix rounds: ${report.fixRounds}`, ...findings]
+            .map((l) => (markdown ? `- ${l}` : l))
+            .join('\n'),
+        [
+            "The dispatcher row is an estimate: main-session responses between the run's first and last reference.",
+            `Estimated cost at list prices of ${PRICES.date}, USD per million tokens. A subscription bills differently.`,
+        ].join(markdown ? ' ' : '\n'),
+    ];
+    return `${blocks.join('\n\n')}\n`;
 }

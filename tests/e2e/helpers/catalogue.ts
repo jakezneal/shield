@@ -1,62 +1,97 @@
-// The roles, from shield's own catalogue, and the files an install is expected to hold.
-import { loadCatalogue } from "../../../src/catalogue.ts";
-import { ROOT } from "./run.ts";
+import { loadCatalogue } from '../../../src/catalogue.ts';
+import { ROOT } from './run.ts';
 
 const catalogue = await loadCatalogue(ROOT);
 
 /** Role ids in catalogue order. */
-export const ROLES: string[] = catalogue.roles.map((r) => r.id);
-export const ALL_ROLES = ROLES.join(" ");
+export const ROLES = catalogue.roles.map((r) => r.id);
+export const ALL_ROLES = ROLES.join(' ');
 
 export interface Models {
-  claudeModel: string;
-  claudeEffort: string;
-  codexModel: string;
-  codexEffort: string;
-  cursorModel: string;
-  cursorReadonly: string;
+    claudeModel: string;
+    claudeEffort: string;
+    codexModel: string;
+    codexEffort: string;
+    cursorModel: string;
+    cursorReadonly: string;
 }
 
 function role(id: string) {
-  const found = catalogue.roles.find((r) => r.id === id);
-  if (!found) throw new Error(`no role ${id} in the catalogue`);
-  return found;
+    const found = catalogue.roles.find((r) => r.id === id);
+    if (!found) throw new Error(`no role ${id} in the catalogue`);
+    return found;
 }
 
-/** The display name of a role. */
 export function roleName(id: string): string {
-  return role(id).name;
+    return role(id).name;
 }
 
 /** A role's models; an effort the catalogue leaves out is "". */
 export function models(id: string): Models {
-  const { models: m, cursorReadonly } = role(id);
-  return {
-    claudeModel: m.claude.model,
-    claudeEffort: m.claude.effort ?? "",
-    codexModel: m.codex.model,
-    codexEffort: m.codex.effort ?? "",
-    cursorModel: m.cursor.model,
-    cursorReadonly: String(cursorReadonly),
-  };
+    const { models: m, cursorReadonly } = role(id);
+    return {
+        claudeModel: m.claude.model,
+        claudeEffort: m.claude.effort ?? '',
+        codexModel: m.codex.model,
+        codexEffort: m.codex.effort ?? '',
+        cursorModel: m.cursor.model,
+        cursorReadonly: String(cursorReadonly),
+    };
 }
 
-export const SKILLS = ["shield", "shield-plan", "shield-review", "shield-ticket", "shield-init"];
+export const SKILLS = [
+    'shield',
+    'shield-plan',
+    'shield-review',
+    'shield-ticket',
+    'shield-init',
+];
 
 export const CORE = [
-  ".agents/README.md", ".agents/dispatcher.md", ".agents/handoffs.md", ".agents/tickets.md", ".agents/models.md", ".agents/roles.md",
-  ".agents/templates/ticket.md", ".agents/templates/queue.md", ".agents/shield.manifest",
-  ".skills/principles.md", ".skills/registry.md", ".skills/local.md", ".skills/tools.md",
-  ".memory/README.md", ".memory/project.md", ".memory/product.md", ".memory/workflow.md", ".memory/commands.md",
-  ".memory/decisions.md", ".memory/pitfalls.md", "AGENTS.md", ".gitignore",
+    '.agents/README.md',
+    '.agents/dispatcher.md',
+    '.agents/handoffs.md',
+    '.agents/tickets.md',
+    '.agents/models.md',
+    '.agents/roles.md',
+    '.agents/templates/ticket.md',
+    '.agents/templates/queue.md',
+    '.agents/shield.manifest',
+    '.skills/principles.md',
+    '.skills/registry.md',
+    '.skills/local.md',
+    '.skills/tools.md',
+    '.memory/README.md',
+    '.memory/project.md',
+    '.memory/product.md',
+    '.memory/workflow.md',
+    '.memory/commands.md',
+    '.memory/decisions.md',
+    '.memory/pitfalls.md',
+    'AGENTS.md',
+    '.gitignore',
 ];
-export const CLAUDE_FILES = ["CLAUDE.md", ...ROLES.map((r) => `.claude/agents/shield-${r}.md`), ...SKILLS.map((s) => `.claude/skills/${s}/SKILL.md`)];
+export const CLAUDE_FILES = [
+    'CLAUDE.md',
+    ...ROLES.map((r) => `.claude/agents/shield-${r}.md`),
+    ...SKILLS.map((s) => `.claude/skills/${s}/SKILL.md`),
+];
 export const CODEX_FILES = ROLES.map((r) => `.codex/agents/shield-${r}.toml`);
 export const CURSOR_FILES = ROLES.map((r) => `.cursor/agents/shield-${r}.md`);
 export const SHARED_SKILLS = SKILLS.map((s) => `.agents/skills/${s}/SKILL.md`);
-export const INSTALLED = [...CORE, ...CLAUDE_FILES, ...CODEX_FILES, ...CURSOR_FILES, ...SHARED_SKILLS];
+export const INSTALLED = [
+    ...CORE,
+    ...CLAUDE_FILES,
+    ...CODEX_FILES,
+    ...CURSOR_FILES,
+    ...SHARED_SKILLS,
+];
 
-/** Every file shield installs for a role, with all tools. */
+/** With all tools, in the order Claude Code, Codex, Cursor. */
 export function roleFiles(id: string): string[] {
-  return [`.claude/agents/shield-${id}.md`, `.codex/agents/shield-${id}.toml`, `.cursor/agents/shield-${id}.md`];
+    return [
+        `.claude/agents/shield-${id}.md`,
+        `.codex/agents/shield-${id}.toml`,
+        `.cursor/agents/shield-${id}.md`,
+    ];
 }

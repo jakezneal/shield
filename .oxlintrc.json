@@ -1,0 +1,15 @@
+{
+    "plugins": ["typescript"],
+    "categories": {
+        "correctness": "off"
+    },
+    "rules": {
+        "typescript/no-explicit-any": "error",
+        "typescript/explicit-module-boundary-types": "error",
+        "typescript/consistent-type-assertions": [
+            "error",
+            { "assertionStyle": "never" }
+        ]
+    },
+    "ignorePatterns": ["tests/e2e/inventory/**"]
+}

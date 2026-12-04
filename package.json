@@ -1,25 +1,32 @@
 {
-  "name": "shield-installer",
-  "private": true,
-  "type": "module",
-  "description": "The S.H.I.E.L.D installer, run by Node with no build step.",
-  "engines": {
-    "node": ">=22.18"
-  },
-  "scripts": {
-    "typecheck": "tsc --noEmit",
-    "catalogue": "node --disable-warning=ExperimentalWarning scripts/catalogue.ts write",
-    "meter": "node --disable-warning=ExperimentalWarning scripts/token-meter.ts",
-    "test:unit": "node --test \"tests/unit/*.test.ts\"",
-    "test:e2e": "node --test \"tests/e2e/**/*.test.ts\"",
-    "test:e2e:dash": "TEST_SHELL=dash npm run test:e2e",
-    "test": "npm run typecheck && npm run test:unit && npm run test:e2e"
-  },
-  "dependencies": {
-    "zod": "4.6.7"
-  },
-  "devDependencies": {
-    "@types/node": "26.6.11",
-    "typescript": "7.0.2"
-  }
+    "name": "shield-installer",
+    "private": true,
+    "type": "module",
+    "description": "The S.H.I.E.L.D installer, run by Node with no build step.",
+    "packageManager": "pnpm@12.26.0",
+    "engines": {
+        "node": ">=22.18"
+    },
+    "scripts": {
+        "format": "prettier --write .",
+        "format:check": "prettier --check .",
+        "lint": "oxlint",
+        "typecheck": "tsc --noEmit",
+        "catalogue": "node --disable-warning=ExperimentalWarning scripts/catalogue.ts write",
+        "meter": "node --disable-warning=ExperimentalWarning scripts/token-meter.ts",
+        "test:unit": "node --test \"tests/unit/*.test.ts\"",
+        "test:e2e": "node --test \"tests/e2e/**/*.test.ts\"",
+        "test:e2e:dash": "TEST_SHELL=dash pnpm test:e2e",
+        "test": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test:unit && pnpm test:e2e"
+    },
+    "dependencies": {
+        "zod": "4.6.7"
+    },
+    "devDependencies": {
+        "@jakezneal/prettier-config": "0.2.0",
+        "@types/node": "26.6.11",
+        "oxlint": "1.96.0",
+        "prettier": "3.10.2",
+        "typescript": "7.0.2"
+    }
 }

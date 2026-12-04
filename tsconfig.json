@@ -1,18 +1,24 @@
 {
-  "compilerOptions": {
-    "target": "es2023",
-    "lib": ["es2023"],
-    "module": "nodenext",
-    "moduleResolution": "nodenext",
-    "strict": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "noEmit": true,
-    "erasableSyntaxOnly": true,
-    "verbatimModuleSyntax": true,
-    "allowImportingTsExtensions": true,
-    "skipLibCheck": true,
-    "types": ["node"]
-  },
-  "include": ["catalogue.ts", "src/**/*.ts", "scripts/**/*.ts", "tests/unit/**/*.ts", "tests/e2e/**/*.ts"]
+    "compilerOptions": {
+        "target": "es2023",
+        "lib": ["es2023"],
+        "module": "nodenext",
+        "moduleResolution": "nodenext",
+        "strict": true,
+        "noUnusedLocals": true,
+        "noUnusedParameters": true,
+        "noEmit": true,
+        "erasableSyntaxOnly": true,
+        "verbatimModuleSyntax": true,
+        "allowImportingTsExtensions": true,
+        "skipLibCheck": true,
+        "types": ["node"]
+    },
+    "include": [
+        "catalogue.ts",
+        "src/**/*.ts",
+        "scripts/**/*.ts",
+        "tests/unit/**/*.ts",
+        "tests/e2e/**/*.ts"
+    ]
 }
