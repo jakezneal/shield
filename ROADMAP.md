@@ -2,35 +2,20 @@
 
 Shield's own work queue, top to bottom. Not installed into projects. Any item that changes an installed file bumps `VERSION`, adds a `CHANGELOG.md` entry and passes "Verify" in `AGENTS.md`. Claude Code comes first. Word counts were measured on an all-roles 0.8.0 install; savings are hypotheses until measured against `scripts/token-baseline.md`.
 
-> **Stop point: the user asked for work to stop before T2.** S1 may go ahead; T2 onwards waits for the user.
+> **Stop point: the user asked for work to stop before T2.** T2 onwards waits for the user.
 
 ## Queue
 
-1. S1: Split the end-to-end tests into folders
-2. **Stop here. T2 needs the user's go-ahead.**
-3. T2: Each command carries only its own tool's steps
-4. T3, T4, T5 (re-rank with T1's baseline)
-5. T6: Each role's rules in its agent body
-6. T7: Dispatcher procedures loaded on demand
-7. T8: Benchmark the Architect and Reviewer on Sonnet
-8. M1: Model scenarios
-9. C1: Company roles (run 3)
-10. M2: Escalation
-11. Known issues (any can ride along with an item touching the same files)
-
-## S1. Split the end-to-end tests into folders
-
-**Outcome:** `tests/test-install.sh` (over 1,000 lines, 986 checks) becomes small files grouped by behaviour.
-
-1. Runner chosen and recorded in `AGENTS.md` with the reason: `node:test` (already runs `tests/unit/`, no new dependency) or Vitest (new development dependency, licence flagged). Recommended: `node:test`.
-2. Folders by behaviour, for example `tests/e2e/` with `helpers/`, `install/`, `update/`, `migration/`, `uninstall/`, `roles/`, `docs-filtering/`, `generation/`, `structure/`; no file over about 300 lines.
-3. Every existing check accounted for one for one: a committed list maps each old check to its new test, with a reason for any merged or dropped.
-4. The installer still runs through `install.sh` under `TEST_SHELL`; passes under `sh` and `dash`.
-5. `npm test` runs everything; one file or folder runs alone; `AGENTS.md` "Layout" and "Verify" updated.
-6. The fate of `tests/parity.sh` decided and recorded: keep, port onto the new helpers, or retire with its scenarios covered elsewhere. Recommended: keep, as T2 to T7 still need byte-identical checks.
-7. Nothing installed changes (parity against 0.8.0).
-
-**Depends on:** lands before T2, which rewrites end-to-end checks.
+1. **Stop here. T2 needs the user's go-ahead.**
+2. T2: Each command carries only its own tool's steps
+3. T3, T4, T5 (re-rank with T1's baseline)
+4. T6: Each role's rules in its agent body
+5. T7: Dispatcher procedures loaded on demand
+6. T8: Benchmark the Architect and Reviewer on Sonnet
+7. M1: Model scenarios
+8. C1: Company roles (run 3)
+9. M2: Escalation
+10. Known issues (any can ride along with an item touching the same files)
 
 ## T2. Each command carries only its own tool's steps
 
@@ -43,7 +28,7 @@ Shield's own work queue, top to bottom. Not installed into projects. Any item th
 5. The "no section for your tool" instruction stays; role-set checks pass.
 6. The check that every command has a section per installed tool is replaced by checks for AC1 to AC3.
 
-**Depends on:** S1.
+**Depends on:** S1 (done).
 
 ## T3. Plans with the contract first, section-scoped reads
 
@@ -53,7 +38,7 @@ Shield's own work queue, top to bottom. Not installed into projects. Any item th
 4. Ticket acceptance criteria stay word for word.
 5. On a seeded change, T1 shows fewer plan words read downstream and no blocker or major finding lost.
 
-**Depends on:** T1.
+**Depends on:** T1 (done).
 
 ## T4. Save reports without the Dispatcher rewriting them (Claude Code)
 
@@ -65,7 +50,7 @@ Shield's own work queue, top to bottom. Not installed into projects. Any item th
 6. `tools:` lines, Codex and Cursor unchanged.
 7. The script is managed (added to `listManaged` in `src/managed.ts`) and removed by uninstall.
 
-**Depends on:** T1.
+**Depends on:** T1 (done).
 
 ## T5. Evidence outside the prompt; the Reviewer lists files first
 
@@ -74,7 +59,7 @@ Shield's own work queue, top to bottom. Not installed into projects. Any item th
 3. The Reviewer starts from `git diff --stat <base>` and untracked files, reads diffs in batches by area, notes lockfiles and generated files without reading them line by line (unless the plan touches them), and reviews every changed source file.
 4. Tools, not agents, fill mechanical fields such as changed paths.
 
-**Depends on:** T1.
+**Depends on:** T1 (done).
 
 ## T6. Each role's rules in its agent body; the Architect reads by mode
 
@@ -83,7 +68,7 @@ Shield's own work queue, top to bottom. Not installed into projects. Any item th
 3. Plan mode reads project, decisions, pitfalls and commands memory, and `product.md` only for product behaviour. Ticket and init modes read `project.md` and what the task names.
 4. `handoffs.md` and `README.md` say where each copy lives, and that an edit to an installed `handoffs.md` no longer reaches roles.
 
-**Depends on:** T2, T1's baseline. Before C1.
+**Depends on:** T2, T1's baseline (done). Before C1.
 
 ## T7. Dispatcher procedures loaded on demand
 
@@ -91,7 +76,7 @@ Shield's own work queue, top to bottom. Not installed into projects. Any item th
 2. All roles, Claude Code only: `/shield-init` reads at most 1,800 words at start, `/shield-ticket` at most 3,000.
 3. Every cross-reference resolves to a file the command reads; an edited `dispatcher.md` gets a `.shield-new`.
 
-**Depends on:** T1 showing these commands matter (else drop), after T6.
+**Depends on:** T1 (done) showing these commands matter (else drop), after T6.
 
 ## T8. Benchmark the Architect and Reviewer on Sonnet
 
@@ -100,7 +85,7 @@ Shield's own work queue, top to bottom. Not installed into projects. Any item th
 3. Models in `catalogue.ts` change only if Sonnet catches every known blocker and major finding.
 4. Decision recorded, including what it means for M1. No context ticket lands between paired runs.
 
-**Depends on:** T1, after T3 to T7.
+**Depends on:** T1 (done), after T3 to T7.
 
 ## M1. Model scenarios
 
@@ -112,7 +97,7 @@ Shield's own work queue, top to bottom. Not installed into projects. Any item th
 4. No scenario puts the Reviewer or Tester below the settings T8 found safe.
 5. T1 reports cost per accepted ticket for at least one run per scenario.
 
-**Depends on:** T8, T1. Replaces run 3's "developer seniorities as model levels": C1 maps seniorities onto scenarios.
+**Depends on:** T8, T1 (done). Replaces run 3's "developer seniorities as model levels": C1 maps seniorities onto scenarios.
 
 ## C1. Company roles (run 3)
 

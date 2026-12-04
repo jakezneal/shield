@@ -14,5 +14,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["catalogue.ts", "src/**/*.ts", "scripts/**/*.ts", "tests/unit/**/*.ts"]
+  "include": ["catalogue.ts", "src/**/*.ts", "scripts/**/*.ts", "tests/unit/**/*.ts", "tests/e2e/**/*.ts"]
 }

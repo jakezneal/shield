@@ -1,0 +1,987 @@
+old_section	old_check	occurrence	kind	new_file	new_test	reason
+Fresh install	install succeeds	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > install succeeds	
+Fresh install	installs .agents/README.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .agents/README.md	
+Fresh install	installs .agents/dispatcher.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .agents/dispatcher.md	
+Fresh install	installs .agents/handoffs.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .agents/handoffs.md	
+Fresh install	installs .agents/tickets.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .agents/tickets.md	
+Fresh install	installs .agents/models.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .agents/models.md	
+Fresh install	installs .agents/roles.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .agents/roles.md	
+Fresh install	installs .agents/templates/ticket.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .agents/templates/ticket.md	
+Fresh install	installs .agents/templates/queue.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .agents/templates/queue.md	
+Fresh install	installs .agents/shield.manifest	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .agents/shield.manifest	
+Fresh install	installs .skills/principles.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .skills/principles.md	
+Fresh install	installs .skills/registry.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .skills/registry.md	
+Fresh install	installs .skills/local.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .skills/local.md	
+Fresh install	installs .skills/tools.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .skills/tools.md	
+Fresh install	installs .memory/README.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .memory/README.md	
+Fresh install	installs .memory/project.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .memory/project.md	
+Fresh install	installs .memory/product.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .memory/product.md	
+Fresh install	installs .memory/workflow.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .memory/workflow.md	
+Fresh install	installs .memory/commands.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .memory/commands.md	
+Fresh install	installs .memory/decisions.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .memory/decisions.md	
+Fresh install	installs .memory/pitfalls.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .memory/pitfalls.md	
+Fresh install	installs AGENTS.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs AGENTS.md	
+Fresh install	installs .gitignore	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .gitignore	
+Fresh install	installs CLAUDE.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs CLAUDE.md	
+Fresh install	installs .claude/agents/shield-architect.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .claude/agents/shield-architect.md	
+Fresh install	installs .claude/agents/shield-designer.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .claude/agents/shield-designer.md	
+Fresh install	installs .claude/agents/shield-developer.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .claude/agents/shield-developer.md	
+Fresh install	installs .claude/agents/shield-reviewer.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .claude/agents/shield-reviewer.md	
+Fresh install	installs .claude/agents/shield-tester.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .claude/agents/shield-tester.md	
+Fresh install	installs .claude/agents/shield-product-owner.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .claude/agents/shield-product-owner.md	
+Fresh install	installs .claude/agents/shield-product-manager.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .claude/agents/shield-product-manager.md	
+Fresh install	installs .claude/skills/shield/SKILL.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .claude/skills/shield/SKILL.md	
+Fresh install	installs .claude/skills/shield-plan/SKILL.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .claude/skills/shield-plan/SKILL.md	
+Fresh install	installs .claude/skills/shield-review/SKILL.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .claude/skills/shield-review/SKILL.md	
+Fresh install	installs .claude/skills/shield-ticket/SKILL.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .claude/skills/shield-ticket/SKILL.md	
+Fresh install	installs .claude/skills/shield-init/SKILL.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .claude/skills/shield-init/SKILL.md	
+Fresh install	installs .codex/agents/shield-architect.toml	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .codex/agents/shield-architect.toml	
+Fresh install	installs .codex/agents/shield-designer.toml	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .codex/agents/shield-designer.toml	
+Fresh install	installs .codex/agents/shield-developer.toml	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .codex/agents/shield-developer.toml	
+Fresh install	installs .codex/agents/shield-reviewer.toml	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .codex/agents/shield-reviewer.toml	
+Fresh install	installs .codex/agents/shield-tester.toml	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .codex/agents/shield-tester.toml	
+Fresh install	installs .codex/agents/shield-product-owner.toml	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .codex/agents/shield-product-owner.toml	
+Fresh install	installs .codex/agents/shield-product-manager.toml	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .codex/agents/shield-product-manager.toml	
+Fresh install	installs .cursor/agents/shield-architect.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .cursor/agents/shield-architect.md	
+Fresh install	installs .cursor/agents/shield-designer.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .cursor/agents/shield-designer.md	
+Fresh install	installs .cursor/agents/shield-developer.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .cursor/agents/shield-developer.md	
+Fresh install	installs .cursor/agents/shield-reviewer.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .cursor/agents/shield-reviewer.md	
+Fresh install	installs .cursor/agents/shield-tester.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .cursor/agents/shield-tester.md	
+Fresh install	installs .cursor/agents/shield-product-owner.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .cursor/agents/shield-product-owner.md	
+Fresh install	installs .cursor/agents/shield-product-manager.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .cursor/agents/shield-product-manager.md	
+Fresh install	installs .agents/skills/shield/SKILL.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .agents/skills/shield/SKILL.md	
+Fresh install	installs .agents/skills/shield-plan/SKILL.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .agents/skills/shield-plan/SKILL.md	
+Fresh install	installs .agents/skills/shield-review/SKILL.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .agents/skills/shield-review/SKILL.md	
+Fresh install	installs .agents/skills/shield-ticket/SKILL.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .agents/skills/shield-ticket/SKILL.md	
+Fresh install	installs .agents/skills/shield-init/SKILL.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs .agents/skills/shield-init/SKILL.md	
+Fresh install	AGENTS.md has the shield section	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > AGENTS.md has the shield section	
+Fresh install	CLAUDE.md imports AGENTS.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > CLAUDE.md imports AGENTS.md	
+Fresh install	.gitignore ignores .shield/	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > .gitignore ignores .shield/	
+Fresh install	manifest records the version	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > manifest records the version	
+Fresh install	manifest checksums match the installed files	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > manifest checksums match the installed files	
+Fresh install	doesn't copy the installer	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > doesn't copy the installer	
+Fresh install	doesn't copy templates or tests	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > doesn't copy templates or tests	
+Fresh install	doesn't copy shield's own AGENTS.md	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > doesn't copy shield's own AGENTS.md	
+Fresh install	installs every tool by default	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > installs every tool by default	
+Fresh install	creates the workflow settings with tickets off	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > creates the workflow settings with tickets off	
+Fresh install	doesn't create .tickets/	1	moved	tests/e2e/install/fresh.test.ts	Fresh install > doesn't create .tickets/	
+Repeat install and update	second install without --update is refused	1	moved	tests/e2e/install/fresh.test.ts	Repeat install and update > second install without --update is refused	
+Repeat install and update	refused install changes nothing	1	moved	tests/e2e/install/fresh.test.ts	Repeat install and update > refused install changes nothing	
+Repeat install and update	update with nothing new succeeds	1	moved	tests/e2e/install/fresh.test.ts	Repeat install and update > update with nothing new succeeds	
+Repeat install and update	update with nothing new changes nothing	1	moved	tests/e2e/install/fresh.test.ts	Repeat install and update > update with nothing new changes nothing	
+Repeat install and update	update reports already up to date	1	moved	tests/e2e/install/fresh.test.ts	Repeat install and update > update reports already up to date	
+Dry run	dry-run install succeeds	1	moved	tests/e2e/install/fresh.test.ts	Dry run > dry-run install succeeds	
+Dry run	dry-run install creates nothing	1	moved	tests/e2e/install/fresh.test.ts	Dry run > dry-run install creates nothing	
+Dry run	dry-run uninstall succeeds	1	moved	tests/e2e/install/fresh.test.ts	Dry run > dry-run uninstall succeeds	
+Dry run	dry-run uninstall changes nothing	1	moved	tests/e2e/install/fresh.test.ts	Dry run > dry-run uninstall changes nothing	
+Existing project	install succeeds	1	moved	tests/e2e/install/existing-project.test.ts	Existing project > install succeeds	
+Existing project	keeps existing AGENTS.md content	1	moved	tests/e2e/install/existing-project.test.ts	Existing project > keeps existing AGENTS.md content	
+Existing project	keeps existing CLAUDE.md content	1	moved	tests/e2e/install/existing-project.test.ts	Existing project > keeps existing CLAUDE.md content	
+Existing project	keeps existing .gitignore entries	1	moved	tests/e2e/install/existing-project.test.ts	Existing project > keeps existing .gitignore entries	
+Existing project	never overwrites .memory/project.md	1	moved	tests/e2e/install/existing-project.test.ts	Existing project > never overwrites .memory/project.md	
+Existing project	creates missing memory files	1	moved	tests/e2e/install/existing-project.test.ts	Existing project > creates missing memory files	
+Existing project	leaves other Claude agents alone	1	moved	tests/e2e/install/existing-project.test.ts	Existing project > leaves other Claude agents alone	
+Existing project	adds the shield section once	1	moved	tests/e2e/install/existing-project.test.ts	Existing project > adds the shield section once	
+Uninstall from an existing project	uninstall succeeds	1	moved	tests/e2e/uninstall/uninstall.test.ts	Uninstall from an existing project > uninstall succeeds	
+Uninstall from an existing project	restores AGENTS.md exactly	1	moved	tests/e2e/uninstall/uninstall.test.ts	Uninstall from an existing project > restores AGENTS.md exactly	
+Uninstall from an existing project	restores CLAUDE.md exactly	1	moved	tests/e2e/uninstall/uninstall.test.ts	Uninstall from an existing project > restores CLAUDE.md exactly	
+Uninstall from an existing project	restores .gitignore exactly	1	moved	tests/e2e/uninstall/uninstall.test.ts	Uninstall from an existing project > restores .gitignore exactly	
+Uninstall from an existing project	keeps .memory/	1	moved	tests/e2e/uninstall/uninstall.test.ts	Uninstall from an existing project > keeps .memory/	
+Uninstall from an existing project	keeps memory files shield created	1	moved	tests/e2e/uninstall/uninstall.test.ts	Uninstall from an existing project > keeps memory files shield created	
+Uninstall from an existing project	keeps .skills/local.md	1	moved	tests/e2e/uninstall/uninstall.test.ts	Uninstall from an existing project > keeps .skills/local.md	
+Uninstall from an existing project	removes shield agents	1	moved	tests/e2e/uninstall/uninstall.test.ts	Uninstall from an existing project > removes shield agents	
+Uninstall from an existing project	removes shield skills	1	moved	tests/e2e/uninstall/uninstall.test.ts	Uninstall from an existing project > removes shield skills	
+Uninstall from an existing project	keeps other Claude agents	1	moved	tests/e2e/uninstall/uninstall.test.ts	Uninstall from an existing project > keeps other Claude agents	
+Uninstall from an existing project	keeps other Claude skills	1	moved	tests/e2e/uninstall/uninstall.test.ts	Uninstall from an existing project > keeps other Claude skills	
+Uninstall from an existing project	removes the empty .agents/ folder	1	moved	tests/e2e/uninstall/uninstall.test.ts	Uninstall from an existing project > removes the empty .agents/ folder	
+Uninstall from an existing project	can install again after uninstalling	1	moved	tests/e2e/uninstall/uninstall.test.ts	Uninstall from an existing project > can install again after uninstalling	
+Uninstall from a fresh project	uninstall succeeds	1	moved	tests/e2e/uninstall/uninstall.test.ts	Uninstall from a fresh project > uninstall succeeds	
+Uninstall from a fresh project	removes the AGENTS.md shield created	1	moved	tests/e2e/uninstall/uninstall.test.ts	Uninstall from a fresh project > removes the AGENTS.md shield created	
+Uninstall from a fresh project	removes the CLAUDE.md shield created	1	moved	tests/e2e/uninstall/uninstall.test.ts	Uninstall from a fresh project > removes the CLAUDE.md shield created	
+Uninstall from a fresh project	removes the .gitignore shield created	1	moved	tests/e2e/uninstall/uninstall.test.ts	Uninstall from a fresh project > removes the .gitignore shield created	
+Uninstall from a fresh project	removes the empty .claude/ folder	1	moved	tests/e2e/uninstall/uninstall.test.ts	Uninstall from a fresh project > removes the empty .claude/ folder	
+Uninstall from a fresh project	keeps .memory/	1	moved	tests/e2e/uninstall/uninstall.test.ts	Uninstall from a fresh project > keeps .memory/	
+Uninstall keeps run history ignored	uninstall succeeds	1	moved	tests/e2e/uninstall/uninstall.test.ts	Uninstall keeps run history ignored > uninstall succeeds	
+Uninstall keeps run history ignored	keeps .shield/ run history	1	moved	tests/e2e/uninstall/uninstall.test.ts	Uninstall keeps run history ignored > keeps .shield/ run history	
+Uninstall keeps run history ignored	keeps .shield/ in .gitignore	1	moved	tests/e2e/uninstall/uninstall.test.ts	Uninstall keeps run history ignored > keeps .shield/ in .gitignore	
+Clashing files	install refuses to overwrite a file it didn't install	1	moved	tests/e2e/install/clashing.test.ts	Clashing files > install refuses to overwrite a file it didn't install	
+Clashing files	refused install changes nothing	1	moved	tests/e2e/install/clashing.test.ts	Clashing files > refused install changes nothing	
+Clashing files	install with --force succeeds	1	moved	tests/e2e/install/clashing.test.ts	Clashing files > install with --force succeeds	
+Clashing files	--force replaces the clashing file	1	moved	tests/e2e/install/clashing.test.ts	Clashing files > --force replaces the clashing file	
+Clashing files	--force installs the rendered file the manifest records	1	moved	tests/e2e/install/clashing.test.ts	Clashing files > --force installs the rendered file the manifest records	
+Clashing files	--force backs up the original	1	moved	tests/e2e/install/clashing.test.ts	Clashing files > --force backs up the original	
+Updating with local edits	update to 0.2.0 succeeds	1	moved	tests/e2e/update/local-edits.test.ts	Updating with local edits > update to 0.2.0 succeeds	
+Updating with local edits	keeps a file you edited	1	moved	tests/e2e/update/local-edits.test.ts	Updating with local edits > keeps a file you edited	
+Updating with local edits	writes the new version beside it	1	moved	tests/e2e/update/local-edits.test.ts	Updating with local edits > writes the new version beside it	
+Updating with local edits	updates a file you didn't edit	1	moved	tests/e2e/update/local-edits.test.ts	Updating with local edits > updates a file you didn't edit	
+Updating with local edits	the update carries the new text	1	moved	tests/e2e/update/local-edits.test.ts	Updating with local edits > the update carries the new text	
+Updating with local edits	leaves an edited file alone when shield didn't change it	1	moved	tests/e2e/update/local-edits.test.ts	Updating with local edits > leaves an edited file alone when shield didn't change it	
+Updating with local edits	writes no .shield-new when shield didn't change the file	1	moved	tests/e2e/update/local-edits.test.ts	Updating with local edits > writes no .shield-new when shield didn't change the file	
+Updating with local edits	removes a file shield no longer ships	1	moved	tests/e2e/update/local-edits.test.ts	Updating with local edits > removes a file shield no longer ships	
+Updating with local edits	adds a new file	1	moved	tests/e2e/update/local-edits.test.ts	Updating with local edits > adds a new file	
+Updating with local edits	records the new version	1	moved	tests/e2e/update/local-edits.test.ts	Updating with local edits > records the new version	
+Updating with local edits	repeating the update changes nothing	1	moved	tests/e2e/update/local-edits.test.ts	Updating with local edits > repeating the update changes nothing	
+Updating with local edits	update with --force succeeds	1	moved	tests/e2e/update/local-edits.test.ts	Updating with local edits > update with --force succeeds	
+Updating with local edits	--force replaces an edited file	1	moved	tests/e2e/update/local-edits.test.ts	Updating with local edits > --force replaces an edited file	
+Updating with local edits	--force restores an edited file shield didn't change	1	moved	tests/e2e/update/local-edits.test.ts	Updating with local edits > --force restores an edited file shield didn't change	
+Updating with local edits	--force backs up your edits	1	moved	tests/e2e/update/local-edits.test.ts	Updating with local edits > --force backs up your edits	
+Uninstall keeps edited files	uninstall succeeds	1	moved	tests/e2e/uninstall/uninstall.test.ts	Uninstall keeps edited files > uninstall succeeds	
+Uninstall keeps edited files	keeps an edited file	1	moved	tests/e2e/uninstall/uninstall.test.ts	Uninstall keeps edited files > keeps an edited file	
+Uninstall keeps edited files	removes unedited files	1	moved	tests/e2e/uninstall/uninstall.test.ts	Uninstall keeps edited files > removes unedited files	
+Choosing tools	install for Claude Code only succeeds	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > install for Claude Code only succeeds	
+Choosing tools	Claude Code only installs CLAUDE.md	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > Claude Code only installs CLAUDE.md	
+Choosing tools	Claude Code only installs .claude/agents/shield-architect.md	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > Claude Code only installs .claude/agents/shield-architect.md	
+Choosing tools	Claude Code only installs .claude/agents/shield-designer.md	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > Claude Code only installs .claude/agents/shield-designer.md	
+Choosing tools	Claude Code only installs .claude/agents/shield-developer.md	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > Claude Code only installs .claude/agents/shield-developer.md	
+Choosing tools	Claude Code only installs .claude/agents/shield-reviewer.md	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > Claude Code only installs .claude/agents/shield-reviewer.md	
+Choosing tools	Claude Code only installs .claude/agents/shield-tester.md	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > Claude Code only installs .claude/agents/shield-tester.md	
+Choosing tools	Claude Code only installs .claude/agents/shield-product-owner.md	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > Claude Code only installs .claude/agents/shield-product-owner.md	
+Choosing tools	Claude Code only installs .claude/agents/shield-product-manager.md	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > Claude Code only installs .claude/agents/shield-product-manager.md	
+Choosing tools	Claude Code only installs .claude/skills/shield/SKILL.md	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > Claude Code only installs .claude/skills/shield/SKILL.md	
+Choosing tools	Claude Code only installs .claude/skills/shield-plan/SKILL.md	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > Claude Code only installs .claude/skills/shield-plan/SKILL.md	
+Choosing tools	Claude Code only installs .claude/skills/shield-review/SKILL.md	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > Claude Code only installs .claude/skills/shield-review/SKILL.md	
+Choosing tools	Claude Code only installs .claude/skills/shield-ticket/SKILL.md	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > Claude Code only installs .claude/skills/shield-ticket/SKILL.md	
+Choosing tools	Claude Code only installs .claude/skills/shield-init/SKILL.md	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > Claude Code only installs .claude/skills/shield-init/SKILL.md	
+Choosing tools	Claude Code only installs no Codex files	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > Claude Code only installs no Codex files	
+Choosing tools	Claude Code only installs no Cursor files	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > Claude Code only installs no Cursor files	
+Choosing tools	Claude Code only installs no shared skills	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > Claude Code only installs no shared skills	
+Choosing tools	records the chosen tools	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > records the chosen tools	
+Choosing tools	update keeps the chosen tools	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > update keeps the chosen tools	
+Choosing tools	switching to Codex and Cursor succeeds	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > switching to Codex and Cursor succeeds	
+Choosing tools	switching installs .codex/agents/shield-architect.toml	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > switching installs .codex/agents/shield-architect.toml	
+Choosing tools	switching installs .codex/agents/shield-designer.toml	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > switching installs .codex/agents/shield-designer.toml	
+Choosing tools	switching installs .codex/agents/shield-developer.toml	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > switching installs .codex/agents/shield-developer.toml	
+Choosing tools	switching installs .codex/agents/shield-reviewer.toml	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > switching installs .codex/agents/shield-reviewer.toml	
+Choosing tools	switching installs .codex/agents/shield-tester.toml	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > switching installs .codex/agents/shield-tester.toml	
+Choosing tools	switching installs .codex/agents/shield-product-owner.toml	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > switching installs .codex/agents/shield-product-owner.toml	
+Choosing tools	switching installs .codex/agents/shield-product-manager.toml	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > switching installs .codex/agents/shield-product-manager.toml	
+Choosing tools	switching installs .cursor/agents/shield-architect.md	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > switching installs .cursor/agents/shield-architect.md	
+Choosing tools	switching installs .cursor/agents/shield-designer.md	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > switching installs .cursor/agents/shield-designer.md	
+Choosing tools	switching installs .cursor/agents/shield-developer.md	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > switching installs .cursor/agents/shield-developer.md	
+Choosing tools	switching installs .cursor/agents/shield-reviewer.md	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > switching installs .cursor/agents/shield-reviewer.md	
+Choosing tools	switching installs .cursor/agents/shield-tester.md	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > switching installs .cursor/agents/shield-tester.md	
+Choosing tools	switching installs .cursor/agents/shield-product-owner.md	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > switching installs .cursor/agents/shield-product-owner.md	
+Choosing tools	switching installs .cursor/agents/shield-product-manager.md	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > switching installs .cursor/agents/shield-product-manager.md	
+Choosing tools	switching installs .agents/skills/shield/SKILL.md	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > switching installs .agents/skills/shield/SKILL.md	
+Choosing tools	switching installs .agents/skills/shield-plan/SKILL.md	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > switching installs .agents/skills/shield-plan/SKILL.md	
+Choosing tools	switching installs .agents/skills/shield-review/SKILL.md	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > switching installs .agents/skills/shield-review/SKILL.md	
+Choosing tools	switching installs .agents/skills/shield-ticket/SKILL.md	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > switching installs .agents/skills/shield-ticket/SKILL.md	
+Choosing tools	switching installs .agents/skills/shield-init/SKILL.md	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > switching installs .agents/skills/shield-init/SKILL.md	
+Choosing tools	switching removes Claude Code files	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > switching removes Claude Code files	
+Choosing tools	switching removes the CLAUDE.md shield created	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > switching removes the CLAUDE.md shield created	
+Choosing tools	records tools in a fixed order	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > records tools in a fixed order	
+Choosing tools	repeating the update changes nothing	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > repeating the update changes nothing	
+Choosing tools	switching to Cursor only succeeds	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > switching to Cursor only succeeds	
+Choosing tools	Cursor only removes Codex files	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > Cursor only removes Codex files	
+Choosing tools	Cursor only keeps the shared skills	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > Cursor only keeps the shared skills	
+Choosing tools	refuses an unknown tool	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > refuses an unknown tool	
+Choosing tools	refuses an empty tool list	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > refuses an empty tool list	
+Choosing tools	update from a manifest without tools succeeds	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > update from a manifest without tools succeeds	
+Choosing tools	it then installs every tool	1	moved	tests/e2e/update/tools.test.ts	Choosing tools > it then installs every tool	
+Role tools	seeds .skills/tools.md	1	moved	tests/e2e/update/role-tools.test.ts	Role tools > seeds .skills/tools.md	
+Role tools	update with role tools succeeds	1	moved	tests/e2e/update/role-tools.test.ts	Role tools > update with role tools succeeds	
+Role tools	adds a whole server to the Developer	1	moved	tests/e2e/update/role-tools.test.ts	Role tools > adds a whole server to the Developer	
+Role tools	adds an exact tool to the Product Owner	1	moved	tests/e2e/update/role-tools.test.ts	Role tools > adds an exact tool to the Product Owner	
+Role tools	skips tools roles must not have	1	moved	tests/e2e/update/role-tools.test.ts	Role tools > skips tools roles must not have	
+Role tools	leaves roles without extra tools alone	1	moved	tests/e2e/update/role-tools.test.ts	Role tools > leaves roles without extra tools alone	
+Role tools	keeps the agent body unchanged	1	moved	tests/e2e/update/role-tools.test.ts	Role tools > keeps the agent body unchanged	
+Role tools	leaves Codex agents alone	1	moved	tests/e2e/update/role-tools.test.ts	Role tools > leaves Codex agents alone	
+Role tools	never overwrites .skills/tools.md	1	moved	tests/e2e/update/role-tools.test.ts	Role tools > never overwrites .skills/tools.md	
+Role tools	manifest records the merged agents	1	moved	tests/e2e/update/role-tools.test.ts	Role tools > manifest records the merged agents	
+Role tools	warns about skipped tools	1	moved	tests/e2e/update/role-tools.test.ts	Role tools > warns about skipped tools	
+Role tools	repeating the update reports nothing new	1	moved	tests/e2e/update/role-tools.test.ts	Role tools > repeating the update reports nothing new	
+Role tools	keeps an agent you edited when the table changes	1	moved	tests/e2e/update/role-tools.test.ts	Role tools > keeps an agent you edited when the table changes	
+Role tools	puts the merged tools in its .shield-new	1	moved	tests/e2e/update/role-tools.test.ts	Role tools > puts the merged tools in its .shield-new	
+Role tools	removes tools taken out of the table	1	moved	tests/e2e/update/role-tools.test.ts	Role tools > removes tools taken out of the table	
+Role tools	uninstall with role tools succeeds	1	moved	tests/e2e/update/role-tools.test.ts	Role tools > uninstall with role tools succeeds	
+Role tools	uninstall removes merged agents	1	moved	tests/e2e/update/role-tools.test.ts	Role tools > uninstall removes merged agents	
+Role tools	uninstall keeps .skills/tools.md	1	moved	tests/e2e/update/role-tools.test.ts	Role tools > uninstall keeps .skills/tools.md	
+Marker and symlink edge cases	install succeeds with CLAUDE.md symlinked to AGENTS.md	1	moved	tests/e2e/install/edge-cases.test.ts	Marker and symlink edge cases > install succeeds with CLAUDE.md symlinked to AGENTS.md	
+Marker and symlink edge cases	leaves the CLAUDE.md symlink in place	1	moved	tests/e2e/install/edge-cases.test.ts	Marker and symlink edge cases > leaves the CLAUDE.md symlink in place	
+Marker and symlink edge cases	AGENTS.md gets one shield section	1	moved	tests/e2e/install/edge-cases.test.ts	Marker and symlink edge cases > AGENTS.md gets one shield section	
+Marker and symlink edge cases	AGENTS.md doesn't import itself	1	moved	tests/e2e/install/edge-cases.test.ts	Marker and symlink edge cases > AGENTS.md doesn't import itself	
+Marker and symlink edge cases	leaves a CLAUDE.md that already imports AGENTS.md unchanged	1	moved	tests/e2e/install/edge-cases.test.ts	Marker and symlink edge cases > leaves a CLAUDE.md that already imports AGENTS.md unchanged	
+Marker and symlink edge cases	update succeeds with a missing end marker	1	moved	tests/e2e/install/edge-cases.test.ts	Marker and symlink edge cases > update succeeds with a missing end marker	
+Marker and symlink edge cases	leaves a file with a missing end marker untouched	1	moved	tests/e2e/install/edge-cases.test.ts	Marker and symlink edge cases > leaves a file with a missing end marker untouched	
+Marker and symlink edge cases	refuses to install into shield's own folder	1	moved	tests/e2e/install/edge-cases.test.ts	Marker and symlink edge cases > refuses to install into shield's own folder	
+Marker and symlink edge cases	refuses a missing target	1	moved	tests/e2e/install/edge-cases.test.ts	Marker and symlink edge cases > refuses a missing target	
+Marker and symlink edge cases	refuses --update and --uninstall together	1	moved	tests/e2e/install/edge-cases.test.ts	Marker and symlink edge cases > refuses --update and --uninstall together	
+Choosing roles	install with chosen roles succeeds	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > install with chosen roles succeeds	
+Choosing roles	installs exactly the chosen roles' files	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > installs exactly the chosen roles' files	
+Choosing roles	records the chosen roles	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > records the chosen roles	
+Choosing roles	manifest checksums match with chosen roles	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > manifest checksums match with chosen roles	
+Choosing roles	installs all five commands	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > installs all five commands	
+Choosing roles	--roles delivery succeeds	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > --roles delivery succeeds	
+Choosing roles	delivery installs the five delivery roles	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > delivery installs the five delivery roles	
+Choosing roles	--roles delivery,product succeeds	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > --roles delivery,product succeeds	
+Choosing roles	delivery,product installs every role	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > delivery,product installs every role	
+Choosing roles	--roles all succeeds	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > --roles all succeeds	
+Choosing roles	all installs every role	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > all installs every role	
+Choosing roles	all records every role in catalogue order	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > all records every role in catalogue order	
+Choosing roles	--roles accepts any order	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > --roles accepts any order	
+Choosing roles	records roles in catalogue order	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > records roles in catalogue order	
+Choosing roles	--roles product succeeds	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > --roles product succeeds	
+Choosing roles	--roles product installs exactly those roles	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > --roles product installs exactly those roles	
+Choosing roles	--roles product records them	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > --roles product records them	
+Choosing roles	--roles product: manifest checksums match	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > --roles product: manifest checksums match	
+Choosing roles	--roles product installs all five commands	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > --roles product installs all five commands	
+Choosing roles	--roles reviewer,tester succeeds	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > --roles reviewer,tester succeeds	
+Choosing roles	--roles reviewer,tester installs exactly those roles	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > --roles reviewer,tester installs exactly those roles	
+Choosing roles	--roles reviewer,tester records them	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > --roles reviewer,tester records them	
+Choosing roles	--roles reviewer,tester: manifest checksums match	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > --roles reviewer,tester: manifest checksums match	
+Choosing roles	--roles reviewer,tester installs all five commands	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > --roles reviewer,tester installs all five commands	
+Choosing roles	--roles architect succeeds	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > --roles architect succeeds	
+Choosing roles	--roles architect installs exactly those roles	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > --roles architect installs exactly those roles	
+Choosing roles	--roles architect records them	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > --roles architect records them	
+Choosing roles	--roles architect: manifest checksums match	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > --roles architect: manifest checksums match	
+Choosing roles	--roles architect installs all five commands	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > --roles architect installs all five commands	
+Choosing roles	--roles developer succeeds	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > --roles developer succeeds	
+Choosing roles	--roles developer installs exactly those roles	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > --roles developer installs exactly those roles	
+Choosing roles	--roles developer records them	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > --roles developer records them	
+Choosing roles	--roles developer: manifest checksums match	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > --roles developer: manifest checksums match	
+Choosing roles	--roles developer installs all five commands	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > --roles developer installs all five commands	
+Choosing roles	refuses an unknown role	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > refuses an unknown role	
+Choosing roles	says why for refuses an unknown role	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > says why for refuses an unknown role	
+Choosing roles	changes nothing for says why for refuses an unknown role	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > changes nothing for says why for refuses an unknown role	
+Choosing roles	refuses an empty list	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > refuses an empty list	
+Choosing roles	says why for refuses an empty list	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > says why for refuses an empty list	
+Choosing roles	changes nothing for says why for refuses an empty list	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > changes nothing for says why for refuses an empty list	
+Choosing roles	refuses the Designer without the Architect	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > refuses the Designer without the Architect	
+Choosing roles	says why for refuses the Designer without the Architect	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > says why for refuses the Designer without the Architect	
+Choosing roles	changes nothing for says why for refuses the Designer without the Architect	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > changes nothing for says why for refuses the Designer without the Architect	
+Choosing roles	refuses the Designer with only the Developer	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > refuses the Designer with only the Developer	
+Choosing roles	says why for refuses the Designer with only the Developer	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > says why for refuses the Designer with only the Developer	
+Choosing roles	changes nothing for says why for refuses the Designer with only the Developer	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > changes nothing for says why for refuses the Designer with only the Developer	
+Choosing roles	the catalogue copy declares a requirement	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > the catalogue copy declares a requirement	
+Choosing roles	refuses a role without the role it requires	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > refuses a role without the role it requires	
+Choosing roles	says why for refuses a role without the role it requires	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > says why for refuses a role without the role it requires	
+Choosing roles	changes nothing for says why for refuses a role without the role it requires	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > changes nothing for says why for refuses a role without the role it requires	
+Choosing roles	a fresh install without --roles and without a terminal fails	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > a fresh install without --roles and without a terminal fails	
+Choosing roles	it lists the roles and groups	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > it lists the roles and groups	
+Choosing roles	it doesn't talk about required roles	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > it doesn't talk about required roles	
+Choosing roles	usage doesn't talk about required roles	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > usage doesn't talk about required roles	
+Choosing roles	it creates nothing	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > it creates nothing	
+Choosing roles	the same holds with --dry-run	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > the same holds with --dry-run	
+Choosing roles	dry-run creates nothing either	1	moved	tests/e2e/roles/choosing.test.ts	Choosing roles > dry-run creates nothing either	
+Role prompt	the prompt install succeeds	1	moved	tests/e2e/roles/prompt.test.ts	Role prompt > the prompt install succeeds	
+Role prompt	the prompt lists every catalogue role	1	moved	tests/e2e/roles/prompt.test.ts	Role prompt > the prompt lists every catalogue role	
+Role prompt	the prompt groups roles	1	moved	tests/e2e/roles/prompt.test.ts	Role prompt > the prompt groups roles	
+Role prompt	the prompt marks no role required	1	moved	tests/e2e/roles/prompt.test.ts	Role prompt > the prompt marks no role required	
+Role prompt	the prompt marks the Designer as needing the Architect	1	moved	tests/e2e/roles/prompt.test.ts	Role prompt > the prompt marks the Designer as needing the Architect	
+Role prompt	answering delivery installs the delivery roles	1	moved	tests/e2e/roles/prompt.test.ts	Role prompt > answering delivery installs the delivery roles	
+Role prompt	retries until the answer is valid	1	moved	tests/e2e/roles/prompt.test.ts	Role prompt > retries until the answer is valid	
+Role prompt	asks three times	1	moved	tests/e2e/roles/prompt.test.ts	Role prompt > asks three times	
+Role prompt	explains each bad answer	1	moved	tests/e2e/roles/prompt.test.ts	Role prompt > explains each bad answer	
+Role prompt	names the unknown role	1	moved	tests/e2e/roles/prompt.test.ts	Role prompt > names the unknown role	
+Role prompt	names the missing requirement	1	moved	tests/e2e/roles/prompt.test.ts	Role prompt > names the missing requirement	
+Role prompt	end of input without an answer fails	1	moved	tests/e2e/roles/prompt.test.ts	Role prompt > end of input without an answer fails	
+Role prompt	end of input creates nothing	1	moved	tests/e2e/roles/prompt.test.ts	Role prompt > end of input creates nothing	
+Role prompt	update never prompts	1	moved	tests/e2e/roles/prompt.test.ts	Role prompt > update never prompts	
+Docs match installed roles	all: no installed file names a missing role	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > all: no installed file names a missing role	
+Docs match installed roles	all: no section is left empty	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > all: no section is left empty	
+Docs match installed roles	all: tables list exactly the installed roles	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > all: tables list exactly the installed roles	
+Docs match installed roles	all: manifest checksums match	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > all: manifest checksums match	
+Docs match installed roles	all: the dispatcher's fallbacks match the missing roles	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > all: the dispatcher's fallbacks match the missing roles	
+Docs match installed roles	all: ticket drafting matches the installed roles	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > all: ticket drafting matches the installed roles	
+Docs match installed roles	all: wrap-up and the independence rule match the installed roles	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > all: wrap-up and the independence rule match the installed roles	
+Docs match installed roles	all: no role file or mechanics file is installed or mentioned	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > all: no role file or mechanics file is installed or mentioned	
+Docs match installed roles	all: no installed file has two blank lines in a row	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > all: no installed file has two blank lines in a row	
+Docs match installed roles	all: every role's instructions agree across tools	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > all: every role's instructions agree across tools	
+Docs match installed roles	delivery: no installed file names a missing role	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > delivery: no installed file names a missing role	
+Docs match installed roles	delivery: no section is left empty	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > delivery: no section is left empty	
+Docs match installed roles	delivery: tables list exactly the installed roles	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > delivery: tables list exactly the installed roles	
+Docs match installed roles	delivery: manifest checksums match	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > delivery: manifest checksums match	
+Docs match installed roles	delivery: the dispatcher's fallbacks match the missing roles	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > delivery: the dispatcher's fallbacks match the missing roles	
+Docs match installed roles	delivery: ticket drafting matches the installed roles	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > delivery: ticket drafting matches the installed roles	
+Docs match installed roles	delivery: wrap-up and the independence rule match the installed roles	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > delivery: wrap-up and the independence rule match the installed roles	
+Docs match installed roles	delivery: no role file or mechanics file is installed or mentioned	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > delivery: no role file or mechanics file is installed or mentioned	
+Docs match installed roles	delivery: no installed file has two blank lines in a row	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > delivery: no installed file has two blank lines in a row	
+Docs match installed roles	delivery: every role's instructions agree across tools	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > delivery: every role's instructions agree across tools	
+Docs match installed roles	architect,developer,reviewer,tester: no installed file names a missing role	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,developer,reviewer,tester: no installed file names a missing role	
+Docs match installed roles	architect,developer,reviewer,tester: no section is left empty	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,developer,reviewer,tester: no section is left empty	
+Docs match installed roles	architect,developer,reviewer,tester: tables list exactly the installed roles	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,developer,reviewer,tester: tables list exactly the installed roles	
+Docs match installed roles	architect,developer,reviewer,tester: manifest checksums match	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,developer,reviewer,tester: manifest checksums match	
+Docs match installed roles	architect,developer,reviewer,tester: the dispatcher's fallbacks match the missing roles	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,developer,reviewer,tester: the dispatcher's fallbacks match the missing roles	
+Docs match installed roles	architect,developer,reviewer,tester: ticket drafting matches the installed roles	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,developer,reviewer,tester: ticket drafting matches the installed roles	
+Docs match installed roles	architect,developer,reviewer,tester: wrap-up and the independence rule match the installed roles	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,developer,reviewer,tester: wrap-up and the independence rule match the installed roles	
+Docs match installed roles	architect,developer,reviewer,tester: no role file or mechanics file is installed or mentioned	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,developer,reviewer,tester: no role file or mechanics file is installed or mentioned	
+Docs match installed roles	architect,developer,reviewer,tester: no installed file has two blank lines in a row	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,developer,reviewer,tester: no installed file has two blank lines in a row	
+Docs match installed roles	architect,developer,reviewer,tester: every role's instructions agree across tools	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,developer,reviewer,tester: every role's instructions agree across tools	
+Docs match installed roles	architect,developer,reviewer,tester,product-owner: no installed file names a missing role	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect,developer,reviewer,tester,product-owner: no installed file names a missing role	
+Docs match installed roles	architect,developer,reviewer,tester,product-owner: no section is left empty	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect,developer,reviewer,tester,product-owner: no section is left empty	
+Docs match installed roles	architect,developer,reviewer,tester,product-owner: tables list exactly the installed roles	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect,developer,reviewer,tester,product-owner: tables list exactly the installed roles	
+Docs match installed roles	architect,developer,reviewer,tester,product-owner: manifest checksums match	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect,developer,reviewer,tester,product-owner: manifest checksums match	
+Docs match installed roles	architect,developer,reviewer,tester,product-owner: the dispatcher's fallbacks match the missing roles	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect,developer,reviewer,tester,product-owner: the dispatcher's fallbacks match the missing roles	
+Docs match installed roles	architect,developer,reviewer,tester,product-owner: ticket drafting matches the installed roles	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect,developer,reviewer,tester,product-owner: ticket drafting matches the installed roles	
+Docs match installed roles	architect,developer,reviewer,tester,product-owner: wrap-up and the independence rule match the installed roles	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect,developer,reviewer,tester,product-owner: wrap-up and the independence rule match the installed roles	
+Docs match installed roles	architect,developer,reviewer,tester,product-owner: no role file or mechanics file is installed or mentioned	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect,developer,reviewer,tester,product-owner: no role file or mechanics file is installed or mentioned	
+Docs match installed roles	architect,developer,reviewer,tester,product-owner: no installed file has two blank lines in a row	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect,developer,reviewer,tester,product-owner: no installed file has two blank lines in a row	
+Docs match installed roles	architect,developer,reviewer,tester,product-owner: every role's instructions agree across tools	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect,developer,reviewer,tester,product-owner: every role's instructions agree across tools	
+Docs match installed roles	architect,developer,reviewer,tester,product-manager: no installed file names a missing role	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > architect,developer,reviewer,tester,product-manager: no installed file names a missing role	
+Docs match installed roles	architect,developer,reviewer,tester,product-manager: no section is left empty	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > architect,developer,reviewer,tester,product-manager: no section is left empty	
+Docs match installed roles	architect,developer,reviewer,tester,product-manager: tables list exactly the installed roles	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > architect,developer,reviewer,tester,product-manager: tables list exactly the installed roles	
+Docs match installed roles	architect,developer,reviewer,tester,product-manager: manifest checksums match	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > architect,developer,reviewer,tester,product-manager: manifest checksums match	
+Docs match installed roles	architect,developer,reviewer,tester,product-manager: the dispatcher's fallbacks match the missing roles	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > architect,developer,reviewer,tester,product-manager: the dispatcher's fallbacks match the missing roles	
+Docs match installed roles	architect,developer,reviewer,tester,product-manager: ticket drafting matches the installed roles	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > architect,developer,reviewer,tester,product-manager: ticket drafting matches the installed roles	
+Docs match installed roles	architect,developer,reviewer,tester,product-manager: wrap-up and the independence rule match the installed roles	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > architect,developer,reviewer,tester,product-manager: wrap-up and the independence rule match the installed roles	
+Docs match installed roles	architect,developer,reviewer,tester,product-manager: no role file or mechanics file is installed or mentioned	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > architect,developer,reviewer,tester,product-manager: no role file or mechanics file is installed or mentioned	
+Docs match installed roles	architect,developer,reviewer,tester,product-manager: no installed file has two blank lines in a row	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > architect,developer,reviewer,tester,product-manager: no installed file has two blank lines in a row	
+Docs match installed roles	architect,developer,reviewer,tester,product-manager: every role's instructions agree across tools	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > architect,developer,reviewer,tester,product-manager: every role's instructions agree across tools	
+Docs match installed roles	delivery,product-owner: no installed file names a missing role	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > delivery,product-owner: no installed file names a missing role	
+Docs match installed roles	delivery,product-owner: no section is left empty	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > delivery,product-owner: no section is left empty	
+Docs match installed roles	delivery,product-owner: tables list exactly the installed roles	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > delivery,product-owner: tables list exactly the installed roles	
+Docs match installed roles	delivery,product-owner: manifest checksums match	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > delivery,product-owner: manifest checksums match	
+Docs match installed roles	delivery,product-owner: the dispatcher's fallbacks match the missing roles	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > delivery,product-owner: the dispatcher's fallbacks match the missing roles	
+Docs match installed roles	delivery,product-owner: ticket drafting matches the installed roles	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > delivery,product-owner: ticket drafting matches the installed roles	
+Docs match installed roles	delivery,product-owner: wrap-up and the independence rule match the installed roles	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > delivery,product-owner: wrap-up and the independence rule match the installed roles	
+Docs match installed roles	delivery,product-owner: no role file or mechanics file is installed or mentioned	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > delivery,product-owner: no role file or mechanics file is installed or mentioned	
+Docs match installed roles	delivery,product-owner: no installed file has two blank lines in a row	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > delivery,product-owner: no installed file has two blank lines in a row	
+Docs match installed roles	delivery,product-owner: every role's instructions agree across tools	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > delivery,product-owner: every role's instructions agree across tools	
+Docs match installed roles	developer,reviewer,tester: no installed file names a missing role	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > developer,reviewer,tester: no installed file names a missing role	
+Docs match installed roles	developer,reviewer,tester: no section is left empty	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > developer,reviewer,tester: no section is left empty	
+Docs match installed roles	developer,reviewer,tester: tables list exactly the installed roles	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > developer,reviewer,tester: tables list exactly the installed roles	
+Docs match installed roles	developer,reviewer,tester: manifest checksums match	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > developer,reviewer,tester: manifest checksums match	
+Docs match installed roles	developer,reviewer,tester: the dispatcher's fallbacks match the missing roles	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > developer,reviewer,tester: the dispatcher's fallbacks match the missing roles	
+Docs match installed roles	developer,reviewer,tester: ticket drafting matches the installed roles	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > developer,reviewer,tester: ticket drafting matches the installed roles	
+Docs match installed roles	developer,reviewer,tester: wrap-up and the independence rule match the installed roles	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > developer,reviewer,tester: wrap-up and the independence rule match the installed roles	
+Docs match installed roles	developer,reviewer,tester: no role file or mechanics file is installed or mentioned	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > developer,reviewer,tester: no role file or mechanics file is installed or mentioned	
+Docs match installed roles	developer,reviewer,tester: no installed file has two blank lines in a row	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > developer,reviewer,tester: no installed file has two blank lines in a row	
+Docs match installed roles	developer,reviewer,tester: every role's instructions agree across tools	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > developer,reviewer,tester: every role's instructions agree across tools	
+Docs match installed roles	architect,reviewer,tester: no installed file names a missing role	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > architect,reviewer,tester: no installed file names a missing role	
+Docs match installed roles	architect,reviewer,tester: no section is left empty	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > architect,reviewer,tester: no section is left empty	
+Docs match installed roles	architect,reviewer,tester: tables list exactly the installed roles	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > architect,reviewer,tester: tables list exactly the installed roles	
+Docs match installed roles	architect,reviewer,tester: manifest checksums match	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > architect,reviewer,tester: manifest checksums match	
+Docs match installed roles	architect,reviewer,tester: the dispatcher's fallbacks match the missing roles	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > architect,reviewer,tester: the dispatcher's fallbacks match the missing roles	
+Docs match installed roles	architect,reviewer,tester: ticket drafting matches the installed roles	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > architect,reviewer,tester: ticket drafting matches the installed roles	
+Docs match installed roles	architect,reviewer,tester: wrap-up and the independence rule match the installed roles	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > architect,reviewer,tester: wrap-up and the independence rule match the installed roles	
+Docs match installed roles	architect,reviewer,tester: no role file or mechanics file is installed or mentioned	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > architect,reviewer,tester: no role file or mechanics file is installed or mentioned	
+Docs match installed roles	architect,reviewer,tester: no installed file has two blank lines in a row	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > architect,reviewer,tester: no installed file has two blank lines in a row	
+Docs match installed roles	architect,reviewer,tester: every role's instructions agree across tools	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > architect,reviewer,tester: every role's instructions agree across tools	
+Docs match installed roles	architect,designer,reviewer,tester,product-owner: no installed file names a missing role	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,designer,reviewer,tester,product-owner: no installed file names a missing role	
+Docs match installed roles	architect,designer,reviewer,tester,product-owner: no section is left empty	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,designer,reviewer,tester,product-owner: no section is left empty	
+Docs match installed roles	architect,designer,reviewer,tester,product-owner: tables list exactly the installed roles	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,designer,reviewer,tester,product-owner: tables list exactly the installed roles	
+Docs match installed roles	architect,designer,reviewer,tester,product-owner: manifest checksums match	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,designer,reviewer,tester,product-owner: manifest checksums match	
+Docs match installed roles	architect,designer,reviewer,tester,product-owner: the dispatcher's fallbacks match the missing roles	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,designer,reviewer,tester,product-owner: the dispatcher's fallbacks match the missing roles	
+Docs match installed roles	architect,designer,reviewer,tester,product-owner: ticket drafting matches the installed roles	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,designer,reviewer,tester,product-owner: ticket drafting matches the installed roles	
+Docs match installed roles	architect,designer,reviewer,tester,product-owner: wrap-up and the independence rule match the installed roles	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,designer,reviewer,tester,product-owner: wrap-up and the independence rule match the installed roles	
+Docs match installed roles	architect,designer,reviewer,tester,product-owner: no role file or mechanics file is installed or mentioned	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,designer,reviewer,tester,product-owner: no role file or mechanics file is installed or mentioned	
+Docs match installed roles	architect,designer,reviewer,tester,product-owner: no installed file has two blank lines in a row	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,designer,reviewer,tester,product-owner: no installed file has two blank lines in a row	
+Docs match installed roles	architect,designer,reviewer,tester,product-owner: every role's instructions agree across tools	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,designer,reviewer,tester,product-owner: every role's instructions agree across tools	
+Docs match installed roles	architect,designer,developer,tester: no installed file names a missing role	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect,designer,developer,tester: no installed file names a missing role	
+Docs match installed roles	architect,designer,developer,tester: no section is left empty	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect,designer,developer,tester: no section is left empty	
+Docs match installed roles	architect,designer,developer,tester: tables list exactly the installed roles	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect,designer,developer,tester: tables list exactly the installed roles	
+Docs match installed roles	architect,designer,developer,tester: manifest checksums match	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect,designer,developer,tester: manifest checksums match	
+Docs match installed roles	architect,designer,developer,tester: the dispatcher's fallbacks match the missing roles	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect,designer,developer,tester: the dispatcher's fallbacks match the missing roles	
+Docs match installed roles	architect,designer,developer,tester: ticket drafting matches the installed roles	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect,designer,developer,tester: ticket drafting matches the installed roles	
+Docs match installed roles	architect,designer,developer,tester: wrap-up and the independence rule match the installed roles	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect,designer,developer,tester: wrap-up and the independence rule match the installed roles	
+Docs match installed roles	architect,designer,developer,tester: no role file or mechanics file is installed or mentioned	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect,designer,developer,tester: no role file or mechanics file is installed or mentioned	
+Docs match installed roles	architect,designer,developer,tester: no installed file has two blank lines in a row	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect,designer,developer,tester: no installed file has two blank lines in a row	
+Docs match installed roles	architect,designer,developer,tester: every role's instructions agree across tools	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect,designer,developer,tester: every role's instructions agree across tools	
+Docs match installed roles	architect,designer,developer,reviewer: no installed file names a missing role	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > architect,designer,developer,reviewer: no installed file names a missing role	
+Docs match installed roles	architect,designer,developer,reviewer: no section is left empty	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > architect,designer,developer,reviewer: no section is left empty	
+Docs match installed roles	architect,designer,developer,reviewer: tables list exactly the installed roles	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > architect,designer,developer,reviewer: tables list exactly the installed roles	
+Docs match installed roles	architect,designer,developer,reviewer: manifest checksums match	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > architect,designer,developer,reviewer: manifest checksums match	
+Docs match installed roles	architect,designer,developer,reviewer: the dispatcher's fallbacks match the missing roles	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > architect,designer,developer,reviewer: the dispatcher's fallbacks match the missing roles	
+Docs match installed roles	architect,designer,developer,reviewer: ticket drafting matches the installed roles	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > architect,designer,developer,reviewer: ticket drafting matches the installed roles	
+Docs match installed roles	architect,designer,developer,reviewer: wrap-up and the independence rule match the installed roles	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > architect,designer,developer,reviewer: wrap-up and the independence rule match the installed roles	
+Docs match installed roles	architect,designer,developer,reviewer: no role file or mechanics file is installed or mentioned	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > architect,designer,developer,reviewer: no role file or mechanics file is installed or mentioned	
+Docs match installed roles	architect,designer,developer,reviewer: no installed file has two blank lines in a row	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > architect,designer,developer,reviewer: no installed file has two blank lines in a row	
+Docs match installed roles	architect,designer,developer,reviewer: every role's instructions agree across tools	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > architect,designer,developer,reviewer: every role's instructions agree across tools	
+Docs match installed roles	architect,developer: no installed file names a missing role	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,developer: no installed file names a missing role	
+Docs match installed roles	architect,developer: no section is left empty	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,developer: no section is left empty	
+Docs match installed roles	architect,developer: tables list exactly the installed roles	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,developer: tables list exactly the installed roles	
+Docs match installed roles	architect,developer: manifest checksums match	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,developer: manifest checksums match	
+Docs match installed roles	architect,developer: the dispatcher's fallbacks match the missing roles	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,developer: the dispatcher's fallbacks match the missing roles	
+Docs match installed roles	architect,developer: ticket drafting matches the installed roles	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,developer: ticket drafting matches the installed roles	
+Docs match installed roles	architect,developer: wrap-up and the independence rule match the installed roles	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,developer: wrap-up and the independence rule match the installed roles	
+Docs match installed roles	architect,developer: no role file or mechanics file is installed or mentioned	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,developer: no role file or mechanics file is installed or mentioned	
+Docs match installed roles	architect,developer: no installed file has two blank lines in a row	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,developer: no installed file has two blank lines in a row	
+Docs match installed roles	architect,developer: every role's instructions agree across tools	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,developer: every role's instructions agree across tools	
+Docs match installed roles	architect: no installed file names a missing role	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect: no installed file names a missing role	
+Docs match installed roles	architect: no section is left empty	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect: no section is left empty	
+Docs match installed roles	architect: tables list exactly the installed roles	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect: tables list exactly the installed roles	
+Docs match installed roles	architect: manifest checksums match	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect: manifest checksums match	
+Docs match installed roles	architect: the dispatcher's fallbacks match the missing roles	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect: the dispatcher's fallbacks match the missing roles	
+Docs match installed roles	architect: ticket drafting matches the installed roles	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect: ticket drafting matches the installed roles	
+Docs match installed roles	architect: wrap-up and the independence rule match the installed roles	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect: wrap-up and the independence rule match the installed roles	
+Docs match installed roles	architect: no role file or mechanics file is installed or mentioned	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect: no role file or mechanics file is installed or mentioned	
+Docs match installed roles	architect: no installed file has two blank lines in a row	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect: no installed file has two blank lines in a row	
+Docs match installed roles	architect: every role's instructions agree across tools	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect: every role's instructions agree across tools	
+Docs match installed roles	developer: no installed file names a missing role	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > developer: no installed file names a missing role	
+Docs match installed roles	developer: no section is left empty	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > developer: no section is left empty	
+Docs match installed roles	developer: tables list exactly the installed roles	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > developer: tables list exactly the installed roles	
+Docs match installed roles	developer: manifest checksums match	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > developer: manifest checksums match	
+Docs match installed roles	developer: the dispatcher's fallbacks match the missing roles	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > developer: the dispatcher's fallbacks match the missing roles	
+Docs match installed roles	developer: ticket drafting matches the installed roles	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > developer: ticket drafting matches the installed roles	
+Docs match installed roles	developer: wrap-up and the independence rule match the installed roles	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > developer: wrap-up and the independence rule match the installed roles	
+Docs match installed roles	developer: no role file or mechanics file is installed or mentioned	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > developer: no role file or mechanics file is installed or mentioned	
+Docs match installed roles	developer: no installed file has two blank lines in a row	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > developer: no installed file has two blank lines in a row	
+Docs match installed roles	developer: every role's instructions agree across tools	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > developer: every role's instructions agree across tools	
+Docs match installed roles	reviewer: no installed file names a missing role	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > reviewer: no installed file names a missing role	
+Docs match installed roles	reviewer: no section is left empty	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > reviewer: no section is left empty	
+Docs match installed roles	reviewer: tables list exactly the installed roles	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > reviewer: tables list exactly the installed roles	
+Docs match installed roles	reviewer: manifest checksums match	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > reviewer: manifest checksums match	
+Docs match installed roles	reviewer: the dispatcher's fallbacks match the missing roles	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > reviewer: the dispatcher's fallbacks match the missing roles	
+Docs match installed roles	reviewer: ticket drafting matches the installed roles	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > reviewer: ticket drafting matches the installed roles	
+Docs match installed roles	reviewer: wrap-up and the independence rule match the installed roles	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > reviewer: wrap-up and the independence rule match the installed roles	
+Docs match installed roles	reviewer: no role file or mechanics file is installed or mentioned	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > reviewer: no role file or mechanics file is installed or mentioned	
+Docs match installed roles	reviewer: no installed file has two blank lines in a row	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > reviewer: no installed file has two blank lines in a row	
+Docs match installed roles	reviewer: every role's instructions agree across tools	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > reviewer: every role's instructions agree across tools	
+Docs match installed roles	tester: no installed file names a missing role	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > tester: no installed file names a missing role	
+Docs match installed roles	tester: no section is left empty	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > tester: no section is left empty	
+Docs match installed roles	tester: tables list exactly the installed roles	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > tester: tables list exactly the installed roles	
+Docs match installed roles	tester: manifest checksums match	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > tester: manifest checksums match	
+Docs match installed roles	tester: the dispatcher's fallbacks match the missing roles	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > tester: the dispatcher's fallbacks match the missing roles	
+Docs match installed roles	tester: ticket drafting matches the installed roles	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > tester: ticket drafting matches the installed roles	
+Docs match installed roles	tester: wrap-up and the independence rule match the installed roles	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > tester: wrap-up and the independence rule match the installed roles	
+Docs match installed roles	tester: no role file or mechanics file is installed or mentioned	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > tester: no role file or mechanics file is installed or mentioned	
+Docs match installed roles	tester: no installed file has two blank lines in a row	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > tester: no installed file has two blank lines in a row	
+Docs match installed roles	tester: every role's instructions agree across tools	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > tester: every role's instructions agree across tools	
+Docs match installed roles	product: no installed file names a missing role	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > product: no installed file names a missing role	
+Docs match installed roles	product: no section is left empty	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > product: no section is left empty	
+Docs match installed roles	product: tables list exactly the installed roles	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > product: tables list exactly the installed roles	
+Docs match installed roles	product: manifest checksums match	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > product: manifest checksums match	
+Docs match installed roles	product: the dispatcher's fallbacks match the missing roles	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > product: the dispatcher's fallbacks match the missing roles	
+Docs match installed roles	product: ticket drafting matches the installed roles	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > product: ticket drafting matches the installed roles	
+Docs match installed roles	product: wrap-up and the independence rule match the installed roles	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > product: wrap-up and the independence rule match the installed roles	
+Docs match installed roles	product: no role file or mechanics file is installed or mentioned	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > product: no role file or mechanics file is installed or mentioned	
+Docs match installed roles	product: no installed file has two blank lines in a row	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > product: no installed file has two blank lines in a row	
+Docs match installed roles	product: every role's instructions agree across tools	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > product: every role's instructions agree across tools	
+Docs match installed roles	product-owner: no installed file names a missing role	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > product-owner: no installed file names a missing role	
+Docs match installed roles	product-owner: no section is left empty	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > product-owner: no section is left empty	
+Docs match installed roles	product-owner: tables list exactly the installed roles	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > product-owner: tables list exactly the installed roles	
+Docs match installed roles	product-owner: manifest checksums match	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > product-owner: manifest checksums match	
+Docs match installed roles	product-owner: the dispatcher's fallbacks match the missing roles	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > product-owner: the dispatcher's fallbacks match the missing roles	
+Docs match installed roles	product-owner: ticket drafting matches the installed roles	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > product-owner: ticket drafting matches the installed roles	
+Docs match installed roles	product-owner: wrap-up and the independence rule match the installed roles	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > product-owner: wrap-up and the independence rule match the installed roles	
+Docs match installed roles	product-owner: no role file or mechanics file is installed or mentioned	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > product-owner: no role file or mechanics file is installed or mentioned	
+Docs match installed roles	product-owner: no installed file has two blank lines in a row	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > product-owner: no installed file has two blank lines in a row	
+Docs match installed roles	product-owner: every role's instructions agree across tools	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > product-owner: every role's instructions agree across tools	
+Docs match installed roles	architect,product-manager: no installed file names a missing role	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect,product-manager: no installed file names a missing role	
+Docs match installed roles	architect,product-manager: no section is left empty	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect,product-manager: no section is left empty	
+Docs match installed roles	architect,product-manager: tables list exactly the installed roles	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect,product-manager: tables list exactly the installed roles	
+Docs match installed roles	architect,product-manager: manifest checksums match	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect,product-manager: manifest checksums match	
+Docs match installed roles	architect,product-manager: the dispatcher's fallbacks match the missing roles	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect,product-manager: the dispatcher's fallbacks match the missing roles	
+Docs match installed roles	architect,product-manager: ticket drafting matches the installed roles	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect,product-manager: ticket drafting matches the installed roles	
+Docs match installed roles	architect,product-manager: wrap-up and the independence rule match the installed roles	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect,product-manager: wrap-up and the independence rule match the installed roles	
+Docs match installed roles	architect,product-manager: no role file or mechanics file is installed or mentioned	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect,product-manager: no role file or mechanics file is installed or mentioned	
+Docs match installed roles	architect,product-manager: no installed file has two blank lines in a row	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect,product-manager: no installed file has two blank lines in a row	
+Docs match installed roles	architect,product-manager: every role's instructions agree across tools	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > architect,product-manager: every role's instructions agree across tools	
+Docs match installed roles	reviewer,tester,product-owner: no installed file names a missing role	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > reviewer,tester,product-owner: no installed file names a missing role	
+Docs match installed roles	reviewer,tester,product-owner: no section is left empty	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > reviewer,tester,product-owner: no section is left empty	
+Docs match installed roles	reviewer,tester,product-owner: tables list exactly the installed roles	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > reviewer,tester,product-owner: tables list exactly the installed roles	
+Docs match installed roles	reviewer,tester,product-owner: manifest checksums match	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > reviewer,tester,product-owner: manifest checksums match	
+Docs match installed roles	reviewer,tester,product-owner: the dispatcher's fallbacks match the missing roles	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > reviewer,tester,product-owner: the dispatcher's fallbacks match the missing roles	
+Docs match installed roles	reviewer,tester,product-owner: ticket drafting matches the installed roles	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > reviewer,tester,product-owner: ticket drafting matches the installed roles	
+Docs match installed roles	reviewer,tester,product-owner: wrap-up and the independence rule match the installed roles	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > reviewer,tester,product-owner: wrap-up and the independence rule match the installed roles	
+Docs match installed roles	reviewer,tester,product-owner: no role file or mechanics file is installed or mentioned	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > reviewer,tester,product-owner: no role file or mechanics file is installed or mentioned	
+Docs match installed roles	reviewer,tester,product-owner: no installed file has two blank lines in a row	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > reviewer,tester,product-owner: no installed file has two blank lines in a row	
+Docs match installed roles	reviewer,tester,product-owner: every role's instructions agree across tools	1	moved	tests/e2e/docs-filtering/matrix-2.test.ts	Docs match installed roles > reviewer,tester,product-owner: every role's instructions agree across tools	
+Docs match installed roles	architect,developer,product-owner: no installed file names a missing role	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,developer,product-owner: no installed file names a missing role	
+Docs match installed roles	architect,developer,product-owner: no section is left empty	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,developer,product-owner: no section is left empty	
+Docs match installed roles	architect,developer,product-owner: tables list exactly the installed roles	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,developer,product-owner: tables list exactly the installed roles	
+Docs match installed roles	architect,developer,product-owner: manifest checksums match	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,developer,product-owner: manifest checksums match	
+Docs match installed roles	architect,developer,product-owner: the dispatcher's fallbacks match the missing roles	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,developer,product-owner: the dispatcher's fallbacks match the missing roles	
+Docs match installed roles	architect,developer,product-owner: ticket drafting matches the installed roles	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,developer,product-owner: ticket drafting matches the installed roles	
+Docs match installed roles	architect,developer,product-owner: wrap-up and the independence rule match the installed roles	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,developer,product-owner: wrap-up and the independence rule match the installed roles	
+Docs match installed roles	architect,developer,product-owner: no role file or mechanics file is installed or mentioned	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,developer,product-owner: no role file or mechanics file is installed or mentioned	
+Docs match installed roles	architect,developer,product-owner: no installed file has two blank lines in a row	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,developer,product-owner: no installed file has two blank lines in a row	
+Docs match installed roles	architect,developer,product-owner: every role's instructions agree across tools	1	moved	tests/e2e/docs-filtering/matrix-3.test.ts	Docs match installed roles > architect,developer,product-owner: every role's instructions agree across tools	
+Docs match installed roles	reviewer,tester: no installed file names a missing role	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > reviewer,tester: no installed file names a missing role	
+Docs match installed roles	reviewer,tester: no section is left empty	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > reviewer,tester: no section is left empty	
+Docs match installed roles	reviewer,tester: tables list exactly the installed roles	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > reviewer,tester: tables list exactly the installed roles	
+Docs match installed roles	reviewer,tester: manifest checksums match	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > reviewer,tester: manifest checksums match	
+Docs match installed roles	reviewer,tester: the dispatcher's fallbacks match the missing roles	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > reviewer,tester: the dispatcher's fallbacks match the missing roles	
+Docs match installed roles	reviewer,tester: ticket drafting matches the installed roles	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > reviewer,tester: ticket drafting matches the installed roles	
+Docs match installed roles	reviewer,tester: wrap-up and the independence rule match the installed roles	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > reviewer,tester: wrap-up and the independence rule match the installed roles	
+Docs match installed roles	reviewer,tester: no role file or mechanics file is installed or mentioned	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > reviewer,tester: no role file or mechanics file is installed or mentioned	
+Docs match installed roles	reviewer,tester: no installed file has two blank lines in a row	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > reviewer,tester: no installed file has two blank lines in a row	
+Docs match installed roles	reviewer,tester: every role's instructions agree across tools	1	moved	tests/e2e/docs-filtering/matrix-1.test.ts	Docs match installed roles > reviewer,tester: every role's instructions agree across tools	
+Docs match installed roles	without a Designer, the Dispatcher skips the Design phase	1	moved	tests/e2e/docs-filtering/role-phrases.test.ts	Docs match installed roles > without a Designer, the Dispatcher skips the Design phase	
+Docs match installed roles	without a Designer, the Architect puts design decisions in the plan	1	moved	tests/e2e/docs-filtering/role-phrases.test.ts	Docs match installed roles > without a Designer, the Architect puts design decisions in the plan	
+Docs match installed roles	with a Designer, the Dispatcher doesn't skip the Design phase	1	moved	tests/e2e/docs-filtering/role-phrases.test.ts	Docs match installed roles > with a Designer, the Dispatcher doesn't skip the Design phase	
+Docs match installed roles	with a Designer, the Architect leaves design to it	1	moved	tests/e2e/docs-filtering/role-phrases.test.ts	Docs match installed roles > with a Designer, the Architect leaves design to it	
+Docs match installed roles	with a Designer, the Dispatcher dispatches it	1	moved	tests/e2e/docs-filtering/role-phrases.test.ts	Docs match installed roles > with a Designer, the Dispatcher dispatches it	
+Docs match installed roles	without product roles, workflow.md sets neither	1	moved	tests/e2e/docs-filtering/role-phrases.test.ts	Docs match installed roles > without product roles, workflow.md sets neither	
+Docs match installed roles	with product roles, workflow.md sets both	1	moved	tests/e2e/docs-filtering/role-phrases.test.ts	Docs match installed roles > with product roles, workflow.md sets both	
+Docs match installed roles	without the Product Owner, workflow.md has no setting for it	1	moved	tests/e2e/docs-filtering/role-phrases.test.ts	Docs match installed roles > without the Product Owner, workflow.md has no setting for it	
+Docs match installed roles	without the Product Manager, workflow.md has no setting for it	1	moved	tests/e2e/docs-filtering/role-phrases.test.ts	Docs match installed roles > without the Product Manager, workflow.md has no setting for it	
+Docs match installed roles	without product roles, the Architect drafts tickets	1	moved	tests/e2e/docs-filtering/role-phrases.test.ts	Docs match installed roles > without product roles, the Architect drafts tickets	
+Docs match installed roles	without product roles, the user reorders tickets	1	moved	tests/e2e/docs-filtering/role-phrases.test.ts	Docs match installed roles > without product roles, the user reorders tickets	
+Docs match installed roles	without product roles, the next steps don't mention them	1	moved	tests/e2e/docs-filtering/role-phrases.test.ts	Docs match installed roles > without product roles, the next steps don't mention them	
+Docs match installed roles	architect,developer: next steps mention /shield <request> only with the Architect	1	moved	tests/e2e/docs-filtering/role-phrases.test.ts	Docs match installed roles > architect,developer: next steps mention /shield <request> only with the Architect	
+Docs match installed roles	architect,developer: next steps mention /shield-review only without the Architect and with a check role	1	moved	tests/e2e/docs-filtering/role-phrases.test.ts	Docs match installed roles > architect,developer: next steps mention /shield-review only without the Architect and with a check role	
+Docs match installed roles	reviewer,tester: next steps mention /shield <request> only with the Architect	1	moved	tests/e2e/docs-filtering/role-phrases.test.ts	Docs match installed roles > reviewer,tester: next steps mention /shield <request> only with the Architect	
+Docs match installed roles	reviewer,tester: next steps mention /shield-review only without the Architect and with a check role	1	moved	tests/e2e/docs-filtering/role-phrases.test.ts	Docs match installed roles > reviewer,tester: next steps mention /shield-review only without the Architect and with a check role	
+Docs match installed roles	developer: next steps mention /shield <request> only with the Architect	1	moved	tests/e2e/docs-filtering/role-phrases.test.ts	Docs match installed roles > developer: next steps mention /shield <request> only with the Architect	
+Docs match installed roles	developer: next steps mention /shield-review only without the Architect and with a check role	1	moved	tests/e2e/docs-filtering/role-phrases.test.ts	Docs match installed roles > developer: next steps mention /shield-review only without the Architect and with a check role	
+Docs match installed roles	without optional roles, the status table lists none of their statuses	1	moved	tests/e2e/docs-filtering/role-phrases.test.ts	Docs match installed roles > without optional roles, the status table lists none of their statuses	
+Docs match installed roles	without the Product Owner, the tool fallback doesn't mention acceptance	1	moved	tests/e2e/docs-filtering/role-phrases.test.ts	Docs match installed roles > without the Product Owner, the tool fallback doesn't mention acceptance	
+Docs match installed roles	without the Product Owner, the Developer does not read acceptance reports	1	moved	tests/e2e/docs-filtering/role-phrases.test.ts	Docs match installed roles > without the Product Owner, the Developer does not read acceptance reports	
+Docs match installed roles	with all roles, the status table lists the optional statuses	1	moved	tests/e2e/docs-filtering/role-phrases.test.ts	Docs match installed roles > with all roles, the status table lists the optional statuses	
+Docs match installed roles	without the Product Owner, there is no acceptance phase	1	moved	tests/e2e/docs-filtering/role-phrases.test.ts	Docs match installed roles > without the Product Owner, there is no acceptance phase	
+Docs match installed roles	with the Product Owner, there is an acceptance phase	1	moved	tests/e2e/docs-filtering/role-phrases.test.ts	Docs match installed roles > with the Product Owner, there is an acceptance phase	
+Docs match installed roles	without the Product Owner, a pass leads to wrap-up	1	moved	tests/e2e/docs-filtering/role-phrases.test.ts	Docs match installed roles > without the Product Owner, a pass leads to wrap-up	
+Docs match installed roles	refuses a marker with a bare !	1	moved	tests/e2e/docs-filtering/role-phrases.test.ts	Docs match installed roles > refuses a marker with a bare !	
+Docs match installed roles	says why for refuses a marker with a bare !	1	moved	tests/e2e/docs-filtering/role-phrases.test.ts	Docs match installed roles > says why for refuses a marker with a bare !	
+Docs match installed roles	changes nothing for says why for refuses a marker with a bare !	1	moved	tests/e2e/docs-filtering/role-phrases.test.ts	Docs match installed roles > changes nothing for says why for refuses a marker with a bare !	
+Nested markers	with the outer role and without the inner condition, every line is kept	1	moved	tests/e2e/docs-filtering/nested-markers.test.ts	Nested markers > with the outer role and without the inner condition, every line is kept	
+Nested markers	with both roles, the inner block is dropped and the outer lines are kept	1	moved	tests/e2e/docs-filtering/nested-markers.test.ts	Nested markers > with both roles, the inner block is dropped and the outer lines are kept	
+Nested markers	without the outer role, the whole block is dropped	1	moved	tests/e2e/docs-filtering/nested-markers.test.ts	Nested markers > without the outer role, the whole block is dropped	
+Nested markers	refuses an unclosed inner block	1	moved	tests/e2e/docs-filtering/nested-markers.test.ts	Nested markers > refuses an unclosed inner block	
+Nested markers	says why for refuses an unclosed inner block	1	moved	tests/e2e/docs-filtering/nested-markers.test.ts	Nested markers > says why for refuses an unclosed inner block	
+Nested markers	changes nothing for says why for refuses an unclosed inner block	1	moved	tests/e2e/docs-filtering/nested-markers.test.ts	Nested markers > changes nothing for says why for refuses an unclosed inner block	
+Nested markers	refuses an extra closing marker	1	moved	tests/e2e/docs-filtering/nested-markers.test.ts	Nested markers > refuses an extra closing marker	
+Nested markers	says why for refuses an extra closing marker	1	moved	tests/e2e/docs-filtering/nested-markers.test.ts	Nested markers > says why for refuses an extra closing marker	
+Nested markers	changes nothing for says why for refuses an extra closing marker	1	moved	tests/e2e/docs-filtering/nested-markers.test.ts	Nested markers > changes nothing for says why for refuses an extra closing marker	
+Updating roles	update without --roles succeeds with no terminal	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > update without --roles succeeds with no terminal	
+Updating roles	update without --roles changes nothing	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > update without --roles changes nothing	
+Updating roles	update without --roles keeps the recorded roles	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > update without --roles keeps the recorded roles	
+Updating roles	a second update is already up to date	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > a second update is already up to date	
+Updating roles	update from a manifest without roles succeeds	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > update from a manifest without roles succeeds	
+Updating roles	it keeps every role's files	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > it keeps every role's files	
+Updating roles	it records every role	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > it records every role	
+Updating roles	update to fewer roles succeeds	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > update to fewer roles succeeds	
+Updating roles	it removes the unedited files of the removed roles	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > it removes the unedited files of the removed roles	
+Updating roles	it keeps the core roles' files	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > it keeps the core roles' files	
+Updating roles	it keeps an edited role file	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > it keeps an edited role file	
+Updating roles	it says the edited file is kept	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > it says the edited file is kept	
+Updating roles	it records the new roles	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > it records the new roles	
+Updating roles	it writes .shield-new beside an edited shared doc	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > it writes .shield-new beside an edited shared doc	
+Updating roles	it leaves .memory byte-identical	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > it leaves .memory byte-identical	
+Updating roles	it leaves .skills/tools.md untouched	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > it leaves .skills/tools.md untouched	
+Updating roles	it warns about a product role still set to agent	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > it warns about a product role still set to agent	
+Updating roles	it reminds you about .skills/tools.md	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > it reminds you about .skills/tools.md	
+Updating roles	the tools.md notice uses the table names	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > the tools.md notice uses the table names	
+Updating roles	unedited shared docs no longer name removed roles	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > unedited shared docs no longer name removed roles	
+Updating roles	repeating the update changes nothing	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > repeating the update changes nothing	
+Updating roles	repeating the update reports nothing new	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > repeating the update reports nothing new	
+Updating roles	update to a set without the core roles succeeds	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > update to a set without the core roles succeeds	
+Updating roles	it removes the unedited files of the six other roles	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > it removes the unedited files of the six other roles	
+Updating roles	it keeps the edited Designer file	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > it keeps the edited Designer file	
+Updating roles	it leaves the product role's files	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > it leaves the product role's files	
+Updating roles	it records the one role	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > it records the one role	
+Updating roles	it leaves .memory byte-identical	2	moved	tests/e2e/roles/updating.test.ts	Updating roles > it leaves .memory byte-identical	
+Updating roles	it leaves .skills/tools.md untouched	2	moved	tests/e2e/roles/updating.test.ts	Updating roles > it leaves .skills/tools.md untouched	
+Updating roles	repeating that update changes nothing	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > repeating that update changes nothing	
+Updating roles	repeating that update leaves every file as it was	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > repeating that update leaves every file as it was	
+Updating roles	update can add roles back	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > update can add roles back	
+Updating roles	adding roles restores their files	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > adding roles restores their files	
+Updating roles	update from all roles to the Product Owner alone succeeds	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > update from all roles to the Product Owner alone succeeds	
+Updating roles	the updated docs name no missing role	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > the updated docs name no missing role	
+Updating roles	the updated docs have no empty section	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > the updated docs have no empty section	
+Updating roles	the updated manifest checksums match	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > the updated manifest checksums match	
+Updating roles	repeating the update succeeds	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > repeating the update succeeds	
+Updating roles	repeating the update changes nothing	2	moved	tests/e2e/roles/updating.test.ts	Updating roles > repeating the update changes nothing	
+Updating roles	update can then restore every role	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > update can then restore every role	
+Updating roles	restoring installs every role's files	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > restoring installs every role's files	
+Updating roles	an update with an unknown recorded role is refused	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > an update with an unknown recorded role is refused	
+Updating roles	the refused update names the problem and the way out	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > the refused update names the problem and the way out	
+Updating roles	the refused update changes nothing	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > the refused update changes nothing	
+Updating roles	an update with recorded roles that miss a requirement is refused	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > an update with recorded roles that miss a requirement is refused	
+Updating roles	that refused update changes nothing	1	moved	tests/e2e/roles/updating.test.ts	Updating roles > that refused update changes nothing	
+One file per role	architect has one agent file in each tool	1	moved	tests/e2e/generation/agents.test.ts	One file per role > architect has one agent file in each tool	
+One file per role	architect has no separate role file	1	moved	tests/e2e/generation/agents.test.ts	One file per role > architect has no separate role file	
+One file per role	designer has one agent file in each tool	1	moved	tests/e2e/generation/agents.test.ts	One file per role > designer has one agent file in each tool	
+One file per role	designer has no separate role file	1	moved	tests/e2e/generation/agents.test.ts	One file per role > designer has no separate role file	
+One file per role	developer has one agent file in each tool	1	moved	tests/e2e/generation/agents.test.ts	One file per role > developer has one agent file in each tool	
+One file per role	developer has no separate role file	1	moved	tests/e2e/generation/agents.test.ts	One file per role > developer has no separate role file	
+One file per role	reviewer has one agent file in each tool	1	moved	tests/e2e/generation/agents.test.ts	One file per role > reviewer has one agent file in each tool	
+One file per role	reviewer has no separate role file	1	moved	tests/e2e/generation/agents.test.ts	One file per role > reviewer has no separate role file	
+One file per role	tester has one agent file in each tool	1	moved	tests/e2e/generation/agents.test.ts	One file per role > tester has one agent file in each tool	
+One file per role	tester has no separate role file	1	moved	tests/e2e/generation/agents.test.ts	One file per role > tester has no separate role file	
+One file per role	product-owner has one agent file in each tool	1	moved	tests/e2e/generation/agents.test.ts	One file per role > product-owner has one agent file in each tool	
+One file per role	product-owner has no separate role file	1	moved	tests/e2e/generation/agents.test.ts	One file per role > product-owner has no separate role file	
+One file per role	product-manager has one agent file in each tool	1	moved	tests/e2e/generation/agents.test.ts	One file per role > product-manager has one agent file in each tool	
+One file per role	product-manager has no separate role file	1	moved	tests/e2e/generation/agents.test.ts	One file per role > product-manager has no separate role file	
+One file per role	the Architect agent holds the whole role	1	moved	tests/e2e/generation/agents.test.ts	One file per role > the Architect agent holds the whole role	
+One file per role	the Architect agent opens with the shield preamble	1	moved	tests/e2e/generation/agents.test.ts	One file per role > the Architect agent opens with the shield preamble	
+One file per role	every role's instructions agree across tools	1	moved	tests/e2e/generation/agents.test.ts	One file per role > every role's instructions agree across tools	
+One file per role	no role file or mechanics file is installed or mentioned	1	moved	tests/e2e/generation/agents.test.ts	One file per role > no role file or mechanics file is installed or mentioned	
+One file per role	the catalogue says where each role's instructions live	1	moved	tests/e2e/generation/agents.test.ts	One file per role > the catalogue says where each role's instructions live	
+One file per role	shield-architect Claude Code frontmatter drops the Cursor-only key	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-architect Claude Code frontmatter drops the Cursor-only key	
+One file per role	shield-architect Claude Code name, description, tools, model and effort match the source	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-architect Claude Code name, description, tools, model and effort match the source	
+One file per role	shield-architect Codex name matches its file	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-architect Codex name matches its file	
+One file per role	shield-architect Codex description matches Claude Code's	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-architect Codex description matches Claude Code's	
+One file per role	shield-architect Codex model matches the catalogue	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-architect Codex model matches the catalogue	
+One file per role	shield-architect Codex effort matches the catalogue	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-architect Codex effort matches the catalogue	
+One file per role	shield-architect Codex instructions are a literal string	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-architect Codex instructions are a literal string	
+One file per role	shield-architect Cursor name matches its file	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-architect Cursor name matches its file	
+One file per role	shield-architect Cursor description matches Claude Code's	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-architect Cursor description matches Claude Code's	
+One file per role	shield-architect Cursor model matches the catalogue	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-architect Cursor model matches the catalogue	
+One file per role	shield-architect Cursor readonly matches the catalogue	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-architect Cursor readonly matches the catalogue	
+One file per role	shield-designer Claude Code frontmatter drops the Cursor-only key	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-designer Claude Code frontmatter drops the Cursor-only key	
+One file per role	shield-designer Claude Code name, description, tools, model and effort match the source	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-designer Claude Code name, description, tools, model and effort match the source	
+One file per role	shield-designer Codex name matches its file	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-designer Codex name matches its file	
+One file per role	shield-designer Codex description matches Claude Code's	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-designer Codex description matches Claude Code's	
+One file per role	shield-designer Codex model matches the catalogue	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-designer Codex model matches the catalogue	
+One file per role	shield-designer Codex effort matches the catalogue	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-designer Codex effort matches the catalogue	
+One file per role	shield-designer Codex instructions are a literal string	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-designer Codex instructions are a literal string	
+One file per role	shield-designer Cursor name matches its file	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-designer Cursor name matches its file	
+One file per role	shield-designer Cursor description matches Claude Code's	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-designer Cursor description matches Claude Code's	
+One file per role	shield-designer Cursor model matches the catalogue	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-designer Cursor model matches the catalogue	
+One file per role	shield-designer Cursor readonly matches the catalogue	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-designer Cursor readonly matches the catalogue	
+One file per role	shield-developer Claude Code frontmatter drops the Cursor-only key	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-developer Claude Code frontmatter drops the Cursor-only key	
+One file per role	shield-developer Claude Code name, description, tools, model and effort match the source	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-developer Claude Code name, description, tools, model and effort match the source	
+One file per role	shield-developer Codex name matches its file	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-developer Codex name matches its file	
+One file per role	shield-developer Codex description matches Claude Code's	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-developer Codex description matches Claude Code's	
+One file per role	shield-developer Codex model matches the catalogue	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-developer Codex model matches the catalogue	
+One file per role	shield-developer Codex effort matches the catalogue	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-developer Codex effort matches the catalogue	
+One file per role	shield-developer Codex instructions are a literal string	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-developer Codex instructions are a literal string	
+One file per role	shield-developer Cursor name matches its file	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-developer Cursor name matches its file	
+One file per role	shield-developer Cursor description matches Claude Code's	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-developer Cursor description matches Claude Code's	
+One file per role	shield-developer Cursor model matches the catalogue	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-developer Cursor model matches the catalogue	
+One file per role	shield-developer Cursor readonly matches the catalogue	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-developer Cursor readonly matches the catalogue	
+One file per role	shield-reviewer Claude Code frontmatter drops the Cursor-only key	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-reviewer Claude Code frontmatter drops the Cursor-only key	
+One file per role	shield-reviewer Claude Code name, description, tools, model and effort match the source	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-reviewer Claude Code name, description, tools, model and effort match the source	
+One file per role	shield-reviewer Codex name matches its file	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-reviewer Codex name matches its file	
+One file per role	shield-reviewer Codex description matches Claude Code's	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-reviewer Codex description matches Claude Code's	
+One file per role	shield-reviewer Codex model matches the catalogue	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-reviewer Codex model matches the catalogue	
+One file per role	shield-reviewer Codex effort matches the catalogue	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-reviewer Codex effort matches the catalogue	
+One file per role	shield-reviewer Codex instructions are a literal string	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-reviewer Codex instructions are a literal string	
+One file per role	shield-reviewer Cursor name matches its file	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-reviewer Cursor name matches its file	
+One file per role	shield-reviewer Cursor description matches Claude Code's	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-reviewer Cursor description matches Claude Code's	
+One file per role	shield-reviewer Cursor model matches the catalogue	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-reviewer Cursor model matches the catalogue	
+One file per role	shield-reviewer Cursor readonly matches the catalogue	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-reviewer Cursor readonly matches the catalogue	
+One file per role	shield-tester Claude Code frontmatter drops the Cursor-only key	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-tester Claude Code frontmatter drops the Cursor-only key	
+One file per role	shield-tester Claude Code name, description, tools, model and effort match the source	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-tester Claude Code name, description, tools, model and effort match the source	
+One file per role	shield-tester Codex name matches its file	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-tester Codex name matches its file	
+One file per role	shield-tester Codex description matches Claude Code's	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-tester Codex description matches Claude Code's	
+One file per role	shield-tester Codex model matches the catalogue	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-tester Codex model matches the catalogue	
+One file per role	shield-tester Codex effort matches the catalogue	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-tester Codex effort matches the catalogue	
+One file per role	shield-tester Codex instructions are a literal string	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-tester Codex instructions are a literal string	
+One file per role	shield-tester Cursor name matches its file	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-tester Cursor name matches its file	
+One file per role	shield-tester Cursor description matches Claude Code's	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-tester Cursor description matches Claude Code's	
+One file per role	shield-tester Cursor model matches the catalogue	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-tester Cursor model matches the catalogue	
+One file per role	shield-tester Cursor readonly matches the catalogue	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-tester Cursor readonly matches the catalogue	
+One file per role	shield-product-owner Claude Code frontmatter drops the Cursor-only key	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-product-owner Claude Code frontmatter drops the Cursor-only key	
+One file per role	shield-product-owner Claude Code name, description, tools, model and effort match the source	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-product-owner Claude Code name, description, tools, model and effort match the source	
+One file per role	shield-product-owner Codex name matches its file	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-product-owner Codex name matches its file	
+One file per role	shield-product-owner Codex description matches Claude Code's	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-product-owner Codex description matches Claude Code's	
+One file per role	shield-product-owner Codex model matches the catalogue	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-product-owner Codex model matches the catalogue	
+One file per role	shield-product-owner Codex effort matches the catalogue	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-product-owner Codex effort matches the catalogue	
+One file per role	shield-product-owner Codex instructions are a literal string	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-product-owner Codex instructions are a literal string	
+One file per role	shield-product-owner Cursor name matches its file	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-product-owner Cursor name matches its file	
+One file per role	shield-product-owner Cursor description matches Claude Code's	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-product-owner Cursor description matches Claude Code's	
+One file per role	shield-product-owner Cursor model matches the catalogue	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-product-owner Cursor model matches the catalogue	
+One file per role	shield-product-owner Cursor readonly matches the catalogue	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-product-owner Cursor readonly matches the catalogue	
+One file per role	shield-product-manager Claude Code frontmatter drops the Cursor-only key	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-product-manager Claude Code frontmatter drops the Cursor-only key	
+One file per role	shield-product-manager Claude Code name, description, tools, model and effort match the source	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-product-manager Claude Code name, description, tools, model and effort match the source	
+One file per role	shield-product-manager Codex name matches its file	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-product-manager Codex name matches its file	
+One file per role	shield-product-manager Codex description matches Claude Code's	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-product-manager Codex description matches Claude Code's	
+One file per role	shield-product-manager Codex model matches the catalogue	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-product-manager Codex model matches the catalogue	
+One file per role	shield-product-manager Codex effort matches the catalogue	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-product-manager Codex effort matches the catalogue	
+One file per role	shield-product-manager Codex instructions are a literal string	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-product-manager Codex instructions are a literal string	
+One file per role	shield-product-manager Cursor name matches its file	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-product-manager Cursor name matches its file	
+One file per role	shield-product-manager Cursor description matches Claude Code's	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-product-manager Cursor description matches Claude Code's	
+One file per role	shield-product-manager Cursor model matches the catalogue	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-product-manager Cursor model matches the catalogue	
+One file per role	shield-product-manager Cursor readonly matches the catalogue	1	moved	tests/e2e/generation/agents.test.ts	One file per role > shield-product-manager Cursor readonly matches the catalogue	
+One file per role	every Codex agent parses as TOML	1	moved	tests/e2e/generation/agents.test.ts	One file per role > every Codex agent parses as TOML	
+One file per role	a filtered install filters the agent text	1	moved	tests/e2e/generation/agents.test.ts	One file per role > a filtered install filters the agent text	
+One file per role	a filtered install keeps no marker in an agent	1	moved	tests/e2e/generation/agents.test.ts	One file per role > a filtered install keeps no marker in an agent	
+One file per role	no installed file holds a table marker	1	moved	tests/e2e/generation/agents.test.ts	One file per role > no installed file holds a table marker	
+One file per role	the Developer's full-suite line is there exactly without a Tester	1	moved	tests/e2e/generation/agents.test.ts	One file per role > the Developer's full-suite line is there exactly without a Tester	
+One file per role	refuses a role text with three single quotes	1	moved	tests/e2e/generation/agents.test.ts	One file per role > refuses a role text with three single quotes	
+One file per role	says why for refuses a role text with three single quotes	1	moved	tests/e2e/generation/agents.test.ts	One file per role > says why for refuses a role text with three single quotes	
+One file per role	changes nothing for says why for refuses a role text with three single quotes	1	moved	tests/e2e/generation/agents.test.ts	One file per role > changes nothing for says why for refuses a role text with three single quotes	
+One file per role	the catalogue copy has an empty model	1	moved	tests/e2e/generation/agents.test.ts	One file per role > the catalogue copy has an empty model	
+One file per role	refuses an empty model	1	moved	tests/e2e/generation/agents.test.ts	One file per role > refuses an empty model	
+One file per role	says why for refuses an empty model	1	moved	tests/e2e/generation/agents.test.ts	One file per role > says why for refuses an empty model	
+One file per role	changes nothing for says why for refuses an empty model	1	moved	tests/e2e/generation/agents.test.ts	One file per role > changes nothing for says why for refuses an empty model	
+One file per skill	shield is one file in Claude Code	1	moved	tests/e2e/generation/skills.test.ts	One file per skill > shield is one file in Claude Code	
+One file per skill	shield is one file for Codex and Cursor	1	moved	tests/e2e/generation/skills.test.ts	One file per skill > shield is one file for Codex and Cursor	
+One file per skill	shield has a section for each installed tool	1	moved	tests/e2e/generation/skills.test.ts	One file per skill > shield has a section for each installed tool	
+One file per skill	shield doesn't point at a mechanics file	1	moved	tests/e2e/generation/skills.test.ts	One file per skill > shield doesn't point at a mechanics file	
+One file per skill	the shared shield matches the Claude Code skill	1	moved	tests/e2e/generation/skills.test.ts	One file per skill > the shared shield matches the Claude Code skill	
+One file per skill	shield-plan is one file in Claude Code	1	moved	tests/e2e/generation/skills.test.ts	One file per skill > shield-plan is one file in Claude Code	
+One file per skill	shield-plan is one file for Codex and Cursor	1	moved	tests/e2e/generation/skills.test.ts	One file per skill > shield-plan is one file for Codex and Cursor	
+One file per skill	shield-plan has a section for each installed tool	1	moved	tests/e2e/generation/skills.test.ts	One file per skill > shield-plan has a section for each installed tool	
+One file per skill	shield-plan doesn't point at a mechanics file	1	moved	tests/e2e/generation/skills.test.ts	One file per skill > shield-plan doesn't point at a mechanics file	
+One file per skill	the shared shield-plan matches the Claude Code skill	1	moved	tests/e2e/generation/skills.test.ts	One file per skill > the shared shield-plan matches the Claude Code skill	
+One file per skill	shield-review is one file in Claude Code	1	moved	tests/e2e/generation/skills.test.ts	One file per skill > shield-review is one file in Claude Code	
+One file per skill	shield-review is one file for Codex and Cursor	1	moved	tests/e2e/generation/skills.test.ts	One file per skill > shield-review is one file for Codex and Cursor	
+One file per skill	shield-review has a section for each installed tool	1	moved	tests/e2e/generation/skills.test.ts	One file per skill > shield-review has a section for each installed tool	
+One file per skill	shield-review doesn't point at a mechanics file	1	moved	tests/e2e/generation/skills.test.ts	One file per skill > shield-review doesn't point at a mechanics file	
+One file per skill	the shared shield-review matches the Claude Code skill	1	moved	tests/e2e/generation/skills.test.ts	One file per skill > the shared shield-review matches the Claude Code skill	
+One file per skill	shield-ticket is one file in Claude Code	1	moved	tests/e2e/generation/skills.test.ts	One file per skill > shield-ticket is one file in Claude Code	
+One file per skill	shield-ticket is one file for Codex and Cursor	1	moved	tests/e2e/generation/skills.test.ts	One file per skill > shield-ticket is one file for Codex and Cursor	
+One file per skill	shield-ticket has a section for each installed tool	1	moved	tests/e2e/generation/skills.test.ts	One file per skill > shield-ticket has a section for each installed tool	
+One file per skill	shield-ticket doesn't point at a mechanics file	1	moved	tests/e2e/generation/skills.test.ts	One file per skill > shield-ticket doesn't point at a mechanics file	
+One file per skill	the shared shield-ticket matches the Claude Code skill	1	moved	tests/e2e/generation/skills.test.ts	One file per skill > the shared shield-ticket matches the Claude Code skill	
+One file per skill	shield-init is one file in Claude Code	1	moved	tests/e2e/generation/skills.test.ts	One file per skill > shield-init is one file in Claude Code	
+One file per skill	shield-init is one file for Codex and Cursor	1	moved	tests/e2e/generation/skills.test.ts	One file per skill > shield-init is one file for Codex and Cursor	
+One file per skill	shield-init has a section for each installed tool	1	moved	tests/e2e/generation/skills.test.ts	One file per skill > shield-init has a section for each installed tool	
+One file per skill	shield-init doesn't point at a mechanics file	1	moved	tests/e2e/generation/skills.test.ts	One file per skill > shield-init doesn't point at a mechanics file	
+One file per skill	the shared shield-init matches the Claude Code skill	1	moved	tests/e2e/generation/skills.test.ts	One file per skill > the shared shield-init matches the Claude Code skill	
+One file per skill	the Claude Code section tells the Dispatcher to use the Agent tool	1	moved	tests/e2e/generation/skills.test.ts	One file per skill > the Claude Code section tells the Dispatcher to use the Agent tool	
+One file per skill	a Claude Code only install succeeds	1	moved	tests/e2e/generation/skills.test.ts	One file per skill > a Claude Code only install succeeds	
+One file per skill	Claude Code only has just its own section	1	moved	tests/e2e/generation/skills.test.ts	One file per skill > Claude Code only has just its own section	
+One file per skill	a Codex only install succeeds	1	moved	tests/e2e/generation/skills.test.ts	One file per skill > a Codex only install succeeds	
+One file per skill	Codex only has just its own section	1	moved	tests/e2e/generation/skills.test.ts	One file per skill > Codex only has just its own section	
+One file per skill	Codex only installs nothing for the other tools	1	moved	tests/e2e/generation/skills.test.ts	One file per skill > Codex only installs nothing for the other tools	
+One file per skill	Claude Code only: 35 files	1	moved	tests/e2e/generation/skills.test.ts	One file per skill > Claude Code only: 35 files	
+One file per skill	Claude Code only: 23 manifest entries	1	moved	tests/e2e/generation/skills.test.ts	One file per skill > Claude Code only: 23 manifest entries	
+One file per skill	Claude Code only: 33 Markdown files	1	moved	tests/e2e/generation/skills.test.ts	One file per skill > Claude Code only: 33 Markdown files	
+One file per skill	all tools: 54 files	1	moved	tests/e2e/generation/skills.test.ts	One file per skill > all tools: 54 files	
+One file per skill	all tools: 42 manifest entries	1	moved	tests/e2e/generation/skills.test.ts	One file per skill > all tools: 42 manifest entries	
+One file per skill	all tools: 45 Markdown files	1	moved	tests/e2e/generation/skills.test.ts	One file per skill > all tools: 45 Markdown files	
+Migrating from 0.5.0	the update from 0.5.0 says what it did	1	moved	tests/e2e/migration/from-0.5.0.test.ts	Migrating from 0.5.0 > the update from 0.5.0 says what it did	
+Migrating from 0.5.0	it removes the unedited role files	1	moved	tests/e2e/migration/from-0.5.0.test.ts	Migrating from 0.5.0 > it removes the unedited role files	
+Migrating from 0.5.0	it removes the unedited mechanics files	1	moved	tests/e2e/migration/from-0.5.0.test.ts	Migrating from 0.5.0 > it removes the unedited mechanics files	
+Migrating from 0.5.0	it keeps an edited role file	1	moved	tests/e2e/migration/from-0.5.0.test.ts	Migrating from 0.5.0 > it keeps an edited role file	
+Migrating from 0.5.0	it says shield no longer reads the edited role file	1	moved	tests/e2e/migration/from-0.5.0.test.ts	Migrating from 0.5.0 > it says shield no longer reads the edited role file	
+Migrating from 0.5.0	it names the agent file to move the edits to	1	moved	tests/e2e/migration/from-0.5.0.test.ts	Migrating from 0.5.0 > it names the agent file to move the edits to	
+Migrating from 0.5.0	it drops the edited role file from the manifest	1	moved	tests/e2e/migration/from-0.5.0.test.ts	Migrating from 0.5.0 > it drops the edited role file from the manifest	
+Migrating from 0.5.0	the new manifest matches the installed files	1	moved	tests/e2e/migration/from-0.5.0.test.ts	Migrating from 0.5.0 > the new manifest matches the installed files	
+Migrating from 0.5.0	it installs the new agents with the full text	1	moved	tests/e2e/migration/from-0.5.0.test.ts	Migrating from 0.5.0 > it installs the new agents with the full text	
+Migrating from 0.5.0	repeating the update changes nothing	1	moved	tests/e2e/migration/from-0.5.0.test.ts	Migrating from 0.5.0 > repeating the update changes nothing	
+Migrating from 0.5.0	repeating the update says it is up to date	1	moved	tests/e2e/migration/from-0.5.0.test.ts	Migrating from 0.5.0 > repeating the update says it is up to date	
+Migrating from 0.5.0	an edited old agent is kept	1	moved	tests/e2e/migration/from-0.5.0.test.ts	Migrating from 0.5.0 > an edited old agent is kept	
+Migrating from 0.5.0	its .shield-new holds the full new text	1	moved	tests/e2e/migration/from-0.5.0.test.ts	Migrating from 0.5.0 > its .shield-new holds the full new text	
+Migrating from 0.5.0	the role file it still reads is kept	1	moved	tests/e2e/migration/from-0.5.0.test.ts	Migrating from 0.5.0 > the role file it still reads is kept	
+Migrating from 0.5.0	that role file stays in the manifest	1	moved	tests/e2e/migration/from-0.5.0.test.ts	Migrating from 0.5.0 > that role file stays in the manifest	
+Migrating from 0.5.0	the notice says the edited agent still reads it	1	moved	tests/e2e/migration/from-0.5.0.test.ts	Migrating from 0.5.0 > the notice says the edited agent still reads it	
+Migrating from 0.5.0	the notice names the agent that reads it	1	moved	tests/e2e/migration/from-0.5.0.test.ts	Migrating from 0.5.0 > the notice names the agent that reads it	
+Migrating from 0.5.0	the other unedited role files are removed	1	moved	tests/e2e/migration/from-0.5.0.test.ts	Migrating from 0.5.0 > the other unedited role files are removed	
+Migrating from 0.5.0	repeating the update changes nothing	2	moved	tests/e2e/migration/from-0.5.0.test.ts	Migrating from 0.5.0 > repeating the update changes nothing	
+Migrating from 0.5.0	repeating the update says it is up to date	2	moved	tests/e2e/migration/from-0.5.0.test.ts	Migrating from 0.5.0 > repeating the update says it is up to date	
+Migrating from 0.5.0	uninstall succeeds while the old file is carried	1	moved	tests/e2e/migration/from-0.5.0.test.ts	Migrating from 0.5.0 > uninstall succeeds while the old file is carried	
+Migrating from 0.5.0	uninstall removes the carried role file when unedited	1	moved	tests/e2e/migration/from-0.5.0.test.ts	Migrating from 0.5.0 > uninstall removes the carried role file when unedited	
+Migrating from 0.5.0	uninstall keeps the edited agent	1	moved	tests/e2e/migration/from-0.5.0.test.ts	Migrating from 0.5.0 > uninstall keeps the edited agent	
+Migrating from 0.5.0	after merging, the next update removes the role file	1	moved	tests/e2e/migration/from-0.5.0.test.ts	Migrating from 0.5.0 > after merging, the next update removes the role file	
+Migrating from 0.5.0	after merging, the manifest drops it	1	moved	tests/e2e/migration/from-0.5.0.test.ts	Migrating from 0.5.0 > after merging, the manifest drops it	
+Migrating from 0.5.0	after merging, the manifest checksums match	1	moved	tests/e2e/migration/from-0.5.0.test.ts	Migrating from 0.5.0 > after merging, the manifest checksums match	
+Migrating from 0.5.0	after merging, repeating the update changes nothing	1	moved	tests/e2e/migration/from-0.5.0.test.ts	Migrating from 0.5.0 > after merging, repeating the update changes nothing	
+Review findings from the earlier runs	R3: with a Product Owner, the dispatcher doesn't say nothing checks the change	1	moved	tests/e2e/docs-filtering/review-findings.test.ts	Review findings from the earlier runs > R3: with a Product Owner, the dispatcher doesn't say nothing checks the change	
+Review findings from the earlier runs	R3: with a Product Owner, it says what does check the change	1	moved	tests/e2e/docs-filtering/review-findings.test.ts	Review findings from the earlier runs > R3: with a Product Owner, it says what does check the change	
+Review findings from the earlier runs	R3: without one, it still says nothing checks the change	1	moved	tests/e2e/docs-filtering/review-findings.test.ts	Review findings from the earlier runs > R3: without one, it still says nothing checks the change	
+Review findings from the earlier runs	R4: without the Architect, the dispatcher can continue a run	1	moved	tests/e2e/docs-filtering/review-findings.test.ts	Review findings from the earlier runs > R4: without the Architect, the dispatcher can continue a run	
+Review findings from the earlier runs	R4: it covers a review-only run	1	moved	tests/e2e/docs-filtering/review-findings.test.ts	Review findings from the earlier runs > R4: it covers a review-only run	
+Review findings from the earlier runs	R4: its rules don't refuse continuing a run	1	moved	tests/e2e/docs-filtering/review-findings.test.ts	Review findings from the earlier runs > R4: its rules don't refuse continuing a run	
+Review findings from the earlier runs	R4: its rules still refuse a full run and plan only	1	moved	tests/e2e/docs-filtering/review-findings.test.ts	Review findings from the earlier runs > R4: its rules still refuse a full run and plan only	
+Review findings from the earlier runs	R4: with no check role, the rules refuse continuing too	1	moved	tests/e2e/docs-filtering/review-findings.test.ts	Review findings from the earlier runs > R4: with no check role, the rules refuse continuing too	
+Review findings from the earlier runs	R4: the fresh-session rule is for work built in this session	1	moved	tests/e2e/docs-filtering/review-findings.test.ts	Review findings from the earlier runs > R4: the fresh-session rule is for work built in this session	
+Review findings from the earlier runs	R4: work the user built can be checked in the same session	1	moved	tests/e2e/docs-filtering/review-findings.test.ts	Review findings from the earlier runs > R4: work the user built can be checked in the same session	
+Review findings from the earlier runs	R4: with the Architect, plan approval is still part of continuing	1	moved	tests/e2e/docs-filtering/review-findings.test.ts	Review findings from the earlier runs > R4: with the Architect, plan approval is still part of continuing	
+Review findings from the earlier runs	R4: without the Architect, plan approval isn't mentioned when continuing	1	moved	tests/e2e/docs-filtering/review-findings.test.ts	Review findings from the earlier runs > R4: without the Architect, plan approval isn't mentioned when continuing	
+Review findings from the earlier runs	R4: Review only records that the run is a review-only run	1	moved	tests/e2e/docs-filtering/review-findings.test.ts	Review findings from the earlier runs > R4: Review only records that the run is a review-only run	
+Review findings from the earlier runs	R5: docs_match passes on a project that doesn't name the Developer	1	moved	tests/e2e/docs-filtering/review-findings.test.ts	Review findings from the earlier runs > R5: docs_match passes on a project that doesn't name the Developer	
+Review findings from the earlier runs	R5: docs_match catches a role name in italics	1	moved	tests/e2e/docs-filtering/review-findings.test.ts	Review findings from the earlier runs > R5: docs_match catches a role name in italics	
+Review findings from the earlier runs	R5: docs_match still catches a plural	1	moved	tests/e2e/docs-filtering/review-findings.test.ts	Review findings from the earlier runs > R5: docs_match still catches a plural	
+Review findings from the earlier runs	R5: docs_match ignores a name inside a longer word	1	moved	tests/e2e/docs-filtering/review-findings.test.ts	Review findings from the earlier runs > R5: docs_match ignores a name inside a longer word	
+Review findings from the earlier runs	R6: the first build without a Developer is round 0	1	moved	tests/e2e/docs-filtering/review-findings.test.ts	Review findings from the earlier runs > R6: the first build without a Developer is round 0	
+Review findings from the earlier runs	R6: the seeds don't say Plans read or Plans assign	1	moved	tests/e2e/docs-filtering/review-findings.test.ts	Review findings from the earlier runs > R6: the seeds don't say Plans read or Plans assign	
+Review findings from the earlier runs	R6: the seeds name whoever plans the change	1	moved	tests/e2e/docs-filtering/review-findings.test.ts	Review findings from the earlier runs > R6: the seeds name whoever plans the change	
+Review findings from the earlier runs	R7: a passing Test goes to wrap-up without the Architect	1	moved	tests/e2e/docs-filtering/review-findings.test.ts	Review findings from the earlier runs > R7: a passing Test goes to wrap-up without the Architect	
+Review findings from the earlier runs	R7: the old wording is gone	1	moved	tests/e2e/docs-filtering/review-findings.test.ts	Review findings from the earlier runs > R7: the old wording is gone	
+Structure	no role file lives in .agents/	1	moved	tests/e2e/structure/agents.test.ts	Structure > no role file lives in .agents/	
+Structure	no Codex or Cursor agent copies are kept	1	moved	tests/e2e/structure/agents.test.ts	Structure > no Codex or Cursor agent copies are kept	
+Structure	no shared skill copies are kept	1	moved	tests/e2e/structure/agents.test.ts	Structure > no shared skill copies are kept	
+Structure	the mechanics are not inside a skill	1	moved	tests/e2e/structure/agents.test.ts	Structure > the mechanics are not inside a skill	
+Structure	shield-architect starts with frontmatter	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-architect starts with frontmatter	
+Structure	shield-architect name matches its file	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-architect name matches its file	
+Structure	shield-architect has a description	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-architect has a description	
+Structure	shield-architect sets a Claude Code model alias	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-architect sets a Claude Code model alias	
+Structure	shield-architect can't dispatch other agents	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-architect can't dispatch other agents	
+Structure	shield-architect points at .agents/handoffs.md	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-architect points at .agents/handoffs.md	
+Structure	shield-architect holds its own role text	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-architect holds its own role text	
+Structure	shield-architect has no triple single quote	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-architect has no triple single quote	
+Structure	shield-architect has an entry in the catalogue	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-architect has an entry in the catalogue	
+Structure	shield-architect Claude Code model matches the catalogue	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-architect Claude Code model matches the catalogue	
+Structure	shield-architect Claude Code effort matches the catalogue	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-architect Claude Code effort matches the catalogue	
+Structure	shield-architect says whether Cursor may edit	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-architect says whether Cursor may edit	
+Structure	shield-designer starts with frontmatter	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-designer starts with frontmatter	
+Structure	shield-designer name matches its file	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-designer name matches its file	
+Structure	shield-designer has a description	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-designer has a description	
+Structure	shield-designer sets a Claude Code model alias	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-designer sets a Claude Code model alias	
+Structure	shield-designer can't dispatch other agents	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-designer can't dispatch other agents	
+Structure	shield-designer points at .agents/handoffs.md	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-designer points at .agents/handoffs.md	
+Structure	shield-designer holds its own role text	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-designer holds its own role text	
+Structure	shield-designer has no triple single quote	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-designer has no triple single quote	
+Structure	shield-designer has an entry in the catalogue	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-designer has an entry in the catalogue	
+Structure	shield-designer Claude Code model matches the catalogue	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-designer Claude Code model matches the catalogue	
+Structure	shield-designer Claude Code effort matches the catalogue	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-designer Claude Code effort matches the catalogue	
+Structure	shield-designer says whether Cursor may edit	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-designer says whether Cursor may edit	
+Structure	shield-developer starts with frontmatter	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-developer starts with frontmatter	
+Structure	shield-developer name matches its file	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-developer name matches its file	
+Structure	shield-developer has a description	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-developer has a description	
+Structure	shield-developer sets a Claude Code model alias	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-developer sets a Claude Code model alias	
+Structure	shield-developer can't dispatch other agents	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-developer can't dispatch other agents	
+Structure	shield-developer points at .agents/handoffs.md	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-developer points at .agents/handoffs.md	
+Structure	shield-developer holds its own role text	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-developer holds its own role text	
+Structure	shield-developer has no triple single quote	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-developer has no triple single quote	
+Structure	shield-developer has an entry in the catalogue	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-developer has an entry in the catalogue	
+Structure	shield-developer Claude Code model matches the catalogue	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-developer Claude Code model matches the catalogue	
+Structure	shield-developer Claude Code effort matches the catalogue	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-developer Claude Code effort matches the catalogue	
+Structure	shield-developer says whether Cursor may edit	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-developer says whether Cursor may edit	
+Structure	shield-reviewer starts with frontmatter	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-reviewer starts with frontmatter	
+Structure	shield-reviewer name matches its file	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-reviewer name matches its file	
+Structure	shield-reviewer has a description	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-reviewer has a description	
+Structure	shield-reviewer sets a Claude Code model alias	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-reviewer sets a Claude Code model alias	
+Structure	shield-reviewer can't dispatch other agents	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-reviewer can't dispatch other agents	
+Structure	shield-reviewer points at .agents/handoffs.md	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-reviewer points at .agents/handoffs.md	
+Structure	shield-reviewer holds its own role text	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-reviewer holds its own role text	
+Structure	shield-reviewer has no triple single quote	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-reviewer has no triple single quote	
+Structure	shield-reviewer has an entry in the catalogue	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-reviewer has an entry in the catalogue	
+Structure	shield-reviewer Claude Code model matches the catalogue	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-reviewer Claude Code model matches the catalogue	
+Structure	shield-reviewer Claude Code effort matches the catalogue	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-reviewer Claude Code effort matches the catalogue	
+Structure	shield-reviewer says whether Cursor may edit	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-reviewer says whether Cursor may edit	
+Structure	shield-tester starts with frontmatter	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-tester starts with frontmatter	
+Structure	shield-tester name matches its file	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-tester name matches its file	
+Structure	shield-tester has a description	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-tester has a description	
+Structure	shield-tester sets a Claude Code model alias	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-tester sets a Claude Code model alias	
+Structure	shield-tester can't dispatch other agents	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-tester can't dispatch other agents	
+Structure	shield-tester points at .agents/handoffs.md	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-tester points at .agents/handoffs.md	
+Structure	shield-tester holds its own role text	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-tester holds its own role text	
+Structure	shield-tester has no triple single quote	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-tester has no triple single quote	
+Structure	shield-tester has an entry in the catalogue	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-tester has an entry in the catalogue	
+Structure	shield-tester Claude Code model matches the catalogue	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-tester Claude Code model matches the catalogue	
+Structure	shield-tester Claude Code effort matches the catalogue	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-tester Claude Code effort matches the catalogue	
+Structure	shield-tester says whether Cursor may edit	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-tester says whether Cursor may edit	
+Structure	shield-product-owner starts with frontmatter	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-product-owner starts with frontmatter	
+Structure	shield-product-owner name matches its file	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-product-owner name matches its file	
+Structure	shield-product-owner has a description	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-product-owner has a description	
+Structure	shield-product-owner sets a Claude Code model alias	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-product-owner sets a Claude Code model alias	
+Structure	shield-product-owner can't dispatch other agents	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-product-owner can't dispatch other agents	
+Structure	shield-product-owner points at .agents/handoffs.md	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-product-owner points at .agents/handoffs.md	
+Structure	shield-product-owner holds its own role text	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-product-owner holds its own role text	
+Structure	shield-product-owner has no triple single quote	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-product-owner has no triple single quote	
+Structure	shield-product-owner has an entry in the catalogue	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-product-owner has an entry in the catalogue	
+Structure	shield-product-owner Claude Code model matches the catalogue	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-product-owner Claude Code model matches the catalogue	
+Structure	shield-product-owner Claude Code effort matches the catalogue	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-product-owner Claude Code effort matches the catalogue	
+Structure	shield-product-owner says whether Cursor may edit	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-product-owner says whether Cursor may edit	
+Structure	shield-product-manager starts with frontmatter	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-product-manager starts with frontmatter	
+Structure	shield-product-manager name matches its file	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-product-manager name matches its file	
+Structure	shield-product-manager has a description	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-product-manager has a description	
+Structure	shield-product-manager sets a Claude Code model alias	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-product-manager sets a Claude Code model alias	
+Structure	shield-product-manager can't dispatch other agents	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-product-manager can't dispatch other agents	
+Structure	shield-product-manager points at .agents/handoffs.md	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-product-manager points at .agents/handoffs.md	
+Structure	shield-product-manager holds its own role text	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-product-manager holds its own role text	
+Structure	shield-product-manager has no triple single quote	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-product-manager has no triple single quote	
+Structure	shield-product-manager has an entry in the catalogue	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-product-manager has an entry in the catalogue	
+Structure	shield-product-manager Claude Code model matches the catalogue	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-product-manager Claude Code model matches the catalogue	
+Structure	shield-product-manager Claude Code effort matches the catalogue	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-product-manager Claude Code effort matches the catalogue	
+Structure	shield-product-manager says whether Cursor may edit	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-product-manager says whether Cursor may edit	
+Structure	shield-architect is read-only in Cursor	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-architect is read-only in Cursor	
+Structure	shield-designer is read-only in Cursor	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-designer is read-only in Cursor	
+Structure	shield-reviewer is read-only in Cursor	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-reviewer is read-only in Cursor	
+Structure	shield-product-owner is read-only in Cursor	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-product-owner is read-only in Cursor	
+Structure	shield-product-manager is read-only in Cursor	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-product-manager is read-only in Cursor	
+Structure	shield-developer may edit in Cursor	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-developer may edit in Cursor	
+Structure	shield-tester may edit in Cursor	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-tester may edit in Cursor	
+Structure	no agent source has cursor-readonly	1	moved	tests/e2e/structure/agents.test.ts	Structure > no agent source has cursor-readonly	
+Structure	skill shield name matches its folder	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield name matches its folder	
+Structure	skill shield is one file	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield is one file	
+Structure	skill shield has exactly one mechanics block	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield has exactly one mechanics block	
+Structure	skill shield names mechanics files that exist	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield names mechanics files that exist	
+Structure	skill shield says to use the tool's own section	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield says to use the tool's own section	
+Structure	skill shield-plan name matches its folder	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-plan name matches its folder	
+Structure	skill shield-plan is one file	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-plan is one file	
+Structure	skill shield-plan has exactly one mechanics block	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-plan has exactly one mechanics block	
+Structure	skill shield-plan names mechanics files that exist	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-plan names mechanics files that exist	
+Structure	skill shield-plan says to use the tool's own section	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-plan says to use the tool's own section	
+Structure	skill shield-review name matches its folder	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-review name matches its folder	
+Structure	skill shield-review is one file	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-review is one file	
+Structure	skill shield-review has exactly one mechanics block	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-review has exactly one mechanics block	
+Structure	skill shield-review names mechanics files that exist	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-review names mechanics files that exist	
+Structure	skill shield-review says to use the tool's own section	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-review says to use the tool's own section	
+Structure	skill shield-ticket name matches its folder	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-ticket name matches its folder	
+Structure	skill shield-ticket is one file	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-ticket is one file	
+Structure	skill shield-ticket has exactly one mechanics block	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-ticket has exactly one mechanics block	
+Structure	skill shield-ticket names mechanics files that exist	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-ticket names mechanics files that exist	
+Structure	skill shield-ticket says to use the tool's own section	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-ticket says to use the tool's own section	
+Structure	skill shield-init name matches its folder	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-init name matches its folder	
+Structure	skill shield-init is one file	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-init is one file	
+Structure	skill shield-init has exactly one mechanics block	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-init has exactly one mechanics block	
+Structure	skill shield-init names mechanics files that exist	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-init names mechanics files that exist	
+Structure	skill shield-init says to use the tool's own section	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-init says to use the tool's own section	
+Structure	the Claude Code mechanics start with their section heading	1	moved	tests/e2e/structure/skills.test.ts	Structure > the Claude Code mechanics start with their section heading	
+Structure	the Codex mechanics start with their section heading	1	moved	tests/e2e/structure/skills.test.ts	Structure > the Codex mechanics start with their section heading	
+Structure	the Cursor mechanics start with their section heading	1	moved	tests/e2e/structure/skills.test.ts	Structure > the Cursor mechanics start with their section heading	
+Structure	every Claude Code agent uses an allowlist	1	moved	tests/e2e/structure/agents.test.ts	Structure > every Claude Code agent uses an allowlist	
+Structure	read-only roles have no edit tools	1	moved	tests/e2e/structure/agents.test.ts	Structure > read-only roles have no edit tools	
+Structure	architect has a row in .skills/tools.md	1	moved	tests/e2e/structure/agents.test.ts	Structure > architect has a row in .skills/tools.md	
+Structure	designer has a row in .skills/tools.md	1	moved	tests/e2e/structure/agents.test.ts	Structure > designer has a row in .skills/tools.md	
+Structure	developer has a row in .skills/tools.md	1	moved	tests/e2e/structure/agents.test.ts	Structure > developer has a row in .skills/tools.md	
+Structure	reviewer has a row in .skills/tools.md	1	moved	tests/e2e/structure/agents.test.ts	Structure > reviewer has a row in .skills/tools.md	
+Structure	tester has a row in .skills/tools.md	1	moved	tests/e2e/structure/agents.test.ts	Structure > tester has a row in .skills/tools.md	
+Structure	product-owner has a row in .skills/tools.md	1	moved	tests/e2e/structure/agents.test.ts	Structure > product-owner has a row in .skills/tools.md	
+Structure	product-manager has a row in .skills/tools.md	1	moved	tests/e2e/structure/agents.test.ts	Structure > product-manager has a row in .skills/tools.md	
+Structure	shield-architect.md has a catalogue row	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-architect.md has a catalogue row	
+Structure	shield-designer.md has a catalogue row	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-designer.md has a catalogue row	
+Structure	shield-developer.md has a catalogue row	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-developer.md has a catalogue row	
+Structure	shield-product-manager.md has a catalogue row	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-product-manager.md has a catalogue row	
+Structure	shield-product-owner.md has a catalogue row	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-product-owner.md has a catalogue row	
+Structure	shield-reviewer.md has a catalogue row	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-reviewer.md has a catalogue row	
+Structure	shield-tester.md has a catalogue row	1	moved	tests/e2e/structure/agents.test.ts	Structure > shield-tester.md has a catalogue row	
+Structure	role markers in .agents/handoffs.md are well formed	1	moved	tests/e2e/structure/markers.test.ts	Structure > role markers in .agents/handoffs.md are well formed	
+Structure	role markers in .agents/README.md are well formed	1	moved	tests/e2e/structure/markers.test.ts	Structure > role markers in .agents/README.md are well formed	
+Structure	role markers in .agents/roles.md are well formed	1	moved	tests/e2e/structure/markers.test.ts	Structure > role markers in .agents/roles.md are well formed	
+Structure	role markers in .agents/models.md are well formed	1	moved	tests/e2e/structure/markers.test.ts	Structure > role markers in .agents/models.md are well formed	
+Structure	role markers in .agents/tickets.md are well formed	1	moved	tests/e2e/structure/markers.test.ts	Structure > role markers in .agents/tickets.md are well formed	
+Structure	role markers in .agents/dispatcher.md are well formed	1	moved	tests/e2e/structure/markers.test.ts	Structure > role markers in .agents/dispatcher.md are well formed	
+Structure	role markers in .agents/templates/queue.md are well formed	1	moved	tests/e2e/structure/markers.test.ts	Structure > role markers in .agents/templates/queue.md are well formed	
+Structure	role markers in .agents/templates/ticket.md are well formed	1	moved	tests/e2e/structure/markers.test.ts	Structure > role markers in .agents/templates/ticket.md are well formed	
+Structure	role markers in .skills/principles.md are well formed	1	moved	tests/e2e/structure/markers.test.ts	Structure > role markers in .skills/principles.md are well formed	
+Structure	role markers in .skills/local.md are well formed	1	moved	tests/e2e/structure/markers.test.ts	Structure > role markers in .skills/local.md are well formed	
+Structure	role markers in .skills/registry.md are well formed	1	moved	tests/e2e/structure/markers.test.ts	Structure > role markers in .skills/registry.md are well formed	
+Structure	role markers in .skills/tools.md are well formed	1	moved	tests/e2e/structure/markers.test.ts	Structure > role markers in .skills/tools.md are well formed	
+Structure	role markers in .memory/product.md are well formed	1	moved	tests/e2e/structure/markers.test.ts	Structure > role markers in .memory/product.md are well formed	
+Structure	role markers in .memory/pitfalls.md are well formed	1	moved	tests/e2e/structure/markers.test.ts	Structure > role markers in .memory/pitfalls.md are well formed	
+Structure	role markers in .memory/commands.md are well formed	1	moved	tests/e2e/structure/markers.test.ts	Structure > role markers in .memory/commands.md are well formed	
+Structure	role markers in .memory/project.md are well formed	1	moved	tests/e2e/structure/markers.test.ts	Structure > role markers in .memory/project.md are well formed	
+Structure	role markers in .memory/workflow.md are well formed	1	moved	tests/e2e/structure/markers.test.ts	Structure > role markers in .memory/workflow.md are well formed	
+Structure	role markers in .memory/README.md are well formed	1	moved	tests/e2e/structure/markers.test.ts	Structure > role markers in .memory/README.md are well formed	
+Structure	role markers in .memory/decisions.md are well formed	1	moved	tests/e2e/structure/markers.test.ts	Structure > role markers in .memory/decisions.md are well formed	
+Structure	role markers in .claude/shield-mechanics.md are well formed	1	moved	tests/e2e/structure/markers.test.ts	Structure > role markers in .claude/shield-mechanics.md are well formed	
+Structure	role markers in .claude/agents/shield-product-owner.md are well formed	1	moved	tests/e2e/structure/markers.test.ts	Structure > role markers in .claude/agents/shield-product-owner.md are well formed	
+Structure	role markers in .claude/agents/shield-tester.md are well formed	1	moved	tests/e2e/structure/markers.test.ts	Structure > role markers in .claude/agents/shield-tester.md are well formed	
+Structure	role markers in .claude/agents/shield-product-manager.md are well formed	1	moved	tests/e2e/structure/markers.test.ts	Structure > role markers in .claude/agents/shield-product-manager.md are well formed	
+Structure	role markers in .claude/agents/shield-designer.md are well formed	1	moved	tests/e2e/structure/markers.test.ts	Structure > role markers in .claude/agents/shield-designer.md are well formed	
+Structure	role markers in .claude/agents/shield-reviewer.md are well formed	1	moved	tests/e2e/structure/markers.test.ts	Structure > role markers in .claude/agents/shield-reviewer.md are well formed	
+Structure	role markers in .claude/agents/shield-architect.md are well formed	1	moved	tests/e2e/structure/markers.test.ts	Structure > role markers in .claude/agents/shield-architect.md are well formed	
+Structure	role markers in .claude/agents/shield-developer.md are well formed	1	moved	tests/e2e/structure/markers.test.ts	Structure > role markers in .claude/agents/shield-developer.md are well formed	
+Structure	role markers in .claude/skills/shield/SKILL.md are well formed	1	moved	tests/e2e/structure/markers.test.ts	Structure > role markers in .claude/skills/shield/SKILL.md are well formed	
+Structure	role markers in .claude/skills/shield-plan/SKILL.md are well formed	1	moved	tests/e2e/structure/markers.test.ts	Structure > role markers in .claude/skills/shield-plan/SKILL.md are well formed	
+Structure	role markers in .claude/skills/shield-ticket/SKILL.md are well formed	1	moved	tests/e2e/structure/markers.test.ts	Structure > role markers in .claude/skills/shield-ticket/SKILL.md are well formed	
+Structure	role markers in .claude/skills/shield-review/SKILL.md are well formed	1	moved	tests/e2e/structure/markers.test.ts	Structure > role markers in .claude/skills/shield-review/SKILL.md are well formed	
+Structure	role markers in .claude/skills/shield-init/SKILL.md are well formed	1	moved	tests/e2e/structure/markers.test.ts	Structure > role markers in .claude/skills/shield-init/SKILL.md are well formed	
+Structure	role markers in .codex/shield-mechanics.md are well formed	1	moved	tests/e2e/structure/markers.test.ts	Structure > role markers in .codex/shield-mechanics.md are well formed	
+Structure	role markers in .cursor/shield-mechanics.md are well formed	1	moved	tests/e2e/structure/markers.test.ts	Structure > role markers in .cursor/shield-mechanics.md are well formed	
+Structure	skill shield description doesn't name architect	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield description doesn't name architect	
+Structure	skill shield description doesn't name designer	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield description doesn't name designer	
+Structure	skill shield description doesn't name developer	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield description doesn't name developer	
+Structure	skill shield description doesn't name reviewer	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield description doesn't name reviewer	
+Structure	skill shield description doesn't name tester	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield description doesn't name tester	
+Structure	skill shield description doesn't name product-owner	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield description doesn't name product-owner	
+Structure	skill shield description doesn't name product-manager	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield description doesn't name product-manager	
+Structure	skill shield-plan description doesn't name architect	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-plan description doesn't name architect	
+Structure	skill shield-plan description doesn't name designer	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-plan description doesn't name designer	
+Structure	skill shield-plan description doesn't name developer	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-plan description doesn't name developer	
+Structure	skill shield-plan description doesn't name reviewer	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-plan description doesn't name reviewer	
+Structure	skill shield-plan description doesn't name tester	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-plan description doesn't name tester	
+Structure	skill shield-plan description doesn't name product-owner	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-plan description doesn't name product-owner	
+Structure	skill shield-plan description doesn't name product-manager	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-plan description doesn't name product-manager	
+Structure	skill shield-review description doesn't name architect	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-review description doesn't name architect	
+Structure	skill shield-review description doesn't name designer	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-review description doesn't name designer	
+Structure	skill shield-review description doesn't name developer	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-review description doesn't name developer	
+Structure	skill shield-review description doesn't name reviewer	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-review description doesn't name reviewer	
+Structure	skill shield-review description doesn't name tester	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-review description doesn't name tester	
+Structure	skill shield-review description doesn't name product-owner	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-review description doesn't name product-owner	
+Structure	skill shield-review description doesn't name product-manager	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-review description doesn't name product-manager	
+Structure	skill shield-ticket description doesn't name architect	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-ticket description doesn't name architect	
+Structure	skill shield-ticket description doesn't name designer	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-ticket description doesn't name designer	
+Structure	skill shield-ticket description doesn't name developer	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-ticket description doesn't name developer	
+Structure	skill shield-ticket description doesn't name reviewer	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-ticket description doesn't name reviewer	
+Structure	skill shield-ticket description doesn't name tester	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-ticket description doesn't name tester	
+Structure	skill shield-ticket description doesn't name product-owner	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-ticket description doesn't name product-owner	
+Structure	skill shield-ticket description doesn't name product-manager	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-ticket description doesn't name product-manager	
+Structure	skill shield-init description doesn't name architect	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-init description doesn't name architect	
+Structure	skill shield-init description doesn't name designer	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-init description doesn't name designer	
+Structure	skill shield-init description doesn't name developer	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-init description doesn't name developer	
+Structure	skill shield-init description doesn't name reviewer	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-init description doesn't name reviewer	
+Structure	skill shield-init description doesn't name tester	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-init description doesn't name tester	
+Structure	skill shield-init description doesn't name product-owner	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-init description doesn't name product-owner	
+Structure	skill shield-init description doesn't name product-manager	1	moved	tests/e2e/structure/skills.test.ts	Structure > skill shield-init description doesn't name product-manager	
+Structure	the changelog has an entry for this version	1	moved	tests/e2e/structure/repo.test.ts	Structure > the changelog has an entry for this version	
+Structure	no em dashes in shield's files	1	moved	tests/e2e/structure/repo.test.ts	Structure > no em dashes in shield's files	

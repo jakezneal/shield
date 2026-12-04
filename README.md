@@ -187,7 +187,7 @@ Codex agents inherit your session's sandbox, so it can't make a role read-only. 
 | `scripts/` | `npm run catalogue` refreshes the tables in shield's own `.agents/roles.md`, `.agents/models.md` and `.skills/tools.md` from the catalogue. `npm run -s meter` reports a run's token use from Claude Code transcripts (`-s` stops npm printing the paths you pass), with past runs in `scripts/token-baseline.md` (development only) |
 | `install.sh` | The installer's entry point: a POSIX sh wrapper that runs `src/main.js` with Node |
 | `src/`, `package.json`, `package-lock.json`, `tsconfig.json` | The installer, in TypeScript with Zod, run by Node with no build step |
-| `tests/test-install.sh` | Installer and structure tests, run through the `install.sh` command line |
+| `tests/e2e/` | Installer and structure tests, a folder per behaviour, run through the `install.sh` command line (`node --test`) |
 | `tests/unit/` | Unit tests for the installer's modules (`node --test`) |
 | `tests/parity.sh` | Compares two versions of the installer over a matrix of installs, updates and refusals (development only) |
 | `VERSION`, `CHANGELOG.md` | Release version and history |
@@ -199,10 +199,17 @@ npm ci
 npm test
 ```
 
-`npm test` type-checks the installer, runs the unit tests and then `sh tests/test-install.sh`. Also run the installer under `dash`:
+`npm test` type-checks the installer, runs the unit tests and then the end-to-end tests. Also run those with the installer under `dash`:
 
 ```bash
-TEST_SHELL=dash sh tests/test-install.sh
+npm run test:e2e:dash
+```
+
+To run one file or folder alone:
+
+```bash
+node --test tests/e2e/install/fresh.test.ts
+node --test "tests/e2e/roles/**/*.test.ts"
 ```
 
 After changing `catalogue.ts`, run `npm run catalogue`.
