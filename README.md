@@ -184,7 +184,7 @@ Codex agents inherit your session's sandbox, so it can't make a role read-only. 
 | `.codex/shield-mechanics.md`, `.cursor/shield-mechanics.md`, `.claude/shield-mechanics.md` | The steps for each tool, written into every installed command as its `## In <Tool>` section |
 | `templates/` | Sections added to a project's `AGENTS.md`, `CLAUDE.md` and `.gitignore` |
 | `catalogue.ts` | The role catalogue: every role's group, requirements, description, models and Cursor read-only flag, as plain data checked with Zod |
-| `scripts/` | `npm run catalogue` refreshes the tables in shield's own `.agents/roles.md`, `.agents/models.md` and `.skills/tools.md` from the catalogue (development only) |
+| `scripts/` | `npm run catalogue` refreshes the tables in shield's own `.agents/roles.md`, `.agents/models.md` and `.skills/tools.md` from the catalogue. `npm run -s meter` reports a run's token use from Claude Code transcripts (`-s` stops npm printing the paths you pass), with past runs in `scripts/token-baseline.md` (development only) |
 | `install.sh` | The installer's entry point: a POSIX sh wrapper that runs `src/main.js` with Node |
 | `src/`, `package.json`, `package-lock.json`, `tsconfig.json` | The installer, in TypeScript with Zod, run by Node with no build step |
 | `tests/test-install.sh` | Installer and structure tests, run through the `install.sh` command line |

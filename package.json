@@ -9,6 +9,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "catalogue": "node --disable-warning=ExperimentalWarning scripts/catalogue.ts write",
+    "meter": "node --disable-warning=ExperimentalWarning scripts/token-meter.ts",
     "test:unit": "node --test \"tests/unit/*.test.ts\"",
     "test:e2e": "sh tests/test-install.sh",
     "test": "npm run typecheck && npm run test:unit && npm run test:e2e"

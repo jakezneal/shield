@@ -1,37 +1,22 @@
 # Roadmap
 
-Shield's own work queue, top to bottom. Not installed into projects. Any item that changes an installed file bumps `VERSION`, adds a `CHANGELOG.md` entry and passes "Verify" in `AGENTS.md`. Claude Code comes first. Word counts were measured on an all-roles 0.8.0 install; savings are hypotheses until T1 measures them.
+Shield's own work queue, top to bottom. Not installed into projects. Any item that changes an installed file bumps `VERSION`, adds a `CHANGELOG.md` entry and passes "Verify" in `AGENTS.md`. Claude Code comes first. Word counts were measured on an all-roles 0.8.0 install; savings are hypotheses until measured against `scripts/token-baseline.md`.
 
-> **Stop point: the user asked for work to stop before T2.** T1 and S1 may go ahead; T2 onwards waits for the user.
+> **Stop point: the user asked for work to stop before T2.** S1 may go ahead; T2 onwards waits for the user.
 
 ## Queue
 
-1. T1: Measure token use per run and per role
-2. S1: Split the end-to-end tests into folders
-3. **Stop here. T2 needs the user's go-ahead.**
-4. T2: Each command carries only its own tool's steps
-5. T3, T4, T5 (re-rank with T1's baseline)
-6. T6: Each role's rules in its agent body
-7. T7: Dispatcher procedures loaded on demand
-8. T8: Benchmark the Architect and Reviewer on Sonnet
-9. M1: Model scenarios
-10. C1: Company roles (run 3)
-11. M2: Escalation
-12. Known issues (any can ride along with an item touching the same files)
-
-## T1. Measure token use per run and per role
-
-**Outcome:** a development script (not installed) reports what a run cost, by role and round, so later tickets can show their savings.
-
-1. From a Claude Code session transcript and a run folder, a script in `scripts/` prints one row per dispatch (role, round, model, turns, uncached input, cache writes, cache reads, output), a total, and an estimated cost from a dated price table.
-2. It shows fix rounds and blocker, major and minor finding counts.
-3. Output never contains message or file content (unit test with a marker string).
-4. A missing usage field prints `unknown`, never 0.
-5. The transcript format is confirmed on a real session first; an unrecognised format is refused clearly.
-6. A baseline from at least three runs is kept in a tracked file: numbers only, no transcript text, paths or names.
-7. Fixes N1.
-
-**Depends on:** nothing.
+1. S1: Split the end-to-end tests into folders
+2. **Stop here. T2 needs the user's go-ahead.**
+3. T2: Each command carries only its own tool's steps
+4. T3, T4, T5 (re-rank with T1's baseline)
+5. T6: Each role's rules in its agent body
+6. T7: Dispatcher procedures loaded on demand
+7. T8: Benchmark the Architect and Reviewer on Sonnet
+8. M1: Model scenarios
+9. C1: Company roles (run 3)
+10. M2: Escalation
+11. Known issues (any can ride along with an item touching the same files)
 
 ## S1. Split the end-to-end tests into folders
 
@@ -170,7 +155,6 @@ Minor findings from the 0.6.0 review:
 
 Open notes from 0.8.0:
 
-- **N1:** the parity command in `AGENTS.md` needs `--skip catalogue-sources,write-path-folders,agent-frontmatter` against 0.7.0 or earlier. Fixed by T1.
 - **N2:** agent frontmatter with blank lines, comments or multi-line values is refused with a general message.
 - **N3:** not run: Linux with GNU tools, Node 22.18, end-to-end and parity on Node 24.
 - **N4:** not run: the generated agents and commands in real Codex and Cursor.
@@ -178,3 +162,5 @@ Open notes from 0.8.0:
 ## Done
 
 0.4.0 choose roles; 0.5.0 every role optional; 0.6.0 one file per role and per command; 0.7.0 installer in TypeScript; 0.8.0 role catalogue in `catalogue.ts`.
+
+Development only, no version: T1 token meter (`npm run -s meter`) with its baseline in `scripts/token-baseline.md`, and the parity command in `AGENTS.md` fixed (N1).

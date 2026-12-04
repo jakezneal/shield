@@ -1,0 +1,152 @@
+# Token baseline
+
+Past shield runs, measured on 2026-12-04 with `npm run -s meter` (`-s` stops npm printing paths) and `--markdown`, from Claude Code 2.1.331 transcripts, with the price table dated 2026-12-04. Numbers only.
+
+## Run 1
+
+| role | round | model | turns | resumed | input | cache writes | cache reads | output | cost |
+|---|---|---|---|---|---|---|---|---|---|
+| architect | 0 | claude-opus-5-5 | 22 | 0 | 44 | 169122 | 1832588 | 59052 | $2.39 |
+| developer | 0 | claude-sonnet-5-5 | 61 | 0 | 122 | 215158 | 8234836 | 94363 | $2.31 |
+| reviewer | 0 | claude-opus-5-5 | 23 | 0 | 46 | 121914 | 1599891 | 24105 | $1.41 |
+| developer | 1 | claude-sonnet-5-5 | 10 | 0 | 20 | 39712 | 297316 | 4688 | $0.18 |
+| reviewer | 1 | claude-opus-5-5 | 15 | 0 | 30 | 66657 | 687267 | 10138 | $0.67 |
+| tester | 1 | claude-sonnet-5-5 | 10 | 0 | 20 | 47262 | 344315 | 5573 | $0.21 |
+| dispatcher | - | claude-opus-5-5 | 17 | - | 48 | 55436 | 3977301 | 25690 | $1.75 |
+
+| role | turns | resumed | input | cache writes | cache reads | output | cost |
+|---|---|---|---|---|---|---|---|
+| architect | 22 | 0 | 44 | 169122 | 1832588 | 59052 | $2.39 |
+| developer | 71 | 0 | 142 | 254870 | 8532152 | 99051 | $2.48 |
+| reviewer | 38 | 0 | 76 | 188571 | 2287158 | 34243 | $2.09 |
+| tester | 10 | 0 | 20 | 47262 | 344315 | 5573 | $0.21 |
+| dispatcher | 17 | - | 48 | 55436 | 3977301 | 25690 | $1.75 |
+| total | 158 | 0 | 330 | 715261 | 16973514 | 223609 | $8.92 |
+
+- Fix rounds: 1
+- review-0: blocker 0, major 2, minor 4, unclassified 0
+- review-1: blocker 0, major 0, minor 1, unclassified 0
+- test-1: blocker 0, major 0, minor 1, unclassified 0
+
+The dispatcher row is an estimate: main-session responses between the run's first and last reference. Estimated cost at list prices of 2026-12-04, USD per million tokens. A subscription bills differently.
+
+## Run 2
+
+| role | round | model | turns | resumed | input | cache writes | cache reads | output | cost |
+|---|---|---|---|---|---|---|---|---|---|
+| architect | 0 | claude-opus-5-5 | 23 | 0 | 46 | 198505 | 2322999 | 77736 | $3.01 |
+| developer | 0 | claude-sonnet-5-5 | 61 | 0 | 122 | 248407 | 11193048 | 111097 | $2.85 |
+| reviewer | 0 | claude-opus-5-5 | 35 | 0 | 70 | 145211 | 3086782 | 31811 | $1.98 |
+| tester | 0 | claude-sonnet-5-5 | 14 | 0 | 28 | 38712 | 372747 | 6830 | $0.20 |
+| dispatcher | - | claude-opus-5-5 | 12 | - | 32 | 49977 | 3493820 | 30158 | $1.70 |
+
+| role | turns | resumed | input | cache writes | cache reads | output | cost |
+|---|---|---|---|---|---|---|---|
+| architect | 23 | 0 | 46 | 198505 | 2322999 | 77736 | $3.01 |
+| developer | 61 | 0 | 122 | 248407 | 11193048 | 111097 | $2.85 |
+| reviewer | 35 | 0 | 70 | 145211 | 3086782 | 31811 | $1.98 |
+| tester | 14 | 0 | 28 | 38712 | 372747 | 6830 | $0.20 |
+| dispatcher | 12 | - | 32 | 49977 | 3493820 | 30158 | $1.70 |
+| total | 145 | 0 | 298 | 680812 | 20469396 | 257632 | $9.75 |
+
+- Fix rounds: 0
+- review-0: blocker 0, major 0, minor 6, unclassified 0
+- test-0: blocker 0, major 0, minor 0, unclassified 0
+
+The dispatcher row is an estimate: main-session responses between the run's first and last reference. Estimated cost at list prices of 2026-12-04, USD per million tokens. A subscription bills differently.
+
+## Run 3
+
+No Architect dispatch: the plan was made under another run, so planning is not included.
+
+| role | round | model | turns | resumed | input | cache writes | cache reads | output | cost |
+|---|---|---|---|---|---|---|---|---|---|
+| developer | 0 | claude-sonnet-5-5 | 89 | 1 | 180 | 906968 | 20292590 | 189956 | $6.20 |
+| reviewer | 0 | claude-opus-5-5 | 37 | 0 | 74 | 180495 | 4110257 | 46505 | $2.65 |
+| tester | 0 | claude-sonnet-5-5 | 15 | 0 | 30 | 88910 | 893501 | 16555 | $0.48 |
+| developer | 1 | claude-sonnet-5-5 | 27 | 1 | 60 | 166879 | 3380825 | 46566 | $1.22 |
+| reviewer | 1 | claude-opus-5-5 | 19 | 0 | 38 | 87453 | 1157605 | 16731 | $1.00 |
+| tester | 1 | claude-sonnet-5-5 | 17 | 0 | 36 | 119361 | 1331905 | 20335 | $0.64 |
+| dispatcher | - | claude-opus-5-5+claude-sonnet-5-5 | 26 | - | 78 | 78809 | 10644027 | 40130 | $2.21 |
+
+| role | turns | resumed | input | cache writes | cache reads | output | cost |
+|---|---|---|---|---|---|---|---|
+| developer | 116 | 2 | 240 | 1073847 | 23673415 | 236522 | $7.42 |
+| reviewer | 56 | 0 | 112 | 267948 | 5267862 | 63236 | $3.66 |
+| tester | 32 | 0 | 66 | 208271 | 2225406 | 36890 | $1.11 |
+| dispatcher | 26 | - | 78 | 78809 | 10644027 | 40130 | $2.21 |
+| total | 230 | 2 | 496 | 1628875 | 41810710 | 376778 | $14.40 |
+
+- Fix rounds: 1
+- review-0: blocker 0, major 0, minor 4, unclassified 0
+- review-1: blocker 0, major 0, minor 0, unclassified 0
+- test-0: blocker 0, major 0, minor 3, unclassified 0
+- test-1: blocker 0, major 0, minor 1, unclassified 0
+
+The dispatcher row is an estimate: main-session responses between the run's first and last reference. Estimated cost at list prices of 2026-12-04, USD per million tokens. A subscription bills differently.
+
+## Run 4
+
+| role | round | model | turns | resumed | input | cache writes | cache reads | output | cost |
+|---|---|---|---|---|---|---|---|---|---|
+| architect | 0 | claude-opus-5-5 | 15 | 2 | 34 | 342695 | 878937 | 70420 | $3.30 |
+| developer | 0 | claude-sonnet-5-5 | 50 | 0 | 100 | 208386 | 7308188 | 101116 | $2.26 |
+| reviewer | 0 | claude-opus-5-5 | 19 | 0 | 38 | 114569 | 1364785 | 22042 | $1.29 |
+| tester | 0 | claude-sonnet-5-5 | 15 | 0 | 30 | 37459 | 419337 | 5365 | $0.19 |
+| developer | 1 | claude-sonnet-5-5 | 21 | 0 | 42 | 57520 | 889128 | 11172 | $0.34 |
+| reviewer | 1 | claude-opus-5-5 | 19 | 0 | 38 | 65832 | 898984 | 11519 | $0.74 |
+| tester | 1 | claude-sonnet-5-5 | 10 | 0 | 22 | 39936 | 276623 | 5567 | $0.18 |
+| developer | 2 | claude-sonnet-5-5 | 9 | 0 | 18 | 30605 | 216440 | 2564 | $0.12 |
+| reviewer | 2 | claude-opus-5-5 | 6 | 0 | 12 | 33153 | 125251 | 3934 | $0.27 |
+| tester | 2 | claude-sonnet-5-5 | 8 | 0 | 16 | 24255 | 146438 | 2416 | $0.10 |
+| dispatcher | - | claude-opus-5-5 | 42 | - | 122 | 158877 | 5881860 | 85484 | $4.16 |
+
+| role | turns | resumed | input | cache writes | cache reads | output | cost |
+|---|---|---|---|---|---|---|---|
+| architect | 15 | 2 | 34 | 342695 | 878937 | 70420 | $3.30 |
+| developer | 80 | 0 | 160 | 296511 | 8413756 | 114852 | $2.73 |
+| reviewer | 44 | 0 | 88 | 213554 | 2389020 | 37495 | $2.30 |
+| tester | 33 | 0 | 68 | 101650 | 842398 | 13348 | $0.47 |
+| dispatcher | 42 | - | 122 | 158877 | 5881860 | 85484 | $4.16 |
+| total | 214 | 2 | 472 | 1113287 | 18405971 | 321599 | $12.95 |
+
+- Fix rounds: 2
+- review-0: blocker 0, major 0, minor 6, unclassified 0
+- review-1: blocker 0, major 0, minor 1, unclassified 0
+- review-2: blocker 0, major 0, minor 0, unclassified 0
+- test-0: unknown
+- test-1: blocker 0, major 0, minor 1, unclassified 0
+- test-2: blocker 0, major 0, minor 0, unclassified 0
+
+The dispatcher row is an estimate: main-session responses between the run's first and last reference. Estimated cost at list prices of 2026-12-04, USD per million tokens. A subscription bills differently.
+
+## Run 5
+
+| role | round | model | turns | resumed | input | cache writes | cache reads | output | cost |
+|---|---|---|---|---|---|---|---|---|---|
+| architect | 0 | claude-opus-5-5 | 20 | 0 | 40 | 141741 | 1668068 | 46108 | $1.96 |
+| developer | 0 | claude-sonnet-5-5 | 44 | 0 | 100 | 274938 | 8768720 | 105788 | $2.62 |
+| reviewer | 0 | claude-opus-5-5 | 33 | 0 | 66 | 149037 | 3428870 | 38244 | $2.20 |
+| developer | 1 | claude-sonnet-5-5 | 15 | 0 | 32 | 210754 | 1054173 | 14393 | $0.78 |
+| reviewer | 1 | claude-opus-5-5 | 17 | 0 | 34 | 51918 | 639691 | 9841 | $0.58 |
+| developer | 2 | claude-sonnet-5-5 | 6 | 0 | 12 | 31343 | 157903 | 3847 | $0.13 |
+| reviewer | 2 | claude-opus-5-5 | 5 | 0 | 10 | 24754 | 98516 | 3555 | $0.21 |
+| tester | 2 | claude-sonnet-5-5 | 26 | 0 | 60 | 129826 | 2370382 | 20926 | $0.77 |
+| dispatcher | - | claude-sonnet-5-5 | 20 | - | 62 | 83629 | 10233047 | 39353 | $1.75 |
+
+| role | turns | resumed | input | cache writes | cache reads | output | cost |
+|---|---|---|---|---|---|---|---|
+| architect | 20 | 0 | 40 | 141741 | 1668068 | 46108 | $1.96 |
+| developer | 65 | 0 | 144 | 517035 | 9980796 | 124028 | $3.53 |
+| reviewer | 55 | 0 | 110 | 225709 | 4167077 | 51640 | $3.00 |
+| tester | 26 | 0 | 60 | 129826 | 2370382 | 20926 | $0.77 |
+| dispatcher | 20 | - | 62 | 83629 | 10233047 | 39353 | $1.75 |
+| total | 186 | 0 | 416 | 1097940 | 28419370 | 282055 | $11.01 |
+
+- Fix rounds: 2
+- review-0: blocker 0, major 0, minor 4, unclassified 0
+- review-1: blocker 0, major 0, minor 1, unclassified 0
+- review-2: blocker 0, major 0, minor 0, unclassified 0
+- test-2: blocker 0, major 0, minor 1, unclassified 0
+
+The dispatcher row is an estimate: main-session responses between the run's first and last reference. Estimated cost at list prices of 2026-12-04, USD per million tokens. A subscription bills differently.
