@@ -2,7 +2,7 @@
 
 Shield's own work queue, top to bottom. Not installed into projects. Any item that changes an installed file bumps `VERSION`, adds a `CHANGELOG.md` entry and passes "Verify" in `AGENTS.md`. Claude Code comes first. Word counts were measured on an all-roles 0.8.0 install; savings are hypotheses until measured against `scripts/token-baseline.md`.
 
-> **A1 is built (0.12.0). T8 is being planned; running it is not yet authorised.** T6 is shelved.
+> **A1 is built (0.12.0). T8 is authorised (full version) and not yet run.** Nothing after it is. T6 is shelved.
 
 ## Goals
 
