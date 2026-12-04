@@ -2,7 +2,7 @@
 
 Shield's own work queue, top to bottom. Not installed into projects. Any item that changes an installed file bumps `VERSION`, adds a `CHANGELOG.md` entry and passes "Verify" in `AGENTS.md`. Claude Code comes first. Word counts were measured on an all-roles 0.8.0 install; savings are hypotheses until measured against `scripts/token-baseline.md`.
 
-> **A1 is built (0.12.0). T8 is done: Opus is kept for the Architect and the Reviewer. D1 is settled.** Nothing after it is. T6 is shelved.
+> **A1 is built (0.12.0). T8 is done: Opus is kept for the Architect and the Reviewer. D1 is settled and D2 is built (0.13.0).** Nothing after it is. T6 is shelved.
 
 ## Goals
 
@@ -16,7 +16,7 @@ Shield is mainly for its author for now: building new codebases and improving ex
 2. A1: Add roles to an installed project
 3. T8: Benchmark the Architect and Reviewer on Sonnet (done, no change)
 4. D1: Roles and messaging (settled)
-5. D2: Describe shield as agreed
+5. D2: Describe shield as agreed (done)
 6. G1: Role groups
 7. C1a: Research advisers
 
@@ -41,6 +41,8 @@ The user runs shield on one of their own projects in a fresh Claude Code session
 - **Name:** "shield" as a plain word, in prose too. "Agents of S.H.I.E.L.D" (Marvel's name, a trademark risk) and the software-only expansion are dropped. A full rename may come later, not now.
 
 ## D2. Describe shield as agreed
+
+**Status:** built in 0.13.0. The README mentions venture roles as on the way, not as installable.
 
 **Outcome:** shield describes itself in the wording agreed in D1, and no longer as "Agents of S.H.I.E.L.D" or "Software Heuristic Intelligence & Engineering Logistics Dispatcher".
 
@@ -227,7 +229,7 @@ Open minor findings from 0.9.1 to 0.11.0:
 
 ## Done
 
-0.4.0 choose roles; 0.5.0 every role optional; 0.6.0 one file per role and per command; 0.7.0 installer in TypeScript; 0.8.0 role catalogue in `catalogue.ts`; 0.9.0 and 0.9.1 reports saved by a hook (T4, still open until R); 0.10.0 plans with the contract first (T3); 0.11.0 command output in logs and the Reviewer listing files first (T5); 0.12.0 add roles to an installed project (A1); T8 model benchmark, Opus kept for the Architect and Reviewer (no version); D1 roles and messaging settled (no version).
+0.4.0 choose roles; 0.5.0 every role optional; 0.6.0 one file per role and per command; 0.7.0 installer in TypeScript; 0.8.0 role catalogue in `catalogue.ts`; 0.9.0 and 0.9.1 reports saved by a hook (T4, still open until R); 0.10.0 plans with the contract first (T3); 0.11.0 command output in logs and the Reviewer listing files first (T5); 0.12.0 add roles to an installed project (A1); T8 model benchmark, Opus kept for the Architect and Reviewer (no version); D1 roles and messaging settled (no version); 0.13.0 shield described as agreed (D2).
 
 T3's paired measurement was dropped on 04/12/2026 in favour of real-project figures (R), so its saving is never shown on its own. Its protocol is in this file's history at f52065a.
 
