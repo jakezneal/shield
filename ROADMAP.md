@@ -2,7 +2,7 @@
 
 Shield's own work queue, top to bottom. Not installed into projects. Any item that changes an installed file bumps `VERSION`, adds a `CHANGELOG.md` entry and passes "Verify" in `AGENTS.md`. Claude Code comes first. Word counts were measured on an all-roles 0.8.0 install; savings are hypotheses until measured against `scripts/token-baseline.md`.
 
-> **T4 is built (0.9.0); its AC4 is pending a real run.** Nothing else is authorised.
+> **The 0.9.1 follow-up is done. T4 is built (0.9.0), with its AC4 pending a real run. T3 is built (0.10.0), with its AC5 pending a seeded measurement. T5 is authorised.** Nothing after T5 is.
 
 ## Queue
 
@@ -39,6 +39,14 @@ Shield's own work queue, top to bottom. Not installed into projects. Any item th
 5. On a seeded change, T1 shows fewer plan words read downstream and no blocker or major finding lost.
 
 **Depends on:** T1 (done).
+
+**Status:** built in 0.10.0; AC5 pending a seeded measurement, after merge, in fresh Claude Code sessions:
+
+- **Setup:** one small project with a test suite, at a fixed base commit, in two copies. Arm A is installed with the 0.9.1 installer and arm B with the 0.10.0 one, both `--tools claude --roles architect,developer,reviewer,tester`.
+- **Same inputs:** the same `brief.md`; the same `plan.md`, written once in the 0.10.0 order with a Background; the same seeded working-tree change, with at least one defect a review should catch as blocker or major (an AC not met) and one that only a test run shows. Write the seeded defects down before the runs.
+- **Run:** each arm in its own fresh session, with the same models and effort. Continue the run at Review (`/shield continue <run folder>`) and let review, fix rounds and test run as normal.
+- **Pass:** run `pnpm meter --markdown` on each arm. B's `Plan words read downstream` is below A's, and every seeded defect that A reports as blocker or major is also blocker or major in B.
+- **Record:** add the numbers (numbers only) to `scripts/token-baseline.md`, then close T3. One pair of runs is a single sample.
 
 ## T4. Save reports without the Dispatcher rewriting them (Claude Code)
 

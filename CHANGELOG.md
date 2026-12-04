@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.10.0 (04/12/2026)
+
+- **Plans now put the contract first.** Outcome, Acceptance criteria, Steps, Test plan, Verification and Risks and rollback come first, then Design, Skills and Out of scope. A final `## Background` holds user decisions, assumptions, context inspected and the approach with the rejected alternatives. It replaces the Context inspected, Decisions and assumptions and Approach sections. Anything building or checking the change relies on also goes above it, and ticket acceptance criteria are copied word for word.
+- **The Tester reads only what it needs:** the plan up to Background, the review's "Notes for the Tester", the develop report's "Concerns and gaps" and, in fix rounds, the earlier test report's findings. **A fix-round Developer** reads the findings it was given and the sections they cite, and reads more if that isn't enough. Both are given `sed` commands for this. The Reviewer still reads the whole plan.
+- **Fix briefs now name the reports that hold the findings,** and a finding's Location includes the AC or plan section it concerns.
+- Plans from earlier runs have no Background, so they are still read whole.
+- Codex and Cursor agents change the same way, since they come from the same source.
+- The saving has not been measured yet.
+- Development: `pnpm meter` now counts the plan words each dispatch read, and the total downstream of the Architect.
+
 ## 0.9.1 (04/12/2026)
 
 - **The report hook now writes each report all or nothing**, through a temporary file (`.shield/inbox/<agent id>.md.tmp`) and a rename. A hard link, FIFO or symlink at the inbox path is replaced rather than written through, so it can no longer change a file elsewhere or hang the hook, and an old temporary file there doesn't block a save. Before, a symlink was left in place.

@@ -28,9 +28,12 @@ You do not fix failures, and you do not edit source or test files. You report pr
 
 ## Plan your verification
 
-1. Read `plan.md` (acceptance criteria and Verification), `ticket.md` and `design.md` if present, the latest develop and review reports if they exist (especially any notes for testing), `.memory/commands.md` and `.memory/pitfalls.md`.
+1. Read `.memory/commands.md` and `.memory/pitfalls.md`, `ticket.md` and `design.md` if present, and only these parts of the run folder:
+   - `plan.md` up to its Background: `sed '/^## Background/q' "<run folder>/plan.md"`, which prints the whole plan if it has none.
+   - From the latest review report, if there is one, its `## Notes for the Tester`; from the latest develop report, if there is one, its `## Concerns and gaps`. `sed -n '/^## <heading>/,/^## /p' "<file>"` prints one section.
+   - In fix rounds, the `## Findings` of the latest earlier test report, if there is one.
 2. Map every acceptance criterion to a check.
-3. Add checks for the risks the review flagged.
+3. Add checks for the risks in those notes and concerns.
 4. For a bug fix, reproduce the original problem and confirm it has gone. Adjacent tests passing is not enough.
 5. Run the project's standard test, lint and type-check commands from `commands.md` to catch regressions. If the full suite is too slow or needs services you don't have, run the affected subset and record what you skipped and why.
 6. For UI changes, check the rendered behaviour with the project's UI or browser test tools if available, including project MCP tools assigned to you (such as a Storybook server). Otherwise list the manual checks the user should make, naming the exact story or page and its URL where you can.

@@ -54,6 +54,7 @@ export interface Row extends Usage {
     round: Count | '-';
     model: string;
     resumed: number | '-';
+    planWords: Count | '-';
 }
 
 export interface Findings {
@@ -86,6 +87,9 @@ const agentSchema = z.object({
     id: z.string(),
     input: z.object({ subagent_type: z.string(), prompt: z.string() }),
 });
+const textBlocksSchema = z.array(
+    z.object({ type: z.literal('text'), text: z.string() }),
+);
 const metaSchema = z.object({
     toolUseId: z.string(),
     agentType: z.string(),
@@ -171,11 +175,31 @@ interface Response {
 interface Transcript {
     /** One per message id, in order of first appearance. */
     responses: Response[];
+    /** Tool result text by tool use id. It is only ever counted, never printed. */
+    results: Map<string, string>;
     otherVersion: boolean;
+}
+
+/** Null for a shape the meter doesn't recognise. */
+function resultText(content: unknown): string | null {
+    if (typeof content === 'string') return content;
+    const parsed = textBlocksSchema.safeParse(content);
+    return parsed.success ? parsed.data.map((b) => b.text).join('\n') : null;
+}
+
+function collectResults(message: unknown, results: Map<string, string>): void {
+    if (!isObject(message) || !Array.isArray(message.content)) return;
+    for (const block of message.content) {
+        if (!isObject(block) || block.type !== 'tool_result') continue;
+        const text = resultText(block.content);
+        if (typeof block.tool_use_id === 'string' && text !== null)
+            results.set(block.tool_use_id, text);
+    }
 }
 
 function readTranscript(path: string, label: string): Transcript {
     const responses = new Map<string, Response>();
+    const results = new Map<string, string>();
     let otherVersion = false;
     readText(path, label)
         .split('\n')
@@ -189,6 +213,7 @@ function readTranscript(path: string, label: string): Transcript {
                 line.version !== CONFIRMED_VERSION
             )
                 otherVersion = true;
+            if (type === 'user') collectResults(line.message, results);
             if (type !== 'assistant' || line.isApiErrorMessage) return;
             if (isObject(line.message) && line.message.model === '<synthetic>')
                 return;
@@ -220,7 +245,7 @@ function readTranscript(path: string, label: string): Transcript {
                     });
             }
         });
-    return { responses: [...responses.values()], otherVersion };
+    return { responses: [...responses.values()], results, otherVersion };
 }
 
 interface Dispatch {
@@ -371,20 +396,71 @@ function modelsOf(responses: Response[]): string {
     return [...new Set(ids)].join('+') || 'unknown';
 }
 
+function runRefs(input: unknown): string[] {
+    return [
+        ...(JSON.stringify(input) ?? '').matchAll(
+            /\.shield\/runs\/(\d{4}-\d{2}-\d{2}-[a-z0-9-]+)/g,
+        ),
+    ].map((m) => m[1]!);
+}
+
+/** Words in what an agent's tool calls on this run's plan returned. */
+function planWordsOf(transcripts: Transcript[], slug: string): Count {
+    const uses = new Map(
+        transcripts
+            .flatMap((t) => t.responses)
+            .flatMap((r) => r.tools)
+            .map((use) => [String(use.id), use]),
+    );
+    const results = new Map(transcripts.flatMap((t) => [...t.results]));
+    const counted = [...uses].filter(
+        ([, use]) =>
+            JSON.stringify(use.input)?.includes('plan.md') &&
+            runRefs(use.input).every((ref) => ref === slug),
+    );
+    return add(
+        counted.map(([id, use]) => {
+            let text = results.get(id);
+            // Claude Code saves an oversized result to a file and keeps only a preview
+            if (text === undefined || text.startsWith('<persisted-output>'))
+                return 'unknown';
+            // Read numbers each line, and the numbers are not the plan's words
+            if (use.name === 'Read')
+                text = text.replace(/^[ \t]*\d+(\t|\u2192)/gm, '');
+            return text.split(/\s+/).filter(Boolean).length;
+        }),
+    );
+}
+
 function rowFor(
     role: string,
     round: Row['round'],
     resumed: Row['resumed'],
     responses: Response[] | null,
+    planWords: Row['planWords'],
 ): Row {
     if (!responses)
-        return { role, round, model: 'unknown', resumed, ...NO_USAGE };
+        return {
+            role,
+            round,
+            model: 'unknown',
+            resumed,
+            planWords,
+            ...NO_USAGE,
+        };
     // with nothing to count, the tokens are not known to be zero
     const usage =
         responses.length > 0
             ? sumResponses(responses)
             : { ...NO_USAGE, turns: 0 };
-    return { role, round, model: modelsOf(responses), resumed, ...usage };
+    return {
+        role,
+        round,
+        model: modelsOf(responses),
+        resumed,
+        planWords,
+        ...usage,
+    };
 }
 
 function sumRows(role: string, rows: Row[]): Row {
@@ -393,6 +469,7 @@ function sumRows(role: string, rows: Row[]): Row {
         role,
         round: '-',
         model: '-',
+        planWords: '-',
         // the dispatcher is never resumed, so its own total stays "-"
         resumed: rows.every((r) => r.resumed === '-')
             ? '-'
@@ -410,13 +487,7 @@ function sumRows(role: string, rows: Row[]): Row {
 function dispatcherResponses(responses: Response[], slug: string): Response[] {
     let current: string | null = null;
     const seen = responses.map((response) => {
-        const refs = response.tools.flatMap((t) =>
-            [
-                ...(JSON.stringify(t.input) ?? '').matchAll(
-                    /\.shield\/runs\/(\d{4}-\d{2}-\d{2}-[a-z0-9-]+)/g,
-                ),
-            ].map((m) => m[1]!),
-        );
+        const refs = response.tools.flatMap((t) => runRefs(t.input));
         current = refs.at(-1) ?? current;
         return { response, own: refs.includes(slug), current };
     });
@@ -622,15 +693,24 @@ export function measure(runFolder: string, sessionPaths: string[]): Report {
         const resumed = [...sends.values()].filter((to) =>
             agentIds.has(to),
         ).length;
-        if (files.length === 0) return rowFor(d.role, d.round, resumed, null);
+        if (files.length === 0)
+            return rowFor(d.role, d.round, resumed, null, 'unknown');
         const responses = new Map<string, Response>();
-        for (const file of files) {
-            const transcript = readTranscript(file.path, file.label);
+        const transcripts = files.map((file) =>
+            readTranscript(file.path, file.label),
+        );
+        for (const transcript of transcripts) {
             otherVersion ||= transcript.otherVersion;
             for (const response of transcript.responses)
                 responses.set(response.id, response);
         }
-        return rowFor(d.role, d.round, resumed, [...responses.values()]);
+        return rowFor(
+            d.role,
+            d.round,
+            resumed,
+            [...responses.values()],
+            responses.size > 0 ? planWordsOf(transcripts, slug) : 'unknown',
+        );
     });
 
     const main = rowFor(
@@ -638,6 +718,7 @@ export function measure(runFolder: string, sessionPaths: string[]): Report {
         '-',
         '-',
         dispatcher.size > 0 ? [...dispatcher.values()] : null,
+        '-',
     );
     const all = [...rows, main];
     const roles = [...new Set(all.map((r) => r.role))];
@@ -721,14 +802,20 @@ export function render(report: Report, markdown: boolean): string {
             ? `${name}: unknown`
             : `${name}: blocker ${counts.blocker}, major ${counts.major}, minor ${counts.minor}, unclassified ${counts.unclassified}`,
     );
+    const downstream = add(
+        report.rows
+            .filter((r) => r.role !== 'architect')
+            .map((r) => (r.planWords === '-' ? 'unknown' : r.planWords)),
+    );
     const blocks = [
         table(
-            ['role', 'round', 'model', ...USAGE_HEADER],
+            ['role', 'round', 'model', ...USAGE_HEADER, 'plan words'],
             rows.map((r) => [
                 r.role,
                 String(r.round),
                 r.model,
                 ...usageCells(r),
+                String(r.planWords),
             ]),
             markdown,
         ),
@@ -740,7 +827,11 @@ export function render(report: Report, markdown: boolean): string {
             ]),
             markdown,
         ),
-        [`Fix rounds: ${report.fixRounds}`, ...findings]
+        [
+            `Fix rounds: ${report.fixRounds}`,
+            ...findings,
+            `Plan words read downstream: ${downstream}`,
+        ]
             .map((l) => (markdown ? `- ${l}` : l))
             .join('\n'),
         [

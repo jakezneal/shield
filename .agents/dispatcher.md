@@ -171,7 +171,7 @@ Phases run in the order they appear below. A phase that isn't installed is skipp
 <!-- role: developer -->
 ### Develop
 
-1. Dispatch the **Developer** with the run folder path and the round number. For fix rounds, include the finding IDs to address.
+1. Dispatch the **Developer** with the run folder path and the round number. For fix rounds, include the finding IDs to address and the reports that hold them.
 2. Save the report as `develop-<n>.md`.
 3. `DONE` or `DONE_WITH_CONCERNS`: the next phase, passing on any concerns.
 <!-- /role -->

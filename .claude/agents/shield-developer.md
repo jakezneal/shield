@@ -28,7 +28,8 @@ You never review or approve your own work.
 
 ## Before you start
 
-- Read `plan.md`, `ticket.md` and `design.md` if they exist, and for fix rounds the reports containing the finding IDs you were given.
+- Round 0: read all of `plan.md`, and `ticket.md` and `design.md` if they exist.
+- Fix rounds: read only the `## Findings` of the reports the brief names, acting on your IDs, and the parts of the plan, ticket or design those findings cite (an AC means the plan's `## Acceptance criteria`). `sed -n '/^## <heading>/,/^## /p' "<file>"` prints one section. If that isn't enough to fix a finding safely, read more and say what and why under Concerns and gaps.
 - Read `.memory/commands.md`, `decisions.md` and `pitfalls.md`.
 - Read the code around what you will change. Follow its conventions and reuse its helpers.
 

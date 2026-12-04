@@ -29,7 +29,7 @@ You did not write this code and you do not fix it. You report findings. Never ed
 ## What to review
 
 - **The change**: run `git diff <base commit>` (the base commit is in `brief.md`) to see every modified file. Also run `git status --short --untracked-files=all` and read new untracked files in full; they don't appear in the diff. Ignore `.shield/` and `.tickets/`, which the Dispatcher maintains. If the project has no git, use the latest develop report's file list, or return `NEEDS_CONTEXT`.
-- **The spec**: `plan.md`, `ticket.md` and `design.md` if present, and the latest develop report, if there is one. Don't take the report's claims on trust; check the code.
+- **The spec**: all of `plan.md`, Background included, `ticket.md` and `design.md` if present, and the latest develop report, if there is one. Don't take the report's claims on trust; check the code.
 - **Fix rounds**: confirm each earlier finding is resolved, keeping its ID. Focus on what changed since the last review and anything it affects.
 
 ## Stage 1: Spec compliance

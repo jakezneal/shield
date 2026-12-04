@@ -2,9 +2,10 @@
 //
 //   node scripts/token-meter.ts [--markdown] <run folder> <session.jsonl> [<session.jsonl> ...]
 //
-// Reports what a run cost, by dispatch and role, from Claude Code session
-// transcripts. It prints numbers, role ids and model ids only. Exit codes: 0 report
-// printed, 1 no dispatch names the run folder, 2 usage error or unrecognised format.
+// Reports what a run cost, by dispatch and role, and how many plan words each
+// dispatch read, from Claude Code session transcripts. It prints numbers, role ids
+// and model ids only. Exit codes: 0 report printed, 1 no dispatch names the run
+// folder, 2 usage error or unrecognised format.
 import { Die } from '../src/die.ts';
 import { writeErr, writeOut } from '../src/io.ts';
 import { measure, render } from './token-meter-lib.ts';

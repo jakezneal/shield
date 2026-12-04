@@ -72,6 +72,15 @@ const tool = (id: string, name: string, input: Json): Json => ({
     name,
     input,
 });
+const result = (id: string, content: unknown): Json => ({
+    type: 'user',
+    version: '2.1.331',
+    message: {
+        content: [{ type: 'tool_result', tool_use_id: id, content }],
+    },
+});
+const planFile = (slug = SLUG): string =>
+    `/${MARKER}/.shield/runs/${slug}/plan.md`;
 const dispatch = (id: string, role: string, round: number, slug = SLUG): Json =>
     tool(id, 'Agent', {
         subagent_type: `shield-${role}`,
@@ -291,7 +300,7 @@ describe('token meter missing values', () => {
             [20, 200, 10, 15],
         );
         const out = render(r, false);
-        assert.match(out, /^developer .* 200 +unknown +10 +unknown$/m);
+        assert.match(out, /^developer .* 200 +unknown +10 +unknown +0$/m);
     });
 
     it('gives an unknown cost without a cache write split, or for an unpriced model, speed or region', () => {
@@ -342,7 +351,7 @@ describe('token meter missing values', () => {
         }
         assert.match(
             render(r, true),
-            /^\| developer \| 0 \| unknown \| unknown \| 0 \| unknown \| unknown \| unknown \| unknown \| unknown \|$/m,
+            /^\| developer \| 0 \| unknown \| unknown \| 0 \| unknown \| unknown \| unknown \| unknown \| unknown \| unknown \|$/m,
         );
     });
 });
@@ -368,7 +377,7 @@ describe('token meter cost', () => {
             ]),
         );
         // 4 + 5 + 8 + 10 * 0.20 + 0.1 * 20
-        assert.match(render(r, false), /^developer .*\$21\.00$/m);
+        assert.match(render(r, false), /^developer .*\$21\.00 +0$/m);
     });
 });
 
@@ -476,6 +485,147 @@ describe('token meter dispatcher row', () => {
         });
         assert.equal(r.dispatcher.turns, 5); // m1, m2, m5, m6, m7
         assert.match(render(r, false), /dispatcher row is an estimate/);
+    });
+});
+
+describe('token meter plan words', () => {
+    const readPlan = (id: string, slug = SLUG): Json =>
+        tool(id, 'Read', { file_path: planFile(slug) });
+    const words = (lines: Json[]) => report(simple(lines)).rows[0]!.planWords;
+
+    it('counts the words of a numbered Read result without the line numbers', () => {
+        assert.equal(
+            words([
+                assistant('a1', [readPlan('p1')]),
+                result('p1', `1\t## ${MARKER}\n2\t\n  3\u2192two words\n4\t5`),
+            ]),
+            5,
+        );
+    });
+
+    it('counts any tool that names the plan, with text blocks as results', () => {
+        assert.equal(
+            words([
+                assistant('a1', [
+                    tool('p1', 'Bash', {
+                        command: `sed '/^## Background/q' "${planFile()}"`,
+                    }),
+                    tool('p2', 'Grep', { path: 'plan.md' }),
+                    tool('p3', 'Bash', { command: 'ls' }),
+                ]),
+                result('p1', `1\t${MARKER} two`),
+                result('p2', [text(MARKER), text('two three')]),
+                result('p3', MARKER),
+            ]),
+            6,
+        );
+    });
+
+    it("leaves out a tool use that names another run's plan", () => {
+        assert.equal(
+            words([
+                assistant('a1', [
+                    readPlan('p1', OTHER),
+                    tool('p2', 'Bash', {
+                        command: `cat ${planFile()} ${planFile(OTHER)}`,
+                    }),
+                ]),
+                result('p1', MARKER),
+                result('p2', MARKER),
+            ]),
+            0,
+        );
+    });
+
+    it('gives unknown when a counted tool use has no recognised result', () => {
+        for (const lines of [
+            [],
+            [result('p1', [{ type: 'image', source: MARKER }])],
+            [{ type: 'user', message: { content: MARKER } }],
+        ]) {
+            const r = report(
+                simple([assistant('a1', [readPlan('p1')]), ...lines]),
+            );
+            assert.equal(r.rows[0]!.planWords, 'unknown');
+            assert.match(
+                render(r, false),
+                /^Plan words read downstream: unknown$/m,
+            );
+        }
+    });
+
+    it('gives unknown when a counted result was saved to a file and only previewed', () => {
+        const preview = `<persisted-output>\nOutput too large. Preview:\n${MARKER}\n</persisted-output>`;
+        for (const content of [preview, [text(preview)]]) {
+            const r = report(
+                simple([
+                    assistant('a1', [
+                        tool('p1', 'Bash', { command: `cat "${planFile()}"` }),
+                        readPlan('p2'),
+                    ]),
+                    result('p1', content),
+                    result('p2', '1\ttwo words'),
+                ]),
+            );
+            assert.equal(r.rows[0]!.planWords, 'unknown');
+            const out = render(r, false);
+            assert.match(out, /^Plan words read downstream: unknown$/m);
+            assert.ok(!out.includes(MARKER));
+        }
+    });
+
+    it('counts a tool use and its result once across resumed transcripts', () => {
+        const lines = [
+            assistant('a1', [readPlan('p1')]),
+            result('p1', 'one two'),
+        ];
+        const first = build(simple(lines));
+        const second = build(simple(lines));
+        assert.equal(
+            measure(first.run, [first.session, second.session]).rows[0]!
+                .planWords,
+            2,
+        );
+    });
+
+    it('adds every dispatch but the Architect downstream, and none for the dispatcher', () => {
+        const dispatched = (
+            toolUseId: string,
+            role: string,
+            body: string,
+        ): Agent => ({
+            toolUseId,
+            role,
+            lines: [
+                assistant(`${toolUseId}-1`, [readPlan(`${toolUseId}-p`)]),
+                result(`${toolUseId}-p`, body),
+            ],
+        });
+        const r = report({
+            main: [
+                assistant('m1', [
+                    dispatch('t1', 'architect', 0),
+                    dispatch('t2', 'developer', 0),
+                    dispatch('t3', 'tester', 0),
+                    readPlan('p0'),
+                ]),
+                result('p0', 'not counted for the dispatcher'),
+            ],
+            agents: [
+                dispatched('t1', 'architect', 'a b c d'),
+                dispatched('t2', 'developer', 'a b'),
+                dispatched('t3', 'tester', 'a b c'),
+            ],
+        });
+        assert.deepEqual(
+            [...r.rows, r.dispatcher].map((x) => x.planWords),
+            [4, 2, 3, '-'],
+        );
+        const out = render(r, true);
+        assert.match(out, /^\| role \|.*\| cost \| plan words \|$/m);
+        assert.match(out, /^\| architect \|.*\| 4 \|$/m);
+        assert.match(out, /^\| dispatcher \|.*\| - \|$/m);
+        assert.match(out, /^- Plan words read downstream: 5$/m);
     });
 });
 
@@ -643,6 +793,10 @@ describe('token meter command line', () => {
                                 ],
                             },
                         },
+                        assistant('a4', [
+                            tool('p1', 'Read', { file_path: planFile() }),
+                        ]),
+                        result('p1', `1\t${MARKER} ${MARKER}`),
                         assistant('a2', [], {
                             model: MARKER,
                             line: { version: MARKER },
@@ -658,6 +812,7 @@ describe('token meter command line', () => {
             const result = runCli([...flags, run, session]);
             assert.equal(result.status, 0, result.stderr);
             assert.match(result.stdout, /developer/);
+            assert.match(result.stdout, /Plan words read downstream: 2/);
             assert.match(result.stderr, /^note: .*2\.1\.331.*\n$/);
             for (const output of [result.stdout, result.stderr]) {
                 assert.ok(!output.includes(MARKER));

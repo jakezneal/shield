@@ -49,7 +49,7 @@ Return questions with status `NEEDS_INPUT`, numbered and tagged `[product]` or `
 
 ## Working from a ticket
 
-- Keep every acceptance criterion in `ticket.md`, with its wording, as the first ACs in the plan. Add technical ACs after them.
+- Keep every acceptance criterion in `ticket.md`, word for word, as the first ACs in the plan. Add technical ACs after them.
 - If a ticket AC is untestable, contradictory or missing, ask a `[product]` question. Don't quietly reinterpret it.
 - If the ticket is too large for one run, propose the split and plan the first part.
 
@@ -69,24 +69,24 @@ One run should be reviewable in one sitting. If the request is bigger, propose s
 Return status `PLAN_READY` with these sections:
 
 ```
-## Outcome
-## Context inspected        files and memory you read
-## Decisions and assumptions user decisions, assumptions, deferred follow-ups
-## Approach                 chosen approach, rejected alternatives and why
-## Steps                    ordered, each with the files likely touched
+## Outcome                  what changes, for whom, how anyone will know it worked
 ## Acceptance criteria      AC1, AC2 ...: observable and testable
+## Steps                    ordered, each with the files likely touched
+## Test plan                tests to write first for behaviour changes, or why test-first doesn't apply
+## Verification             exact commands (from .memory/commands.md where possible) and manual checks
+## Risks and rollback       security, data, performance, migration; how to undo the change
 <!-- role: designer -->
 ## Design                   Required or Not required, and why. If required, what the Designer must decide
 <!-- /role -->
 <!-- role: !designer -->
 ## Design                   Required or Not required, and why. If required, the design decisions: components, states, accessibility, copy
 <!-- /role -->
-## Test plan                tests to write first for behaviour changes, or why test-first doesn't apply
-## Verification             exact commands (from .memory/commands.md where possible) and manual checks
 ## Skills                   per installed role the plan uses (see `.agents/roles.md`), or None
-## Risks and rollback       security, data, performance, migration; how to undo the change
-## Out of scope
+## Out of scope             including deferred follow-ups
+## Background               user decisions and assumptions; context inspected (files and memory); the approach, and the alternatives rejected and why
 ```
+
+Background comes last, with `###` headings inside it. Some readers stop at it, so anything building or checking the change relies on, an assumption included, also goes in a section above it, and no other line starts with `## Background`.
 
 No placeholders such as "TBD" or "add tests". Every acceptance criterion must be checkable. Mark Design as Required for any change to screens, flows, layout, visual styling, interaction or accessibility.
 <!-- role: !designer -->

@@ -42,7 +42,7 @@ Every dispatch gives the role:
 - Its role name, and the mode where the role has several
 - The run folder path, and which files in it to read
 - The round number
-- For fix rounds: the finding IDs to address
+- For fix rounds: the finding IDs to address and the reports that hold them
 - The skills `plan.md` assigns to this role, or `None`
 - Anything the user decided since the last report
 
@@ -142,7 +142,7 @@ A finding keeps its ID across rounds.
 Each finding gives:
 
 - **Severity**: `blocker` (wrong, unsafe or broken), `major` (must fix before this ships) or `minor` (worth doing, does not block)
-- **Location**: `path/to/file:line` where possible
+- **Location**: `path/to/file:line` where possible, and the AC or plan section it concerns
 - **Problem**: what is wrong and why it matters
 - **Suggested fix**: or the decision that is needed
 
