@@ -1,8 +1,10 @@
-# Agents of S.H.I.E.L.D
+# shield
 
-**Software Heuristic Intelligence & Engineering Logistics Dispatcher**
+**shield** is a team of AI roles you assemble for each project. Pick the roles you need and add more later. Each has a clear job and hands you something you can check, and nothing important happens without your approval.
 
-A reusable multi-agent workflow you install into new or existing projects. A team of specialist agents plans, designs, builds, reviews and tests changes, coordinated by your main assistant session acting as the **Dispatcher**. You choose which roles to install, and every role is optional: leave out the Developer to build changes yourself, or the Reviewer or Tester to do without that check.
+Roles come in groups: engineering roles plan, design, build, review and test code, and product roles shape and refine tickets. Venture roles, which research a business idea, check the evidence and tell you whether it's worth pursuing, are on the way, and more groups will follow.
+
+You install shield into new or existing projects, and your main assistant session coordinates the roles as the **Dispatcher**. Every role is optional: leave out the Developer to build changes yourself, or the Reviewer or Tester to do without that check.
 
 Each role is one Markdown file per tool, and each command is one `SKILL.md`. Shield ships adapters for **Claude Code**, **Codex** and **Cursor**: the same agents and commands in each, with the model for every role set in one table. Claude Code comes first; the other tools are generated from the same source.
 

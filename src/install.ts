@@ -65,7 +65,7 @@ class Exit extends Error {
 }
 
 function usage(version: string): string {
-    return `S.H.I.E.L.D installer ${version}
+    return `shield installer ${version}
 
 Usage:
   install.sh --project <path> [options]

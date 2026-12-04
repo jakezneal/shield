@@ -1,7 +1,6 @@
-# S.H.I.E.L.D
+# shield
 
-**Software Heuristic Intelligence & Engineering Logistics Dispatcher**: a team of AI agents that
-works on changes in this project. The roles it uses are listed in `.agents/roles.md`.
+A team of AI roles assembled for this project, coordinated by your main assistant session as the Dispatcher. Each has a clear job and hands you something you can check, and nothing important happens without your approval. The roles it uses are listed in `.agents/roles.md`.
 
 ## Using it
 

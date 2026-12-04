@@ -101,9 +101,7 @@ describe('the command line', () => {
         const help = installer('--help');
         assert.equal(help.status, 0);
         assert.ok(
-            help.stdout.startsWith(
-                `S.H.I.E.L.D installer ${version}\n\nUsage:\n`,
-            ),
+            help.stdout.startsWith(`shield installer ${version}\n\nUsage:\n`),
         );
     });
 

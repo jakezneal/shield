@@ -39,7 +39,7 @@ describe('One file per role', () => {
         ));
     it('the Architect agent opens with the shield preamble', () =>
         assert.ok(
-            grep(architect(), /^You are the \*\*Architect\*\* in S.H.I.E.L.D/),
+            grep(architect(), /^You are the \*\*Architect\*\* in shield/),
         ));
     it("every role's instructions agree across tools", () =>
         assert.ok(agentsAgree(P())));

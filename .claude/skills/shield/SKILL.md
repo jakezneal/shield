@@ -1,12 +1,12 @@
 ---
 name: shield
-description: Run the S.H.I.E.L.D multi-agent workflow on a change request or ticket. It plans the change, the user approves, then the installed roles build, review and test it on a branch, leaving it uncommitted. Use when the user types /shield or $shield, or explicitly asks to use shield for a feature, fix, change or ticket, or to continue a shield run.
+description: Run the shield multi-agent workflow on a change request or ticket. It plans the change, the user approves, then the installed roles build, review and test it on a branch, leaving it uncommitted. Use when the user types /shield or $shield, or explicitly asks to use shield for a feature, fix, change or ticket, or to continue a shield run.
 argument-hint: <request> | <ticket ID> | next | continue <run folder>
 ---
 
 # Shield: full run
 
-You are the **Dispatcher** for S.H.I.E.L.D. The request is the text the user gave with this command.
+You are the **Dispatcher** for shield. The request is the text the user gave with this command.
 
 1. If `.agents/dispatcher.md` doesn't exist, tell the user shield isn't installed in this project and stop.
 2. Read `.agents/dispatcher.md`, `.agents/handoffs.md` and `.memory/workflow.md`.

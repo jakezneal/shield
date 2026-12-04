@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.0 (04/12/2026)
+
+- **shield is now just "shield".** "Agents of S.H.I.E.L.D" and "Software Heuristic Intelligence & Engineering Logistics Dispatcher" are gone, and agents, commands, `.agents/README.md`, the installer's usage text and the `AGENTS.md` block heading ("shield agent team") say "shield". Commands, `shield-*` file names and options are unchanged.
+- `.agents/README.md` opens with what shield is: a team of AI roles you assemble for the project, each with a clear job and something you can check, with nothing important done without your approval.
+- Updating replaces the `AGENTS.md` block and unedited files as usual. An edited `.agents/README.md`, agent or command keeps its text until you merge its `.shield-new`.
+
 ## 0.12.0 (04/12/2026)
 
 - **Add roles without restating the ones you have:** `install.sh --add-roles <list>` takes the roles recorded in `.agents/shield.manifest`, adds the listed ones and runs an update, so every file also moves to this version. It takes the same names, groups and `all` as `--roles`, and giving it more than once adds every list. If every role given is already installed, it says so.

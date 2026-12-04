@@ -1,6 +1,6 @@
 # Working on shield
 
-This repository is the source of S.H.I.E.L.D, a multi-agent workflow pack installed into other projects. It is not an application.
+This repository is the source of shield, a multi-agent workflow pack installed into other projects. It is not an application.
 
 ## Layout
 

@@ -1,5 +1,5 @@
 #!/bin/sh
-# S.H.I.E.L.D installer: install, update or remove shield in a project.
+# shield installer: install, update or remove shield in a project.
 #
 # POSIX sh wrapper. The installer itself is TypeScript in src/, run by Node 22.18
 # or later with no build step. Run it from a local clone of the shield repository,

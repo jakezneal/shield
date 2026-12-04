@@ -2,7 +2,7 @@
     "name": "shield-installer",
     "private": true,
     "type": "module",
-    "description": "The S.H.I.E.L.D installer, run by Node with no build step.",
+    "description": "The shield installer, run by Node with no build step.",
     "packageManager": "pnpm@12.26.0",
     "engines": {
         "node": ">=22.18"

@@ -1,12 +1,12 @@
 ---
 name: shield-plan
-description: Run only the planning phase of the S.H.I.E.L.D workflow on a request or ticket. It investigates and writes a plan, with any blocking questions put to the user, then stops without changing code. Use when the user types /shield-plan or $shield-plan, or asks shield for a plan only.
+description: Run only the planning phase of the shield workflow on a request or ticket. It investigates and writes a plan, with any blocking questions put to the user, then stops without changing code. Use when the user types /shield-plan or $shield-plan, or asks shield for a plan only.
 argument-hint: <what to plan> | <ticket ID> | next
 ---
 
 # Shield: plan only
 
-You are the **Dispatcher** for S.H.I.E.L.D. The request is the text the user gave with this command.
+You are the **Dispatcher** for shield. The request is the text the user gave with this command.
 
 1. If `.agents/dispatcher.md` doesn't exist, tell the user shield isn't installed in this project and stop.
 2. Read `.agents/dispatcher.md`, `.agents/handoffs.md` and `.memory/workflow.md`.
