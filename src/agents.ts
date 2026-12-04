@@ -1,0 +1,147 @@
+import { checkModel } from "./catalogue.ts";
+import { Die } from "./die.ts";
+import { lines, lower, unlines } from "./text.ts";
+
+/**
+ * The role's valid extra tools from the project's .skills/tools.md, comma-separated.
+ * Each tool that is skipped is reported through warn (without the "warning: " prefix).
+ */
+export function roleTools(toolsTable: string | undefined, role: string, warn: (message: string) => void): string {
+  if (toolsTable === undefined) return "";
+  let cell = "";
+  for (const line of lines(toolsTable)) {
+    if (!/^ *[|]/.test(line)) continue;
+    const f = line.split("|");
+    const id = lower((f[1] ?? "").replace(/^ +| +$/g, "")).replace(/ +/g, "-");
+    if (id === role) {
+      cell = f[2] ?? "";
+      break;
+    }
+  }
+  const out: string[] = [];
+  for (const item of cell.split(",")) {
+    const t = item.replace(/[ `]/g, "");
+    if (t === "" || t === "-") continue;
+    if (/[^A-Za-z0-9_.*-]/.test(t)) {
+      warn(`.skills/tools.md: skipped '${t}' for ${role} (not a tool name)`);
+      continue;
+    }
+    if (!/^mcp__[\s\S]+__\*$/.test(t)) {
+      if (t.includes("*")) {
+        warn(`.skills/tools.md: skipped '${t}' for ${role} (use mcp__<server>__* for a whole server)`);
+        continue;
+      }
+      if (t === "Agent") {
+        warn(`.skills/tools.md: skipped Agent for ${role} (roles never dispatch agents)`);
+        continue;
+      }
+      if ((t === "Edit" || t === "Write" || t === "NotebookEdit") && role !== "developer") {
+        warn(`.skills/tools.md: skipped ${t} for ${role} (only the Developer edits files)`);
+        continue;
+      }
+    }
+    out.push(t);
+  }
+  return out.join(", ");
+}
+
+/** The value of a top-level frontmatter key, or "" when there is none. */
+export function fmValue(text: string, key: string): string {
+  const all = lines(text);
+  if (all.length > 0 && all[0] !== "---") return "";
+  for (let i = 1; i < all.length; i++) {
+    const line = all[i]!;
+    if (line === "---") return "";
+    if (line.startsWith(`${key}: `)) return line.slice(key.length + 2);
+  }
+  return "";
+}
+
+/** Everything after the frontmatter, without the blank lines that follow it. */
+export function fmBody(text: string): string {
+  const out: string[] = [];
+  let fences = 0;
+  let started = false;
+  for (const line of lines(text)) {
+    if (fences >= 2) {
+      if (!started && line === "") continue;
+      started = true;
+      out.push(line);
+    } else if (line === "---") {
+      fences++;
+    }
+  }
+  return unlines(out);
+}
+
+/** The Claude Code agent: drops the Cursor-only key and adds the role's extra tools to its tools: line. */
+export function renderAgent(text: string, extra: string): string {
+  const out: string[] = [];
+  let inFrontmatter = false;
+  lines(text).forEach((line, i) => {
+    if (i === 0 && line === "---") {
+      inFrontmatter = true;
+      out.push(line);
+    } else if (inFrontmatter && line === "---") {
+      inFrontmatter = false;
+      out.push(line);
+    } else if (inFrontmatter && line.startsWith("cursor-readonly: ")) {
+      // Cursor only
+    } else if (inFrontmatter && extra !== "" && line.startsWith("tools: ")) {
+      const seen = new Set(line.slice(7).split(/, */));
+      let merged = line;
+      for (const tool of extra.split(", ")) {
+        if (!seen.has(tool)) {
+          merged += `, ${tool}`;
+          seen.add(tool);
+        }
+      }
+      out.push(merged);
+    } else {
+      out.push(line);
+    }
+  });
+  return unlines(out);
+}
+
+export interface CodexModel {
+  model: string;
+  effort: string;
+}
+
+/** The Codex agent: a TOML file whose developer_instructions hold the role's text. */
+export function genCodex(role: string, rendered: string, models: CodexModel): string {
+  checkModel(role, "Codex model", models.model);
+  const effort = models.effort === "-" ? "" : models.effort;
+  if (effort !== "") checkModel(role, "Codex effort", effort);
+  const description = fmValue(rendered, "description").replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+  const body = fmBody(rendered);
+  if (body.includes("'''")) {
+    throw new Die(`the text for the ${role} role contains three single quotes, which Codex's developer_instructions can't hold`);
+  }
+  let out = `name = "shield-${role}"\n`;
+  out += `description = "${description}"\n`;
+  out += `model = "${models.model}"\n`;
+  if (effort !== "") out += `model_reasoning_effort = "${effort}"\n`;
+  out += "developer_instructions = '''\n";
+  out += body;
+  out += "'''\n";
+  return out;
+}
+
+/** The Cursor agent: frontmatter with the model and read-only flag, then the role's text. */
+export function genCursor(role: string, rendered: string, model: string): string {
+  checkModel(role, "Cursor model", model);
+  const readonly = fmValue(rendered, "cursor-readonly");
+  if (readonly !== "true" && readonly !== "false") {
+    throw new Die(`.claude/agents/shield-${role}.md needs cursor-readonly: true or false`);
+  }
+  let out = "---\n";
+  out += `name: shield-${role}\n`;
+  out += `description: ${fmValue(rendered, "description")}\n`;
+  out += `model: ${model}\n`;
+  out += `readonly: ${readonly}\n`;
+  out += "---\n\n";
+  out += fmBody(rendered);
+  return out;
+}

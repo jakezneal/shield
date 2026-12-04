@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.7.0 (03/12/2026)
+
+- **The installer is now TypeScript, run by Node.** `install.sh` is a small POSIX sh wrapper that runs `src/main.js`; the installer's logic moved from sh and awk into typed modules in `src/`, validated with Zod. Across the parity matrix, behaviour is unchanged: the 554 installer runs of `tests/parity.sh` (installs, updates, uninstalls, migrations and refusals) write byte-identical files and print identical messages and exit codes to 0.6.0, and the 984 checks in `tests/test-install.sh` pass. Known differences in edge cases outside the matrix are listed below. **Nothing that is installed into a project changes**, apart from the version line in `.agents/shield.manifest`.
+- **New requirement for the shield clone:** Node.js 22.18 or later, and `npm ci` once in your clone (and again after a pull that changes `package-lock.json`). Without Node, or before `npm ci`, `install.sh` says so and changes nothing. Installed projects need neither.
+- **Hardening:** `--update` and `--uninstall` refuse a manifest that lists a path outside the project (an absolute path, or one containing `..`), naming the manifest and changing nothing. Before, a tampered manifest could make them remove files outside the project.
+- **Hardening:** install and update refuse, before writing anything and in a dry run too, when a path they would write (a managed or seeded file, the manifest or a `.shield-new`) is a symlink that points to nothing. Nor is a backup written through one. 0.6.0 stopped partway at such a link on macOS, and its dry run didn't mention it. Symlinks to existing files behave as before.
+- **Known edge-case differences from 0.6.0** (compared on macOS):
+  - Error and warning text for file system problems differs. For example, a managed file that can't be read, or a folder in its place, is still treated as edited, but shield's own warning names it instead of `sha256sum`'s.
+  - A folder where a `.shield-new` file or the manifest should be written now stops the run. 0.6.0 wrote inside the folder and carried on.
+  - A project `AGENTS.md` or `.gitignore` that isn't valid UTF-8 is now handled byte for byte; 0.6.0 could fail on it.
+  - Wildcards in `--tools` and backslash escapes in `--roles` are no longer interpreted.
+  - A missing file or template in shield's own source is reported differently, and `sha256sum` or `shasum` is no longer needed.
+- Development: `npm test` runs the type check (`tsc`), the unit tests (`node --test`) and the command-line tests; `tests/parity.sh <old> <new>` compares two versions of the installer. The POSIX `sh` rule for the installer is gone from `AGENTS.md`.
+- Downgrading: running the 0.6.0 installer's `--update` only rewrites the manifest's version line.
+
 ## 0.6.0 (03/12/2026)
 
 - **One file per role.** Each role's full instructions now live in its agent file (`.claude/agents/shield-<role>.md`, `.codex/agents/shield-<role>.toml`, `.cursor/agents/shield-<role>.md`). `.agents/<role>.md` is no longer installed, and the agent files no longer send the role to read it. Roles still read `.agents/handoffs.md` first, and report `BLOCKED` if it is missing. In shield's own source one file per role (the Claude Code agent) is the source, and `install.sh` generates the Codex and Cursor agents from it with the models from `.agents/models.md`.

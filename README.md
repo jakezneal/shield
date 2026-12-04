@@ -64,7 +64,10 @@ Clone this repository, then run the installer against your project:
 
 ```bash
 git clone https://github.com/jakezneal/shield ~/Code/shield
+cd ~/Code/shield && npm ci
 ```
+
+The installer is TypeScript run directly by Node (22.18 or later, no build step), so `npm ci` installs its one dependency, `zod`. Run it again after a pull that changes `package-lock.json`.
 
 ```bash
 ~/Code/shield/install.sh --project /path/to/your/project
@@ -146,7 +149,7 @@ Removes shield's files and marked sections. Keeps `.memory/`, `.skills/local.md`
 
 ### Requirements
 
-- macOS or Linux with a POSIX shell, `sha256sum` or `shasum`, and the usual command-line tools. Windows should work through WSL or Git Bash, but is untested.
+- macOS or Linux with a POSIX shell (for `install.sh`, a small wrapper) and Node.js 22.18 or later with npm (for the installer itself). Run `npm ci` once in your clone of shield. Installed projects need neither Node nor npm. Windows should work through WSL or Git Bash, but is untested.
 - Claude Code, Codex or Cursor, recent enough to support subagents and skills. Codex only loads `.codex/` in projects you trust.
 - For Jira: the Atlassian MCP server or the Atlassian CLI (`acli`), signed in. Your Atlassian admin may need to allow the MCP server.
 
@@ -180,15 +183,21 @@ Codex agents inherit your session's sandbox, so it can't make a role read-only. 
 | `.agents/`, `.skills/`, `.memory/`, `.claude/` | What gets installed, apart from `.claude/shield-mechanics.md`. Each role's source is `.claude/agents/shield-<role>.md`, and each command's is `.claude/skills/<name>/SKILL.md`. `install.sh` generates the Codex and Cursor agents and the shared `.agents/skills/` from them. `.memory/`, `.skills/local.md` and `.skills/tools.md` are blank templates |
 | `.codex/shield-mechanics.md`, `.cursor/shield-mechanics.md`, `.claude/shield-mechanics.md` | The steps for each tool, written into every installed command as its `## In <Tool>` section |
 | `templates/` | Sections added to a project's `AGENTS.md`, `CLAUDE.md` and `.gitignore` |
-| `install.sh` | Installer |
-| `tests/test-install.sh` | Installer and structure tests |
+| `install.sh` | The installer's entry point: a POSIX sh wrapper that runs `src/main.js` with Node |
+| `src/`, `package.json`, `package-lock.json`, `tsconfig.json` | The installer, in TypeScript with Zod, run by Node with no build step |
+| `tests/test-install.sh` | Installer and structure tests, run through the `install.sh` command line |
+| `tests/unit/` | Unit tests for the installer's modules (`node --test`) |
+| `tests/parity.sh` | Compares two versions of the installer over a matrix of installs, updates and refusals (development only) |
 | `VERSION`, `CHANGELOG.md` | Release version and history |
 
 ## Testing
 
 ```bash
-sh tests/test-install.sh
+npm ci
+npm test
 ```
+
+`npm test` type-checks the installer, runs the unit tests and then `sh tests/test-install.sh`. Also run the installer under `dash`:
 
 ```bash
 TEST_SHELL=dash sh tests/test-install.sh

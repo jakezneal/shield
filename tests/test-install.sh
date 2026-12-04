@@ -27,6 +27,12 @@ not() { ! "$@"; }
 section() { printf '\n== %s\n' "$1"; }
 
 inst() { "$SH" "$ROOT/install.sh" "$@"; }
+fake_source() { # <dir>: a copy of shield's content and installer, for tests that change the source
+  mkdir -p "$1"
+  for d in .agents .skills .memory .claude .codex .cursor templates src; do cp -R "$ROOT/$d" "$1/$d"; done
+  cp "$ROOT/install.sh" "$ROOT/VERSION" "$ROOT/package.json" "$1/"
+  ln -s "$ROOT/node_modules" "$1/node_modules"
+}
 project() { mkdir -p "$WORK/$1" && printf '%s' "$WORK/$1"; }
 snapshot() { # checksums of every file in a folder, for before/after comparisons
   (cd "$1" && find . -type f | LC_ALL=C sort | while IFS= read -r f; do cksum "$f"; done)
@@ -398,9 +404,7 @@ refused "an empty list" "No roles" ,
 refused "the Designer without the Architect" "designer needs architect" designer
 refused "the Designer with only the Developer" "designer needs architect" designer,developer
 RQ="$WORK/source-requires"
-mkdir -p "$RQ"
-for d in .agents .skills .memory .claude .codex .cursor templates; do cp -R "$ROOT/$d" "$RQ/$d"; done
-cp "$ROOT/install.sh" "$ROOT/VERSION" "$RQ/"
+fake_source "$RQ"
 sed 's/^| Product Manager | product | - |/| Product Manager | product | product-owner |/' "$ROOT/.agents/roles.md" > "$RQ/.agents/roles.md"
 check "the catalogue copy declares a requirement" grep -q '^| Product Manager | product | product-owner |' "$RQ/.agents/roles.md"
 refused "a role without the role it requires" "product-manager needs product-owner" delivery,product-manager "$RQ"
@@ -631,17 +635,13 @@ check "with the Product Owner, there is an acceptance phase" grep -q '^### Accep
 check "without the Product Owner, a pass leads to wrap-up" grep -q '`PASS` goes to wrap-up' "$Z/.agents/dispatcher.md"
 
 BM="$WORK/bad-marker-src"
-mkdir -p "$BM"
-for d in .agents .skills .memory .claude .codex .cursor templates; do cp -R "$ROOT/$d" "$BM/$d"; done
-cp "$ROOT/install.sh" "$ROOT/VERSION" "$BM/"
+fake_source "$BM"
 sed 's/^<!-- role: designer -->$/<!-- role: ! -->/' "$ROOT/.agents/dispatcher.md" > "$BM/.agents/dispatcher.md"
 refused "a marker with a bare !" "empty role" architect,developer,reviewer,tester "$BM"
 
 section "Nested markers"
 NM="$WORK/nest-src"
-mkdir -p "$NM"
-for d in .agents .skills .memory .claude .codex .cursor templates; do cp -R "$ROOT/$d" "$NM/$d"; done
-cp "$ROOT/install.sh" "$ROOT/VERSION" "$NM/"
+fake_source "$NM"
 cat > "$NM/.agents/nest-test.md" <<'EOF'
 # Nest test
 
@@ -798,9 +798,7 @@ check "a filtered install keeps no marker in an agent" not grep -q '<!-- role' "
 check "the Developer's full-suite line is there exactly without a Tester" sh -c 'grep -q "full test suite" "$1/.claude/agents/shield-developer.md" && ! grep -q "full test suite" "$2/.claude/agents/shield-developer.md"' _ "$WORK/docs-architect-developer" "$Z"
 
 QS="$WORK/quote-src"
-mkdir -p "$QS"
-for d in .agents .skills .memory .claude .codex .cursor templates; do cp -R "$ROOT/$d" "$QS/$d"; done
-cp "$ROOT/install.sh" "$ROOT/VERSION" "$QS/"
+fake_source "$QS"
 printf "\nA stray ''' here.\n" >> "$QS/.claude/agents/shield-developer.md"
 refused "a role text with three single quotes" "three single quotes" architect,developer "$QS"
 sed 's/^\(| Developer .*\)| `claude-sonnet-5-5` |$/\1|  |/' "$ROOT/.agents/models.md" > "$QS/.agents/models.md"
@@ -1021,7 +1019,7 @@ for s in $SKILLS; do
   done
 done
 check "the changelog has an entry for this version" grep -q "^## $VERSION " "$ROOT/CHANGELOG.md"
-check "no em dashes in shield's files" sh -c '! grep -rl "—" "$1" --include="*.md" --include="*.mdc" --include="*.toml" --include="*.block" --exclude-dir=.git' _ "$ROOT"
+check "no em dashes in shield's files" sh -c '! grep -rl "—" "$1" --include="*.md" --include="*.mdc" --include="*.toml" --include="*.block" --exclude-dir=.git --exclude-dir=.shield --exclude-dir=node_modules' _ "$ROOT"
 
 # ---------------------------------------------------------------------------
 printf '\n%s passed, %s failed (installer run with: %s)\n' "$PASSED" "$FAILED" "$SH"
