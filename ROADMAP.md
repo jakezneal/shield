@@ -2,7 +2,7 @@
 
 Shield's own work queue, top to bottom. Not installed into projects. Any item that changes an installed file bumps `VERSION`, adds a `CHANGELOG.md` entry and passes "Verify" in `AGENTS.md`. Claude Code comes first. Word counts were measured on an all-roles 0.8.0 install; savings are hypotheses until measured against `scripts/token-baseline.md`.
 
-> **A1 is built (0.12.0). T8 is done: Opus is kept for the Architect and the Reviewer.** Nothing after it is. T6 is shelved.
+> **A1 is built (0.12.0). T8 is done: Opus is kept for the Architect and the Reviewer. D1 is settled.** Nothing after it is. T6 is shelved.
 
 ## Goals
 
@@ -15,8 +15,10 @@ Shield is mainly for its author for now: building new codebases and improving ex
 1. R: Run shield on a real project and measure it
 2. A1: Add roles to an installed project
 3. T8: Benchmark the Architect and Reviewer on Sonnet (done, no change)
-4. D1: Roles and messaging (can run alongside)
-5. C1a: Research advisers
+4. D1: Roles and messaging (settled)
+5. D2: Describe shield as agreed
+6. G1: Role groups
+7. C1a: Research advisers
 
 Later: M1 model scenarios, M2 developer seniorities and escalation, C1b business roles and hiring, T6, T2, T7, known issues.
 
@@ -32,11 +34,38 @@ The user runs shield on one of their own projects in a fresh Claude Code session
 
 ## D1. Roles and messaging
 
-A discussion, not a build. Settle the research advisers (what each is asked, what it hands back, what it may reach, such as the web), then rewrite how shield describes itself, including what "S.H.I.E.L.D" stands for.
+**Status:** settled on 04/12/2026, a discussion with no build. Its decisions are carried into D2, G1 and C1a below.
 
-Proposed, not yet agreed: "A team you assemble for your project. Pick the roles you need. Each has a clear job, hands you something you can check, and nothing important happens without your approval."
+- **Brief:** each idea sets its own limits: money the user will put in, hours a week, skills, target income and timeline (the stop line), what's ruled out, risk tolerance, solo or with partners, exit or lifestyle.
+- **Folders:** an `ideas/` folder with one shield install (venture roles only) and a subfolder per idea. A business that goes ahead gets its own folder, seeded from the business plan.
+- **Name:** "shield" as a plain word, in prose too. "Agents of S.H.I.E.L.D" (Marvel's name, a trademark risk) and the software-only expansion are dropped. A full rename may come later, not now.
 
-"Agents of S.H.I.E.L.D" is also Marvel's name: a trademark risk if shield is ever promoted publicly.
+## D2. Describe shield as agreed
+
+**Outcome:** shield describes itself in the wording agreed in D1, and no longer as "Agents of S.H.I.E.L.D" or "Software Heuristic Intelligence & Engineering Logistics Dispatcher".
+
+1. `README.md` opens with:
+
+   > **shield** is a team of AI roles you assemble for each project. Pick the roles you need and add more later. Each has a clear job and hands you something you can check, and nothing important happens without your approval.
+   >
+   > Roles come in groups: engineering roles plan, build, review and test code; venture roles research a business idea, check the evidence and tell you whether it's worth pursuing. More groups are on the way.
+
+2. `.agents/README.md` is headed "shield", and `templates/AGENTS.block.md`'s heading becomes "shield agent team". Prose elsewhere says "shield", not "S.H.I.E.L.D".
+3. Commands, `shield-*` prefixes and the installer are unchanged. Updating an installed project replaces its unedited block and files as usual.
+
+**Depends on:** D1. Venture roles are mentioned before C1a ships them; drop that clause if D2 lands well ahead of C1a.
+
+## G1. Role groups
+
+**Outcome:** roles are grouped so the catalogue can grow to many groups (engineering, venture, c-suite, marketing, product, social, content), and a project can take a whole group.
+
+1. `delivery` becomes `engineering` in `catalogue.ts`, and groups are added as their roles arrive.
+2. Agent sources move into a folder per group (for example `.claude/agents/engineering/shield-architect.md`). The catalogue and the folder can't disagree: either the group comes from the folder, or a test fails when they differ.
+3. `--roles` and `--add-roles` accept a group name as well as role ids.
+4. Installed files stay flat in every tool. Revisit only if a project ever holds enough roles to need it, after checking that Claude Code, Codex and Cursor find agents in subfolders.
+5. Existing installs update with no change to their installed files beyond the version, shown with `tests/parity.sh`.
+
+**Depends on:** nothing. C1a adds the `venture` group.
 
 ## T4. Save reports without the Dispatcher rewriting them (Claude Code)
 
@@ -94,13 +123,16 @@ C1 to C9 check, in order: the frontmatter Stop hook runs as `SubagentStop`; `age
 
 **Outcome:** optional roles that help research viable business opportunities: a market researcher, an evidence reviewer and a venture planner. The user's first roles beyond software.
 
-1. They are installed and filtered like other roles, in their own group.
-2. The user can ask one a question (for example `/shield-ask <role> <question>`) and get a memo saved to the run folder, which can become ticket drafts through `/shield-ticket`.
-3. Each role's file says whether it only advises or also produces documents.
-4. Business context lives in a `.memory/` file that is seeded once and never overwritten, even with `--force`.
-5. Nothing reaches outside the repository; reading the web, where a role needs it, is decided in D1.
+1. They are installed and filtered like other roles, in the `venture` group (display name "Venture").
+2. **Market researcher:** asked one focused question at a time, for quick back-and-forth while the user soundboards (for example `/shield-ask <role> <question>`). Hands back a short memo, answer first, then each claim with its source and the date read, then what it couldn't find; numbers carry their method. Produces supporting tables (CSV, a source per row) where they strengthen the evidence. Answers are marked unreviewed.
+3. **Evidence reviewer:** runs at a checkpoint, when the user asks and automatically before the venture planner. With a fresh context it re-reads sources for everything since its last run and marks each claim supported, weak or unsupported, saying why, with a follow-up question for each weak or unsupported one. The user decides whether to ask again or drop the claim. It writes only its report and never edits memos or tables or finds evidence itself.
+4. **Venture planner:** on request, after a reviewer checkpoint, one page: the opportunity in a sentence, fit with each of the brief's limits (met, at risk or broken), main risks, assumptions still to test (weak claims included), the cheapest next test with its money and hours, and a verdict: continue, change course or stop. Uses supported claims only; weak ones become assumptions. As a separate, later step it writes the business plan (customer, offer, pricing, channels, costs, milestones, remaining assumptions, handover) that seeds a business's own folder.
+5. **Brief:** the main session asks for the idea in a sentence and the limits listed in D1 ("don't know yet" allowed) and saves a brief the user approves to the idea's `.memory/`. While soundboarding it proposes brief changes in one line and saves them on a yes. The brief is seeded once and never overwritten, even with `--force`.
+6. **Reach:** the market researcher and evidence reviewer read the web; the planner does not. Nothing else reaches outside the folder, and no role uses accounts, signs up or contacts anyone. Each role's file says what it produces.
+7. **Folders:** one install in `ideas/`, each idea in `ideas/<idea>/` with its brief, memos, tables and reports. With only venture roles installed, nothing asks for test commands, branches or a code diff, and `/shield-init` skips its commands step.
+8. The user accepts every verdict and plan.
 
-**Depends on:** D1. Not on M1, T6 or T8.
+**Depends on:** D1 (settled), G1. Not on M1, T6 or T8.
 
 ## M1. Model scenarios
 
@@ -195,7 +227,7 @@ Open minor findings from 0.9.1 to 0.11.0:
 
 ## Done
 
-0.4.0 choose roles; 0.5.0 every role optional; 0.6.0 one file per role and per command; 0.7.0 installer in TypeScript; 0.8.0 role catalogue in `catalogue.ts`; 0.9.0 and 0.9.1 reports saved by a hook (T4, still open until R); 0.10.0 plans with the contract first (T3); 0.11.0 command output in logs and the Reviewer listing files first (T5); 0.12.0 add roles to an installed project (A1); T8 model benchmark, Opus kept for the Architect and Reviewer (no version).
+0.4.0 choose roles; 0.5.0 every role optional; 0.6.0 one file per role and per command; 0.7.0 installer in TypeScript; 0.8.0 role catalogue in `catalogue.ts`; 0.9.0 and 0.9.1 reports saved by a hook (T4, still open until R); 0.10.0 plans with the contract first (T3); 0.11.0 command output in logs and the Reviewer listing files first (T5); 0.12.0 add roles to an installed project (A1); T8 model benchmark, Opus kept for the Architect and Reviewer (no version); D1 roles and messaging settled (no version).
 
 T3's paired measurement was dropped on 04/12/2026 in favour of real-project figures (R), so its saving is never shown on its own. Its protocol is in this file's history at f52065a.
 
