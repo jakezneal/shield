@@ -2,53 +2,40 @@
 
 Shield's own work queue, top to bottom. Not installed into projects. Any item that changes an installed file bumps `VERSION`, adds a `CHANGELOG.md` entry and passes "Verify" in `AGENTS.md`. Claude Code comes first. Word counts were measured on an all-roles 0.8.0 install; savings are hypotheses until measured against `scripts/token-baseline.md`.
 
-> **The 0.9.1 follow-up is done. T4 is built (0.9.0), with its AC4 pending a real run. T3 is built (0.10.0), with its AC5 pending a seeded measurement. T5 is built (0.11.0).** Nothing after T5 is authorised.
+> **A1 is authorised to be built.** Nothing after it is.
+
+## Goals
+
+Set by the user on 04/12/2026, as soon as possible: choose which roles a project gets and add more later; use far fewer tokens than shield first did (micro-optimisations can wait); make roles beyond software installable; and describe what shield is to match.
+
+Shield is mainly for its author for now: building new codebases and improving existing ones, then scoping business ideas, helping to run a business where possible, and more. Solo founders and teams may follow naturally; it is not a goal. Whether a role only advises or also produces things depends on the role.
 
 ## Queue
 
-1. T4: Save reports without the Dispatcher rewriting them
-2. T3, T5 (built; T3's AC5 pending)
-3. T2: Each command carries only its own tool's steps
-4. T6: Each role's rules in its agent body
-5. T7: Dispatcher procedures loaded on demand
-6. T8: Benchmark the Architect and Reviewer on Sonnet
-7. M1: Model scenarios
-8. C1: Company roles (run 3)
-9. M2: Escalation
-10. Known issues (any can ride along with an item touching the same files)
+1. R: Run shield on a real project and measure it
+2. A1: Add roles to an installed project
+3. T6: Each role's rules in its agent body
+4. D1: Roles and messaging
+5. T8: Benchmark the Architect and Reviewer on Sonnet
+6. C1a: Research advisers
 
-## T2. Each command carries only its own tool's steps
+Later: M1 model scenarios, M2 developer seniorities and escalation, C1b business roles and hiring, T2, T7, known issues.
 
-**Outcome:** each command carries only its reader's steps (`/shield` in Claude Code is 1,486 words with all tools installed, 641 alone). Likely files: `src/skills.ts`, the three `shield-mechanics.md` files.
+## R. Run shield on a real project and measure it
 
-1. All tools installed: each `.claude/skills/<command>/SKILL.md` has only `## In Claude Code`; `/shield` at most 700 words.
-2. One line sends Codex and Cursor to `.agents/skills/<command>/SKILL.md`, only when that copy is installed.
-3. `.agents/skills/*` holds only the installed Codex and Cursor sections.
-4. Single-tool installs byte-identical to the previous release.
-5. The "no section for your tool" instruction stays; role-set checks pass.
-6. The check that every command has a section per installed tool is replaced by checks for AC1 to AC3.
+The user runs shield on one of their own projects in a fresh Claude Code session. `pnpm meter` gives the cost; add the numbers (numbers only) to `scripts/token-baseline.md`. The run also settles T4's AC4.
 
-**Depends on:** S1 (done).
+## A1. Add roles to an installed project
 
-## T3. Plans with the contract first, section-scoped reads
+**Outcome:** the user adds roles to a project that already has shield without restating the roles it has (`--add-roles`). Today `--update --roles <list>` replaces the whole list.
 
-1. Plans put Outcome, Acceptance criteria, Steps, Test plan, Verification and Risks first; context and rejected options under a final `## Background`.
-2. The Tester reads the plan up to Background, the review's "Notes for the Tester" and the develop report's "Concerns and gaps".
-3. Fix-round Developers read the given findings and the sections they cite. The Reviewer reads the whole plan.
-4. Ticket acceptance criteria stay word for word.
-5. On a seeded change, T1 shows fewer plan words read downstream and no blocker or major finding lost.
+## D1. Roles and messaging
 
-**Depends on:** T1 (done).
+A discussion, not a build. Settle the research advisers (what each is asked, what it hands back, what it may reach, such as the web), then rewrite how shield describes itself, including what "S.H.I.E.L.D" stands for.
 
-**Status:** built in 0.10.0; AC5 pending a seeded measurement, after merge, in fresh Claude Code sessions:
+Proposed, not yet agreed: "A team you assemble for your project. Pick the roles you need. Each has a clear job, hands you something you can check, and nothing important happens without your approval."
 
-- **Setup:** one small project with a test suite, at a fixed base commit, in two copies. Arm A is installed with the 0.9.1 installer and arm B with the 0.10.0 one, both `--tools claude --roles architect,developer,reviewer,tester`.
-- **Same inputs:** the same `brief.md`; the same `plan.md`, written once in the 0.10.0 order with a Background; the same seeded working-tree change, with at least one defect a review should catch as blocker or major (an AC not met) and one that only a test run shows. Write the seeded defects down before the runs.
-- **Run:** each arm in its own fresh session, with the same models and effort. Continue the run at Review (`/shield continue <run folder>`) and let review, fix rounds and test run as normal.
-- **Pass:** run `pnpm meter --markdown` on each arm. B's `Plan words read downstream` is below A's, and every seeded defect that A reports as blocker or major is also blocker or major in B.
-- **Combined reads:** check each arm's transcripts for combined plan reads (one call that reads `plan.md` along with other files) before comparing, since the count can overcount.
-- **Unknown totals:** if either arm's `Plan words read downstream` is `unknown`, find the dispatch that caused it (such as a persisted preview) and rerun that arm before comparing.
-- **Record:** add the numbers (numbers only) to `scripts/token-baseline.md`, then close T3. One pair of runs is a single sample.
+"Agents of S.H.I.E.L.D" is also Marvel's name: a trademark risk if shield is ever promoted publicly.
 
 ## T4. Save reports without the Dispatcher rewriting them (Claude Code)
 
@@ -83,17 +70,6 @@ C1 to C9 check, in order: the frontmatter Stop hook runs as `SubagentStop`; `age
 
 **Gate overridden by the user:** counted as passed, and T4 built. C2 failed only because the three auto-mode `SubagentStop` inputs had no `last_assistant_message`; `agent_type` and `agent_id` were well formed on all nine records. The check was stricter than the design, which never reads that field in auto mode, where the report comes from the hand-back.
 
-## T5. Evidence outside the prompt; the Reviewer lists files first
-
-1. The Developer and Tester send long output to `<run folder>/logs/<role>-<round>-<n>.log`; reports give command, exit code, pass and fail counts, up to 20 failure lines and the log path.
-2. `handoffs.md` allows those writes under `<run folder>/logs/` only. The Tester's fresh-evidence rule is unchanged.
-3. The Reviewer starts from `git diff --stat <base>` and untracked files, reads diffs in batches by area, notes lockfiles and generated files without reading them line by line (unless the plan touches them), and reviews every changed source file.
-4. Tools, not agents, fill mechanical fields such as changed paths.
-
-**Depends on:** T1 (done).
-
-**Status:** built in 0.11.0. Whether agents follow it in a real run is not measured.
-
 ## T6. Each role's rules in its agent body; the Architect reads by mode
 
 1. The installer writes the parts of `handoffs.md` each role needs into its agent body, every tool: at most 600 words per role, all roles installed.
@@ -101,15 +77,7 @@ C1 to C9 check, in order: the frontmatter Stop hook runs as `SubagentStop`; `age
 3. Plan mode reads project, decisions, pitfalls and commands memory, and `product.md` only for product behaviour. Ticket and init modes read `project.md` and what the task names.
 4. `handoffs.md` and `README.md` say where each copy lives, and that an edit to an installed `handoffs.md` no longer reaches roles.
 
-**Depends on:** T2, T1's baseline (done). Before C1.
-
-## T7. Dispatcher procedures loaded on demand
-
-1. `dispatcher.md` (2,389 words) keeps its rules and points to one file per procedure.
-2. All roles, Claude Code only: `/shield-init` reads at most 1,800 words at start, `/shield-ticket` at most 3,000.
-3. Every cross-reference resolves to a file the command reads; an edited `dispatcher.md` gets a `.shield-new`.
-
-**Depends on:** T1 (done) showing these commands matter (else drop), after T6.
+**Depends on:** T1's baseline (done). Before C1a. No longer waits for T2.
 
 ## T8. Benchmark the Architect and Reviewer on Sonnet
 
@@ -118,7 +86,19 @@ C1 to C9 check, in order: the frontmatter Stop hook runs as `SubagentStop`; `age
 3. Models in `catalogue.ts` change only if Sonnet catches every known blocker and major finding.
 4. Decision recorded, including what it means for M1. No context ticket lands between paired runs.
 
-**Depends on:** T1 (done), after T3 to T7.
+**Depends on:** T1 (done), T3, T5 (done), after T6.
+
+## C1a. Research advisers
+
+**Outcome:** optional roles that help research viable business opportunities: a market researcher, an evidence reviewer and a venture planner. The user's first roles beyond software.
+
+1. They are installed and filtered like other roles, in their own group.
+2. The user can ask one a question (for example `/shield-ask <role> <question>`) and get a memo saved to the run folder, which can become ticket drafts through `/shield-ticket`.
+3. Each role's file says whether it only advises or also produces documents.
+4. Business context lives in a `.memory/` file that is seeded once and never overwritten, even with `--force`.
+5. Nothing reaches outside the repository; reading the web, where a role needs it, is decided in D1.
+
+**Depends on:** D1, T6. Not on M1 or T8.
 
 ## M1. Model scenarios
 
@@ -130,35 +110,52 @@ C1 to C9 check, in order: the frontmatter Stop hook runs as `SubagentStop`; `age
 4. No scenario puts the Reviewer or Tester below the settings T8 found safe.
 5. T1 reports cost per accepted ticket for at least one run per scenario.
 
-**Depends on:** T8, T1 (done). Replaces run 3's "developer seniorities as model levels": C1 maps seniorities onto scenarios.
+**Depends on:** T8, T1 (done). Developer seniorities (M2) map onto these scenarios.
 
-## C1. Company roles (run 3)
+## M2. Developer seniorities and escalation
 
-**Outcome:** optional company roles advise on running a business, feed the ticket flow and, in Claude Code first, "hire" the roles they need. Likely split: C1a (advisers, ticket flow, context file), C1b (hiring).
+**Outcome:** junior, mid-level and senior developers, mapped onto M1's scenarios, and a task that proves bigger or riskier than planned moves up a level, straight to senior when it touches areas such as authentication or billing.
 
-1. A `company` group: CEO, CTO, CFO, CMO (a CPO only if it isn't the Product Manager by another name), installed and filtered like other roles.
-2. `/shield-ask <role> <question>`: a read-only adviser returns a memo saved to the run folder, which can become ticket drafts through `/shield-ticket`.
-3. Ticket flow: for example the CMO frames a need, the Product Manager breaks it down, the Product Owner refines it. In runs, a company role answers questions tagged for its area.
-4. `.memory/company.md` holds business context: seeded once, never overwritten, even with `--force`.
-5. Claude Code: company roles hire through nested subagents, limited in depth and number, using installed agents only, with the user's approval before any build. Every report reaches the Dispatcher.
-6. Codex and Cursor: the Dispatcher hires one role at a time; nothing relies on nesting.
-7. Developer seniorities (junior, mid-level, senior) map onto M1's scenarios, not new agents.
-8. Company roles only propose; nothing reaches outside the repository.
+1. Whether seniorities are separate roles or settings of the Developer is decided at its start.
+2. The Developer can report a new status (for example `ESCALATE`) with a reason and the scenario needed; the Dispatcher redispatches at that level, keeping the work on the branch.
+3. Areas that escalate straight to the top are listed per project, and plans mark changes that touch them.
+4. Escalation is limited per run, the user can refuse it, and the summary shows old and new settings.
+5. Without scenarios, escalation is off and the Developer reports `DONE_WITH_CONCERNS` as today.
 
-**Decide at its start:** which roles; which ways of working; how far to relax "no role gets the `Agent` tool", kept since 0.3.0 (recommended: company roles in Claude Code only, with limits, noted in the changelog).
+**Depends on:** M1.
 
-**Depends on:** T6, T8, M1.
+## C1b. Business roles and hiring
 
-## M2. Escalation
+**Outcome:** roles for running a business (CEO, CTO, CFO, CMO; a CPO only if it isn't the Product Manager by another name) advise, feed the ticket flow and, in Claude Code first, "hire" the roles they need.
 
-**Outcome:** a task that proves bigger or riskier than planned moves up a level: junior to mid-level developer, or straight to senior when it touches areas such as authentication or billing.
+1. Ticket flow: for example the CMO frames a need, the Product Manager breaks it down, the Product Owner refines it. In runs, a company role answers questions tagged for its area.
+2. Claude Code: these roles hire through nested subagents, limited in depth and number, using installed agents only, with the user's approval before any build. Every report reaches the Dispatcher.
+3. Codex and Cursor: the Dispatcher hires one role at a time; nothing relies on nesting.
 
-1. The Developer can report a new status (for example `ESCALATE`) with a reason and the scenario needed; the Dispatcher redispatches at that level, keeping the work on the branch.
-2. Areas that escalate straight to the top are listed per project (authentication and billing as examples), and plans mark changes that touch them.
-3. Escalation is limited per run, the user can refuse it, and the summary shows old and new settings.
-4. Without scenarios, escalation is off and the Developer reports `DONE_WITH_CONCERNS` as today.
+**Decide at its start:** which roles; which ways of working; how far to relax "no role gets the `Agent` tool", kept since 0.3.0 (recommended: these roles in Claude Code only, with limits, noted in the changelog).
 
-**Depends on:** M1, C1's seniority ladder.
+**Depends on:** C1a, M1.
+
+## T2. Each command carries only its own tool's steps
+
+**Outcome:** each command carries only its reader's steps (`/shield` in Claude Code is 1,486 words with all tools installed, 641 alone). Likely files: `src/skills.ts`, the three `shield-mechanics.md` files.
+
+1. All tools installed: each `.claude/skills/<command>/SKILL.md` has only `## In Claude Code`; `/shield` at most 700 words.
+2. One line sends Codex and Cursor to `.agents/skills/<command>/SKILL.md`, only when that copy is installed.
+3. `.agents/skills/*` holds only the installed Codex and Cursor sections.
+4. Single-tool installs byte-identical to the previous release.
+5. The "no section for your tool" instruction stays; role-set checks pass.
+6. The check that every command has a section per installed tool is replaced by checks for AC1 to AC3.
+
+**Depends on:** S1 (done).
+
+## T7. Dispatcher procedures loaded on demand
+
+1. `dispatcher.md` (2,389 words) keeps its rules and points to one file per procedure.
+2. All roles, Claude Code only: `/shield-init` reads at most 1,800 words at start, `/shield-ticket` at most 3,000.
+3. Every cross-reference resolves to a file the command reads; an edited `dispatcher.md` gets a `.shield-new`.
+
+**Depends on:** T1 (done) showing these commands matter (else drop), after T6. Not before the new roles.
 
 ## Known issues
 
@@ -177,8 +174,16 @@ Open notes from 0.8.0:
 - **N3:** not run: Linux with GNU tools, Node 22.18, end-to-end and parity on Node 24.
 - **N4:** not run: the generated agents and commands in real Codex and Cursor.
 
+Open minor findings from 0.9.1 to 0.11.0:
+
+- The log command in the Developer and Tester redirects only the last command of a chain; tell them to wrap it in `( )`.
+- `pnpm meter` counts every word of a call that mentions `plan.md`, so combined reads overcount.
+- The report hook's `isObject` excludes arrays; `src/guards.ts`'s includes them.
+
 ## Done
 
-0.4.0 choose roles; 0.5.0 every role optional; 0.6.0 one file per role and per command; 0.7.0 installer in TypeScript; 0.8.0 role catalogue in `catalogue.ts`.
+0.4.0 choose roles; 0.5.0 every role optional; 0.6.0 one file per role and per command; 0.7.0 installer in TypeScript; 0.8.0 role catalogue in `catalogue.ts`; 0.9.0 and 0.9.1 reports saved by a hook (T4, still open until R); 0.10.0 plans with the contract first (T3); 0.11.0 command output in logs and the Reviewer listing files first (T5).
+
+T3's paired measurement was dropped on 04/12/2026 in favour of real-project figures (R), so its saving is never shown on its own. Its protocol is in this file's history at f52065a.
 
 Development only, no version: T1 token meter (`pnpm meter`) with its baseline in `scripts/token-baseline.md`, and the parity command in `AGENTS.md` fixed (N1).
