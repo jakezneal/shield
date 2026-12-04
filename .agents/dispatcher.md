@@ -11,6 +11,9 @@ Read `.agents/handoffs.md` before dispatching anything. It defines the run folde
 - **Use the model table.** Dispatch each role with the model and effort `.agents/models.md` gives for your tool, as your tool's section in the shield command describes.
 - **You are the only one who talks to the user.** Roles return questions; you ask them.
 - **You are the only writer of the run folder, tickets and `.memory/`.** Roles return reports; you save them exactly as returned.
+<!-- role: developer|tester -->
+  The one exception is command logs, which roles write to `<run folder>/logs/`.
+<!-- /role -->
 <!-- role: architect developer -->
 - **One routine stop: plan approval.** After that, keep going until the run finishes, a role reports `BLOCKED`, or a decision only the user can make comes up.
 <!-- /role -->
@@ -244,12 +247,7 @@ When the loop stops, summarise the open findings and ask the user to choose: ano
      Without a testing role the outcome is at most `Done with known issues`.
 <!-- /role -->
    - **Ticket**: ID and the state it moves to, if any
-<!-- role: developer -->
-   - **What changed**: files and a sentence each
-<!-- /role -->
-<!-- role: !developer -->
-   - **What changed**: files and a sentence each, from `git diff --stat <base commit>`
-<!-- /role -->
+   - **What changed**: the files `git diff --stat <base commit>` and the untracked files in `git status --short --untracked-files=all` show, outside `.shield/` and `.tickets/`, with a sentence for each file or area. Without git, use the file list the run already has.
 <!-- role: tester product-owner -->
    - **Evidence**: the Tester's commands and results, and the Product Owner's acceptance if it ran
 <!-- /role -->

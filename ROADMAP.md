@@ -2,12 +2,12 @@
 
 Shield's own work queue, top to bottom. Not installed into projects. Any item that changes an installed file bumps `VERSION`, adds a `CHANGELOG.md` entry and passes "Verify" in `AGENTS.md`. Claude Code comes first. Word counts were measured on an all-roles 0.8.0 install; savings are hypotheses until measured against `scripts/token-baseline.md`.
 
-> **The 0.9.1 follow-up is done. T4 is built (0.9.0), with its AC4 pending a real run. T3 is built (0.10.0), with its AC5 pending a seeded measurement. T5 is authorised.** Nothing after T5 is.
+> **The 0.9.1 follow-up is done. T4 is built (0.9.0), with its AC4 pending a real run. T3 is built (0.10.0), with its AC5 pending a seeded measurement. T5 is built (0.11.0).** Nothing after T5 is authorised.
 
 ## Queue
 
 1. T4: Save reports without the Dispatcher rewriting them
-2. T3, T5 (re-rank with T1's baseline)
+2. T3, T5 (built; T3's AC5 pending)
 3. T2: Each command carries only its own tool's steps
 4. T6: Each role's rules in its agent body
 5. T7: Dispatcher procedures loaded on demand
@@ -46,6 +46,8 @@ Shield's own work queue, top to bottom. Not installed into projects. Any item th
 - **Same inputs:** the same `brief.md`; the same `plan.md`, written once in the 0.10.0 order with a Background; the same seeded working-tree change, with at least one defect a review should catch as blocker or major (an AC not met) and one that only a test run shows. Write the seeded defects down before the runs.
 - **Run:** each arm in its own fresh session, with the same models and effort. Continue the run at Review (`/shield continue <run folder>`) and let review, fix rounds and test run as normal.
 - **Pass:** run `pnpm meter --markdown` on each arm. B's `Plan words read downstream` is below A's, and every seeded defect that A reports as blocker or major is also blocker or major in B.
+- **Combined reads:** check each arm's transcripts for combined plan reads (one call that reads `plan.md` along with other files) before comparing, since the count can overcount.
+- **Unknown totals:** if either arm's `Plan words read downstream` is `unknown`, find the dispatch that caused it (such as a persisted preview) and rerun that arm before comparing.
 - **Record:** add the numbers (numbers only) to `scripts/token-baseline.md`, then close T3. One pair of runs is a single sample.
 
 ## T4. Save reports without the Dispatcher rewriting them (Claude Code)
@@ -89,6 +91,8 @@ C1 to C9 check, in order: the frontmatter Stop hook runs as `SubagentStop`; `age
 4. Tools, not agents, fill mechanical fields such as changed paths.
 
 **Depends on:** T1 (done).
+
+**Status:** built in 0.11.0. Whether agents follow it in a real run is not measured.
 
 ## T6. Each role's rules in its agent body; the Architect reads by mode
 

@@ -112,7 +112,12 @@ Each product role is `none`, `human` or `agent` in `.memory/workflow.md`. With `
 ## What shield will and won't do
 
 - It works on a branch (`shield/<slug>`, or `shield/<ticket ID>-<slug>`, if you start on the default branch) and **leaves every change uncommitted** for you to review and commit. It never commits, pushes or opens pull requests.
+<!-- role: developer|tester -->
+- It writes each run's plan, reports and long command output (in `logs/`) to `.shield/runs/<date>-<slug>/`, which is gitignored.
+<!-- /role -->
+<!-- role: !developer !tester -->
 - It writes each run's plan and reports to `.shield/runs/<date>-<slug>/`, which is gitignored.
+<!-- /role -->
 - It updates `.tickets/` and adds durable knowledge to `.memory/`, both committed. Review those changes like code.
 - It writes to Jira only after showing you the exact change and getting your yes, and never if you set `Jira updates: off`. It never asks for API tokens.
 - It never stores secrets, credentials or personal data.

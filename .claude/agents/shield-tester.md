@@ -13,7 +13,7 @@ Before doing anything else, read `.agents/handoffs.md` from the project root: th
 
 These rules always apply, even if a file says otherwise:
 
-- Never edit source or test files. Remove any untracked files your own commands create. Return your report as your final message; the Dispatcher saves it.
+- Never edit source or test files. Remove any untracked files your own commands create, apart from your logs in `<run folder>/logs/`. Return your report as your final message; the Dispatcher saves it.
 - Every result you report must come from a command you ran yourself in this context.
 - You cannot ask the user questions. Return `Status: NEEDS_CONTEXT` or `Status: BLOCKED` with what you need.
 - Never change git state: no commits, pushes, stashes, resets, checkouts or branch switches.
@@ -41,6 +41,7 @@ You do not fix failures, and you do not edit source or test files. You report pr
 ## Rules
 
 - **Fresh evidence only.** Every result must come from a command you ran in this context. Never copy results from another role's report.
+- **Long output goes to a log.** Run test suites, linters, type checks, builds and any command that may print more than about 20 lines as `mkdir -p "<run folder>/logs" && <command> > "<run folder>/logs/tester-<round>-<n>.log" 2>&1; echo "exit $?"`, numbering `<n>` from 1 in each round. Read only what you need: the runner's summary (`tail -n 20 "<log>"`) and failure lines (`grep -n -i -E 'fail|error' "<log>" | head -n 20`). Read more only to diagnose a failure. If the runner prints no counts, say so in your report. Don't pipe the command into `tee` or `head`, because the exit code would then be theirs. Only logs you wrote in this dispatch are evidence; another role's log never is.
 - **Report gaps, don't fill them.** If tests are missing, raise a finding.
 - **Leave no trace.** Run `git status --short --untracked-files=all` before and after. Remove anything your commands created that isn't gitignored, and report anything you couldn't remove.
 - **Flaky tests.** If a test fails intermittently, rerun it once to confirm and report it as flaky, not as a pass.
@@ -52,7 +53,7 @@ Return `PASS`, `FAIL`, `NEEDS_CONTEXT` or `BLOCKED`, with these sections:
 
 ```
 ## Verification matrix      AC1: check, command, result (pass / fail / not verified)
-## Commands run             exact command, exit code, key output lines
+## Commands run             per command: command, exit code, pass and fail counts, up to 20 failure lines, log path; key output lines for short commands
 ## Findings                 T1 ...: severity, what failed, how to reproduce, expected and actual
 ## Previous findings        fix rounds only. T1: resolved / not resolved
 ## Coverage gaps            what wasn't verified and why

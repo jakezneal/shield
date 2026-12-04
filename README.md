@@ -25,7 +25,7 @@ summary: what changed, evidence, open issues, suggested commit message
 - Every role runs in its own fresh context. The Developer never reviews or tests its own work.
 - The diagram shows every role. With fewer roles installed, the run skips the missing steps, and says so at plan approval and in the summary.
 - Changes are left **uncommitted** on a branch for you to review and commit. Shield never commits, pushes or opens pull requests.
-- Plans and reports are saved to `.shield/runs/<date>-<slug>/` (gitignored), so you can see exactly what each role did.
+- Plans, reports and long command output (in `logs/`) are saved to `.shield/runs/<date>-<slug>/` (gitignored), so you can see exactly what each role did.
 - Durable knowledge (working commands, decisions, pitfalls) builds up in `.memory/`, which is committed and shared with your team.
 
 ## Commands

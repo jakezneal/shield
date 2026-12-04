@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.11.0 (04/12/2026)
+
+- **Long command output now goes to a log.** The Developer and Tester send test suites, linters, type checks, builds and other long output to `<run folder>/logs/<role>-<round>-<n>.log`. Their reports give each command, its exit code, pass and fail counts, up to 20 failure lines and the log path. Logs stay in the gitignored run folder on your machine and can be deleted.
+- **Those logs are the only thing a role writes in `.shield/`.** `handoffs.md` and the Dispatcher say so when either role is installed. The Tester's fresh-evidence rule is unchanged, and another role's log is never its evidence.
+- **The Reviewer now lists the changed files first** (`git diff --stat <base commit>` and untracked files), reads diffs a batch at a time by area and reviews every changed source file. It notes lockfiles and generated files without reading them line by line, unless the plan touches them, and lists them under Residual risk.
+- **Mechanical fields come from tools:** changed paths, git status, exit codes and test counts are copied from command output, never written from memory. The Developer's "Files changed" now says what changed by file or area, with the paths in Git status, and the summary's "What changed" takes its files from git.
+- **A fix-round Developer** now checks and reports only the acceptance criteria its findings cite.
+- Codex and Cursor agents change the same way, since they come from the same sources.
+- The saving has not been measured.
+- An agent file or `handoffs.md` you have edited keeps its text until you merge its `.shield-new`.
+
 ## 0.10.0 (04/12/2026)
 
 - **Plans now put the contract first.** Outcome, Acceptance criteria, Steps, Test plan, Verification and Risks and rollback come first, then Design, Skills and Out of scope. A final `## Background` holds user decisions, assumptions, context inspected and the approach with the rejected alternatives. It replaces the Context inspected, Decisions and assumptions and Approach sections. Anything building or checking the change relies on also goes above it, and ticket acceptance criteria are copied word for word.
