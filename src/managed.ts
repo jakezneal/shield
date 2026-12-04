@@ -114,7 +114,7 @@ function readSource(ctx: Context, rel: string): string | undefined {
     return readText(join(ctx.srcDir, rel));
 }
 
-/** Renders a document for the installed roles, or says why it can't, as the installer always has. */
+/** Its error messages are those earlier releases printed, which tests/parity.sh compares. */
 function renderOrDie(
     ctx: Context,
     label: string,

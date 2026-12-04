@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import {
+    linkSync,
     lstatSync,
     mkdirSync,
     mkdtempSync,
@@ -78,6 +79,8 @@ function hook(
         input: stdin,
         env,
         encoding: 'utf8',
+        // A hook stuck on a FIFO must fail the test rather than stall it.
+        timeout: 5000,
     });
     assert.deepEqual(
         { status: r.status, stdout: r.stdout, stderr: r.stderr },
@@ -236,12 +239,33 @@ describe('the project folder', () => {
     });
 });
 
-describe('symlinks and files in the way', () => {
+describe('links and files in the way', () => {
     function withOutside(): Sandbox & { outside: string } {
         const box = sandbox();
         const outside = join(box.root, 'outside');
         mkdirSync(outside);
         return { ...box, outside };
+    }
+
+    function withInbox(): Sandbox & { outside: string; target: string } {
+        const box = withOutside();
+        mkdirSync(join(box.project, '.shield/inbox'), { recursive: true });
+        return { ...box, target: join(box.outside, 'target') };
+    }
+
+    function makeFifo(path: string): void {
+        assert.equal(spawnSync('mkfifo', [path]).status, 0);
+    }
+
+    function savedAlone(box: Sandbox): void {
+        assert.deepEqual(tree(join(box.project, '.shield/inbox')), [
+            `${ID}.md`,
+        ]);
+        assert.ok(lstatSync(join(box.project, SAVED)).isFile());
+        assert.deepEqual(
+            readFileSync(join(box.project, SAVED)),
+            Buffer.from(MESSAGE, 'utf8'),
+        );
     }
 
     it('a symlinked .shield is not followed', () => {
@@ -258,20 +282,60 @@ describe('symlinks and files in the way', () => {
         assert.deepEqual(tree(box.outside), []);
     });
     for (const [title, content] of [
-        ['to a file leaves the target unchanged', 'keep me'],
-        ['to nothing creates no target', undefined],
+        ['to a file is replaced, leaving the target unchanged', 'keep me'],
+        ['to nothing is replaced, creating no target', undefined],
     ] satisfies [string, string | undefined][])
         it(`a symlinked inbox file ${title}`, () => {
-            const box = withOutside();
-            const target = join(box.outside, 'target');
-            if (content !== undefined) writeFileSync(target, content);
-            mkdirSync(join(box.project, '.shield/inbox'), { recursive: true });
-            symlinkSync(target, join(box.project, SAVED));
+            const box = withInbox();
+            if (content !== undefined) writeFileSync(box.target, content);
+            symlinkSync(box.target, join(box.project, SAVED));
             send(box, HandBack);
-            assert.ok(lstatSync(join(box.project, SAVED)).isSymbolicLink());
+            savedAlone(box);
             if (content === undefined) assert.deepEqual(tree(box.outside), []);
-            else assert.equal(readFileSync(target, 'utf8'), content);
+            else assert.equal(readFileSync(box.target, 'utf8'), content);
         });
+    it('a hard link at the inbox file is not written through', () => {
+        const box = withInbox();
+        writeFileSync(box.target, 'keep me');
+        linkSync(box.target, join(box.project, SAVED));
+        send(box, HandBack);
+        savedAlone(box);
+        assert.equal(readFileSync(box.target, 'utf8'), 'keep me');
+    });
+    it('a FIFO at the inbox file is replaced without hanging', () => {
+        const box = withInbox();
+        makeFifo(join(box.project, SAVED));
+        send(box, HandBack);
+        savedAlone(box);
+    });
+    for (const [title, leave] of [
+        ['file', (path: string) => writeFileSync(path, 'half a report')],
+        [
+            'symlink',
+            (path: string, target: string) => symlinkSync(target, path),
+        ],
+        ['FIFO', makeFifo],
+    ] satisfies [string, (path: string, target: string) => void][])
+        it(`an old temporary ${title} does not block or mislead a save`, () => {
+            const box = withInbox();
+            writeFileSync(box.target, 'keep me');
+            leave(join(box.project, `${SAVED}.tmp`), box.target);
+            send(box, HandBack);
+            savedAlone(box);
+            assert.equal(readFileSync(box.target, 'utf8'), 'keep me');
+        });
+    it('a folder at the inbox file is left alone, with no temporary file', () => {
+        const box = sandbox();
+        mkdirSync(join(box.project, SAVED), { recursive: true });
+        writeFileSync(join(box.project, SAVED, 'mine'), 'mine');
+        const before = tree(box.root);
+        send(box, HandBack);
+        assert.deepEqual(tree(box.root), before);
+        assert.equal(
+            readFileSync(join(box.project, SAVED, 'mine'), 'utf8'),
+            'mine',
+        );
+    });
     for (const path of ['.shield', '.shield/inbox'])
         it(`a file at ${path} is left alone`, () => {
             const box = sandbox();

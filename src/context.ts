@@ -23,6 +23,7 @@ export interface Context {
     version: string;
     dryRun: boolean;
     force: boolean;
+    /** Names the .shield/backups folder for this run. */
     stamp: string;
     /** The chosen tools, space-separated. */
     tools: string;

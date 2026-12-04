@@ -1,5 +1,4 @@
-// Tests for the development token meter. Every fixture is synthetic and built at run
-// time; nothing here comes from a real transcript.
+// Every fixture is synthetic and built at run time; nothing here comes from a real transcript.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import {

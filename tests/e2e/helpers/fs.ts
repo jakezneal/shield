@@ -126,7 +126,6 @@ export function sha256(path: string): string {
     return createHash('sha256').update(readFileSync(path)).digest('hex');
 }
 
-/** Checksums of every file in a folder, for before and after comparisons. */
 export function snapshot(dir: string): string {
     return files(dir)
         .map((f) => `${sha256(join(dir, f))}  ${f}`)

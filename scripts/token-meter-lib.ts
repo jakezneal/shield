@@ -6,7 +6,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { z } from 'zod';
 import { Die } from '../src/die.ts';
-import { isRecord } from '../src/guards.ts';
+import { isObject } from '../src/guards.ts';
 
 export const CONFIRMED_VERSION = '2.1.331';
 
@@ -148,7 +148,7 @@ function parseObject(
         // never the parser's message: it quotes the input
         return refuse(label, `${what} is not JSON`, line);
     }
-    if (!isRecord(value) || Array.isArray(value))
+    if (!isObject(value) || Array.isArray(value))
         return refuse(label, `${what} is not an object`, line);
     return value;
 }
@@ -190,7 +190,7 @@ function readTranscript(path: string, label: string): Transcript {
             )
                 otherVersion = true;
             if (type !== 'assistant' || line.isApiErrorMessage) return;
-            if (isRecord(line.message) && line.message.model === '<synthetic>')
+            if (isObject(line.message) && line.message.model === '<synthetic>')
                 return;
             const { message } = check(assistantSchema, line, label, n);
             let response = responses.get(message.id);
@@ -211,7 +211,7 @@ function readTranscript(path: string, label: string): Transcript {
             }
             if (!Array.isArray(message.content)) return;
             for (const block of message.content) {
-                if (isRecord(block) && block.type === 'tool_use')
+                if (isObject(block) && block.type === 'tool_use')
                     response.tools.push({
                         id: block.id,
                         name: String(block.name),
@@ -325,7 +325,7 @@ function costOf({ model, usage }: Response): Count {
     // server tools such as web search are charged per use, which the table does not price
     if (Object.values(server ?? {}).some((n) => typeof n === 'number' && n > 0))
         return 'unknown';
-    const split = isRecord(usage.cache_creation) ? usage.cache_creation : {};
+    const split = isObject(usage.cache_creation) ? usage.cache_creation : {};
     const parts = [
         [usage.input_tokens, price.input],
         [split.ephemeral_5m_input_tokens, price.write5m],
@@ -444,13 +444,15 @@ function isSeverity(word: string): word is SeverityType {
 }
 
 /**
- * Unknown for an entry that covers a range of ids, which has no reliable count. Only
- * ids with the report's own letter count: others refer to another report's findings.
+ * Unknown without a Findings section, or with an entry that covers a range of ids,
+ * which has no reliable count. Only ids with the report's own letter count: others
+ * refer to another report's findings.
  */
 export function countFindings(
     markdown: string,
     letter: FindingLetterType,
 ): Findings | 'unknown' {
+    // unindented, plain, bold, a list item or the text of a heading below Findings
     const entry = new RegExp(`^(?:[-*] |\\d+\\. )?(?:\\*\\*)?${letter}\\d+\\b`);
     const range = new RegExp(
         `${entry.source}\\s*(?:to\\b|-|\u2013)\\s*${letter}?\\d`,
@@ -465,7 +467,7 @@ export function countFindings(
     let level = 0; // of the Findings heading we are under, or 0
     let found = false;
     let fenced = false;
-    let open = false;
+    let open = false; // an entry still waiting for its severity
     const close = () => {
         if (open) counts.unclassified++;
         open = false;
@@ -585,7 +587,7 @@ export function measure(runFolder: string, sessionPaths: string[]): Report {
         for (const d of session.dispatches)
             if (d.run === slug) dispatches.set(d.toolUseId, d);
         for (const use of session.main.responses.flatMap((r) => r.tools)) {
-            const to = isRecord(use.input) ? use.input.to : undefined;
+            const to = isObject(use.input) ? use.input.to : undefined;
             if (use.name === 'SendMessage' && typeof to === 'string')
                 sends.set(String(use.id), to);
         }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.1 (04/12/2026)
+
+- **The report hook now writes each report all or nothing**, through a temporary file (`.shield/inbox/<agent id>.md.tmp`) and a rename. A hard link, FIFO or symlink at the inbox path is replaced rather than written through, so it can no longer change a file elsewhere or hang the hook, and an old temporary file there doesn't block a save. Before, a symlink was left in place.
+- **In Claude Code, the Dispatcher's save line now checks the `Role:`, `Round:` and `Status:` lines**, and writes literal paths instead of a shell variable, so that Claude Code can check them. According to Claude Code's documentation, acceptEdits mode should not prompt for it (not checked live). Manual (default) mode still asks for `mv` and `rm`.
+- Development: comment and naming fixes (`isRecord` is now `isObject`).
+
 ## 0.9.0 (04/12/2026)
 
 - **In Claude Code, roles now save their own reports through a hook**, so the Dispatcher no longer retypes them. Each Claude Code agent has a `hooks:` line that runs the new `.claude/hooks/shield-save-report.mjs`, which writes the report byte for byte to `.shield/inbox/<agent id>.md` (gitignored) and does nothing else: in auto mode from the `SubagentHandback` call, otherwise from the final message when the agent stops. The Dispatcher moves the file into the run folder if its `Status:` line matches the report it received.

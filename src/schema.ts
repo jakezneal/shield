@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { Die } from './die.ts';
-import { isRecord } from './guards.ts';
+import { isObject } from './guards.ts';
 import { writeErr } from './io.ts';
 import { lower } from './text.ts';
 
@@ -66,7 +66,7 @@ const role = z.strictObject({
 type Report = (path: (string | number)[], message: string) => void;
 
 function record(value: unknown): Record<string, unknown> {
-    return isRecord(value) ? value : {};
+    return isObject(value) ? value : {};
 }
 
 function list(value: unknown): Record<string, unknown>[] {

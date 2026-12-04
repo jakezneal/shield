@@ -5,6 +5,8 @@ import {
     mkdirSync,
     openSync,
     readFileSync,
+    renameSync,
+    rmSync,
     writeFileSync,
 } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
@@ -45,25 +47,25 @@ function inboxIn(projectDir) {
     return dir;
 }
 
+// O_EXCL refuses whatever is already there, and the rename replaces the folder entry rather than
+// writing through it.
 function write(path, message) {
-    const noFollow = constants.O_NOFOLLOW;
-    // Windows has no O_NOFOLLOW.
-    if (
-        noFollow === undefined &&
-        lstatSync(path, { throwIfNoEntry: false })?.isSymbolicLink()
-    )
-        return;
-    const file = openSync(
-        path,
-        constants.O_WRONLY |
-            constants.O_CREAT |
-            constants.O_TRUNC |
-            (noFollow ?? 0),
-    );
+    const temp = `${path}.tmp`;
+    rmSync(temp, { force: true });
     try {
-        writeFileSync(file, Buffer.from(message, 'utf8'));
-    } finally {
-        closeSync(file);
+        const file = openSync(
+            temp,
+            constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL,
+        );
+        try {
+            writeFileSync(file, Buffer.from(message, 'utf8'));
+        } finally {
+            closeSync(file);
+        }
+        renameSync(temp, path);
+    } catch (error) {
+        rmSync(temp, { force: true });
+        throw error;
     }
 }
 
