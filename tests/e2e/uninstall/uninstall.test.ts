@@ -85,3 +85,29 @@ describe('Uninstall keeps edited files', () => {
     it('removes unedited files', () =>
         assert.ok(!existsSync(join(K, '.claude/agents/shield-tester.md'))));
 });
+
+describe('Uninstall and the report hook', () => {
+    const hook = '.claude/hooks/shield-save-report.mjs';
+    const install = (dir: string) =>
+        assert.equal(inst('--project', dir, '--roles', 'all').status, 0);
+
+    it('removes the script and the emptied hooks folder', () => {
+        const dir = project('hook-removed');
+        install(dir);
+        assert.ok(isFile(join(dir, hook)));
+        mkdirSync(join(dir, '.claude/agents'), { recursive: true });
+        writeFileSync(join(dir, '.claude/agents/other.md'), 'other\n');
+        succeeds(dir);
+        assert.ok(!existsSync(join(dir, '.claude/hooks')));
+    });
+    it("keeps a user's own hook, and so the folder", () => {
+        const dir = project('hook-kept');
+        const own = join(dir, '.claude/hooks/mine.mjs');
+        mkdirSync(join(own, '..'), { recursive: true });
+        writeFileSync(own, 'mine\n');
+        install(dir);
+        succeeds(dir);
+        assert.ok(!existsSync(join(dir, hook)));
+        assert.ok(isFile(own));
+    });
+});

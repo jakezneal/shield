@@ -7,11 +7,17 @@ import {
     grep,
     has,
     isFile,
+    lines,
     manifestMatches,
+    read,
+    sameFile,
     sameSnapshot,
+    sha256,
     snapshot,
 } from '../helpers/fs.ts';
-import { inst, project, VERSION } from '../helpers/run.ts';
+import { inst, project, ROOT, VERSION } from '../helpers/run.ts';
+
+const HOOK = '.claude/hooks/shield-save-report.mjs';
 
 const P = project('fresh');
 const at = (file: string) => join(P, file);
@@ -23,6 +29,15 @@ describe('Fresh install', () => {
         assert.equal(inst('--project', P, '--roles', 'all').status, 0));
     for (const f of INSTALLED)
         it(`installs ${f}`, () => assert.ok(isFile(at(f))));
+    it('installs the Claude Code report hook, byte for byte', () =>
+        assert.ok(sameFile(at(HOOK), join(ROOT, HOOK))));
+    it('the manifest lists the report hook with its checksum', () =>
+        assert.ok(
+            lines(read(manifest)).some((l) => {
+                const [hash, file] = l.split(/ +/);
+                return file === HOOK && hash === sha256(join(ROOT, HOOK));
+            }),
+        ));
     it('AGENTS.md has the shield section', () =>
         assert.ok(grep(at('AGENTS.md'), /^<!-- shield:start/)));
     it('CLAUDE.md imports AGENTS.md', () =>

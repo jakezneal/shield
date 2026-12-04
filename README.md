@@ -120,14 +120,16 @@ CLAUDE.md          "@AGENTS.md" import between markers, unless it already import
 .agents/skills/    shield commands for Codex and Cursor (one SKILL.md each)
 .skills/           shared principles, skill routing, local.md for project-specific skills, tools.md for each role's project tools
 .memory/           project, product, workflow, commands, decisions, pitfalls (created if missing, never overwritten)
-.claude/           Claude Code agents (shield-*, one file per role you chose) and commands (one SKILL.md each)
+.claude/           Claude Code agents (shield-*, one file per role you chose), commands (one SKILL.md each) and the report hook
 .codex/            Codex agents (shield-*.toml)
 .cursor/           Cursor agents (shield-*)
 ```
 
 `.tickets/` is created by `/shield-init` only if you choose local tickets.
 
-With every role, that is 35 files for Claude Code alone and 54 for all three tools, 23 and 42 of them tracked in the manifest.
+With every role, that is 36 files for Claude Code alone and 55 for all three tools, 24 and 43 of them tracked in the manifest.
+
+In Claude Code, a hook in each agent's frontmatter runs `.claude/hooks/shield-save-report.mjs`, which saves the role's report to `.shield/inbox/` so that the Dispatcher can move it into the run folder instead of retyping it. It needs `node` on your PATH and a trusted workspace; otherwise the Dispatcher writes the report itself. To turn it off, delete the `hooks:` line from an agent in `.claude/agents/`, or set `disableAllHooks` in your Claude Code settings, which turns off every hook.
 
 To change how a role works, edit its agent file (`.claude/agents/shield-<role>.md`, `.codex/agents/shield-<role>.toml` or `.cursor/agents/shield-<role>.md`), once in each tool you use. Updates keep your edits and write shield's new version beside them.
 
@@ -149,7 +151,7 @@ Removes shield's files and marked sections. Keeps `.memory/`, `.skills/local.md`
 
 ### Requirements
 
-- macOS or Linux with a POSIX shell (for `install.sh`, a small wrapper), Node.js 22.18 or later (for the installer itself) and pnpm. Run `pnpm install` once in your clone of shield. Installed projects need neither Node nor pnpm. Windows should work through WSL or Git Bash, but is untested.
+- macOS or Linux with a POSIX shell (for `install.sh`, a small wrapper), Node.js 22.18 or later (for the installer itself) and pnpm. Run `pnpm install` once in your clone of shield. Installed projects need neither Node nor pnpm, though the Claude Code report hook uses Node when it is there. Windows should work through WSL or Git Bash, but is untested.
 - Claude Code, Codex or Cursor, recent enough to support subagents and skills. Codex only loads `.codex/` in projects you trust.
 - For Jira: the Atlassian MCP server or the Atlassian CLI (`acli`), signed in. Your Atlassian admin may need to allow the MCP server.
 

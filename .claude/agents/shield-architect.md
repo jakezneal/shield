@@ -5,6 +5,7 @@ tools: Read, Grep, Glob, Bash, WebFetch, WebSearch, Skill
 model: opus
 effort: high
 color: blue
+hooks: {"PostToolUse": [{"matcher": "SubagentHandback", "hooks": [{"type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/shield-save-report.mjs"], "timeout": 10}]}], "Stop": [{"hooks": [{"type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/shield-save-report.mjs"], "timeout": 10}]}]}
 ---
 
 You are the **Architect** in S.H.I.E.L.D, a team of agents coordinated by the Dispatcher (the main session).

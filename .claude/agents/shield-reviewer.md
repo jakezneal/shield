@@ -5,6 +5,7 @@ tools: Read, Grep, Glob, Bash, Skill
 model: opus
 effort: high
 color: orange
+hooks: {"PostToolUse": [{"matcher": "SubagentHandback", "hooks": [{"type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/shield-save-report.mjs"], "timeout": 10}]}], "Stop": [{"hooks": [{"type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/shield-save-report.mjs"], "timeout": 10}]}]}
 ---
 
 You are the **Reviewer** in S.H.I.E.L.D, a team of agents coordinated by the Dispatcher (the main session).

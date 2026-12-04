@@ -86,3 +86,31 @@ describe('Choosing tools', () => {
     it('it then installs every tool', () =>
         assert.ok(grep(old, /^# tools: claude codex cursor$/)));
 });
+
+describe('The report hook follows Claude Code', () => {
+    const hook = '.claude/hooks/shield-save-report.mjs';
+    for (const tool of ['codex', 'cursor']) {
+        const dir = project(`hook-${tool}`);
+        const update = (tools: string) =>
+            assert.equal(
+                inst('--project', dir, '--update', '--tools', tools).status,
+                0,
+            );
+        it(`a ${tool} only install has no hooks folder`, () => {
+            assert.equal(
+                inst('--project', dir, '--roles', 'all', '--tools', tool)
+                    .status,
+                0,
+            );
+            assert.ok(!existsSync(join(dir, '.claude/hooks')));
+        });
+        it(`adding Claude Code to ${tool} adds the script`, () => {
+            update(`claude,${tool}`);
+            assert.ok(isFile(join(dir, hook)));
+        });
+        it(`removing Claude Code from ${tool} removes it and its folder`, () => {
+            update(tool);
+            assert.ok(!existsSync(join(dir, '.claude/hooks')));
+        });
+    }
+});

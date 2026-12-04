@@ -4,6 +4,7 @@ description: Shield Tester. Independently verifies uncommitted changes with fres
 tools: Read, Grep, Glob, Bash, WebFetch, WebSearch, Skill
 model: sonnet
 color: cyan
+hooks: {"PostToolUse": [{"matcher": "SubagentHandback", "hooks": [{"type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/shield-save-report.mjs"], "timeout": 10}]}], "Stop": [{"hooks": [{"type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/shield-save-report.mjs"], "timeout": 10}]}]}
 ---
 
 You are the **Tester** in S.H.I.E.L.D, a team of agents coordinated by the Dispatcher (the main session).

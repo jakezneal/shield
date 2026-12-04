@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.0 (04/12/2026)
+
+- **In Claude Code, roles now save their own reports through a hook**, so the Dispatcher no longer retypes them. Each Claude Code agent has a `hooks:` line that runs the new `.claude/hooks/shield-save-report.mjs`, which writes the report byte for byte to `.shield/inbox/<agent id>.md` (gitignored) and does nothing else: in auto mode from the `SubagentHandback` call, otherwise from the final message when the agent stops. The Dispatcher moves the file into the run folder if its `Status:` line matches the report it received.
+- **The hook needs `node` on your PATH and a trusted workspace** (`claude -p` doesn't count as trusted). Without either, or if no matching file appears, the Dispatcher writes the report itself, as before. Probed on Claude Code 2.1.331.
+- **To turn it off,** delete the `hooks:` line from an agent in `.claude/agents/`, or set `disableAllHooks` in your Claude Code settings, which turns off every hook.
+- After updating, start a new Claude Code session. An agent file you have edited is kept, so it doesn't gain the line until you merge its `.shield-new`.
+- **Codex and Cursor installs are unchanged**, apart from the version line in `.agents/shield.manifest`. With all tools installed, the shared `.agents/skills/` commands change only in their `## In Claude Code` section.
+
 ## 0.8.1 (04/12/2026)
 
 - **Shield's clone uses pnpm instead of npm.** `package.json` pins pnpm 12.26.0, which pnpm downloads by default when yours is another version. In an existing clone, delete `node_modules` and run `pnpm install`. Without the installer's packages, `install.sh` now says to run `pnpm install`.

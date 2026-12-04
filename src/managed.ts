@@ -93,7 +93,8 @@ export function listManaged(ctx: Context): string[] {
         if (hasTool(ctx, 'cursor'))
             paths.push(`.cursor/agents/shield-${id}.md`);
     }
-    if (hasTool(ctx, 'claude')) paths.push(...skillFiles(ctx));
+    if (hasTool(ctx, 'claude'))
+        paths.push('.claude/hooks/shield-save-report.mjs', ...skillFiles(ctx));
     if (hasTool(ctx, 'codex') || hasTool(ctx, 'cursor')) {
         paths.push(
             ...skillFiles(ctx).map((p) =>

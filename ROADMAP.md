@@ -2,7 +2,7 @@
 
 Shield's own work queue, top to bottom. Not installed into projects. Any item that changes an installed file bumps `VERSION`, adds a `CHANGELOG.md` entry and passes "Verify" in `AGENTS.md`. Claude Code comes first. Word counts were measured on an all-roles 0.8.0 install; savings are hypotheses until measured against `scripts/token-baseline.md`.
 
-> **T4 is next.** Its plan needs the user's approval, and the user wants to be asked before and after it, as usual. Nothing else is authorised.
+> **T4 is built (0.9.0); its AC4 is pending a real run.** Nothing else is authorised.
 
 ## Queue
 
@@ -51,6 +51,27 @@ Shield's own work queue, top to bottom. Not installed into projects. Any item th
 7. The script is managed (added to `listManaged` in `src/managed.ts`) and removed by uninstall.
 
 **Depends on:** T1 (done).
+
+**Status:** built in 0.9.0. AC4 is pending a real run in a fresh Claude Code session; record it in `scripts/token-baseline.md`, then close T4.
+
+**Probe** (04/12/2026, Claude Code 2.1.331, a throwaway agent covering default and auto mode):
+
+```
+C1 PASS  6 SubagentStop records
+C2 FAIL  9 records
+C3 PASS  4 agents, 4 agent ids in main transcripts
+C4 PASS  2 hand-back agents, 3 hand-back records
+C5 PASS  2 text agents
+C6 PASS  modes seen: default, auto
+C7 PASS  first capture before first receipt, per agent
+C8 PASS  resume captured: hand-back true, text true
+C9 PASS  CLAUDE_PROJECT_DIR is the probe folder
+GATE FAIL
+```
+
+C1 to C9 check, in order: the frontmatter Stop hook runs as `SubagentStop`; `agent_type`, `agent_id` and `last_assistant_message` are present and well formed; the main session sees the same agent id; the hand-back capture is byte-equal; the final-text capture is byte-equal; `permission_mode` is `auto` exactly when the hand-back is used; capture comes before receipt; a resumed agent is captured again; `CLAUDE_PROJECT_DIR` is correct.
+
+**Gate overridden by the user:** counted as passed, and T4 built. C2 failed only because the three auto-mode `SubagentStop` inputs had no `last_assistant_message`; `agent_type` and `agent_id` were well formed on all nine records. The check was stricter than the design, which never reads that field in auto mode, where the report comes from the hand-back.
 
 ## T5. Evidence outside the prompt; the Reviewer lists files first
 

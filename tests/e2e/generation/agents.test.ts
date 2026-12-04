@@ -113,6 +113,19 @@ describe('One file per role', () => {
         );
     }
 
+    for (const r of ROLES) {
+        const [claude, codex, cursor] = roleFiles(r);
+        it(`shield-${r} Claude Code agent keeps the source's hooks line`, () => {
+            const source = frontmatter(read(join(ROOT, claude!)), 'hooks');
+            assert.notEqual(source, '');
+            assert.equal(frontmatter(read(inP(claude!)), 'hooks'), source);
+        });
+        it(`shield-${r} Codex and Cursor agents have no hook`, () =>
+            assert.ok(
+                !grep([codex!, cursor!].map(inP), /hooks|shield-save-report/),
+            ));
+    }
+
     it('every Codex agent parses as TOML', { skip: !hasTomllib }, () => {
         const dir = inP('.codex/agents');
         const script = `import sys, tomllib
