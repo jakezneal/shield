@@ -26,7 +26,7 @@ const role = (
 ) => ({
     id: name.toLowerCase(),
     name,
-    group: 'delivery',
+    group: 'engineering',
     requires,
     job,
     cursorReadonly,
@@ -40,7 +40,7 @@ const role = (
     },
 });
 const c = validateCatalogue({
-    groups: [{ id: 'delivery', name: 'Delivery' }],
+    groups: [{ id: 'engineering', name: 'Engineering' }],
     roles: [
         role(
             'Architect',
@@ -77,9 +77,9 @@ const c = validateCatalogue({
 
 const ROLES_0_7_0 = `| Role | Group | Requires | Job |
 |---|---|---|---|
-| Architect | delivery | - | Investigates the codebase, asks blocking questions and writes the plan. Edits no code |
-| Designer | delivery | architect | Writes a design brief for UI work, when the plan needs one. Edits no code |
-| Developer | delivery | - | Implements the plan, test-first for behaviour changes. Edits code |
+| Architect | engineering | - | Investigates the codebase, asks blocking questions and writes the plan. Edits no code |
+| Designer | engineering | architect | Writes a design brief for UI work, when the plan needs one. Edits no code |
+| Developer | engineering | - | Implements the plan, test-first for behaviour changes. Edits code |
 `;
 
 const MODELS_0_7_0 = `| Role | Claude Code model | Claude Code effort | Codex model | Codex effort | Cursor model |
@@ -142,7 +142,7 @@ describe('the generated tables', () => {
         };
         assert.match(
             rolesTable(two, ['developer']),
-            /^\| Developer \| delivery \| architect, designer \| /m,
+            /^\| Developer \| engineering \| architect, designer \| /m,
         );
     });
 

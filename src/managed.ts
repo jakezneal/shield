@@ -69,11 +69,17 @@ function skillFiles(ctx: Context): string[] {
     );
 }
 
+export function agentSource(ctx: Context, id: string): string {
+    const role = ctx.catalogue.roles.find((r) => r.id === id)!; // ctx.roles holds catalogue roles only
+    return `.claude/agents/${role.group}/shield-${id}.md`;
+}
+
 export function listManaged(ctx: Context): string[] {
     for (const id of ctx.roles) {
-        if (!isFile(join(ctx.srcDir, `.claude/agents/shield-${id}.md`))) {
+        const source = agentSource(ctx, id);
+        if (!isFile(join(ctx.srcDir, source))) {
             throw new Die(
-                `the source for the ${id} role wasn't found (.claude/agents/shield-${id}.md in ${ctx.srcDir})`,
+                `the source for the ${id} role wasn't found (${source} in ${ctx.srcDir})`,
             );
         }
     }
@@ -155,9 +161,9 @@ function stageAgent(
 ): string {
     let id = path.slice(path.lastIndexOf('/shield-') + '/shield-'.length);
     if (id.includes('.')) id = id.slice(0, id.lastIndexOf('.'));
-    const source = `.claude/agents/shield-${id}.md`;
+    const source = agentSource(ctx, id);
     const base = renderOrDie(ctx, source, readSource(ctx, source), source);
-    checkAgentSource(id, base);
+    checkAgentSource(id, base, source);
     if (tool === 'claude') {
         const extra = roleTools(toolsTable(), id, (m) =>
             writeErr(`warning: ${m}\n`),

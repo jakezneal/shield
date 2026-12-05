@@ -145,19 +145,24 @@ describe('catalogue.ts', () => {
         );
     });
 
-    it('has an agent source for every role, and a role for every agent source', () => {
-        const sources = readdirSync(join(ROOT, '.claude/agents')).filter((f) =>
-            /^shield-.*\.md$/.test(f),
-        );
+    it('has an agent source for every role in the folder named after its group, and a role for every agent source', () => {
+        const sources = readdirSync(join(ROOT, '.claude/agents'), {
+            encoding: 'utf8',
+            recursive: true,
+        }).filter((f) => f.endsWith('.md'));
         assert.deepEqual(
             sources.sort(),
-            catalogue.ids.map((id) => `shield-${id}.md`).sort(),
+            catalogue.roles
+                .map((r) => join(r.group, `shield-${r.id}.md`))
+                .sort(),
         );
     });
 
     for (const role of catalogue.roles) {
         it(`agrees with the frontmatter of shield-${role.id}.md, which holds no cursor-readonly`, () => {
-            const text = read(`.claude/agents/shield-${role.id}.md`);
+            const text = read(
+                `.claude/agents/${role.group}/shield-${role.id}.md`,
+            );
             assert.equal(fmValue(text, 'model'), role.models.claude.model);
             assert.equal(
                 fmValue(text, 'effort'),

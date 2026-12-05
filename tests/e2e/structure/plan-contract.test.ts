@@ -4,12 +4,12 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
+import { agentSource } from '../helpers/catalogue.ts';
 import { lines, read } from '../helpers/fs.ts';
 import { ROOT } from '../helpers/run.ts';
 
 const source = (file: string): string => read(join(ROOT, file));
-const agent = (role: string): string =>
-    source(`.claude/agents/shield-${role}.md`);
+const agent = (role: string): string => source(agentSource(role));
 
 // a space in the path, so that an unquoted command fails
 const scratch = mkdtempSync(join(tmpdir(), 'plan contract '));

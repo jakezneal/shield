@@ -5,14 +5,14 @@ import type { CatalogueInput } from "./src/schema.ts";
 
 export const catalogue = {
   groups: [
-    { id: "delivery", name: "Delivery" },
+    { id: "engineering", name: "Engineering" },
     { id: "product", name: "Product" },
   ],
   roles: [
     {
       id: "architect",
       name: "Architect",
-      group: "delivery",
+      group: "engineering",
       requires: [],
       job: "Investigates the codebase, asks blocking questions and writes the plan. Edits no code",
       cursorReadonly: true,
@@ -25,7 +25,7 @@ export const catalogue = {
     {
       id: "designer",
       name: "Designer",
-      group: "delivery",
+      group: "engineering",
       requires: ["architect"],
       job: "Writes a design brief for UI work, when the plan needs one. Edits no code",
       cursorReadonly: true,
@@ -38,7 +38,7 @@ export const catalogue = {
     {
       id: "developer",
       name: "Developer",
-      group: "delivery",
+      group: "engineering",
       requires: [],
       job: "Implements the plan, test-first for behaviour changes. Edits code",
       cursorReadonly: false,
@@ -51,7 +51,7 @@ export const catalogue = {
     {
       id: "reviewer",
       name: "Reviewer",
-      group: "delivery",
+      group: "engineering",
       requires: [],
       job: "Checks the change against the plan, then for quality. Edits no code",
       cursorReadonly: true,
@@ -64,7 +64,7 @@ export const catalogue = {
     {
       id: "tester",
       name: "Tester",
-      group: "delivery",
+      group: "engineering",
       requires: [],
       job: "Verifies the change with fresh test runs. Edits no code",
       cursorReadonly: false,

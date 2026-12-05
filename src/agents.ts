@@ -96,7 +96,11 @@ export function fmBody(text: string): string {
  * after it: the generated agents would have no instructions. Every frontmatter line must
  * be a key, so a missing closing --- isn't made up for by a rule later in the text.
  */
-export function checkAgentSource(role: string, rendered: string): void {
+export function checkAgentSource(
+    role: string,
+    rendered: string,
+    source: string,
+): void {
     const all = lines(rendered);
     const close = all.indexOf('---', 1);
     const complete =
@@ -110,7 +114,7 @@ export function checkAgentSource(role: string, rendered: string): void {
         fmBody(rendered).trim() !== '';
     if (!complete) {
         throw new Die(
-            `.claude/agents/shield-${role}.md needs frontmatter (--- lines) with name and description, then the role's text`,
+            `${source} needs frontmatter (--- lines) with name and description, then the role's text`,
         );
     }
 }

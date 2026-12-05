@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { models, roleFiles, ROLES } from '../helpers/catalogue.ts';
+import { agentSource, models, roleFiles, ROLES } from '../helpers/catalogue.ts';
 import { agentsAgree, fixture, noOldPaths, refused } from '../helpers/docs.ts';
 import {
     append,
@@ -64,7 +64,7 @@ describe('One file per role', () => {
         it(`shield-${r} Claude Code name, description, tools, model and effort match the source`, () => {
             assert.deepEqual(
                 values(a()),
-                values(read(join(ROOT, `.claude/agents/shield-${r}.md`))),
+                values(read(join(ROOT, agentSource(r)))),
             );
         });
         same(
@@ -116,7 +116,10 @@ describe('One file per role', () => {
     for (const r of ROLES) {
         const [claude, codex, cursor] = roleFiles(r);
         it(`shield-${r} Claude Code agent keeps the source's hooks line`, () => {
-            const source = frontmatter(read(join(ROOT, claude!)), 'hooks');
+            const source = frontmatter(
+                read(join(ROOT, agentSource(r))),
+                'hooks',
+            );
             assert.notEqual(source, '');
             assert.equal(frontmatter(read(inP(claude!)), 'hooks'), source);
         });
@@ -172,7 +175,7 @@ for p in sys.argv[1:]:
     });
 
     const QS = () => join(work(), 'quote-src');
-    const source = '.claude/agents/shield-developer.md';
+    const source = agentSource('developer');
     refused(
         'a role text with three single quotes',
         'three single quotes',

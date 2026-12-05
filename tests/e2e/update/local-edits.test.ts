@@ -11,6 +11,7 @@ import {
     sameSnapshot,
     snapshot,
 } from '../helpers/fs.ts';
+import { agentSource } from '../helpers/catalogue.ts';
 import { fakeSource, inst, instFrom, project, work } from '../helpers/run.ts';
 
 describe('Updating with local edits', () => {
@@ -29,8 +30,8 @@ describe('Updating with local edits', () => {
     it('update to 0.2.0 succeeds', () => {
         fakeSource(S());
         writeFileSync(join(S(), 'VERSION'), '0.2.0\n');
-        append(join(S(), developer), '\nChanged in 0.2.0.\n');
-        append(join(S(), tester), '\nChanged in 0.2.0.\n');
+        append(join(S(), agentSource('developer')), '\nChanged in 0.2.0.\n');
+        append(join(S(), agentSource('tester')), '\nChanged in 0.2.0.\n');
         rmSync(join(S(), '.agents/templates/queue.md'));
         writeFileSync(join(S(), '.agents/new-doc.md'), '# New doc\n');
         instFrom(S(), '--project', REF, '--roles', 'all');

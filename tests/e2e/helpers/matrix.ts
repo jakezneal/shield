@@ -18,11 +18,11 @@ import { manifestMatches } from './fs.ts';
 
 export const ROLE_SETS = [
     'all',
-    'delivery',
+    'engineering',
     'architect,developer,reviewer,tester',
     'architect,developer,reviewer,tester,product-owner',
     'architect,developer,reviewer,tester,product-manager',
-    'delivery,product-owner',
+    'engineering,product-owner',
     'developer,reviewer,tester',
     'architect,reviewer,tester',
     'architect,designer,reviewer,tester,product-owner',

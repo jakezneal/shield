@@ -49,7 +49,7 @@ import { ensureBlocks, removeBlockFrom } from './sections.ts';
 //   - Only the roles you choose are installed, and every installed document is
 //     filtered to describe just those roles (see "Role markers" in AGENTS.md).
 //   - Each role is one agent file per tool, generated from a single source
-//     (.claude/agents/shield-<role>.md here) that holds the role's full text. Each
+//     (.claude/agents/<group>/shield-<role>.md here) that holds the role's full text. Each
 //     command is one SKILL.md with the steps for the installed tools written in.
 //   - Claude Code agents get the extra tools listed in .skills/tools.md; the
 //     manifest records the merged file, so a table change isn't a local edit.
@@ -80,7 +80,7 @@ Modes (default: install):
 
 Options:
   --roles <list> Which roles to install, comma-separated: role names, a group
-                (delivery, product) or all. Asked for when it isn't given on a
+                (engineering, product) or all. Asked for when it isn't given on a
                 fresh install. Any set is accepted if each role's requirements
                 are met. Updates keep the roles chosen last time, and --update
                 --roles replaces them.
@@ -176,7 +176,7 @@ function parseArguments(args: readonly string[], version: string): Options {
         } else if (arg === '--roles') {
             if (rest < 2)
                 throw new Die(
-                    '--roles needs a list, such as delivery or architect,developer,reviewer,tester',
+                    '--roles needs a list, such as engineering or architect,developer,reviewer,tester',
                 );
             options.rolesArg = args[i + 1]!;
             options.rolesGiven = true;
@@ -336,7 +336,7 @@ async function run(args: readonly string[], srcDir: string): Promise<void> {
                 });
             } else {
                 throw new Die(
-                    `choose roles with --roles, for example --roles delivery or --roles all (roles: ${catalogue.ids.join(' ')}; groups: ${groupList}, all).`,
+                    `choose roles with --roles, for example --roles engineering or --roles all (roles: ${catalogue.ids.join(' ')}; groups: ${groupList}, all).`,
                 );
             }
             ctx.managed = listManaged(ctx);

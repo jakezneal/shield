@@ -24,6 +24,7 @@ import { sha256 } from '../../src/manifest.ts';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 const AGENT = '.claude/agents/shield-tester.md';
+const AGENT_SOURCE = '.claude/agents/engineering/shield-tester.md';
 const MANIFEST = '.agents/shield.manifest';
 // Permissions don't stop root from reading a file.
 const asRoot = process.getuid?.() === 0;
@@ -60,7 +61,10 @@ before(() => {
     // A later release of shield, with new text for the Tester's agent.
     newer = copySource('newer');
     writeFileSync(join(newer, 'VERSION'), '99.0.0\n');
-    appendFileSync(join(newer, AGENT), '\nA new line from a later release.\n');
+    appendFileSync(
+        join(newer, AGENT_SOURCE),
+        '\nA new line from a later release.\n',
+    );
 });
 after(() => rmSync(work, { recursive: true, force: true }));
 
@@ -809,7 +813,7 @@ describe("shield's own source", () => {
     ] as const) {
         it(`with an agent source missing its ${what} --- is refused for every tool, before anything is written`, () => {
             const source = copySource(`no-${what}-fence`);
-            const file = join(source, AGENT);
+            const file = join(source, AGENT_SOURCE);
             const text = readFileSync(file, 'utf8');
             assert.match(text, from);
             writeFileSync(file, text.replace(from, '\n'));
@@ -827,7 +831,7 @@ describe("shield's own source", () => {
                 assert.equal(r.status, 1, `${tool}: ${r.stdout}`);
                 assert.equal(
                     r.stderr,
-                    `error: ${AGENT} needs frontmatter (--- lines) with name and description, then the role's text\n`,
+                    `error: ${AGENT_SOURCE} needs frontmatter (--- lines) with name and description, then the role's text\n`,
                 );
                 assert.deepEqual(snapshot(t.project), {});
             }
@@ -858,7 +862,7 @@ describe("shield's own source", () => {
 } satisfies CatalogueInput;`,
         );
         writeFileSync(
-            join(source, '.claude/agents/shield-scribe.md'),
+            join(source, '.claude/agents/product/shield-scribe.md'),
             '---\nname: shield-scribe\ndescription: Shield Scribe.\ntools: Read\nmodel: haiku\n---\n\n# Scribe\n\nRead `.agents/handoffs.md`.\n',
         );
         const t = empty();

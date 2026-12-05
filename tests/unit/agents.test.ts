@@ -166,14 +166,15 @@ describe('frontmatter helpers', () => {
 });
 
 describe('an agent source', () => {
+    const SOURCE = '.claude/agents/engineering/shield-developer.md';
     const refused = new Die(
-        ".claude/agents/shield-developer.md needs frontmatter (--- lines) with name and description, then the role's text",
+        ".claude/agents/engineering/shield-developer.md needs frontmatter (--- lines) with name and description, then the role's text",
     );
     const ok = '---\nname: shield-developer\ndescription: d\n---\n\nText.\n';
 
     it('is accepted with frontmatter, its name, a description and a body', () => {
-        assert.doesNotThrow(() => checkAgentSource('developer', ok));
-        assert.doesNotThrow(() => checkAgentSource('developer', agent));
+        assert.doesNotThrow(() => checkAgentSource('developer', ok, SOURCE));
+        assert.doesNotThrow(() => checkAgentSource('developer', agent, SOURCE));
     });
 
     for (const [what, text] of [
@@ -198,7 +199,10 @@ describe('an agent source', () => {
         ['nothing at all', ''],
     ] as const) {
         it(`is refused with ${what}`, () => {
-            assert.throws(() => checkAgentSource('developer', text), refused);
+            assert.throws(
+                () => checkAgentSource('developer', text, SOURCE),
+                refused,
+            );
         });
     }
 });

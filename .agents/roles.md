@@ -7,11 +7,11 @@ Each role's instructions are in its agent file: `.claude/agents/shield-<id>.md` 
 <!-- table: roles -->
 | Role | Group | Requires | Job |
 |---|---|---|---|
-| Architect | delivery | - | Investigates the codebase, asks blocking questions and writes the plan. Edits no code |
-| Designer | delivery | architect | Writes a design brief for UI work, when the plan needs one. Edits no code |
-| Developer | delivery | - | Implements the plan, test-first for behaviour changes. Edits code |
-| Reviewer | delivery | - | Checks the change against the plan, then for quality. Edits no code |
-| Tester | delivery | - | Verifies the change with fresh test runs. Edits no code |
+| Architect | engineering | - | Investigates the codebase, asks blocking questions and writes the plan. Edits no code |
+| Designer | engineering | architect | Writes a design brief for UI work, when the plan needs one. Edits no code |
+| Developer | engineering | - | Implements the plan, test-first for behaviour changes. Edits code |
+| Reviewer | engineering | - | Checks the change against the plan, then for quality. Edits no code |
+| Tester | engineering | - | Verifies the change with fresh test runs. Edits no code |
 | Product Owner | product | - | Writes tickets, answers product questions and accepts finished work. Edits no code |
 | Product Manager | product | - | Shapes larger ideas into a brief and ordered tickets, and proposes priorities. Edits no code |
 <!-- /table -->

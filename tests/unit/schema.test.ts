@@ -18,14 +18,14 @@ interface CatalogueDraft {
 function fixture(): CatalogueDraft {
     return {
         groups: [
-            { id: 'delivery', name: 'Delivery' },
+            { id: 'engineering', name: 'Engineering' },
             { id: 'product', name: 'Product' },
         ],
         roles: [
             {
                 id: 'architect',
                 name: 'Architect',
-                group: 'delivery',
+                group: 'engineering',
                 requires: [],
                 job: 'Plans',
                 cursorReadonly: true,
@@ -123,8 +123,11 @@ describe('a catalogue that breaks a rule', () => {
         );
         assert.ok(
             issues((c) =>
-                Object.assign(c.roles[0], { id: 'delivery', name: 'Delivery' }),
-            ).includes("roles[0].id: 'delivery' is already used"),
+                Object.assign(c.roles[0], {
+                    id: 'engineering',
+                    name: 'Engineering',
+                }),
+            ).includes("roles[0].id: 'engineering' is already used"),
         );
         assert.ok(
             issues((c) =>
@@ -205,8 +208,8 @@ describe('a catalogue that breaks a rule', () => {
             ["roles[1].requires[1]: 'ghost' isn't a role"],
         );
         assert.deepEqual(
-            issues((c) => (c.roles[1].requires = ['delivery'])),
-            ["roles[1].requires[0]: 'delivery' isn't a role"],
+            issues((c) => (c.roles[1].requires = ['engineering'])),
+            ["roles[1].requires[0]: 'engineering' isn't a role"],
         );
         assert.deepEqual(
             issues((c) => (c.roles[0].requires = ['architect'])),

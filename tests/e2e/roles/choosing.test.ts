@@ -47,13 +47,13 @@ describe('Choosing roles', () => {
         assert.ok(manifestMatches(five)));
     it('installs all five commands', () => assert.ok(allCommands(five)));
 
-    const delivery = project('roles-delivery');
-    it('--roles delivery succeeds', () =>
-        succeeds(delivery, '--roles', 'delivery'));
-    it('delivery installs the five delivery roles', () =>
+    const engineering = project('roles-engineering');
+    it('--roles engineering succeeds', () =>
+        succeeds(engineering, '--roles', 'engineering'));
+    it('engineering installs the five engineering roles', () =>
         assert.ok(
             installedIn(
-                delivery,
+                engineering,
                 'architect',
                 'designer',
                 'developer',
@@ -62,9 +62,9 @@ describe('Choosing roles', () => {
             ),
         ));
     const both = project('roles-both-groups');
-    it('--roles delivery,product succeeds', () =>
-        succeeds(both, '--roles', 'delivery,product'));
-    it('delivery,product installs every role', () =>
+    it('--roles engineering,product succeeds', () =>
+        succeeds(both, '--roles', 'engineering,product'));
+    it('engineering,product installs every role', () =>
         assert.ok(installedIn(both, ...ROLES)));
     const all = project('roles-all');
     it('--roles all succeeds', () => succeeds(all, '--roles', 'all'));
@@ -107,7 +107,7 @@ describe('Choosing roles', () => {
             assert.ok(allCommands(dir)));
     }
 
-    refused('an unknown role', 'Not a role: cto', 'delivery,cto');
+    refused('an unknown role', 'Not a role: cto', 'engineering,cto');
     refused('an empty list', 'No roles', ',');
     refused(
         'the Designer without the Architect',
@@ -136,7 +136,7 @@ describe('Choosing roles', () => {
     refused(
         'a role without the role it requires',
         'product-manager needs product-owner',
-        'delivery,product-manager',
+        'engineering,product-manager',
         RQ,
     );
 
@@ -148,7 +148,7 @@ describe('Choosing roles', () => {
     });
     it('it lists the roles and groups', () =>
         assert.ok(
-            ['--roles', 'product-manager', 'delivery'].every((t) =>
+            ['--roles', 'product-manager', 'engineering'].every((t) =>
                 has(r.out, t),
             ),
         ));

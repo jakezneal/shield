@@ -7,7 +7,7 @@ import { has, sameSnapshot, sed, snapshot } from '../helpers/fs.ts';
 import { inst, project, work } from '../helpers/run.ts';
 
 const MANIFEST = '.agents/shield.manifest';
-const HINT = `Choose from roles (${ALL_ROLES}), groups (delivery, product) or all.`;
+const HINT = `Choose from roles (${ALL_ROLES}), groups (engineering, product) or all.`;
 
 describe('Refusing to add roles', () => {
     const dir = project('add-refused');

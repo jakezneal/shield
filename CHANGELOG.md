@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.0 (05/12/2026)
+
+- **The `delivery` group is now `engineering`.** `--roles engineering` (or `--add-roles engineering`) installs the Architect, Designer, Developer, Reviewer and Tester; `--roles delivery` is no longer accepted. The group column in `.agents/roles.md`, the usage text and the hints follow. Projects record role ids, not groups, so an update needs nothing new.
+- **Agent sources sit in a folder per group** in shield's own repository (`.claude/agents/engineering/`, `.claude/agents/product/`), ready for more groups. The installer finds a role's source from its group in `catalogue.ts`, so a source in the wrong folder is refused. Installed agents stay flat in every tool, and error messages about a source now name its folder.
+- Everything else behaves as before, as shown by `tests/parity.sh` against 0.13.0 with its group renamed.
+
 ## 0.13.0 (04/12/2026)
 
 - **shield is now just "shield".** "Agents of S.H.I.E.L.D" and "Software Heuristic Intelligence & Engineering Logistics Dispatcher" are gone, and agents, commands, `.agents/README.md`, the installer's usage text and the `AGENTS.md` block heading ("shield agent team") say "shield". Commands, `shield-*` file names and options are unchanged.

@@ -1,16 +1,19 @@
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { describe, it } from 'node:test';
-import { models, roleName, ROLES } from '../helpers/catalogue.ts';
+import { agentSource, models, roleName, ROLES } from '../helpers/catalogue.ts';
 import { count, grep, has, lines, read } from '../helpers/fs.ts';
 import { ROOT } from '../helpers/run.ts';
 import { frontmatter } from '../helpers/text.ts';
 
 const at = (file: string) => join(ROOT, file);
-const agent = (role: string) => at(`.claude/agents/shield-${role}.md`);
-const sources = readdirSync(at('.claude/agents'))
-    .filter((f) => f.startsWith('shield-') && f.endsWith('.md'))
+const agent = (role: string) => at(agentSource(role));
+const sources = readdirSync(at('.claude/agents'), {
+    encoding: 'utf8',
+    recursive: true,
+})
+    .filter((f) => basename(f).startsWith('shield-') && f.endsWith('.md'))
     .sort();
 
 describe('Structure', () => {
@@ -133,7 +136,10 @@ describe('Structure', () => {
     for (const file of sources) {
         it(`${file} has a catalogue row`, () =>
             assert.ok(
-                ROLES.includes(file.slice('shield-'.length, -'.md'.length)),
+                ROLES.some(
+                    (r) =>
+                        file === agentSource(r).slice('.claude/agents/'.length),
+                ),
             ));
     }
 });

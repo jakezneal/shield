@@ -25,13 +25,13 @@ const role = (
 ) => ({ id, name, group, requires, job, cursorReadonly: true, models });
 const c = validateCatalogue({
     groups: [
-        { id: 'delivery', name: 'Delivery' },
+        { id: 'engineering', name: 'Engineering' },
         { id: 'product', name: 'Product work' },
     ],
     roles: [
-        role('architect', 'Architect', 'delivery', 'Plans'),
-        role('designer', 'Designer', 'delivery', 'Designs', ['architect']),
-        role('developer', 'Developer', 'delivery', 'Builds'),
+        role('architect', 'Architect', 'engineering', 'Plans'),
+        role('designer', 'Designer', 'engineering', 'Designs', ['architect']),
+        role('developer', 'Developer', 'engineering', 'Builds'),
         role('product-owner', 'Product Owner', 'product', 'Writes tickets'),
         role('product-manager', 'Product Manager', 'product', 'Shapes work', [
             'product-owner',
@@ -71,7 +71,7 @@ describe('resolving roles', () => {
             'architect',
             'developer',
         ]);
-        assert.deepEqual(roles('delivery,product'), c.ids);
+        assert.deepEqual(roles('engineering,product'), c.ids);
     });
 
     it('refuses an empty list', () => {
@@ -169,7 +169,7 @@ describe('role text', () => {
     it('gives the hint listing roles and groups', () => {
         assert.equal(
             roleHint(c),
-            'Choose from roles (architect designer developer product-owner product-manager), groups (delivery, product) or all.',
+            'Choose from roles (architect designer developer product-owner product-manager), groups (engineering, product) or all.',
         );
     });
 
@@ -187,9 +187,9 @@ describe('role text', () => {
 
     it("describes each role under its group's name in the prompt", () => {
         assert.deepEqual(promptIntro(c), [
-            'Choose the roles to install: names separated by commas, a group (delivery, product) or all.',
+            'Choose the roles to install: names separated by commas, a group (engineering, product) or all.',
             '',
-            'Delivery',
+            'Engineering',
             '  architect       Plans',
             '  designer        Designs (needs architect)',
             '  developer       Builds',
@@ -233,7 +233,7 @@ describe('the role prompt', () => {
         assert.throws(
             () => promptRoles(c, f.io),
             new Die(
-                'no roles were chosen, so nothing was installed. Pass --roles, for example --roles delivery.',
+                'no roles were chosen, so nothing was installed. Pass --roles, for example --roles engineering.',
             ),
         );
         assert.equal(f.out.at(-1), '\n');

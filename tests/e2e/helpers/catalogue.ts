@@ -22,6 +22,11 @@ function role(id: string) {
     return found;
 }
 
+/** Where a role's agent source lives in shield's own folder. */
+export function agentSource(id: string): string {
+    return `.claude/agents/${role(id).group}/shield-${id}.md`;
+}
+
 export function roleName(id: string): string {
     return role(id).name;
 }

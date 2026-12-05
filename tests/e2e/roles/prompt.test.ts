@@ -8,16 +8,16 @@ import { count, has, isFile, lines } from '../helpers/fs.ts';
 import { inst, instInteractive, project } from '../helpers/run.ts';
 
 describe('Role prompt', () => {
-    const delivery = project('prompt-delivery');
+    const engineering = project('prompt-engineering');
     let out: string;
     it('the prompt install succeeds', () => {
-        out = instInteractive('delivery\n', '--project', delivery).out;
-        assert.ok(isFile(join(delivery, '.agents/shield.manifest')));
+        out = instInteractive('engineering\n', '--project', engineering).out;
+        assert.ok(isFile(join(engineering, '.agents/shield.manifest')));
     });
     it('the prompt lists every catalogue role', () =>
         assert.ok(ROLES.every((r) => has(out, new RegExp(`^  ${r} `)))));
     it('the prompt groups roles', () =>
-        assert.ok(has(out, /^Delivery$/) && has(out, /^Product$/)));
+        assert.ok(has(out, /^Engineering$/) && has(out, /^Product$/)));
     it('the prompt marks no role required', () =>
         assert.ok(!has(out, /required/i)));
     it('the prompt marks the Designer as needing the Architect', () =>
@@ -28,10 +28,10 @@ describe('Role prompt', () => {
                     l.includes('(needs architect)'),
             ),
         ));
-    it('answering delivery installs the delivery roles', () =>
+    it('answering engineering installs the engineering roles', () =>
         assert.ok(
             installedIn(
-                delivery,
+                engineering,
                 'architect',
                 'designer',
                 'developer',
@@ -61,7 +61,7 @@ describe('Role prompt', () => {
         assert.deepEqual(readdirSync(eof), []));
     it('update never prompts', () => {
         const update = project('prompt-update');
-        inst('--project', update, '--roles', 'delivery');
+        inst('--project', update, '--roles', 'engineering');
         assert.equal(
             instInteractive('', '--project', update, '--update').status,
             0,

@@ -373,9 +373,10 @@ describe('the agent sources', () => {
         PostToolUse: [{ matcher: 'SubagentHandback', hooks: [command] }],
         Stop: [{ hooks: [command] }],
     } as const;
-    const sources = readdirSync(join(ROOT, '.claude/agents')).filter((f) =>
-        /^shield-.*\.md$/.test(f),
-    );
+    const sources = readdirSync(join(ROOT, '.claude/agents'), {
+        encoding: 'utf8',
+        recursive: true,
+    }).filter((f) => /(^|\/)shield-[^/]*\.md$/.test(f));
     const hooksOf = (file: string): string =>
         fmValue(
             readFileSync(join(ROOT, '.claude/agents', file), 'utf8'),

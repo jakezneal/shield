@@ -110,7 +110,7 @@ export function promptRoles(catalogue: Catalogue, io: PromptIo): string[] {
         if (answer === null) {
             io.write('\n');
             throw new Die(
-                'no roles were chosen, so nothing was installed. Pass --roles, for example --roles delivery.',
+                'no roles were chosen, so nothing was installed. Pass --roles, for example --roles engineering.',
             );
         }
         const result = resolveRoles(catalogue, answer);

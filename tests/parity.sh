@@ -77,6 +77,12 @@ sedi() { # <file> <sed args...>
   shift
   sed "$@" "$f" > "$f.tmp.$$" && cat "$f.tmp.$$" > "$f" && rm -f "$f.tmp.$$"
 }
+agent_src() { # <source> <role id>: the role's agent source, flat in older releases and in a group folder from 0.14.0
+  for f in "$1/.claude/agents/shield-$2.md" "$1"/.claude/agents/*/shield-"$2".md; do
+    if [ -f "$f" ]; then printf '%s\n' "$f"; return 0; fi
+  done
+  printf '%s\n' "$1/.claude/agents/shield-$2.md"
+}
 tweak() { if [ -f "$1" ]; then printf '\nMy tweak.\n' >> "$1"; fi; return 0; }
 proj() { mkdir -p "$P/$1"; }
 hash_of() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d ' ' -f 1; else shasum -a 256 "$1" | cut -d ' ' -f 1; fi; }
@@ -133,7 +139,7 @@ source_state() { # <source>: every file, symlink and folder of a source, except 
   done)
 }
 
-ROLE_SETS='all delivery architect,developer,reviewer,tester architect,developer,reviewer,tester,product-owner architect,developer,reviewer,tester,product-manager delivery,product-owner
+ROLE_SETS='all engineering architect,developer,reviewer,tester architect,developer,reviewer,tester,product-owner architect,developer,reviewer,tester,product-manager engineering,product-owner
 developer,reviewer,tester architect,reviewer,tester architect,designer,reviewer,tester,product-owner architect,designer,developer,tester architect,designer,developer,reviewer
 architect,developer architect developer reviewer tester product product-owner architect,product-manager reviewer,tester,product-owner architect,developer,product-owner reviewer,tester'
 TOOL_SETS='claude codex cursor codex,cursor claude,codex,cursor'
@@ -161,7 +167,7 @@ scenario_matrix() {
   proj m-eq
   ins "install with = options" m-eq --roles=reviewer,tester --tools=cursor,claude
   proj m-all-groups
-  ins "install groups" m-all-groups --roles delivery,product,all
+  ins "install groups" m-all-groups --roles engineering,product,all
 }
 
 scenario_basics() {
@@ -172,7 +178,7 @@ scenario_basics() {
   ins "dry-run uninstall" fresh --uninstall --dry-run
   proj dry
   ins "dry-run install" dry --roles all --dry-run
-  ins "dry-run install, tools" dry --roles delivery --tools codex --dry-run
+  ins "dry-run install, tools" dry --roles engineering --tools codex --dry-run
   ins "dry-run update of nothing" dry --update --dry-run
   ins "dry-run uninstall of nothing" dry --uninstall --dry-run
   ins "uninstall of nothing" dry --uninstall
@@ -227,8 +233,8 @@ scenario_basics() {
 scenario_update() {
   variant v2
   printf '0.2.0\n' > "$V/VERSION"
-  printf '\nChanged in 0.2.0.\n' >> "$V/.claude/agents/shield-developer.md"
-  printf '\nChanged in 0.2.0.\n' >> "$V/.claude/agents/shield-tester.md"
+  printf '\nChanged in 0.2.0.\n' >> "$(agent_src "$V" developer)"
+  printf '\nChanged in 0.2.0.\n' >> "$(agent_src "$V" tester)"
   rm "$V/.agents/templates/queue.md"
   printf '# New doc\n' > "$V/.agents/new-doc.md"
   V2=$V
@@ -248,7 +254,7 @@ scenario_update() {
     ins "update back, repeated" "$name" --update
   done
   proj u-merge
-  ins "install" u-merge --roles delivery
+  ins "install" u-merge --roles engineering
   printf '\nMy tweak.\n' >> "$P/u-merge/.claude/agents/shield-developer.md"
   (FROM=$V2; ins "update keeps the edit" u-merge --update)
   cp "$P/u-merge/.claude/agents/shield-developer.md.shield-new" "$P/u-merge/.claude/agents/shield-developer.md"
@@ -287,7 +293,7 @@ scenario_tools() {
   ins "update from a manifest without roles" old-roles --update
   proj tools-claude-md
   printf '# Notes\n' > "$P/tools-claude-md/CLAUDE.md"
-  ins "install all tools over a CLAUDE.md" tools-claude-md --roles delivery
+  ins "install all tools over a CLAUDE.md" tools-claude-md --roles engineering
   ins "drop claude" tools-claude-md --update --tools codex
   ins "bring claude back" tools-claude-md --update --tools claude,codex
 }
@@ -437,26 +443,26 @@ scenario_roles() {
   ins "no roles and no terminal, dry-run" r-none --dry-run
   ins "empty roles list" r-none --roles ,
   ins "blank roles list" r-none --roles ' '
-  ins "unknown role" r-none --roles delivery,cto
-  ins "unknown role with odd characters" r-none --roles 'delivery,c$t;o!'
+  ins "unknown role" r-none --roles engineering,cto
+  ins "unknown role with odd characters" r-none --roles 'engineering,c$t;o!'
   ins "designer alone" r-none --roles designer
   ins "designer with the developer" r-none --roles designer,developer
   ins "update on a project that isn't installed" r-none --update --roles all
   if ! skipped catalogue-sources; then
     variant rq
     cat_edit "$V/catalogue.ts" product-manager 'requires: \[\],' 'requires: ["product-owner"],'
-    (FROM=$V; ins "a role without the role it requires" r-none --roles delivery,product-manager)
+    (FROM=$V; ins "a role without the role it requires" r-none --roles engineering,product-manager)
     (FROM=$V; ins "two roles missing requirements" r-none --roles product-manager,designer)
-    (FROM=$V; ins "requirements met" r-none --roles product,delivery)
+    (FROM=$V; ins "requirements met" r-none --roles product,engineering)
     variant rq2
     cat_edit "$V/catalogue.ts" product-manager 'requires: \[\],' 'requires: ["product-owner", "ghost"],'
     (FROM=$V; ins "a requirement that isn't a role" r-none --roles all)
     (FROM=$V; ins "a requirement that isn't a role, product only" r-none --roles product-manager)
   fi
 
-  proj prompt-delivery
-  STDIN=$AUX/in1 ; printf 'delivery\n' > "$STDIN"
-  (EXTRA=SHIELD_INTERACTIVE=1; ins "prompt: delivery" prompt-delivery)
+  proj prompt-engineering
+  STDIN=$AUX/in1 ; printf 'engineering\n' > "$STDIN"
+  (EXTRA=SHIELD_INTERACTIVE=1; ins "prompt: engineering" prompt-engineering)
   proj prompt-retry
   printf 'bogus\ndesigner\nall\n' > "$STDIN"
   (EXTRA=SHIELD_INTERACTIVE=1; ins "prompt: retries" prompt-retry)
@@ -473,7 +479,7 @@ scenario_roles() {
   (EXTRA=SHIELD_INTERACTIVE=1; ins "prompt: blank lines then an answer" prompt-blank)
   printf 'tester\n' > "$STDIN"
   proj prompt-update
-  ins "install" prompt-update --roles delivery
+  ins "install" prompt-update --roles engineering
   (EXTRA=SHIELD_INTERACTIVE=1; ins "prompt: update never asks" prompt-update --update)
   proj prompt-dry
   (EXTRA=SHIELD_INTERACTIVE=1; ins "prompt: dry-run" prompt-dry --dry-run)
@@ -559,7 +565,7 @@ scenario_migrate() {
   ins "update from 0.5.0" migrate --update
   ins "repeat" migrate --update
   proj migrate-fewer
-  ins "install" migrate-fewer --roles delivery
+  ins "install" migrate-fewer --roles engineering
   old_layout migrate-fewer
   ins "update from 0.5.0, for fewer roles" migrate-fewer --update --roles reviewer,tester
   proj migrate-tools
@@ -635,8 +641,8 @@ upper
     rm -rf "$V"
   done
   variant marker-agent
-  drop_readonly "$V/.claude/agents/shield-tester.md"
-  printf '\n<!-- role: cto -->\n' >> "$V/.claude/agents/shield-tester.md"
+  drop_readonly "$(agent_src "$V" tester)"
+  printf '\n<!-- role: cto -->\n' >> "$(agent_src "$V" tester)"
   (FROM=$V; ins "marker error in an agent" bs --roles tester --dry-run)
   (FROM=$V; ins "marker error in an agent that isn't installed" bs --roles developer --dry-run)
   variant marker-skill
@@ -655,7 +661,7 @@ upper
   printf '| not a table | Architect\n|\n| |\n|| Tester |\n| tester |\n| Role Name | Tester |\n| Role-Name | x |\n| Product-Owner | x |\n\n' >> "$V/.agents/table-test.md"
   printf '  \n\t\n \n' >> "$V/.agents/table-test.md"
   printf 'a\r\nb\r\n\r\n\r\nc\r\n' > "$V/.agents/crlf-test.md"
-  for set in all architect tester developer,reviewer product delivery,product-owner reviewer,tester,architect; do
+  for set in all architect tester developer,reviewer product engineering,product-owner reviewer,tester,architect; do
     (FROM=$V; ins "tables $set" "tables-$(slug "$set")" --roles "$set" --dry-run)
     proj "tables-$(slug "$set")"
     (FROM=$V; ins "tables $set, real" "tables-$(slug "$set")" --roles "$set")
@@ -673,25 +679,25 @@ upper
   (FROM=$V; ins "an extra closing marker" bs --roles architect,tester)
 
   variant quote
-  printf "\nA stray ''' here.\n" >> "$V/.claude/agents/shield-developer.md"
+  printf "\nA stray ''' here.\n" >> "$(agent_src "$V" developer)"
   (FROM=$V; ins "three single quotes" bs --roles architect,developer)
   (FROM=$V; ins "three single quotes, Claude Code only" bs --roles architect,developer --tools claude)
   (FROM=$V; ins "three single quotes, role not installed" bs --roles architect,tester)
   variant quote-filtered
-  printf "\n<!-- role: designer -->\nA stray ''' here.\n<!-- /role -->\n" >> "$V/.claude/agents/shield-developer.md"
+  printf "\n<!-- role: designer -->\nA stray ''' here.\n<!-- /role -->\n" >> "$(agent_src "$V" developer)"
   (FROM=$V; ins "three single quotes in a dropped block" bs --roles developer)
   (FROM=$V; ins "three single quotes in a kept block" bs --roles architect,designer,developer)
   variant desc
-  sedi "$V/.claude/agents/shield-developer.md" 's/^description: .*/description: A "quoted" \\ back\\slash description with `ticks` and a | pipe./'
+  sedi "$(agent_src "$V" developer)" 's/^description: .*/description: A "quoted" \\ back\\slash description with `ticks` and a | pipe./'
   proj bs-desc
   (FROM=$V; ins "description escaping" bs-desc --roles developer)
   variant fm2
-  drop_readonly "$V/.claude/agents/shield-developer.md"
-  awk '{ print } /^color:/ { print "---"; print "extra: 1"; print "---" }' "$V/.claude/agents/shield-developer.md" > "$AUX.fm2" && cp "$AUX.fm2" "$V/.claude/agents/shield-developer.md"
+  drop_readonly "$(agent_src "$V" developer)"
+  awk '{ print } /^color:/ { print "---"; print "extra: 1"; print "---" }' "$(agent_src "$V" developer)" > "$AUX.fm2" && cp "$AUX.fm2" "$(agent_src "$V" developer)"
   proj bs-fm2
   (FROM=$V; ins "an agent with a second frontmatter fence" bs-fm2 --roles developer --tools claude,codex)
   variant tools-dup
-  sedi "$V/.claude/agents/shield-developer.md" 's/^tools: .*/tools: Read,Edit,  Write,Read , Bash/'
+  sedi "$(agent_src "$V" developer)" 's/^tools: .*/tools: Read,Edit,  Write,Read , Bash/'
   proj bs-tools
   ins "install" bs-tools --roles developer
   sedi "$P/bs-tools/.skills/tools.md" 's/^| Developer | - |/| Developer | Read, Bash, mcp__a__b |/'
@@ -701,7 +707,7 @@ upper
   rm "$V/.agents/dispatcher.md"
   (FROM=$V; ins "no dispatcher" bs --roles all)
   variant no-agent
-  rm "$V/.claude/agents/shield-tester.md"
+  rm "$(agent_src "$V" tester)"
   (FROM=$V; ins "no agent source" bs --roles all)
   (FROM=$V; ins "no agent source, not asked for" bs --roles reviewer)
   variant no-mech
@@ -798,7 +804,7 @@ scenario_catalogue_sources() {
   cat_edit "$V/catalogue.ts" tester 'job: ' 'jobb: '
   (FROM=$V; ins "a malformed catalogue entry" cs --roles all)
   variant cat-bad2
-  cat_edit "$V/catalogue.ts" tester 'group: "delivery"' 'group: "Delivery Group"'
+  cat_edit "$V/catalogue.ts" tester 'group: "engineering"' 'group: "Engineering Group"'
   (FROM=$V; ins "a bad group" cs --roles all)
   variant cat-bad4
   cat_edit "$V/catalogue.ts" tester 'job: ".*",' 'job: "",'
@@ -819,15 +825,15 @@ scenario_catalogue_sources() {
 
 scenario_agent_frontmatter() { # agent sources that would give agents without a description or instructions
   proj af
-  A=.claude/agents/shield-developer.md
   refused() { # <name> <sed script>: a variant with the Developer's source edited, refused for each tool
     variant "$1"
-    cp "$V/$A" "$AUX/agent.before"
-    sedi "$V/$A" "$2"
-    if cmp -s "$V/$A" "$AUX/agent.before"; then broken "editing the Developer's source changed nothing: $2"; fi
+    A=$(agent_src "$V" developer)
+    cp "$A" "$AUX/agent.before"
+    sedi "$A" "$2"
+    if cmp -s "$A" "$AUX/agent.before"; then broken "editing the Developer's source changed nothing: $2"; fi
     for tl in claude codex cursor; do
       (FROM=$V; ins "$1, $tl" af --roles developer --tools "$tl")
-      said "$A needs frontmatter"
+      said "shield-developer.md needs frontmatter"
     done
   }
   refused af-no-opening '1d'
@@ -945,7 +951,7 @@ scenario_faulty_files() { # needs the 0.2.0 copy that scenario_update builds
 
 scenario_modes() {
   proj perms
-  ins "install" perms --roles delivery
+  ins "install" perms --roles engineering
   chmod 755 "$P/perms/.agents/dispatcher.md" "$P/perms/AGENTS.md"
   chmod 600 "$P/perms/.claude/agents/shield-tester.md"
   printf '\nMy tweak.\n' >> "$P/perms/.agents/README.md"

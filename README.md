@@ -88,7 +88,7 @@ Preview any command first with `--dry-run`. Then commit the new files and start 
 Pick the roles to install with `--roles`, a comma-separated list of role names, groups or `all`:
 
 ```bash
-~/Code/shield/install.sh --here --roles delivery
+~/Code/shield/install.sh --here --roles engineering
 ~/Code/shield/install.sh --here --roles architect,developer,reviewer,tester,product-owner
 ~/Code/shield/install.sh --here --roles architect,reviewer,tester   # you write the code; shield plans and checks it
 ```
@@ -103,7 +103,7 @@ It keeps the installed roles, accepts the same names, groups and `all` as `--rol
 
 | Group | Roles |
 |---|---|
-| `delivery` | `architect`, `designer`, `developer`, `reviewer`, `tester` |
+| `engineering` | `architect`, `designer`, `developer`, `reviewer`, `tester` |
 | `product` | `product-owner`, `product-manager` |
 
 - The roles that exist are defined in `catalogue.ts` in your clone of shield, which the installer reads. A project's `.agents/roles.md` lists the roles installed in it. `all` means every role.
