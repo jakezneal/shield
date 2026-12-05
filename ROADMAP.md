@@ -2,7 +2,7 @@
 
 Shield's own work queue, top to bottom. Not installed into projects. Any item that changes an installed file bumps `VERSION`, adds a `CHANGELOG.md` entry and passes "Verify" in `AGENTS.md`. Claude Code comes first. Word counts were measured on an all-roles 0.8.0 install; savings are hypotheses until measured against `scripts/token-baseline.md`.
 
-> **A1 is built (0.12.0). T8 is done: Opus is kept for the Architect and the Reviewer. D1 is settled; D2 (0.13.0), G1 (0.14.0), C1a (0.15.0), M1 (0.16.0) and M2 (0.17.0) are built.** Nothing after it is. T6 is shelved.
+> **A1 is built (0.12.0). T8 is done: Opus is kept for the Architect and the Reviewer. D1 is settled; D2 (0.13.0), G1 (0.14.0), C1a (0.15.0), M1 (0.16.0) and M2 (0.17.0) are built.** J1 is next. Nothing after it is built. T6 is shelved.
 
 ## Goals
 
@@ -21,6 +21,7 @@ Shield is mainly for its author for now: building new codebases and improving ex
 7. C1a: Research advisers (done; not yet tried on a real idea)
 8. M1: Model scenarios (done; AC5 waits for real runs)
 9. M2: Developer seniorities and escalation (done; not yet seen in a real run)
+10. J1: Job search (next)
 
 Later: C1b business roles and hiring, T6, T2, T7, known issues.
 
@@ -169,6 +170,29 @@ C1 to C9 check, in order: the frontmatter Stop hook runs as `SubagentStop`; `age
 **Depends on:** M1.
 
 **Status:** built on 05/12/2026 as 0.17.0. Seniorities are settings of the one Developer, not separate roles: the user had leaned towards separate roles for targeted instructions, and accepted settings with a short level section in the Developer's agent file instead (split later if real runs show Haiku needs very different text). Levels: `copy` junior, `standard` mid-level, `cross-cutting` and `high-risk` senior. The user decides every escalation (escalate, continue or stop), at most one per run; high-risk areas live in `.memory/project.md` (user's choices). No real run has escalated yet.
+
+## J1. Job search
+
+**Outcome:** optional roles that find contract or permanent jobs and check each one against what the user does and wants, so the user reads a short, ranked list instead of every advert. Raised by the user on 05/12/2026: they are a contract web developer who job hunts on LinkedIn Jobs and Reed whenever a contract ends or nears its end, and reading descriptions to judge a match takes much of their time.
+
+1. **Roles:** one that searches and one that reviews (names decided at the start), in a new group, installed and filtered like other roles. Neither knows anything about web development or contracting: what to look for comes only from the user's profile.
+2. **Profile:** a seeded template in the job folder's `.memory/` that the user fills in and owns, never overwritten even with `--force`: what they do (skills, experience, a CV path or summary), what they want (contract or permanent, day rate or salary, IR35 status, location, remote or hybrid, start date, length), deal-breakers, and the sources to search, each with how it is reached (see 4). The main session can propose changes in one line and saves them on a yes, as with C1a's brief.
+3. **Searcher:** runs the configured sources for the profile's searches and writes each advert it finds to the job folder (source, URL, date found, the advert text or the fields the source gives), skipping ones already seen. It says which sources it couldn't reach and why. It doesn't judge fit.
+4. **Sources:** one way of reaching each site, chosen per source in the profile:
+   - **API**, where one exists. Reed has a jobseeker API with a free key; Adzuna has a free API (App ID and key) that aggregates many UK boards. Keys come from environment variables and never appear in files or reports.
+   - **Web search and fetch**, for boards and pages that allow it.
+   - **The user's own browser** (Claude in Chrome, Claude Code only), for sites with no API that need a sign-in, such as LinkedIn. The user opts in per source and it reads search results only.
+   - **Job alert emails** through a mail connector, if one is set up: LinkedIn and most boards can email saved searches.
+   - **Pasted links or text**, always available.
+   LinkedIn has no job search API for individuals, and scraping it is against its terms, so it is never scraped: the browser and the alert emails are its routes. Each source's steps live in a skill so new sites can be added without changing the roles.
+5. **Reviewer:** with a fresh context, reads each new advert against the profile and marks it strong, possible or no, quoting the advert for every reason (rate, IR35, location, stack, dates), listing anything the advert leaves unsaid, and flagging signs of a duplicate or agency repost. It never changes the profile or the adverts.
+6. **Shortlist:** each search ends with a short, ranked list in the job folder: strong matches first, each with a line on why, its link and its open questions, then the possibles, with the rejected ones counted. Nothing is applied for: no role signs up, applies, messages a recruiter or changes an account.
+7. **Command:** a command (for example `/shield-jobs`) to set up the profile, run a search, review, and show the shortlist. A repeated search can run on a schedule (Claude Code routines or `/loop`) once the manual one works.
+8. **Folders:** like C1a's ideas, one install in a jobs folder with its profile, adverts, reviews and shortlists. With only these roles installed, nothing asks for test commands, branches or a code diff.
+
+**Decide at its start:** role names and group; which sources ship with a skill first (recommended: Reed and Adzuna by API, LinkedIn by alert email or browser, pasted links); whether the Evidence Reviewer's approach is reused or the reviewer is its own role; how long adverts are kept and how "already seen" is matched.
+
+**Depends on:** C1a (the folder, brief and reviewer pattern). Not on C1b.
 
 ## C1b. Business roles and hiring
 
