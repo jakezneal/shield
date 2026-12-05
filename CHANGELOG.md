@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.19.0 (05/12/2026)
+
+- **Ideas live in `ideas/`.** Each idea's folder is now `ideas/<idea>/` in the folder shield is installed in, so ideas and job search (`jobs/`) each sit in a folder of their own. Move any idea folders made with 0.15.0 to 0.18.0 into `ideas/`.
+- **API keys in `.env`.** The jobs script reads `REED_API_KEY`, `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` from `.env` in the folder shield is installed in, as well as from the environment, which wins when both set one. The Job Scout, Job Matcher and Dispatcher never read `.env`; when a key is missing the Dispatcher asks you to add it there, and to make git ignore `.env` first if the folder is a repository.
+- An edited `ideas.md`, `jobs.md`, `job-sources.md`, `handoffs.md`, jobs script, or venture or career agent keeps its text until you merge its `.shield-new`.
+
 ## 0.18.0 (05/12/2026)
 
 - **Career roles, for job search**, in a new `career` group (`--roles career`), driven by the new `/shield-jobs` command (`setup`, `search`, `match`):

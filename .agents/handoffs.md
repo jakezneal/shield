@@ -48,7 +48,7 @@ Roles read earlier files from the run folder themselves rather than relying on w
 <!-- role: market-researcher -->
 ## Idea folder
 
-Work on a business idea uses its idea folder, `<idea>/`, in place of a run folder. It is the user's, and stays.
+Work on a business idea uses its idea folder, `ideas/<idea>/`, in place of a run folder. It is the user's, and stays.
 
 | File | Written by | Contents |
 |---|---|---|

@@ -15,7 +15,7 @@ node .agents/scripts/shield-jobs.mjs add <<'ADVERTS'
 ADVERTS
 ```
 
-`source`, `id`, `url`, `title` and `text` are required. Exit code 1 means the source wasn't searched; the reason is on stderr.
+`source`, `id`, `url`, `title` and `text` are required. The script reads API keys from `.env` or the environment itself. Exit code 1 means the source wasn't searched; the reason is on stderr.
 
 ## Reed (`api`)
 

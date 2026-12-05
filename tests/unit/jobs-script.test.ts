@@ -267,8 +267,38 @@ describe('shield-jobs.mjs', () => {
         const dir = project();
         const r = await run(dir, ['search', 'reed', '{}']);
         assert.equal(r.code, 1);
-        assert.equal(r.err, 'reed: not searched: set REED_API_KEY\n');
+        assert.equal(r.err, 'reed: not searched: set REED_API_KEY in .env\n');
         assert.deepEqual(readdirSync(dir), []);
+    });
+
+    it('reads keys from .env, with the environment winning', async () => {
+        const dir = project();
+        writeFileSync(
+            join(dir, '.env'),
+            '# keys\nREED_API_KEY="from-file"\nADZUNA_APP_ID=file-app\nADZUNA_APP_KEY=file-key\n',
+        );
+        const reed = await run(dir, [
+            'search',
+            'reed',
+            '{"keywords":"dotenv"}',
+        ]);
+        assert.equal(reed.code, 0, reed.err);
+        assert.equal(
+            requests.find((q) => q.path.includes('dotenv'))!.auth,
+            `Basic ${Buffer.from('from-file:').toString('base64')}`,
+        );
+        const adzuna = await run(
+            dir,
+            ['search', 'adzuna', '{"what":"dotenv"}'],
+            { ADZUNA_APP_ID: 'shell-app' },
+        );
+        assert.equal(adzuna.code, 0, adzuna.err);
+        const query = new URL(
+            requests.findLast((q) => q.path.includes('what=dotenv'))!.path,
+            'http://x',
+        ).searchParams;
+        assert.equal(query.get('app_id'), 'shell-app');
+        assert.equal(query.get('app_key'), 'file-key');
     });
 
     it('reports an HTTP failure without the key', async () => {

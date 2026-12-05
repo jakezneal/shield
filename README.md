@@ -50,16 +50,16 @@ In other tools, ask the assistant to "use shield to …". It finds `.agents/disp
 
 ## Business ideas
 
-Install the venture roles once in a folder that holds your ideas, with each idea in a folder of its own:
+Install the venture roles once in a folder for your own work (it can hold the career roles too: `--roles venture,career`). Each idea gets a folder of its own in its `ideas/` folder:
 
 ```bash
-~/Code/shield/install.sh --project ~/ideas --roles venture
+~/Code/shield/install.sh --project ~/hq --roles venture
 ```
 
 Then, from Claude Code in that folder:
 
-1. `/shield-idea new pet-care` asks for the idea in a sentence and your limits (money, hours, skills, target income and timeline, what's ruled out, risk tolerance, solo or partners, exit or lifestyle), and saves a brief you approve to `pet-care/.memory/brief.md`.
-2. `/shield-idea <question>` sends one question to the Market Researcher, which writes a memo with a source and date for every claim, plus CSV tables where they help, to `pet-care/research/`. Answers stay unreviewed while you soundboard.
+1. `/shield-idea new pet-care` asks for the idea in a sentence and your limits (money, hours, skills, target income and timeline, what's ruled out, risk tolerance, solo or partners, exit or lifestyle), and saves a brief you approve to `ideas/pet-care/.memory/brief.md`.
+2. `/shield-idea <question>` sends one question to the Market Researcher, which writes a memo with a source and date for every claim, plus CSV tables where they help, to `ideas/pet-care/research/`. Answers stay unreviewed while you soundboard.
 3. `/shield-idea review` has the Evidence Reviewer re-read the sources and mark each claim supported, weak or unsupported, with a follow-up question for the doubtful ones. It also runs by itself before a verdict.
 4. `/shield-idea verdict` has the Venture Planner judge the idea against your brief from reviewed claims only: continue, change course or stop, with the cheapest next test.
 5. `/shield-idea plan`, once you decide to go ahead, writes the business plan that seeds the business's own folder.
@@ -68,10 +68,10 @@ The roles only read the web: they never sign up, buy anything or contact anyone,
 
 ## Job search
 
-Install the career roles once in a folder for your job hunting:
+Install the career roles once in a folder for your own work, alongside the venture roles if you like. Job search lives in its `jobs/` folder:
 
 ```bash
-~/Code/shield/install.sh --project ~/jobs --roles career
+~/Code/shield/install.sh --project ~/hq --roles career
 ```
 
 Then, from Claude Code in that folder:
@@ -82,7 +82,7 @@ Then, from Claude Code in that folder:
 
 Sources:
 
-- **Reed** and **Adzuna**, by API. Each needs a free key ([Reed](https://www.reed.co.uk/developers/jobseeker), [Adzuna](https://developer.adzuna.com)), set as an environment variable (`REED_API_KEY`; `ADZUNA_APP_ID` and `ADZUNA_APP_KEY`), never in a file. Adzuna collects adverts from many UK boards. Shield's jobs script (`.agents/scripts/shield-jobs.mjs`, Node built-ins only) calls the APIs and saves the adverts, so the roles never see a key.
+- **Reed** and **Adzuna**, by API. Each needs a free key ([Reed](https://www.reed.co.uk/developers/jobseeker), [Adzuna](https://developer.adzuna.com)), as `REED_API_KEY`, `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` in a `.env` file in the folder shield is installed in, or in your environment, which wins. Keep `.env` out of git. The roles are told never to read it. Adzuna collects adverts from many UK boards. Shield's jobs script (`.agents/scripts/shield-jobs.mjs`, Node built-ins only) calls the APIs and saves the adverts, so the roles never see a key.
 - **LinkedIn**, in your own browser. LinkedIn has no job search API and shield never scrapes it: in Claude Code with Claude in Chrome, and only if you agree during setup, the Job Scout reads search results in your signed-in browser, at most 25 adverts a search. LinkedIn may still limit an account that browses a lot.
 - Any other site, with steps you write into the profile.
 

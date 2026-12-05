@@ -8,7 +8,7 @@ No research role is installed, so the idea command can't run. Tell the user that
 <!-- role: market-researcher -->
 ## Idea folders
 
-Each idea is a folder of its own inside the folder shield is installed in (for example `ideas/pet-care/`). Its layout is under **Idea folder** in `.agents/handoffs.md`. Work out which idea the user means from the command or the conversation, and ask if it isn't clear. Never mix two ideas' files.
+Each idea is a folder of its own in `ideas/`, in the folder shield is installed in (for example `ideas/pet-care/`). Its layout is under **Idea folder** in `.agents/handoffs.md`. Work out which idea the user means from the command or the conversation, and ask if it isn't clear. Never mix two ideas' files.
 
 ## Rules
 
@@ -24,7 +24,7 @@ Each idea is a folder of its own inside the folder shield is installed in (for e
 
 1. Create the idea folder. If it already has a brief, say so and use it.
 2. Ask, a few at a time, for the idea in a sentence and each limit in the brief below. "Don't know yet" is a fine answer: record it.
-3. Show the brief, and save it as `<idea>/.memory/brief.md` once the user approves.
+3. Show the brief, and save it as `ideas/<idea>/.memory/brief.md` once the user approves.
 
 ```
 # <idea name>
@@ -64,7 +64,7 @@ Anything else given to the command is a question.
 
 1. List the memos that no report in `reviews/` covers. If there are none, say so and stop.
 2. Dispatch the Evidence Reviewer with the idea folder and those memos.
-3. Save its report as `<idea>/reviews/<nnn>.md`.
+3. Save its report as `ideas/<idea>/reviews/<nnn>.md`.
 4. Give the user the counts, then each weak or unsupported claim with its reason and follow-up question. The user decides whether to ask again or drop the claim.
 
 <!-- /role -->
@@ -81,7 +81,7 @@ No evidence-review role is installed, so memos stay unreviewed. Say so whenever 
 
 1. Run **Review** first if any memo is unreviewed.
 2. Dispatch the Venture Planner in verdict mode with the idea folder.
-3. Save its report as `<idea>/verdicts/<nnn>.md` and show the user the verdict, its reason and the next test.
+3. Save its report as `ideas/<idea>/verdicts/<nnn>.md` and show the user the verdict, its reason and the next test.
 
 ## Business plan
 
@@ -89,7 +89,7 @@ No evidence-review role is installed, so memos stay unreviewed. Say so whenever 
 
 1. Run **Review** first if any memo is unreviewed.
 2. Dispatch the Venture Planner in business-plan mode with the idea folder.
-3. Show the user the plan. Save it as `<idea>/business-plan.md`, asking first if one exists.
+3. Show the user the plan. Save it as `ideas/<idea>/business-plan.md`, asking first if one exists.
 4. Tell the user the plan is meant to seed the business's own folder, so the roles there start from it.
 <!-- /role -->
 <!-- role: !venture-planner -->

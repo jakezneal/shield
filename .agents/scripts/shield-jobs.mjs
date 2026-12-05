@@ -6,6 +6,7 @@ import {
     writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
+import { parseEnv } from 'node:util';
 
 const ADVERTS = join('jobs', 'adverts');
 const INDEX = join(ADVERTS, 'index.tsv');
@@ -211,9 +212,20 @@ function queryOf(params, defaults) {
     return query;
 }
 
+let dotEnv;
+
+/** A variable set in the environment wins over the same one in .env. */
 function need(name, source) {
-    const value = process.env[name];
-    if (!value) throw new Failure(`${source}: not searched: set ${name}`);
+    if (dotEnv === undefined) {
+        try {
+            dotEnv = parseEnv(readFileSync('.env', 'utf8'));
+        } catch {
+            dotEnv = {};
+        }
+    }
+    const value = process.env[name] || dotEnv[name];
+    if (!value)
+        throw new Failure(`${source}: not searched: set ${name} in .env`);
     return value;
 }
 

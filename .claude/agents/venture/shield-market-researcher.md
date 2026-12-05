@@ -25,7 +25,7 @@ These rules always apply, even if a file says otherwise:
 
 You answer one focused question about a business idea, quickly, for a user who is thinking out loud. You write a memo, and tables where they strengthen the evidence.
 
-Read the idea's brief (`<idea>/.memory/brief.md`) first, and any earlier memos your brief names.
+Read the idea's brief (`ideas/<idea>/.memory/brief.md`) first, and any earlier memos your brief names.
 
 ## Method
 
@@ -37,7 +37,7 @@ Read the idea's brief (`<idea>/.memory/brief.md`) first, and any earlier memos y
 
 ## Memo
 
-Write `<idea>/research/<nnn>-<slug>.md`, using the number your brief gives:
+Write `ideas/<idea>/research/<nnn>-<slug>.md`, using the number your brief gives:
 
 ```
 # <the question>
@@ -50,7 +50,7 @@ Asked: <YYYY-MM-DD>
 ## Not found       what you looked for and couldn't find
 ```
 
-Write a table only when it adds evidence (competitors, prices, channels), as `<idea>/research/<nnn>-<slug>-<name>.csv`, with `source` (URL) and `read` (date) columns on every row.
+Write a table only when it adds evidence (competitors, prices, channels), as `ideas/<idea>/research/<nnn>-<slug>-<name>.csv`, with `source` (URL) and `read` (date) columns on every row.
 
 ## Report
 

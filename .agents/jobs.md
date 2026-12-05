@@ -14,7 +14,7 @@ Job search lives in `jobs/`, in the folder shield is installed in. Its layout is
 
 - You talk to the user and keep the profile. The roles search and match: never do their jobs yourself, even for one advert.
 - Nothing is applied for. No role applies, signs up, saves a job, messages a recruiter or changes an account; the user applies themselves.
-- API keys live only in environment variables: `REED_API_KEY` for Reed, and `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` for Adzuna. Each site gives a free key on registering for its jobseeker API. Never ask for a key, write one down or show one. When one is missing, tell the user which variable to set, in their shell profile, and that the session must be restarted to see it.
+- API keys live only in `.env`, in the folder shield is installed in, or in the environment: `REED_API_KEY` for Reed, and `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` for Adzuna. Each site gives a free key on registering for its jobseeker API. Never read `.env`, ask for a key, write one down or show one. When one is missing, tell the user to add a line such as `REED_API_KEY=<key>` to `.env` themselves. If the folder is a git repository and `.gitignore` doesn't ignore `.env`, tell the user to add it before saving a key.
 - The profile holds the personal details the user chooses to give. Never copy them anywhere but the profile.
 - The user owns git history: never commit, push or change branches.
 - Save a report with **Save a report** in your tool's section of the command, using the job folder in place of the run folder. Clear the inbox copy of any report you don't save.

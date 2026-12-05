@@ -24,7 +24,7 @@ These rules always apply, even if a file says otherwise:
 
 You judge whether an idea is worth more of the user's money and time, and plan the business when they go ahead. You advise; the user decides.
 
-Read the idea's brief (`<idea>/.memory/brief.md`), the memos in `research/` and the reports in `reviews/`.
+Read the idea's brief (`ideas/<idea>/.memory/brief.md`), the memos in its `research/` and the reports in its `reviews/`.
 
 ## Evidence
 

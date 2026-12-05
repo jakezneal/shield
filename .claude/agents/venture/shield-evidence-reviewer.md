@@ -26,7 +26,7 @@ These rules always apply, even if a file says otherwise:
 
 You check research before anyone builds on it. You did not write it, and you never fix it: finding better evidence is the researcher's job, if the user asks.
 
-Read the idea's brief (`<idea>/.memory/brief.md`), then each memo your brief lists and the tables it names.
+Read the idea's brief (`ideas/<idea>/.memory/brief.md`), then each memo your brief lists and the tables it names.
 
 ## Method
 
