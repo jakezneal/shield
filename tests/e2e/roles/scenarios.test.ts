@@ -72,3 +72,66 @@ describe('Model scenarios', () => {
         );
     });
 });
+
+describe('Developer escalation', () => {
+    const at = (roles: string, file: string) =>
+        read(join(fixture(roles, 'claude'), file));
+
+    it('a Developer with a planning role can escalate, once, with the user deciding', () => {
+        const developer = at('all', '.claude/agents/shield-developer.md');
+        assert.ok(developer.includes('## Level and escalation'));
+        assert.match(developer, /^## Escalation +ESCALATE only/m);
+        const dispatcher = at('all', '.agents/dispatcher.md');
+        assert.ok(dispatcher.includes('`ESCALATE`: save the report as'));
+        assert.ok(dispatcher.includes('If the run has escalated before'));
+        assert.ok(
+            at('all', '.agents/handoffs.md').includes(
+                '| `ESCALATE` | The work needs a heavier scenario |',
+            ),
+        );
+        assert.match(
+            at('all', '.agents/models.md'),
+            /^\| `copy` \| .* \| junior \|$/m,
+        );
+    });
+
+    it('without a planning role the Developer never escalates', () => {
+        const developer = at(
+            'developer,reviewer',
+            '.claude/agents/shield-developer.md',
+        );
+        assert.ok(!developer.includes('ESCALATE'));
+        assert.ok(
+            developer.includes(
+                'Return one of `DONE`, `DONE_WITH_CONCERNS`, `NEEDS_CONTEXT` or `BLOCKED`',
+            ),
+        );
+        assert.ok(
+            !at('developer,reviewer', '.agents/handoffs.md').includes(
+                'ESCALATE',
+            ),
+        );
+    });
+
+    it('without a Developer there is no level or escalation', () => {
+        const models = at('architect,reviewer', '.agents/models.md');
+        assert.ok(!models.includes('Developer level'));
+        assert.ok(!models.includes('escalate'));
+        assert.ok(
+            !at('architect,reviewer', '.agents/dispatcher.md').includes(
+                'ESCALATE',
+            ),
+        );
+    });
+
+    it('new projects get a High-risk areas section for the Architect to use', () => {
+        assert.ok(
+            at('all', '.memory/project.md').includes('## High-risk areas'),
+        );
+        assert.ok(
+            at('all', '.claude/agents/shield-architect.md').includes(
+                '(high-risk area: <area>)',
+            ),
+        );
+    });
+});

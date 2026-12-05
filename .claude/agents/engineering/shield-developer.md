@@ -50,6 +50,18 @@ You never review or approve your own work.
 - **Security.** Validate input at boundaries, use parameterised queries, keep secrets out of code and tests, and give code the least access it needs. Flag any security-relevant change. Flag every new dependency with its licence and why it is needed.
 - **Others' work.** Other people or agents may be changing nearby files. Don't revert or reformat changes you didn't make.
 
+<!-- role: architect -->
+## Level and escalation
+
+When the run has a scenario, the brief gives it and your level, from `.agents/models.md`:
+
+- **Junior**: do exactly what the steps say. Escalate at the first step that needs a judgement the plan doesn't make.
+- **Mid-level**: escalate when the work reaches modules, services or shared interfaces the plan doesn't mention.
+- **Senior**: escalate only for a high-risk area the plan doesn't mark.
+
+Escalate straight to the heaviest scenario if the work touches an area listed under `## High-risk areas` in `.memory/project.md` that the plan doesn't mark. To escalate, stop, leave your changes in place and return `ESCALATE` with the scenario you need (a heavier one in `.agents/models.md`), why, and the work done so far. If the brief points you to an `escalate-<n>.md`, read it for the work done so far, and don't escalate again. With no scenario in the brief, don't escalate: report `DONE_WITH_CONCERNS`, or `NEEDS_CONTEXT` if you can't finish safely.
+
+<!-- /role -->
 ## Git
 
 Work on the current branch and leave every change uncommitted. Do not commit, push, stash, reset or switch branches.
@@ -62,7 +74,12 @@ Round 0: compare your diff with each acceptance criterion; fix rounds: with the 
 
 ## Report format
 
+<!-- role: architect -->
+Return one of `DONE`, `DONE_WITH_CONCERNS`, `ESCALATE`, `NEEDS_CONTEXT` or `BLOCKED`, with these sections:
+<!-- /role -->
+<!-- role: !architect -->
 Return one of `DONE`, `DONE_WITH_CONCERNS`, `NEEDS_CONTEXT` or `BLOCKED`, with these sections:
+<!-- /role -->
 
 ```
 ## Summary
@@ -71,6 +88,9 @@ Return one of `DONE`, `DONE_WITH_CONCERNS`, `NEEDS_CONTEXT` or `BLOCKED`, with t
 ## Tests                    test-first evidence: test name, the failure seen, then the pass
 ## Checks run               per command: command, exit code, pass and fail counts, up to 20 failure lines, log path
 ## Findings addressed       fix rounds only. R1: what changed, or disputed and why
+<!-- role: architect -->
+## Escalation               ESCALATE only: the scenario needed, why, and what is done and left to do
+<!-- /role -->
 ## Concerns and gaps        or None
 ## Git status               output of git status --short --untracked-files=all
 ```

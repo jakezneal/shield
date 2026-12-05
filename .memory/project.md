@@ -20,6 +20,12 @@ _The main modules, the boundaries between them, and how data flows._
 
 - `path/to/directory/`: _purpose_
 
+## High-risk areas
+
+Changes here get the most careful treatment: when shield plans them, the heaviest model scenario in `.agents/models.md`.
+
+- `path/to/directory/`: _why it is risky (for example authentication, payments or personal data)_
+
 ## External services
 
 - _Service_: _local setup, and how to test safely (mock, sandbox, test account)_

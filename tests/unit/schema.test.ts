@@ -77,10 +77,11 @@ describe('a valid catalogue', () => {
 
     it('gives its scenarios, in order', () => {
         const scenarios = [
-            { id: 'light', useWhen: 'Small', models: {} },
+            { id: 'light', useWhen: 'Small', level: 'a', models: {} },
             {
                 id: 'heavy',
                 useWhen: 'Big',
+                level: 'b',
                 models: { architect: { claude: { model: 'opus' } } },
             },
         ];
@@ -95,6 +96,7 @@ describe('a catalogue with scenarios that break a rule', () => {
     const scenario = (models: Record<string, unknown>, id = 'light') => ({
         id,
         useWhen: 'Small',
+        level: 'a',
         models,
     });
 

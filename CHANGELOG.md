@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.17.0 (05/12/2026)
+
+- **Developer levels.** Each scenario gives the Developer a level: junior (`copy`), mid-level (`standard`) or senior (`cross-cutting`, `high-risk`), shown in `.agents/models.md` when a Developer is installed. The brief gives the Developer its scenario and level, and its agent file says when each level should escalate: a junior at the first judgement the plan doesn't make, a mid-level when the work reaches modules or interfaces the plan doesn't mention, a senior only for an unmarked high-risk area.
+- **Escalation.** A Developer that finds the work heavier than its scenario stops, leaves its changes in place and reports the new status `ESCALATE` with the scenario it needs, why, and the work done so far. The Dispatcher saves it as `escalate-<n>.md` and asks you: escalate (it updates `Scenario:` in `brief.md`, records `Escalated: <old> to <new>`, and reruns the round on the heavier scenario, which later phases also use), continue at the current scenario, or stop. A run escalates at most once, and `summary.md` shows the old and new scenario. Without a planning role there are no scenarios, and the Developer reports `DONE_WITH_CONCERNS` as before.
+- **High-risk areas.** New projects' `.memory/project.md` has a `## High-risk areas` section. The Architect marks plan steps that touch a listed area and picks the heaviest scenario; a Developer that meets an unmarked one escalates straight to it. Existing projects can add the section by hand.
+- Scenarios in `catalogue.ts` now carry the Developer's level, and are listed lightest first.
+- An edited `dispatcher.md`, `models.md`, `handoffs.md`, Developer or Architect agent keeps its text until you merge its `.shield-new`.
+
 ## 0.16.0 (05/12/2026)
 
 - **Model scenarios.** Each plan now has a `## Scenario` section: the Architect picks one of four scenarios from the change as planned and says why in a sentence. Plan approval shows the scenario, which roles it changes and to which models, and you can choose another or none without a revised plan. The Dispatcher records it in `brief.md` (`Scenario: <name>`) and dispatches the roles it lists on their scenario models; every other role, and any run without a scenario, uses the usual table. `summary.md` names the scenario.

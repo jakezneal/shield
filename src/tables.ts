@@ -73,10 +73,19 @@ export function modelsTable(
     ]);
 }
 
-export function scenariosTable(catalogue: Catalogue): string {
+/** The level column only when a Developer is installed. */
+export function scenariosTable(
+    catalogue: Catalogue,
+    ids: readonly string[],
+): string {
+    const level = ids.includes('developer');
     return grid(
-        ['Scenario', 'Use when'],
-        catalogue.scenarios.map((s) => [`\`${s.id}\``, s.useWhen]),
+        ['Scenario', 'Use when', ...(level ? ['Developer level'] : [])],
+        catalogue.scenarios.map((s) => [
+            `\`${s.id}\``,
+            s.useWhen,
+            ...(level ? [s.level] : []),
+        ]),
     );
 }
 
@@ -117,7 +126,7 @@ export function tablesFor(
     return {
         roles: rolesTable(catalogue, ids),
         models: modelsTable(catalogue, ids),
-        scenarios: scenariosTable(catalogue),
+        scenarios: scenariosTable(catalogue, ids),
         'scenario-models': scenarioModelsTable(catalogue, ids),
         tools: toolsTable(catalogue, ids),
     };

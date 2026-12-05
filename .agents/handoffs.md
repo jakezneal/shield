@@ -8,7 +8,7 @@ Each run gets `.shield/runs/<YYYY-MM-DD>-<slug>/`. The folder is gitignored. Onl
 
 | File | Written after | Contents |
 |---|---|---|
-| `brief.md` | Intake | Request verbatim, ticket ID, branch, base commit, workflow settings, decisions and approvals, and the run's scenario once a plan is approved |
+| `brief.md` | Intake | Request verbatim, ticket ID, branch, base commit, workflow settings, decisions and approvals, and the run's scenario once a plan is approved, with any escalation |
 | `ticket.md` | Intake | Snapshot of the ticket, if the run started from one |
 | `plan.md` | Plan | The plan |
 <!-- role: product-owner -->
@@ -19,6 +19,9 @@ Each run gets `.shield/runs/<YYYY-MM-DD>-<slug>/`. The folder is gitignored. Onl
 <!-- /role -->
 <!-- role: developer -->
 | `develop-<n>.md` | Develop | Developer's report for round `<n>` |
+<!-- /role -->
+<!-- role: architect developer -->
+| `escalate-<n>.md` | Develop | Developer's request to escalate in round `<n>` |
 <!-- /role -->
 <!-- role: reviewer -->
 | `review-<n>.md` | Review | Reviewer's report for round `<n>` |
@@ -73,6 +76,12 @@ Every dispatch gives the role:
 - For idea work, the idea folder path and the files to read or write instead
 <!-- /role -->
 - The round number
+<!-- role: architect developer -->
+- The run's scenario, if it has one, and for the Developer its level
+<!-- /role -->
+<!-- role: architect !developer -->
+- The run's scenario, if it has one
+<!-- /role -->
 - For fix rounds: the finding IDs to address and the reports that hold them
 - The skills `plan.md` assigns to this role, or `None`
 - Anything the user decided since the last report
@@ -135,6 +144,9 @@ Each role's file says which of these it uses.
 <!-- role: developer -->
 | `DONE` | Implemented, focused checks pass | The next phase |
 | `DONE_WITH_CONCERNS` | Implemented, with doubts for the checks to look at | The next phase, passing on the concerns |
+<!-- /role -->
+<!-- role: architect developer -->
+| `ESCALATE` | The work needs a heavier scenario | Ask the user |
 <!-- /role -->
 <!-- role: reviewer -->
 | `READY_FOR_TEST` | Meets the plan, no blocker or major findings | The next phase |

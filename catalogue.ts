@@ -1,5 +1,5 @@
 // shield's role catalogue: the single list of roles, in display order, and the
-// model scenarios a plan can choose.
+// model scenarios a plan can choose, lightest first (an escalation moves to a later one).
 // Data only: src/schema.ts checks it when the installer loads it. Keep the layout,
 // which tests edit line by line. After a change, run `pnpm catalogue`.
 import type { CatalogueInput } from "./src/schema.ts";
@@ -146,6 +146,7 @@ export const catalogue = {
     {
       id: "copy",
       useWhen: "Only text, copy, configuration or documentation changes; no logic changes",
+      level: "junior",
       models: {
         developer: {
           claude: { model: "haiku" },
@@ -157,11 +158,13 @@ export const catalogue = {
     {
       id: "standard",
       useWhen: "A typical change inside one module or feature",
+      level: "mid-level",
       models: {},
     },
     {
       id: "cross-cutting",
       useWhen: "The change crosses modules, services or shared interfaces",
+      level: "senior",
       models: {
         developer: {
           claude: { model: "opus" },
@@ -173,6 +176,7 @@ export const catalogue = {
     {
       id: "high-risk",
       useWhen: "The change touches authentication, authorisation, payments or billing, security, or data that could be lost",
+      level: "senior",
       models: {
         developer: {
           claude: { model: "opus", effort: "high" },

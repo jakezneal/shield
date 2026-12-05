@@ -89,7 +89,7 @@ Return status `PLAN_READY` with these sections:
 
 Background comes last, with `###` headings inside it. Some readers stop at it, so anything building or checking the change relies on, an assumption included, also goes in a section above it, and no other line starts with `## Background`.
 
-For Scenario, pick the lightest scenario whose "Use when" fits every step of the plan; if two could fit, pick the heavier. If `.agents/models.md` has no Scenarios section, write None.
+For Scenario, pick the lightest scenario whose "Use when" fits every step of the plan; if two could fit, pick the heavier. If a step touches an area under `## High-risk areas` in `.memory/project.md`, end that step with "(high-risk area: <area>)" and pick the heaviest scenario. If `.agents/models.md` has no Scenarios section, write None.
 
 No placeholders such as "TBD" or "add tests". Every acceptance criterion must be checkable. Mark Design as Required for any change to screens, flows, layout, visual styling, interaction or accessibility.
 <!-- role: !designer -->

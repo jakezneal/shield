@@ -31,15 +31,15 @@ Which model each role runs on, in each tool. This table is the single place to c
 <!-- role: architect -->
 ## Scenarios
 
-Each plan names one scenario and says why, and you can choose another when you approve it. For that run, a role the scenario lists below runs on that row; every other role keeps its row above. A run with no scenario, such as a review of your own changes, uses the table above.
+Scenarios are listed from lightest to heaviest. Each plan names one and says why, and you can choose another when you approve it. For that run, a role the scenario lists below runs on that row; every other role keeps its row above. A run with no scenario, such as a review of your own changes, uses the table above.
 
 <!-- table: scenarios -->
-| Scenario | Use when |
-|---|---|
-| `copy` | Only text, copy, configuration or documentation changes; no logic changes |
-| `standard` | A typical change inside one module or feature |
-| `cross-cutting` | The change crosses modules, services or shared interfaces |
-| `high-risk` | The change touches authentication, authorisation, payments or billing, security, or data that could be lost |
+| Scenario | Use when | Developer level |
+|---|---|---|
+| `copy` | Only text, copy, configuration or documentation changes; no logic changes | junior |
+| `standard` | A typical change inside one module or feature | mid-level |
+| `cross-cutting` | The change crosses modules, services or shared interfaces | senior |
+| `high-risk` | The change touches authentication, authorisation, payments or billing, security, or data that could be lost | senior |
 <!-- /table -->
 
 <!-- table: scenario-models -->
@@ -53,6 +53,9 @@ Each plan names one scenario and says why, and you can choose another when you a
 <!-- /table -->
 
 A scenario with no rows here changes no installed role. To change a scenario, edit its rows; to add one, add a row to both tables. The Architect always runs on its row above, since it picks the scenario.
+<!-- role: developer -->
+The Developer works at its level for the run's scenario. If the work proves heavier than the scenario assumes, it asks to escalate to a heavier one, and you decide; a run escalates at most once. A change to an area listed under `## High-risk areas` in `.memory/project.md` goes straight to the heaviest scenario.
+<!-- /role -->
 <!-- role: reviewer -->
 Keep the Reviewer at its row above or stronger in every scenario: on a weaker model it missed a known finding in shield's benchmark.
 <!-- /role -->

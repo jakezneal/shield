@@ -77,6 +77,8 @@ const override = z
 const scenario = z.strictObject({
     id,
     useWhen: label,
+    /** The Developer's seniority in this scenario. */
+    level: label,
     models: z.record(z.string(), override),
 });
 

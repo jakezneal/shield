@@ -152,7 +152,8 @@ describe('the generated tables', () => {
         assert.deepEqual(tablesFor(c, c.ids), {
             roles: ROLES_0_7_0,
             models: MODELS_0_7_0,
-            scenarios: '| Scenario | Use when |\n|---|---|\n',
+            scenarios:
+                '| Scenario | Use when | Developer level |\n|---|---|---|\n',
             'scenario-models': 'No scenario changes an installed role.\n',
             tools: TOOLS_0_7_0,
         });
@@ -164,10 +165,16 @@ describe('the scenario tables', () => {
         groups: c.groups,
         roles: c.roles,
         scenarios: [
-            { id: 'light', useWhen: 'Small changes', models: {} },
+            {
+                id: 'light',
+                useWhen: 'Small changes',
+                level: 'junior',
+                models: {},
+            },
             {
                 id: 'heavy',
                 useWhen: 'Risky changes',
+                level: 'senior',
                 models: {
                     developer: { claude: { model: 'opus', effort: 'high' } },
                     designer: {
@@ -179,10 +186,14 @@ describe('the scenario tables', () => {
         ],
     });
 
-    it('list every scenario, whatever roles are installed', () => {
+    it('list every scenario, whatever roles are installed, with the level only for a Developer', () => {
         assert.equal(
-            scenariosTable(s),
+            scenariosTable(s, ['architect']),
             '| Scenario | Use when |\n|---|---|\n| `light` | Small changes |\n| `heavy` | Risky changes |\n',
+        );
+        assert.equal(
+            scenariosTable(s, ['developer']),
+            '| Scenario | Use when | Developer level |\n|---|---|---|\n| `light` | Small changes | junior |\n| `heavy` | Risky changes | senior |\n',
         );
     });
 

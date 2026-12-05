@@ -184,6 +184,12 @@ Phases run in the order they appear below. A phase that isn't installed is skipp
 1. Dispatch the **Developer** with the run folder path and the round number. For fix rounds, include the finding IDs to address and the reports that hold them.
 2. Save the report as `develop-<n>.md`.
 3. `DONE` or `DONE_WITH_CONCERNS`: the next phase, passing on any concerns.
+<!-- role: architect -->
+4. `ESCALATE`: save the report as `escalate-<n>.md` instead, and ask the user. Show the reason, the scenario asked for and, for each role it changes, the old and new models. The choices are to escalate, to continue at the current scenario, or to stop. If the run has escalated before, or the scenario asked for isn't heavier than the current one (later in the Scenarios table of `.agents/models.md`), offer only continuing or stopping.
+   - Escalate: in `brief.md`, change the `Scenario:` line to the new scenario and add `Escalated: <old> to <new>, round <n>: <reason>`. Dispatch a new Developer for the same round at the new scenario, pointing it to `escalate-<n>.md`. Later phases use the new scenario.
+   - Continue: dispatch a new Developer for the same round, pointing it to `escalate-<n>.md` and saying escalation was refused.
+   - Stop: end the run as `Stopped`, with the work left on the branch.
+<!-- /role -->
 <!-- /role -->
 <!-- role: architect !developer -->
 ### Develop
@@ -282,7 +288,7 @@ When the loop stops, summarise the open findings and ask the user to choose: ano
 <!-- /role -->
    - **Memory updates applied**
    - **Suggested commit message**, following the project's convention in `.memory/project.md` if it has one, and including the ticket ID
-   - **Agent run summary**: the run's scenario if it has one; each role, the configured model, the actual model if your tool shows it (otherwise `Unknown`), and the rounds it ran
+   - **Agent run summary**: the run's scenario if it has one, and any escalation with the old and new scenario; each role, the configured model, the actual model if your tool shows it (otherwise `Unknown`), and the rounds it ran
 3. Update the ticket as `.agents/tickets.md` describes.
 4. Tell the user the outcome, the branch, that changes are uncommitted for them to review and commit, and where `summary.md` is. With local tickets, offer the next Ready ticket.
 <!-- /role -->
@@ -388,6 +394,9 @@ For existing projects that have empty `.memory/` templates.
 If the user asks to continue a run, read its folder, work out the last completed phase from the files present, and resume from the next phase.
 <!-- role: architect -->
 A run that stopped after the plan still needs plan approval before Develop.
+<!-- /role -->
+<!-- role: architect developer -->
+A run with an `escalate-<n>.md` and no `develop-<n>.md` is waiting for the user's escalation choice: ask it again.
 <!-- /role -->
 <!-- role: architect !developer -->
 Without a coding role, the user's build is the Develop phase: a run waiting for their first build continues at Develop as round 0, and one waiting for their fixes continues at Develop for the next round.
