@@ -9,6 +9,7 @@ export const catalogue = {
     { id: "engineering", name: "Engineering" },
     { id: "product", name: "Product" },
     { id: "venture", name: "Venture" },
+    { id: "career", name: "Career" },
   ],
   roles: [
     {
@@ -139,6 +140,32 @@ export const catalogue = {
         claude: { model: "opus" },
         codex: { model: "gpt-6.2-astra", effort: "medium" },
         cursor: { model: "claude-opus-5-5" },
+      },
+    },
+    {
+      id: "job-scout",
+      name: "Job Scout",
+      group: "career",
+      requires: [],
+      job: "Searches the job sources in the job profile and saves each new advert in the job folder. Judges nothing",
+      cursorReadonly: false,
+      models: {
+        claude: { model: "sonnet" },
+        codex: { model: "gpt-6.2-sol", effort: "medium" },
+        cursor: { model: "claude-sonnet-5-5" },
+      },
+    },
+    {
+      id: "job-matcher",
+      name: "Job Matcher",
+      group: "career",
+      requires: ["job-scout"],
+      job: "Checks each new advert against the job profile and ranks the shortlist. Edits nothing",
+      cursorReadonly: true,
+      models: {
+        claude: { model: "sonnet" },
+        codex: { model: "gpt-6.2-sol", effort: "medium" },
+        cursor: { model: "claude-sonnet-5-5" },
       },
     },
   ],

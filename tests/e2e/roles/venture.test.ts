@@ -55,7 +55,7 @@ describe('Venture roles', () => {
     it('setup asks for no ticket source or project memory', () => {
         const dispatcher = at('.agents/dispatcher.md');
         assert.ok(
-            grep(dispatcher, 'Only roles for business ideas are installed'),
+            grep(dispatcher, 'Only roles outside software are installed'),
         );
         assert.ok(!grep(dispatcher, 'Where does work come from'));
         assert.ok(!grep(dispatcher, 'Continue with **Initialise memory**'));

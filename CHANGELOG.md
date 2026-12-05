@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.18.0 (05/12/2026)
+
+- **Career roles, for job search**, in a new `career` group (`--roles career`), driven by the new `/shield-jobs` command (`setup`, `search`, `match`):
+  - **Job Scout** runs each search in your job profile on each source it names, and saves every new advert to `jobs/adverts/` through shield's jobs script. It judges nothing, writes no file itself, and uses Bash only to run that script.
+  - **Job Matcher** (needs the scout) reads each new advert against the profile with a fresh context and marks it strong, possible or no, quoting the advert for every reason, listing unstated points as questions for the recruiter and flagging likely duplicates. Its report is the ranked shortlist, saved to `jobs/shortlists/`. It edits nothing.
+- **Job profile.** `/shield-jobs setup` asks what you do, what you want (contract or permanent, lowest rate, IR35, location, remote working, start date, length), your deal-breakers, searches and sources, and saves `jobs/.memory/profile.md` once you approve. The roles know only what it says.
+- **Sources.** Reed and Adzuna by API, with keys only in environment variables; LinkedIn, which has no job search API and is never scraped, read in your own signed-in browser through Claude in Chrome (Claude Code only, and only if you grant the Job Scout `mcp__claude-in-chrome__*` in `.skills/tools.md`); any other site with steps in the profile. `.agents/job-sources.md` holds each source's steps.
+- **Jobs script.** `.agents/scripts/shield-jobs.mjs` (Node built-ins only) calls the Reed and Adzuna APIs, fetches the full text of new Reed adverts, takes adverts read in the browser on stdin, and saves each as Markdown with its source, URL, pay, type and dates. It skips adverts already saved (same source and ID) and likely reposts (same title, company and location within 60 days), using `jobs/adverts/index.tsv`. It is installed only with the Job Scout.
+- Nothing is applied for: no role applies, saves a job, messages a recruiter or changes an account.
+- With only venture or career roles, `/shield-init` asks for no ticket source or project memory, and points to the command for each installed group.
+- Every agent's list of shield commands it must never invoke now includes `shield-jobs`, so every agent file changes; an edited one keeps its text until you merge its `.shield-new`, as do an edited `dispatcher.md`, `handoffs.md`, `models.md` or `README.md`.
+
 ## 0.17.0 (05/12/2026)
 
 - **Developer levels.** Each scenario gives the Developer a level: junior (`copy`), mid-level (`standard`) or senior (`cross-cutting`, `high-risk`), shown in `.agents/models.md` when a Developer is installed. The brief gives the Developer its scenario and level, and its agent file says when each level should escalate: a junior at the first judgement the plan doesn't make, a mid-level when the work reaches modules or interfaces the plan doesn't mention, a senior only for an unmarked high-risk area.

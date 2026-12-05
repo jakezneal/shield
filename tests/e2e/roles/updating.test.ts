@@ -151,7 +151,7 @@ describe('Updating roles', () => {
         assert.ok(
             has(
                 r.out,
-                'remove the rows for Designer, Product Owner, Product Manager, Market Researcher, Evidence Reviewer and Venture Planner',
+                'remove the rows for Designer, Product Owner, Product Manager, Market Researcher, Evidence Reviewer, Venture Planner, Job Scout and Job Matcher',
             ),
         ));
     it('unedited shared docs no longer name removed roles', () =>

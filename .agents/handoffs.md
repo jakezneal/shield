@@ -66,6 +66,24 @@ Work on a business idea uses its idea folder, `<idea>/`, in place of a run folde
 `<nnn>` counts from `001` in each folder. Reports for idea work use `Round: 0`.
 
 <!-- /role -->
+<!-- role: job-scout -->
+## Job folder
+
+Job search uses `jobs/` in place of a run folder. It is the user's, and stays.
+
+| File | Written by | Contents |
+|---|---|---|
+| `.memory/profile.md` | Dispatcher, with the user's approval | What the user does and wants, their searches and sources |
+| `adverts/<source>-<id>.md` | Job Scout, through `.agents/scripts/shield-jobs.mjs` | One advert, with its source, URL and dates |
+| `adverts/index.tsv` | The same script | Every advert saved, for skipping repeats |
+| `searches/<nnn>.md` | Dispatcher | Job Scout's report |
+<!-- role: job-matcher -->
+| `shortlists/<nnn>.md` | Dispatcher | Job Matcher's report: the ranked shortlist |
+<!-- /role -->
+
+`<nnn>` counts from `001` in each folder. Reports for job search use `Round: 0`.
+
+<!-- /role -->
 ## Dispatch brief
 
 Every dispatch gives the role:
@@ -74,6 +92,9 @@ Every dispatch gives the role:
 - The run folder path, and which files in it to read
 <!-- role: market-researcher -->
 - For idea work, the idea folder path and the files to read or write instead
+<!-- /role -->
+<!-- role: job-scout -->
+- For job search, the job folder path and the adverts to read instead
 <!-- /role -->
 - The round number
 <!-- role: architect developer -->
@@ -137,6 +158,12 @@ Each role's file says which of these it uses.
 <!-- role: venture-planner -->
 | `VERDICT_READY` | Verdict on the idea is ready | Show the user |
 | `BUSINESS_PLAN_READY` | Business plan is ready | Show the user |
+<!-- /role -->
+<!-- role: job-scout -->
+| `SEARCH_READY` | New adverts saved in the job folder | Match them, or list them |
+<!-- /role -->
+<!-- role: job-matcher -->
+| `MATCHED` | Every listed advert marked strong, possible or no | Show the user the shortlist |
 <!-- /role -->
 <!-- role: designer -->
 | `BRIEF_READY` | Design brief is complete | Develop |
@@ -229,6 +256,9 @@ Only `blocker` and `major` findings need fixing before the change ships; the use
 <!-- /role -->
 <!-- role: market-researcher -->
    The Market Researcher's one exception is its own memos and tables, written in the idea folder's `research/`.
+<!-- /role -->
+<!-- role: job-scout -->
+   The Job Scout's one exception is adverts, saved in `jobs/adverts/` by `.agents/scripts/shield-jobs.mjs` only.
 <!-- /role -->
 5. Never commit, push, stash, reset, switch branches or otherwise change git state.
 6. Never put secrets, credentials, tokens or personal data in a report. If you find any in the code, flag the location without repeating the value.

@@ -86,6 +86,8 @@ export function listManaged(ctx: Context): string[] {
     const paths = filesBelow(ctx.srcDir, '.agents').filter((p) =>
         p.endsWith('.md'),
     );
+    if (hasRole(ctx, 'job-scout'))
+        paths.push('.agents/scripts/shield-jobs.mjs');
     paths.push(
         '.skills/principles.md',
         '.skills/registry.md',

@@ -43,6 +43,10 @@ export const ROLE_SETS = [
     'market-researcher',
     'market-researcher,evidence-reviewer',
     'engineering,venture',
+    'career',
+    'job-scout',
+    'venture,career',
+    'engineering,career',
 ];
 
 const CHECKS = [

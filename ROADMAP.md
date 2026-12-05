@@ -2,7 +2,7 @@
 
 Shield's own work queue, top to bottom. Not installed into projects. Any item that changes an installed file bumps `VERSION`, adds a `CHANGELOG.md` entry and passes "Verify" in `AGENTS.md`. Claude Code comes first. Word counts were measured on an all-roles 0.8.0 install; savings are hypotheses until measured against `scripts/token-baseline.md`.
 
-> **A1 is built (0.12.0). T8 is done: Opus is kept for the Architect and the Reviewer. D1 is settled; D2 (0.13.0), G1 (0.14.0), C1a (0.15.0), M1 (0.16.0) and M2 (0.17.0) are built.** J1 is next. Nothing after it is built. T6 is shelved.
+> **A1 is built (0.12.0). T8 is done: Opus is kept for the Architect and the Reviewer. D1 is settled; D2 (0.13.0), G1 (0.14.0), C1a (0.15.0), M1 (0.16.0), M2 (0.17.0) and J1 (0.18.0) are built.** Nothing after it is. T6 is shelved.
 
 ## Goals
 
@@ -21,7 +21,7 @@ Shield is mainly for its author for now: building new codebases and improving ex
 7. C1a: Research advisers (done; not yet tried on a real idea)
 8. M1: Model scenarios (done; AC5 waits for real runs)
 9. M2: Developer seniorities and escalation (done; not yet seen in a real run)
-10. J1: Job search (next)
+10. J1: Job search (done; not yet tried on a real search)
 
 Later: C1b business roles and hiring, T6, T2, T7, known issues.
 
@@ -193,6 +193,8 @@ C1 to C9 check, in order: the frontmatter Stop hook runs as `SubagentStop`; `age
 **Decide at its start:** role names and group; which sources ship with a skill first (recommended: Reed and Adzuna by API, LinkedIn by alert email or browser, pasted links); whether the Evidence Reviewer's approach is reused or the reviewer is its own role; how long adverts are kept and how "already seen" is matched.
 
 **Depends on:** C1a (the folder, brief and reviewer pattern). Not on C1b.
+
+**Status:** built on 05/12/2026 as 0.18.0. Decided at its start (user's choices): roles Job Scout and Job Matcher in a `career` group; a shipped Node script calls the APIs and saves adverts, so the Scout needs only Bash and never sees raw API JSON; first sources Reed and Adzuna by API and LinkedIn in the user's browser (alert emails and pasted links left out); adverts kept for good, matched by ID, then by title, company and location within 60 days. Decided while building: the profile is written by the Dispatcher with the user's approval, as C1a's brief is, rather than seeded by the installer; the Matcher is its own role, at Sonnet, as it reads many adverts; scheduled searches (AC7) are left until a manual search has worked. Not yet checked against a live API: Reed's JSON field names (its docs give only labels) and Adzuna's parameters beyond `what`, `where` and `results_per_page`; nor whether a subagent can use Claude in Chrome.
 
 ## C1b. Business roles and hiring
 

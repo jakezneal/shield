@@ -2,7 +2,7 @@
 
 **shield** is a team of AI roles you assemble for each project. Pick the roles you need and add more later. Each has a clear job and hands you something you can check, and nothing important happens without your approval.
 
-Roles come in groups: engineering roles plan, build, review and test code; venture roles research a business idea, check the evidence and tell you whether it's worth pursuing. More groups are on the way.
+Roles come in groups: engineering roles plan, build, review and test code; venture roles research a business idea, check the evidence and tell you whether it's worth pursuing; career roles search job sites for you and rank what they find against what you want. More groups are on the way.
 
 You install shield into new or existing projects, and your main assistant session coordinates the roles as the **Dispatcher**. Every role is optional: leave out the Developer to build changes yourself, or the Reviewer or Tester to do without that check.
 
@@ -44,6 +44,7 @@ Type these as shown in Claude Code and Cursor. In Codex, use `$` instead of `/` 
 | `/shield-ticket [idea, refine <ID>, prioritise, done <ID>]` | Show the board, or draft, refine, reorder or close tickets |
 | `/shield-init` | Choose tickets and product roles, and draft `.memory/` from the codebase |
 | `/shield-idea [new <name>, <question>, review, verdict, plan]` | Start a business idea, ask research questions, check the evidence, get a verdict or business plan |
+| `/shield-jobs [setup, search, match]` | Set up a job profile, search job sites for new adverts and rank them against it |
 
 In other tools, ask the assistant to "use shield to …". It finds `.agents/dispatcher.md` through `AGENTS.md`.
 
@@ -64,6 +65,28 @@ Then, from Claude Code in that folder:
 5. `/shield-idea plan`, once you decide to go ahead, writes the business plan that seeds the business's own folder.
 
 The roles only read the web: they never sign up, buy anything or contact anyone, and nothing important happens without your approval. A folder with only venture roles skips the software setup (no ticket source, test commands or branches).
+
+## Job search
+
+Install the career roles once in a folder for your job hunting:
+
+```bash
+~/Code/shield/install.sh --project ~/jobs --roles career
+```
+
+Then, from Claude Code in that folder:
+
+1. `/shield-jobs setup` asks what you do (skills, level, a CV summary), what you want (contract or permanent, lowest rate, IR35, location, remote working, start date, length), your deal-breakers, your searches and which sources to use, and saves a profile you approve to `jobs/.memory/profile.md`. The roles know nothing about you beyond it.
+2. `/shield-jobs search` has the Job Scout run each search on each source and save every advert it hasn't seen before to `jobs/adverts/`. It skips repeats by ID, and likely reposts (the same title, company and location within 60 days). The Job Matcher then marks each new advert strong, possible or no against your profile, quoting the advert for every reason and listing what it leaves unsaid as questions for the recruiter, and you get a ranked shortlist in `jobs/shortlists/`.
+3. `/shield-jobs match` matches any adverts no shortlist covers yet.
+
+Sources:
+
+- **Reed** and **Adzuna**, by API. Each needs a free key ([Reed](https://www.reed.co.uk/developers/jobseeker), [Adzuna](https://developer.adzuna.com)), set as an environment variable (`REED_API_KEY`; `ADZUNA_APP_ID` and `ADZUNA_APP_KEY`), never in a file. Adzuna collects adverts from many UK boards. Shield's jobs script (`.agents/scripts/shield-jobs.mjs`, Node built-ins only) calls the APIs and saves the adverts, so the roles never see a key.
+- **LinkedIn**, in your own browser. LinkedIn has no job search API and shield never scrapes it: in Claude Code with Claude in Chrome, and only if you agree during setup, the Job Scout reads search results in your signed-in browser, at most 25 adverts a search. LinkedIn may still limit an account that browses a lot.
+- Any other site, with steps you write into the profile.
+
+Nothing is applied for: no role applies, saves a job, messages a recruiter or changes an account.
 
 ## Ways of working
 
@@ -125,6 +148,7 @@ It keeps the installed roles, accepts the same names, groups and `all` as `--rol
 | `engineering` | `architect`, `designer`, `developer`, `reviewer`, `tester` |
 | `product` | `product-owner`, `product-manager` |
 | `venture` | `market-researcher`, `evidence-reviewer` (needs the researcher), `venture-planner` (needs the reviewer) |
+| `career` | `job-scout`, `job-matcher` (needs the scout) |
 
 - The roles that exist are defined in `catalogue.ts` in your clone of shield, which the installer reads. A project's `.agents/roles.md` lists the roles installed in it. `all` means every role.
 - Every role is optional, and any set is accepted if each role's requirements are met. A role that needs another (the Designer needs the Architect) is refused with an explanation and nothing is changed.
@@ -193,7 +217,7 @@ Every role's model, in every tool, is set in one table: `.agents/models.md` in y
 |---|---|---|---|
 | Architect, Reviewer, Evidence Reviewer | `opus`, high effort | `gpt-6.2-astra`, high | `claude-opus-5-5[effort=high]` |
 | Product Manager, Venture Planner | `opus` | `gpt-6.2-astra`, medium | `claude-opus-5-5` |
-| Designer, Developer, Tester, Product Owner, Market Researcher | `sonnet` | `gpt-6.2-sol`, medium | `claude-sonnet-5-5` |
+| Designer, Developer, Tester, Product Owner, Market Researcher, Job Scout, Job Matcher | `sonnet` | `gpt-6.2-sol`, medium | `claude-sonnet-5-5` |
 
 **Scenarios** change some roles' models for one run. The Architect names a scenario in each plan, with a reason, and you can choose another when you approve it:
 

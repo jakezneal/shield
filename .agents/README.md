@@ -18,6 +18,9 @@ A team of AI roles assembled for this project, coordinated by your main assistan
 <!-- role: market-researcher -->
 | Start a business idea, ask research questions, check the evidence, get a verdict or business plan | `/shield-idea [new <name>, <question>, review, verdict, plan]` | `$shield-idea ...` |
 <!-- /role -->
+<!-- role: job-scout -->
+| Set up a job profile, search job sites for new adverts and rank them against it | `/shield-jobs [setup, search, match]` | `$shield-jobs ...` |
+<!-- /role -->
 | Show, draft, refine or prioritise tickets | `/shield-ticket [idea, refine <ID>, prioritise, done <ID>]` | `$shield-ticket ...` |
 | Set up tickets, roles and memory | `/shield-init` | `$shield-init` |
 
@@ -129,6 +132,10 @@ Each product role is `none`, `human` or `agent` in `.memory/workflow.md`. With `
 | Path | Purpose | Updated by `install.sh --update`? |
 |---|---|---|
 | `.agents/*.md`, `.agents/templates/` | Dispatcher procedure, handoffs, tickets, models, role list, templates | Yes, unless you've edited them |
+<!-- role: job-scout -->
+| `.agents/scripts/shield-jobs.mjs` | Saves job adverts from the job APIs and the browser, skipping repeats | Yes, unless you've edited it |
+| `jobs/` | Your job profile, adverts, searches and shortlists | Never |
+<!-- /role -->
 | `.agents/skills/shield*/` | Commands for Codex and Cursor, one file each | Yes, unless you've edited them |
 | `.skills/principles.md`, `registry.md` | Shared engineering practices and skill routing | Yes, unless you've edited them |
 | `.skills/local.md` | This project's skills and guidance | Never |

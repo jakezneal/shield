@@ -17,4 +17,6 @@ Each role's instructions are in its agent file: `.claude/agents/shield-<id>.md` 
 | Market Researcher | venture | - | Answers one question about a business idea from the web, with a source for every claim. Writes memos and tables in the idea folder |
 | Evidence Reviewer | venture | market-researcher | Re-reads the sources behind research memos and marks each claim supported, weak or unsupported. Edits nothing |
 | Venture Planner | venture | evidence-reviewer | Judges an idea against its brief from reviewed evidence, and writes the business plan. Edits nothing |
+| Job Scout | career | - | Searches the job sources in the job profile and saves each new advert in the job folder. Judges nothing |
+| Job Matcher | career | job-scout | Checks each new advert against the job profile and ranks the shortlist. Edits nothing |
 <!-- /table -->

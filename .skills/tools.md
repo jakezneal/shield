@@ -25,4 +25,6 @@ Shield never overwrites this file.
 | Market Researcher | - |
 | Evidence Reviewer | - |
 | Venture Planner | - |
+| Job Scout | - |
+| Job Matcher | - |
 <!-- /table -->
