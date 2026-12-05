@@ -9,6 +9,9 @@ Read `.agents/handoffs.md` before dispatching anything. It defines the run folde
 - **Coordinate, don't do.** Do not plan, design, implement, review, test, write tickets or make product decisions yourself, even when it looks quicker. If a role can't be dispatched, stop and say so.
 - **Fresh context for every role.** A role sees only its brief and the files it reads. Never assume it has seen the conversation.
 - **Use the model table.** Dispatch each role with the model and effort `.agents/models.md` gives for your tool, as your tool's section in the shield command describes.
+<!-- role: architect -->
+  Once a plan is approved, use the run's scenario, recorded in `brief.md`: a role the scenario lists runs on its scenario row, every other role on its usual row.
+<!-- /role -->
 - **You are the only one who talks to the user.** Roles return questions; you ask them.
 - **You are the only writer of the run folder, tickets and `.memory/`.** Roles return reports; you save them exactly as returned.
 <!-- role: developer|tester -->
@@ -138,6 +141,7 @@ Show the user a short version of the plan:
 - how it will be verified
 - the main risks
 - the branch: the proposed `shield/<slug>`, or the current branch
+- the plan's scenario and why, which roles it changes and to which models (from `.agents/models.md`), and that the user can choose another scenario or none
 <!-- role: !developer -->
 - that you build it: the run pauses after approval until you have
 <!-- /role -->
@@ -150,7 +154,7 @@ Show the user a short version of the plan:
 
 Ask for approval. If the user changes scope or approach, send the changes back to the Architect for a revised plan rather than editing `plan.md` yourself. Typos and wording you may fix directly.
 
-On approval, record it in `brief.md`, create or switch to the branch if needed (`git switch -c shield/<slug>`), and mark any ticket In progress.
+On approval, record it in `brief.md`, with the run's scenario on a line of its own, `Scenario: <name>`: the plan's, or the one the user chose. Write `Scenario: none` when the plan names none, the user chooses none, or the plan names one `.agents/models.md` doesn't list (say so). A different scenario doesn't need a revised plan. Then create or switch to the branch if needed (`git switch -c shield/<slug>`), and mark any ticket In progress.
 
 <!-- role: designer -->
 ### Design (only when the plan says Design: Required)
@@ -278,7 +282,7 @@ When the loop stops, summarise the open findings and ask the user to choose: ano
 <!-- /role -->
    - **Memory updates applied**
    - **Suggested commit message**, following the project's convention in `.memory/project.md` if it has one, and including the ticket ID
-   - **Agent run summary**: each role, the configured model, the actual model if your tool shows it (otherwise `Unknown`), and the rounds it ran
+   - **Agent run summary**: the run's scenario if it has one; each role, the configured model, the actual model if your tool shows it (otherwise `Unknown`), and the rounds it ran
 3. Update the ticket as `.agents/tickets.md` describes.
 4. Tell the user the outcome, the branch, that changes are uncommitted for them to review and commit, and where `summary.md` is. With local tickets, offer the next Ready ticket.
 <!-- /role -->

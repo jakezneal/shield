@@ -63,6 +63,23 @@ const role = z.strictObject({
     }),
 });
 
+/** Each tool it names replaces the role's models in that tool; the others keep them. */
+const override = z
+    .strictObject({
+        claude: z.strictObject({ model, effort: effort.optional() }).optional(),
+        codex: z.strictObject({ model, effort: effort.optional() }).optional(),
+        cursor: z.strictObject({ model }).optional(),
+    })
+    .refine((o) => Object.keys(o).length > 0, {
+        error: 'names no tool',
+    });
+
+const scenario = z.strictObject({
+    id,
+    useWhen: label,
+    models: z.record(z.string(), override),
+});
+
 type Report = (path: (string | number)[], message: string) => void;
 
 function record(value: unknown): Record<string, unknown> {
@@ -143,6 +160,20 @@ function crossReferences(catalogue: unknown, report: Report): void {
             listed.add(needed);
         });
     });
+    const scenarioIds = new Set<string>();
+    list(record(catalogue).scenarios).forEach((s, i) => {
+        if (typeof s.id === 'string') {
+            if (scenarioIds.has(s.id))
+                report(['scenarios', i, 'id'], `${show(s.id)} is already used`);
+            scenarioIds.add(s.id);
+        }
+        for (const key of Object.keys(record(s.models)))
+            if (Array.isArray(rawRoles) && !roleIds.has(key))
+                report(
+                    ['scenarios', i, 'models', key],
+                    `${show(key)} isn't a role`,
+                );
+    });
     if (!Array.isArray(rawRoles)) return;
     groups.forEach((g, i) => {
         if (typeof g.id === 'string' && !roles.some((r) => r.group === g.id))
@@ -154,6 +185,7 @@ export const catalogueSchema = z
     .strictObject({
         groups: z.array(group),
         roles: z.array(role).min(1, { error: 'there are no roles' }),
+        scenarios: z.array(scenario).default([]),
     })
     .superRefine(
         (value, ctx) =>
@@ -166,6 +198,7 @@ export const catalogueSchema = z
 export type CatalogueInput = z.input<typeof catalogueSchema>;
 export type Role = z.output<typeof role>;
 export type Group = z.output<typeof group>;
+export type Scenario = z.output<typeof scenario>;
 
 export interface Catalogue {
     /** In display order. */
@@ -174,6 +207,8 @@ export interface Catalogue {
     ids: string[];
     /** In display order. */
     groups: Group[];
+    /** In display order. */
+    scenarios: Scenario[];
 }
 
 function pathText(path: readonly PropertyKey[]): string {
@@ -222,6 +257,6 @@ export function validateCatalogue(
         for (const issue of issues) warn(`error: catalogue.ts: ${issue}\n`);
         throw new Die("shield's role catalogue (catalogue.ts) is not valid");
     }
-    const { groups, roles } = catalogueSchema.parse(raw);
-    return { roles, ids: roles.map((r) => r.id), groups };
+    const { groups, roles, scenarios } = catalogueSchema.parse(raw);
+    return { roles, ids: roles.map((r) => r.id), groups, scenarios };
 }

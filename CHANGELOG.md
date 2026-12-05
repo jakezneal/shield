@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.16.0 (05/12/2026)
+
+- **Model scenarios.** Each plan now has a `## Scenario` section: the Architect picks one of four scenarios from the change as planned and says why in a sentence. Plan approval shows the scenario, which roles it changes and to which models, and you can choose another or none without a revised plan. The Dispatcher records it in `brief.md` (`Scenario: <name>`) and dispatches the roles it lists on their scenario models; every other role, and any run without a scenario, uses the usual table. `summary.md` names the scenario.
+  - `copy` (only text, copy, configuration or documentation): Developer on `haiku`.
+  - `standard`: no change.
+  - `cross-cutting` (crosses modules, services or shared interfaces): Developer on `opus`.
+  - `high-risk` (authentication, authorisation, payments or billing, security, or data that could be lost): Developer on `opus` at high effort, Reviewer on `opus` at `max` effort, Tester on `opus`.
+  - The Architect never changes, since it picks the scenario. The Reviewer never goes below `opus` at high effort (the floor found in the Sonnet benchmark), and the Tester never below `sonnet`. Codex and Cursor get matching models where shield knows an equivalent, and keep their usual ones otherwise.
+- `.agents/models.md` has a new Scenarios section with two generated tables (scenarios, and each installed role a scenario changes), only when a planning role is installed. Scenarios live in `catalogue.ts`, checked with Zod.
+- The command steps for each tool say to use the scenario row when the run's scenario lists the role.
+- `pnpm meter` prices Claude Haiku 5.5 (both prompt-length tiers) and reports the run's scenario from `brief.md`.
+- The README's model table now lists the venture roles.
+- An edited `dispatcher.md`, `models.md`, `handoffs.md` or Architect agent keeps its text until you merge its `.shield-new`.
+
 ## 0.15.0 (05/12/2026)
 
 - **Venture roles, shield's first beyond software**, in a new `venture` group (`--roles venture`):

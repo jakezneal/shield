@@ -7,6 +7,8 @@ import {
     modelsTable,
     refreshSource,
     rolesTable,
+    scenarioModelsTable,
+    scenariosTable,
     tablesFor,
     toolsTable,
 } from '../../src/tables.ts';
@@ -150,8 +152,56 @@ describe('the generated tables', () => {
         assert.deepEqual(tablesFor(c, c.ids), {
             roles: ROLES_0_7_0,
             models: MODELS_0_7_0,
+            scenarios: '| Scenario | Use when |\n|---|---|\n',
+            'scenario-models': 'No scenario changes an installed role.\n',
             tools: TOOLS_0_7_0,
         });
+    });
+});
+
+describe('the scenario tables', () => {
+    const s = validateCatalogue({
+        groups: c.groups,
+        roles: c.roles,
+        scenarios: [
+            { id: 'light', useWhen: 'Small changes', models: {} },
+            {
+                id: 'heavy',
+                useWhen: 'Risky changes',
+                models: {
+                    developer: { claude: { model: 'opus', effort: 'high' } },
+                    designer: {
+                        codex: { model: 'gpt-x' },
+                        cursor: { model: 'c' },
+                    },
+                },
+            },
+        ],
+    });
+
+    it('list every scenario, whatever roles are installed', () => {
+        assert.equal(
+            scenariosTable(s),
+            '| Scenario | Use when |\n|---|---|\n| `light` | Small changes |\n| `heavy` | Risky changes |\n',
+        );
+    });
+
+    it("give each installed role a scenario changes, in catalogue order, keeping the tools it doesn't name", () => {
+        assert.equal(
+            scenarioModelsTable(s, ['developer', 'designer']),
+            `| Scenario | Role | Claude Code model | Claude Code effort | Codex model | Codex effort | Cursor model |
+|---|---|---|---|---|---|---|
+| \`heavy\` | Designer | \`sonnet\` | \`-\` | \`gpt-x\` | \`-\` | \`c\` |
+| \`heavy\` | Developer | \`opus\` | \`high\` | \`gpt-6.2-sol\` | \`medium\` | \`claude-sonnet-5-5\` |
+`,
+        );
+    });
+
+    it('say so when no installed role changes', () => {
+        assert.equal(
+            scenarioModelsTable(s, ['architect']),
+            'No scenario changes an installed role.\n',
+        );
     });
 });
 
@@ -230,11 +280,11 @@ describe("refreshing a source file's block", () => {
 
     it('rewrites the table between the markers and keeps them', () => {
         assert.deepEqual(
-            refreshSource('doc.md', 'tools', block('stale\n'), c),
+            refreshSource('doc.md', ['tools'], block('stale\n'), c),
             { ok: true, text: block(TOOLS_0_7_0) },
         );
         assert.deepEqual(
-            refreshSource('doc.md', 'tools', block(TOOLS_0_7_0), c),
+            refreshSource('doc.md', ['tools'], block(TOOLS_0_7_0), c),
             { ok: true, text: block(TOOLS_0_7_0) },
         );
     });
@@ -250,16 +300,28 @@ describe("refreshing a source file's block", () => {
             block('').replace('tools', 'roles'),
         ]) {
             assert.deepEqual(
-                refreshSource('doc.md', 'tools', text, c),
+                refreshSource('doc.md', ['tools'], text, c),
                 error,
                 text,
             );
         }
     });
 
+    it('refreshes several blocks in one file, and refuses one that is missing', () => {
+        const two = `<!-- table: roles -->\n<!-- /table -->\nx\n<!-- table: tools -->\n<!-- /table -->\n`;
+        assert.deepEqual(refreshSource('doc.md', ['tools', 'roles'], two, c), {
+            ok: true,
+            text: `<!-- table: roles -->\n${ROLES_0_7_0}<!-- /table -->\nx\n<!-- table: tools -->\n${TOOLS_0_7_0}<!-- /table -->\n`,
+        });
+        assert.deepEqual(refreshSource('doc.md', ['roles', 'models'], two, c), {
+            ok: false,
+            error: 'doc.md: needs exactly one <!-- table: roles --> block, one <!-- table: models --> block and no other table',
+        });
+    });
+
     it('passes on a broken block', () => {
         assert.deepEqual(
-            refreshSource('doc.md', 'tools', '<!-- table: tools -->\n', c),
+            refreshSource('doc.md', ['tools'], '<!-- table: tools -->\n', c),
             { ok: false, error: 'doc.md: a table block is never closed' },
         );
     });

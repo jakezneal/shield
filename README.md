@@ -191,9 +191,20 @@ Every role's model, in every tool, is set in one table: `.agents/models.md` in y
 
 | Role | Claude Code | Codex | Cursor |
 |---|---|---|---|
-| Architect, Reviewer | `opus`, high effort | `gpt-6.2-astra`, high | `claude-opus-5-5[effort=high]` |
-| Product Manager | `opus` | `gpt-6.2-astra`, medium | `claude-opus-5-5` |
-| Designer, Developer, Tester, Product Owner | `sonnet` | `gpt-6.2-sol`, medium | `claude-sonnet-5-5` |
+| Architect, Reviewer, Evidence Reviewer | `opus`, high effort | `gpt-6.2-astra`, high | `claude-opus-5-5[effort=high]` |
+| Product Manager, Venture Planner | `opus` | `gpt-6.2-astra`, medium | `claude-opus-5-5` |
+| Designer, Developer, Tester, Product Owner, Market Researcher | `sonnet` | `gpt-6.2-sol`, medium | `claude-sonnet-5-5` |
+
+**Scenarios** change some roles' models for one run. The Architect names a scenario in each plan, with a reason, and you can choose another when you approve it:
+
+| Scenario | Use when | What changes |
+|---|---|---|
+| `copy` | Only text, configuration or documentation changes | Developer on `haiku` |
+| `standard` | A typical change inside one module or feature | Nothing |
+| `cross-cutting` | The change crosses modules, services or shared interfaces | Developer on `opus` |
+| `high-risk` | Authentication, payments, security or data that could be lost | Developer on `opus` at high effort, Reviewer on `opus` at max effort, Tester on `opus` |
+
+The Architect and Reviewer never run below `opus` at high effort, and the Tester never below `sonnet`. Codex and Cursor get matching changes where shield knows an equivalent; the full tables are in `.agents/models.md`, where you can change them.
 
 Model names change often. Check what your account can use (`/model` in Claude Code or Codex, `agent models` in Cursor's CLI) and edit the table.
 
@@ -212,10 +223,10 @@ Codex agents inherit your session's sandbox, so it can't make a role read-only. 
 
 | Path | Purpose |
 |---|---|
-| `.agents/`, `.skills/`, `.memory/`, `.claude/` | What gets installed, apart from `.claude/shield-mechanics.md`. Each role's source is `.claude/agents/shield-<role>.md`, and each command's is `.claude/skills/<name>/SKILL.md`. `install.sh` generates the Codex and Cursor agents and the shared `.agents/skills/` from them, and the role, model and tools tables from `catalogue.ts`. `.memory/`, `.skills/local.md` and `.skills/tools.md` are blank templates |
+| `.agents/`, `.skills/`, `.memory/`, `.claude/` | What gets installed, apart from `.claude/shield-mechanics.md`. Each role's source is `.claude/agents/<group>/shield-<role>.md`, and each command's is `.claude/skills/<name>/SKILL.md`. `install.sh` generates the Codex and Cursor agents and the shared `.agents/skills/` from them, and the role, model and tools tables from `catalogue.ts`. `.memory/`, `.skills/local.md` and `.skills/tools.md` are blank templates |
 | `.codex/shield-mechanics.md`, `.cursor/shield-mechanics.md`, `.claude/shield-mechanics.md` | The steps for each tool, written into every installed command as its `## In <Tool>` section |
 | `templates/` | Sections added to a project's `AGENTS.md`, `CLAUDE.md` and `.gitignore` |
-| `catalogue.ts` | The role catalogue: every role's group, requirements, description, models and Cursor read-only flag, as plain data checked with Zod |
+| `catalogue.ts` | The role catalogue: every role's group, requirements, description, models and Cursor read-only flag, and the model scenarios, as plain data checked with Zod |
 | `scripts/` | `pnpm catalogue` refreshes the tables in shield's own `.agents/roles.md`, `.agents/models.md` and `.skills/tools.md` from the catalogue. `pnpm meter` reports a run's token use from Claude Code transcripts, with past runs in `scripts/token-baseline.md` (development only) |
 | `install.sh` | The installer's entry point: a POSIX sh wrapper that runs `src/main.js` with Node |
 | `src/`, `package.json`, `pnpm-lock.yaml`, `tsconfig.json` | The installer, in TypeScript with Zod, run by Node with no build step |

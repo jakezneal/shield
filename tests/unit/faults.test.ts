@@ -386,7 +386,7 @@ describe('a symlink that points to nothing', () => {
             stamp: 'stamp',
             tools: 'claude',
             roles: [],
-            catalogue: { roles: [], ids: [], groups: [] },
+            catalogue: { roles: [], ids: [], groups: [], scenarios: [] },
             stage: new Map(),
             managed: [],
             oldManifest: '',
@@ -843,7 +843,7 @@ describe("shield's own source", () => {
         edit(
             source,
             CATALOGUE,
-            '\n  ],\n} satisfies CatalogueInput;',
+            '\n  ],\n  scenarios: [',
             `
     {
       id: "scribe",
@@ -859,7 +859,7 @@ describe("shield's own source", () => {
       },
     },
   ],
-} satisfies CatalogueInput;`,
+  scenarios: [`,
         );
         writeFileSync(
             join(source, '.claude/agents/product/shield-scribe.md'),

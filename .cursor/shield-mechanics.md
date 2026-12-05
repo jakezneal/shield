@@ -5,7 +5,7 @@ How to carry out `.agents/dispatcher.md` with Cursor's tools. Shield's agents ar
 | The procedure says | In Cursor |
 |---|---|
 | Dispatch a role | Use the Task tool to launch the `shield-<role>` subagent for a role listed in `.agents/roles.md`, with the dispatch brief from `.agents/handoffs.md` as its prompt. Subagents start with a clean context. |
-| Use the model table | Name the role's **Cursor model** from `.agents/models.md` when you launch it. If Cursor can't use that model, the subagent runs on the agent file's model or yours. |
+| Use the model table | Name the role's **Cursor model** from `.agents/models.md` (its scenario row if the run's scenario lists it) when you launch it. If Cursor can't use that model, the subagent runs on the agent file's model or yours. |
 | Wait for the report | Launch one role at a time, in the foreground, and wait for its report before launching the next. Never run roles in parallel or in the background. |
 | Ask the user | Use the ask-questions tool if you have it: one decision per question, recommended option first. Otherwise ask in chat and wait for the reply. Roles cannot ask the user themselves. |
 | Return answers to the same role | Resume the subagent with the agent ID its run returned. If that isn't possible, launch a fresh one; it will read the answers under `## Decisions` in `brief.md`. |

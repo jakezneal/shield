@@ -15,9 +15,9 @@ async function main(command: string | undefined): Promise<void> {
         throw new Die('usage: node scripts/catalogue.ts write');
     const catalogue = await loadCatalogue(root);
     // every file is checked before any is written
-    const fresh = SOURCE_TABLES.map(([file, name]) => {
+    const fresh = SOURCE_TABLES.map(([file, names]) => {
         const text = readFileSync(join(root, file), 'utf8');
-        const result = refreshSource(file, name, text, catalogue);
+        const result = refreshSource(file, names, text, catalogue);
         if (!result.ok) throw new Die(result.error);
         return { file, old: text, text: result.text };
     });

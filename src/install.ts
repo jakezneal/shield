@@ -289,7 +289,7 @@ async function run(args: readonly string[], srcDir: string): Promise<void> {
         stamp: timestamp(),
         tools,
         roles: [],
-        catalogue: { roles: [], ids: [], groups: [] },
+        catalogue: { roles: [], ids: [], groups: [], scenarios: [] },
         stage: new Map(),
         managed: [],
         oldManifest: '',

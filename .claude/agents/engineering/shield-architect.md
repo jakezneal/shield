@@ -75,6 +75,7 @@ Return status `PLAN_READY` with these sections:
 ## Test plan                tests to write first for behaviour changes, or why test-first doesn't apply
 ## Verification             exact commands (from .memory/commands.md where possible) and manual checks
 ## Risks and rollback       security, data, performance, migration; how to undo the change
+## Scenario                 one scenario from `.agents/models.md`, and why, in a sentence
 <!-- role: designer -->
 ## Design                   Required or Not required, and why. If required, what the Designer must decide
 <!-- /role -->
@@ -87,6 +88,8 @@ Return status `PLAN_READY` with these sections:
 ```
 
 Background comes last, with `###` headings inside it. Some readers stop at it, so anything building or checking the change relies on, an assumption included, also goes in a section above it, and no other line starts with `## Background`.
+
+For Scenario, pick the lightest scenario whose "Use when" fits every step of the plan; if two could fit, pick the heavier. If `.agents/models.md` has no Scenarios section, write None.
 
 No placeholders such as "TBD" or "add tests". Every acceptance criterion must be checkable. Mark Design as Required for any change to screens, flows, layout, visual styling, interaction or accessibility.
 <!-- role: !designer -->

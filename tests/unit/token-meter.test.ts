@@ -381,6 +381,68 @@ describe('token meter cost', () => {
     });
 });
 
+describe('token meter Haiku prices', () => {
+    const haiku = (input: number) =>
+        report(
+            simple([
+                assistant('a1', [], {
+                    model: 'claude-haiku-5-5',
+                    usage: usage({
+                        input_tokens: input,
+                        cache_creation_input_tokens: 0,
+                        cache_read_input_tokens: 50_000,
+                        output_tokens: 1_000_000,
+                        cache_creation: {
+                            ephemeral_5m_input_tokens: 0,
+                            ephemeral_1h_input_tokens: 0,
+                        },
+                    }),
+                }),
+            ]),
+        );
+
+    it('uses the lower prices up to 100,000 prompt tokens, cache reads included', () => {
+        // 50,000 * 0.10 + 50,000 * 0.01 + 1,000,000 * 0.50, per million
+        assert.match(render(haiku(50_000), false), /^developer .*\$0\.51 +0$/m);
+    });
+
+    it('uses the higher prices over 100,000 prompt tokens', () => {
+        // 50,001 * 0.50 + 50,000 * 0.05 + 1,000,000 * 2.50, per million
+        assert.match(render(haiku(50_001), false), /^developer .*\$2\.53 +0$/m);
+    });
+});
+
+describe('token meter scenario', () => {
+    const scenarioOf = (brief?: string) =>
+        report(
+            simple([assistant('a1')], {
+                reports: brief === undefined ? {} : { 'brief.md': brief },
+            }),
+        ).scenario;
+
+    it('reports the scenario brief.md records, and none if it records none', () => {
+        assert.equal(scenarioOf('Request: x\nScenario: copy\n'), 'copy');
+        assert.equal(scenarioOf('Scenario: none\n'), 'none');
+        assert.equal(scenarioOf('Request: x\n'), 'none');
+        assert.equal(scenarioOf(), 'none');
+    });
+
+    it("prints unknown for a name the catalogue doesn't have, so nothing else from the run folder is printed", () => {
+        assert.equal(scenarioOf('Scenario: secret plans\n'), 'unknown');
+        assert.match(
+            render(
+                report(
+                    simple([assistant('a1')], {
+                        reports: { 'brief.md': 'Scenario: copy\n' },
+                    }),
+                ),
+                false,
+            ),
+            /^Scenario: copy$/m,
+        );
+    });
+});
+
 describe('token meter unpriced charges', () => {
     it('gives an unknown cost when a server tool was used, since its charge is not priced', () => {
         const used = report(

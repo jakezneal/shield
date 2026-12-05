@@ -1,10 +1,11 @@
 // Development only: it is not installed.
 //
 // Transcripts are private. Nothing read from one reaches the output or an error
-// message, apart from counts, role ids and model ids.
+// message, apart from counts, role ids, model ids and scenario ids.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { z } from 'zod';
+import { catalogue } from '../catalogue.ts';
 import { Die } from '../src/die.ts';
 import { isObject } from '../src/guards.ts';
 
@@ -18,7 +19,14 @@ interface Price {
     output: number;
 }
 
-const MODEL_PRICES: Record<string, Price> = {
+/** Prices that depend on how many tokens a request's prompt has, cache reads and writes included. */
+interface Tiered {
+    promptsUpTo: number;
+    short: Price;
+    long: Price;
+}
+
+const MODEL_PRICES: Record<string, Price | Tiered> = {
     'claude-opus-5-5': {
         input: 4,
         write5m: 5,
@@ -33,10 +41,27 @@ const MODEL_PRICES: Record<string, Price> = {
         read: 0.1,
         output: 10,
     },
+    'claude-haiku-5-5': {
+        promptsUpTo: 100_000,
+        short: {
+            input: 0.1,
+            write5m: 0.125,
+            write1h: 0.2,
+            read: 0.01,
+            output: 0.5,
+        },
+        long: {
+            input: 0.5,
+            write5m: 0.625,
+            write1h: 1,
+            read: 0.05,
+            output: 2.5,
+        },
+    },
 };
 
 /** List prices in USD per million tokens. */
-export const PRICES = { date: '2026-12-04', models: MODEL_PRICES };
+export const PRICES = { date: '2026-12-05', models: MODEL_PRICES };
 
 export type Count = number | 'unknown';
 
@@ -70,6 +95,8 @@ export interface Report {
     byRole: Row[];
     total: Row;
     fixRounds: Count;
+    /** From brief.md: none without a line, unknown for a name the catalogue doesn't have. */
+    scenario: string;
     findings: { name: string; counts: Findings | 'unknown' }[];
     notes: string[];
 }
@@ -342,7 +369,21 @@ const add = (values: Count[]): Count =>
 
 function costOf({ model, usage }: Response): Count {
     if (!Object.hasOwn(PRICES.models, model)) return 'unknown';
-    const price = PRICES.models[model]!;
+    const listed = PRICES.models[model]!;
+    let price: Price;
+    if ('promptsUpTo' in listed) {
+        const prompt = add(
+            [
+                usage.input_tokens,
+                usage.cache_creation_input_tokens,
+                usage.cache_read_input_tokens,
+            ].map(count),
+        );
+        if (prompt === 'unknown') return 'unknown';
+        price = prompt > listed.promptsUpTo ? listed.long : listed.short;
+    } else {
+        price = listed;
+    }
     const { speed, inference_geo: geo, server_tool_use: server } = usage;
     if (speed !== undefined && speed !== null && speed !== 'standard')
         return 'unknown';
@@ -586,6 +627,16 @@ export function countFindings(
 
 const ORDER = Object.keys(FindingLetter);
 
+function readScenario(folder: string): string {
+    const brief = join(folder, 'brief.md');
+    if (!existsSync(brief)) return 'none';
+    const name = /^Scenario: (.*)$/m.exec(readText(brief, 'run folder, brief'));
+    if (!name || name[1] === 'none') return 'none';
+    return catalogue.scenarios.some((s) => s.id === name[1])
+        ? name[1]!
+        : 'unknown';
+}
+
 function readRun(folder: string): {
     rounds: number[];
     findings: Report['findings'];
@@ -739,6 +790,7 @@ export function measure(runFolder: string, sessionPaths: string[]): Report {
         ),
         total: sumRows('total', all),
         fixRounds: known.length > 0 ? Math.max(...known) : 'unknown',
+        scenario: readScenario(runFolder),
         findings,
         notes: [
             ...(otherVersion
@@ -828,6 +880,7 @@ export function render(report: Report, markdown: boolean): string {
             markdown,
         ),
         [
+            `Scenario: ${report.scenario}`,
             `Fix rounds: ${report.fixRounds}`,
             ...findings,
             `Plan words read downstream: ${downstream}`,

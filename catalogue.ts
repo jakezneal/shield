@@ -1,4 +1,5 @@
-// shield's role catalogue: the single list of roles, in display order.
+// shield's role catalogue: the single list of roles, in display order, and the
+// model scenarios a plan can choose.
 // Data only: src/schema.ts checks it when the installer loads it. Keep the layout,
 // which tests edit line by line. After a change, run `pnpm catalogue`.
 import type { CatalogueInput } from "./src/schema.ts";
@@ -138,6 +139,54 @@ export const catalogue = {
         claude: { model: "opus" },
         codex: { model: "gpt-6.2-astra", effort: "medium" },
         cursor: { model: "claude-opus-5-5" },
+      },
+    },
+  ],
+  scenarios: [
+    {
+      id: "copy",
+      useWhen: "Only text, copy, configuration or documentation changes; no logic changes",
+      models: {
+        developer: {
+          claude: { model: "haiku" },
+          codex: { model: "gpt-6.2-sol", effort: "low" },
+          cursor: { model: "claude-haiku-5-5" },
+        },
+      },
+    },
+    {
+      id: "standard",
+      useWhen: "A typical change inside one module or feature",
+      models: {},
+    },
+    {
+      id: "cross-cutting",
+      useWhen: "The change crosses modules, services or shared interfaces",
+      models: {
+        developer: {
+          claude: { model: "opus" },
+          codex: { model: "gpt-6.2-astra", effort: "medium" },
+          cursor: { model: "claude-opus-5-5" },
+        },
+      },
+    },
+    {
+      id: "high-risk",
+      useWhen: "The change touches authentication, authorisation, payments or billing, security, or data that could be lost",
+      models: {
+        developer: {
+          claude: { model: "opus", effort: "high" },
+          codex: { model: "gpt-6.2-astra", effort: "high" },
+          cursor: { model: "claude-opus-5-5[effort=high]" },
+        },
+        reviewer: {
+          claude: { model: "opus", effort: "max" },
+        },
+        tester: {
+          claude: { model: "opus" },
+          codex: { model: "gpt-6.2-astra", effort: "medium" },
+          cursor: { model: "claude-opus-5-5" },
+        },
       },
     },
   ],

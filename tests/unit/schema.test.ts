@@ -72,6 +72,84 @@ describe('a valid catalogue', () => {
         assert.deepEqual(c.ids, ['architect', 'product-owner']);
         assert.deepEqual(c.groups, fixture().groups);
         assert.deepEqual(c.roles, fixture().roles);
+        assert.deepEqual(c.scenarios, []);
+    });
+
+    it('gives its scenarios, in order', () => {
+        const scenarios = [
+            { id: 'light', useWhen: 'Small', models: {} },
+            {
+                id: 'heavy',
+                useWhen: 'Big',
+                models: { architect: { claude: { model: 'opus' } } },
+            },
+        ];
+        assert.deepEqual(
+            validateCatalogue({ ...fixture(), scenarios }).scenarios,
+            scenarios,
+        );
+    });
+});
+
+describe('a catalogue with scenarios that break a rule', () => {
+    const scenario = (models: Record<string, unknown>, id = 'light') => ({
+        id,
+        useWhen: 'Small',
+        models,
+    });
+
+    it('changes a role the catalogue lacks', () => {
+        assert.deepEqual(
+            issues((c) => {
+                c.scenarios = [scenario({ cto: { claude: { model: 'x' } } })];
+            }),
+            ["scenarios[0].models.cto: 'cto' isn't a role"],
+        );
+    });
+
+    it('reuses an id', () => {
+        assert.deepEqual(
+            issues((c) => {
+                c.scenarios = [scenario({}), scenario({})];
+            }),
+            ["scenarios[1].id: 'light' is already used"],
+        );
+    });
+
+    it('names no tool for a role, or an unknown tool', () => {
+        assert.deepEqual(
+            issues((c) => {
+                c.scenarios = [
+                    scenario({
+                        architect: {},
+                        'product-owner': { claude: { model: 'x' }, vim: {} },
+                    }),
+                ];
+            }),
+            [
+                'scenarios[0].models.architect: names no tool',
+                'scenarios[0].models.product-owner.vim: unknown key',
+            ],
+        );
+    });
+
+    it('has an empty use-when line or a bad model', () => {
+        assert.deepEqual(
+            issues((c) => {
+                c.scenarios = [
+                    {
+                        ...scenario({
+                            architect: { cursor: { model: 'a b' } },
+                        }),
+                        useWhen: '',
+                    },
+                ];
+            }),
+            [
+                'scenarios[0].useWhen: is empty',
+                "scenarios[0].models.architect.cursor.model: 'a b' isn't a valid model name",
+            ],
+        );
     });
 });
 

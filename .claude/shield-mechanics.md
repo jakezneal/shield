@@ -5,7 +5,7 @@ How to carry out `.agents/dispatcher.md` with Claude Code's tools.
 | The procedure says | In Claude Code |
 |---|---|
 | Dispatch a role | Use the Agent tool with `subagent_type` set to `shield-<role>` for a role listed in `.agents/roles.md`. The prompt is the dispatch brief described in `.agents/handoffs.md`. |
-| Use the model table | Pass `model` with the role's **Claude Code model** from `.agents/models.md`, and `effort` with its **Claude Code effort** unless that is `-`. If either parameter isn't accepted, dispatch without it; the agent file's values apply. |
+| Use the model table | Pass `model` with the role's **Claude Code model** from `.agents/models.md` (its scenario row if the run's scenario lists it), and `effort` with its **Claude Code effort** unless that is `-`. If either parameter isn't accepted, dispatch without it; the agent file's values apply. |
 | Wait for the report | Dispatch one role at a time and wait for its report before dispatching the next. Never run roles in parallel. If the agent runs in the background, wait for its completion notification. |
 | Ask the user | Use AskUserQuestion: one decision per question, the recommended option first with "(Recommended)" in its label. Roles cannot ask the user themselves. |
 | Return answers to the same role | Use SendMessage to the agent that asked, so it keeps what it has already investigated. If that isn't possible, dispatch a fresh agent; it will read the answers under `## Decisions` in `brief.md`. |

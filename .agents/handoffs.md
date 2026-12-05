@@ -8,7 +8,7 @@ Each run gets `.shield/runs/<YYYY-MM-DD>-<slug>/`. The folder is gitignored. Onl
 
 | File | Written after | Contents |
 |---|---|---|
-| `brief.md` | Intake | Request verbatim, ticket ID, branch, base commit, workflow settings, decisions and approvals |
+| `brief.md` | Intake | Request verbatim, ticket ID, branch, base commit, workflow settings, decisions and approvals, and the run's scenario once a plan is approved |
 | `ticket.md` | Intake | Snapshot of the ticket, if the run started from one |
 | `plan.md` | Plan | The plan |
 <!-- role: product-owner -->

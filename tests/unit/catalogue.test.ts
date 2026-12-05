@@ -172,10 +172,42 @@ describe('catalogue.ts', () => {
         });
     }
 
-    for (const [file, name] of SOURCE_TABLES) {
-        it(`matches the ${name} table in ${file}`, () => {
+    describe('its scenarios', () => {
+        const lists = (id: string) =>
+            catalogue.scenarios.flatMap((s) => s.models[id] ?? []);
+
+        it('leave the Architect alone, since its plan picks the scenario', () => {
+            assert.deepEqual(lists('architect'), []);
+        });
+
+        it("keep the Reviewer on Opus at high effort or more in Claude Code, the floor shield's benchmark found", () => {
+            for (const o of lists('reviewer')) {
+                if (o.claude === undefined) continue;
+                assert.equal(o.claude.model, 'opus');
+                assert.ok(
+                    ['high', 'xhigh', 'max'].includes(o.claude.effort ?? ''),
+                );
+            }
+        });
+
+        it('never move the Tester below Sonnet', () => {
+            for (const o of lists('tester'))
+                assert.notEqual(o.claude?.model, 'haiku');
+        });
+
+        it('include one that changes nothing', () => {
+            assert.ok(
+                catalogue.scenarios.some(
+                    (s) => Object.keys(s.models).length === 0,
+                ),
+            );
+        });
+    });
+
+    for (const [file, names] of SOURCE_TABLES) {
+        it(`matches the ${names.join(', ')} tables in ${file}`, () => {
             const text = read(file);
-            const fresh = refreshSource(file, name, text, catalogue);
+            const fresh = refreshSource(file, names, text, catalogue);
             assert.ok(fresh.ok, fresh.ok ? '' : fresh.error);
             assert.equal(
                 text,

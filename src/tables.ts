@@ -1,4 +1,4 @@
-import type { Catalogue, Role } from './schema.ts';
+import type { Catalogue, Role, Scenario } from './schema.ts';
 import type { RenderResult } from './markers.ts';
 import { lines, unlines } from './text.ts';
 
@@ -6,10 +6,19 @@ import { lines, unlines } from './text.ts';
 // a line `<!-- table: <name> -->` and a line `<!-- /table -->`.
 
 export const SOURCE_TABLES = [
-    ['.agents/roles.md', 'roles'],
-    ['.agents/models.md', 'models'],
-    ['.skills/tools.md', 'tools'],
+    ['.agents/roles.md', ['roles']],
+    ['.agents/models.md', ['models', 'scenarios', 'scenario-models']],
+    ['.skills/tools.md', ['tools']],
 ] as const;
+
+function grid(columns: readonly string[], rows: readonly string[][]): string {
+    const row = (values: readonly string[]) => `| ${values.join(' | ')} |`;
+    return unlines([
+        row(columns),
+        `|${'---|'.repeat(columns.length)}`,
+        ...rows.map(row),
+    ]);
+}
 
 /** Rows are in catalogue order, whatever the order of the ids. */
 function table(
@@ -18,13 +27,28 @@ function table(
     columns: readonly string[],
     cells: (role: Role) => string[],
 ): string {
-    const row = (values: readonly string[]) => `| ${values.join(' | ')} |`;
-    const roles = catalogue.roles.filter((r) => ids.includes(r.id));
-    return unlines([
-        row(columns),
-        `|${'---|'.repeat(columns.length)}`,
-        ...roles.map((r) => row(cells(r))),
-    ]);
+    return grid(
+        columns,
+        catalogue.roles.filter((r) => ids.includes(r.id)).map(cells),
+    );
+}
+
+const MODEL_COLUMNS = [
+    'Claude Code model',
+    'Claude Code effort',
+    'Codex model',
+    'Codex effort',
+    'Cursor model',
+];
+
+function modelCells({ claude, codex, cursor }: Role['models']): string[] {
+    return [
+        claude.model,
+        claude.effort ?? '-',
+        codex.model,
+        codex.effort ?? '-',
+        cursor.model,
+    ].map((v) => `\`${v}\``);
 }
 
 export function rolesTable(
@@ -43,29 +67,40 @@ export function modelsTable(
     catalogue: Catalogue,
     ids: readonly string[],
 ): string {
-    const columns = [
-        'Role',
-        'Claude Code model',
-        'Claude Code effort',
-        'Codex model',
-        'Codex effort',
-        'Cursor model',
-    ];
-    return table(
-        catalogue,
-        ids,
-        columns,
-        ({ name, models: { claude, codex, cursor } }) => [
-            name,
-            ...[
-                claude.model,
-                claude.effort ?? '-',
-                codex.model,
-                codex.effort ?? '-',
-                cursor.model,
-            ].map((v) => `\`${v}\``),
-        ],
+    return table(catalogue, ids, ['Role', ...MODEL_COLUMNS], (r) => [
+        r.name,
+        ...modelCells(r.models),
+    ]);
+}
+
+export function scenariosTable(catalogue: Catalogue): string {
+    return grid(
+        ['Scenario', 'Use when'],
+        catalogue.scenarios.map((s) => [`\`${s.id}\``, s.useWhen]),
     );
+}
+
+/** A tool the scenario doesn't name keeps the role's own models. */
+function scenarioModels(role: Role, scenario: Scenario): Role['models'] {
+    return { ...role.models, ...scenario.models[role.id] };
+}
+
+/** One row per scenario and installed role it changes; a sentence if there are none. */
+export function scenarioModelsTable(
+    catalogue: Catalogue,
+    ids: readonly string[],
+): string {
+    const rows = catalogue.scenarios.flatMap((s) =>
+        catalogue.roles
+            .filter((r) => ids.includes(r.id) && Object.hasOwn(s.models, r.id))
+            .map((r) => [
+                `\`${s.id}\``,
+                r.name,
+                ...modelCells(scenarioModels(r, s)),
+            ]),
+    );
+    if (rows.length === 0) return 'No scenario changes an installed role.\n';
+    return grid(['Scenario', 'Role', ...MODEL_COLUMNS], rows);
 }
 
 export function toolsTable(
@@ -82,6 +117,8 @@ export function tablesFor(
     return {
         roles: rolesTable(catalogue, ids),
         models: modelsTable(catalogue, ids),
+        scenarios: scenariosTable(catalogue),
+        'scenario-models': scenarioModelsTable(catalogue, ids),
         tools: toolsTable(catalogue, ids),
     };
 }
@@ -125,20 +162,31 @@ export function fillTables(
 /** The markers are kept, so that the source can be refreshed again. */
 export function refreshSource(
     label: string,
-    name: string,
+    names: readonly string[],
     text: string,
     catalogue: Catalogue,
 ): RenderResult {
-    const opening = `<!-- table: ${name} -->`;
+    const opening = (name: string) => `<!-- table: ${name} -->`;
     const openings = lines(text).filter((l) => OPENING.test(l));
-    if (openings.length !== 1 || openings[0] !== opening) {
+    if (
+        openings.length !== names.length ||
+        names.some((n) => !openings.includes(opening(n)))
+    ) {
+        const each = names.map((n) => `${opening(n)} block`).join(', one ');
         return {
             ok: false,
-            error: `${label}: needs exactly one ${opening} block and no other table`,
+            error: `${label}: needs exactly one ${each} and no other table`,
         };
     }
-    const table = tablesFor(catalogue, catalogue.ids)[name]!;
-    return fillTables(label, text, {
-        [name]: `${opening}\n${table}<!-- /table -->\n`,
-    });
+    const tables = tablesFor(catalogue, catalogue.ids);
+    return fillTables(
+        label,
+        text,
+        Object.fromEntries(
+            names.map((n) => [
+                n,
+                `${opening(n)}\n${tables[n]!}<!-- /table -->\n`,
+            ]),
+        ),
+    );
 }

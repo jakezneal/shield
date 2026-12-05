@@ -22,9 +22,42 @@ Which model each role runs on, in each tool. This table is the single place to c
 ## How the table is used
 
 - The Dispatcher reads the row for the role and the columns for the tool it is running in, and passes that model and effort on every dispatch. Your tool's section in the shield command says how.
+<!-- role: architect -->
+- When a run has a scenario (see "Scenarios"), a role that scenario lists runs on its row in the scenario table instead.
+<!-- /role -->
 - Each tool's agent files (`.claude/agents/`, `.codex/agents/`, `.cursor/agents/`) carry the same values as a fallback, for when a tool can't take a model per dispatch.
 - If a model isn't available, the dispatch falls back to the agent file's value or the session's model. The Dispatcher records the configured model and the actual one (or `Unknown`) in `summary.md`.
 
+<!-- role: architect -->
+## Scenarios
+
+Each plan names one scenario and says why, and you can choose another when you approve it. For that run, a role the scenario lists below runs on that row; every other role keeps its row above. A run with no scenario, such as a review of your own changes, uses the table above.
+
+<!-- table: scenarios -->
+| Scenario | Use when |
+|---|---|
+| `copy` | Only text, copy, configuration or documentation changes; no logic changes |
+| `standard` | A typical change inside one module or feature |
+| `cross-cutting` | The change crosses modules, services or shared interfaces |
+| `high-risk` | The change touches authentication, authorisation, payments or billing, security, or data that could be lost |
+<!-- /table -->
+
+<!-- table: scenario-models -->
+| Scenario | Role | Claude Code model | Claude Code effort | Codex model | Codex effort | Cursor model |
+|---|---|---|---|---|---|---|
+| `copy` | Developer | `haiku` | `-` | `gpt-6.2-sol` | `low` | `claude-haiku-5-5` |
+| `cross-cutting` | Developer | `opus` | `-` | `gpt-6.2-astra` | `medium` | `claude-opus-5-5` |
+| `high-risk` | Developer | `opus` | `high` | `gpt-6.2-astra` | `high` | `claude-opus-5-5[effort=high]` |
+| `high-risk` | Reviewer | `opus` | `max` | `gpt-6.2-astra` | `high` | `claude-opus-5-5[effort=high]` |
+| `high-risk` | Tester | `opus` | `-` | `gpt-6.2-astra` | `medium` | `claude-opus-5-5` |
+<!-- /table -->
+
+A scenario with no rows here changes no installed role. To change a scenario, edit its rows; to add one, add a row to both tables. The Architect always runs on its row above, since it picks the scenario.
+<!-- role: reviewer -->
+Keep the Reviewer at its row above or stronger in every scenario: on a weaker model it missed a known finding in shield's benchmark.
+<!-- /role -->
+
+<!-- /role -->
 ## Changing a model
 
 1. Edit the table. The change applies from the next dispatch.

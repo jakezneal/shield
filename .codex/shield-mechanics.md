@@ -6,7 +6,7 @@ How to carry out `.agents/dispatcher.md` with Codex's tools. Shield's agents are
 |---|---|
 | Dispatch a role | Call `spawn_agent` with `agent_type` set to `shield-<role>` (a role listed in `.agents/roles.md`) and the dispatch brief from `.agents/handoffs.md` as the message. |
 | Fresh context | **Always** spawn with `fork_turns: "none"` (older builds: leave `fork_context` unset or false). Codex otherwise gives the child this whole conversation, which breaks shield's independence rule. |
-| Use the model table | Pass `model` and `reasoning_effort` with the role's **Codex model** and **Codex effort** from `.agents/models.md`. If those parameters aren't offered, spawn without them; the agent file's values apply. |
+| Use the model table | Pass `model` and `reasoning_effort` with the role's **Codex model** and **Codex effort** from `.agents/models.md` (its scenario row if the run's scenario lists it). If those parameters aren't offered, spawn without them; the agent file's values apply. |
 | Wait for the report | Use `wait_agent`. Dispatch one role at a time and wait for its report before dispatching the next. Never run roles in parallel. |
 | Ask the user | In Plan mode, use `request_user_input` with the recommended option first. Otherwise ask in chat: one decision per message, recommended option first, then end your turn and wait for the reply. Roles cannot ask the user themselves. |
 | Return answers to the same role | Use `followup_task` (older builds: `send_input`) to the agent that asked. If that isn't possible, spawn a fresh agent; it will read the answers under `## Decisions` in `brief.md`. |
