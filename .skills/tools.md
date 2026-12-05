@@ -22,4 +22,7 @@ Shield never overwrites this file.
 | Tester | - |
 | Product Owner | - |
 | Product Manager | - |
+| Market Researcher | - |
+| Evidence Reviewer | - |
+| Venture Planner | - |
 <!-- /table -->

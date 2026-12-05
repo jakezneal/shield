@@ -2,7 +2,7 @@
 
 **shield** is a team of AI roles you assemble for each project. Pick the roles you need and add more later. Each has a clear job and hands you something you can check, and nothing important happens without your approval.
 
-Roles come in groups: engineering roles plan, design, build, review and test code, and product roles shape and refine tickets. Venture roles, which research a business idea, check the evidence and tell you whether it's worth pursuing, are on the way, and more groups will follow.
+Roles come in groups: engineering roles plan, build, review and test code; venture roles research a business idea, check the evidence and tell you whether it's worth pursuing. More groups are on the way.
 
 You install shield into new or existing projects, and your main assistant session coordinates the roles as the **Dispatcher**. Every role is optional: leave out the Developer to build changes yourself, or the Reviewer or Tester to do without that check.
 
@@ -43,8 +43,27 @@ Type these as shown in Claude Code and Cursor. In Codex, use `$` instead of `/` 
 | `/shield-review [what the changes do]` | Review and test your own uncommitted changes |
 | `/shield-ticket [idea, refine <ID>, prioritise, done <ID>]` | Show the board, or draft, refine, reorder or close tickets |
 | `/shield-init` | Choose tickets and product roles, and draft `.memory/` from the codebase |
+| `/shield-idea [new <name>, <question>, review, verdict, plan]` | Start a business idea, ask research questions, check the evidence, get a verdict or business plan |
 
 In other tools, ask the assistant to "use shield to …". It finds `.agents/dispatcher.md` through `AGENTS.md`.
+
+## Business ideas
+
+Install the venture roles once in a folder that holds your ideas, with each idea in a folder of its own:
+
+```bash
+~/Code/shield/install.sh --project ~/ideas --roles venture
+```
+
+Then, from Claude Code in that folder:
+
+1. `/shield-idea new pet-care` asks for the idea in a sentence and your limits (money, hours, skills, target income and timeline, what's ruled out, risk tolerance, solo or partners, exit or lifestyle), and saves a brief you approve to `pet-care/.memory/brief.md`.
+2. `/shield-idea <question>` sends one question to the Market Researcher, which writes a memo with a source and date for every claim, plus CSV tables where they help, to `pet-care/research/`. Answers stay unreviewed while you soundboard.
+3. `/shield-idea review` has the Evidence Reviewer re-read the sources and mark each claim supported, weak or unsupported, with a follow-up question for the doubtful ones. It also runs by itself before a verdict.
+4. `/shield-idea verdict` has the Venture Planner judge the idea against your brief from reviewed claims only: continue, change course or stop, with the cheapest next test.
+5. `/shield-idea plan`, once you decide to go ahead, writes the business plan that seeds the business's own folder.
+
+The roles only read the web: they never sign up, buy anything or contact anyone, and nothing important happens without your approval. A folder with only venture roles skips the software setup (no ticket source, test commands or branches).
 
 ## Ways of working
 
@@ -105,6 +124,7 @@ It keeps the installed roles, accepts the same names, groups and `all` as `--rol
 |---|---|
 | `engineering` | `architect`, `designer`, `developer`, `reviewer`, `tester` |
 | `product` | `product-owner`, `product-manager` |
+| `venture` | `market-researcher`, `evidence-reviewer` (needs the researcher), `venture-planner` (needs the reviewer) |
 
 - The roles that exist are defined in `catalogue.ts` in your clone of shield, which the installer reads. A project's `.agents/roles.md` lists the roles installed in it. `all` means every role.
 - Every role is optional, and any set is accepted if each role's requirements are met. A role that needs another (the Designer needs the Architect) is refused with an explanation and nothing is changed.

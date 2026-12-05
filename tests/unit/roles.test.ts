@@ -200,6 +200,26 @@ describe('role text', () => {
             '',
         ]);
     });
+
+    it('widens the name column so the longest role id keeps a space', () => {
+        const wide = validateCatalogue({
+            groups: [{ id: 'venture', name: 'Venture' }],
+            roles: [
+                role(
+                    'market-researcher',
+                    'Market Researcher',
+                    'venture',
+                    'Asks',
+                ),
+                role('planner', 'Planner', 'venture', 'Judges'),
+            ],
+        });
+        assert.deepEqual(promptIntro(wide).slice(2, 5), [
+            'Venture',
+            '  market-researcher Asks',
+            '  planner           Judges',
+        ]);
+    });
 });
 
 function fakeIo(answers: (string | null)[]) {

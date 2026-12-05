@@ -15,6 +15,9 @@ A team of AI roles assembled for this project, coordinated by your main assistan
 <!-- role: reviewer|tester -->
 | Check your own uncommitted changes | `/shield-review [what they do]` | `$shield-review ...` |
 <!-- /role -->
+<!-- role: market-researcher -->
+| Start a business idea, ask research questions, check the evidence, get a verdict or business plan | `/shield-idea [new <name>, <question>, review, verdict, plan]` | `$shield-idea ...` |
+<!-- /role -->
 | Show, draft, refine or prioritise tickets | `/shield-ticket [idea, refine <ID>, prioritise, done <ID>]` | `$shield-ticket ...` |
 | Set up tickets, roles and memory | `/shield-init` | `$shield-init` |
 

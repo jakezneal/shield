@@ -12,6 +12,9 @@ Which model each role runs on, in each tool. This table is the single place to c
 | Tester | `sonnet` | `-` | `gpt-6.2-sol` | `medium` | `claude-sonnet-5-5` |
 | Product Owner | `sonnet` | `-` | `gpt-6.2-sol` | `medium` | `claude-sonnet-5-5` |
 | Product Manager | `opus` | `-` | `gpt-6.2-astra` | `medium` | `claude-opus-5-5` |
+| Market Researcher | `sonnet` | `-` | `gpt-6.2-sol` | `medium` | `claude-sonnet-5-5` |
+| Evidence Reviewer | `opus` | `high` | `gpt-6.2-astra` | `high` | `claude-opus-5-5[effort=high]` |
+| Venture Planner | `opus` | `-` | `gpt-6.2-astra` | `medium` | `claude-opus-5-5` |
 <!-- /table -->
 
 `-` means the tool's default. The Dispatcher runs on whatever model your session uses.
@@ -51,6 +54,15 @@ Check which models you can use: `claude` `/model`, `codex` `/model`, or `agent m
 <!-- /role -->
 <!-- role: product-manager -->
 - **Product Manager**: a capable reasoning model; it runs rarely.
+<!-- /role -->
+<!-- role: market-researcher -->
+- **Market Researcher**: a balanced model. It runs often, on one question at a time.
+<!-- /role -->
+<!-- role: evidence-reviewer -->
+- **Evidence Reviewer**: the most capable reasoning model. A claim it passes is one the verdict builds on.
+<!-- /role -->
+<!-- role: venture-planner -->
+- **Venture Planner**: a capable reasoning model; it runs rarely.
 <!-- /role -->
 <!-- role: developer reviewer -->
 - Where a tool offers more than one provider, a Reviewer from a different model family to the Developer gives a more independent review.

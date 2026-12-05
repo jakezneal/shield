@@ -42,12 +42,36 @@ Round 0 is the first pass. Fix rounds are numbered from 1.
 
 Roles read earlier files from the run folder themselves rather than relying on what the Dispatcher pastes into the brief.
 
+<!-- role: market-researcher -->
+## Idea folder
+
+Work on a business idea uses its idea folder, `<idea>/`, in place of a run folder. It is the user's, and stays.
+
+| File | Written by | Contents |
+|---|---|---|
+| `.memory/brief.md` | Dispatcher, with the user's approval | The idea and its limits |
+| `research/<nnn>-<slug>.md` | Market Researcher | Memo answering one question |
+| `research/<nnn>-<slug>-<name>.csv` | Market Researcher | Table backing a memo, a source on every row |
+<!-- role: evidence-reviewer -->
+| `reviews/<nnn>.md` | Dispatcher | Evidence Reviewer's report |
+<!-- /role -->
+<!-- role: venture-planner -->
+| `verdicts/<nnn>.md` | Dispatcher | Venture Planner's verdict |
+| `business-plan.md` | Dispatcher, with the user's approval | Venture Planner's business plan |
+<!-- /role -->
+
+`<nnn>` counts from `001` in each folder. Reports for idea work use `Round: 0`.
+
+<!-- /role -->
 ## Dispatch brief
 
 Every dispatch gives the role:
 
 - Its role name, and the mode where the role has several
 - The run folder path, and which files in it to read
+<!-- role: market-researcher -->
+- For idea work, the idea folder path and the files to read or write instead
+<!-- /role -->
 - The round number
 - For fix rounds: the finding IDs to address and the reports that hold them
 - The skills `plan.md` assigns to this role, or `None`
@@ -95,6 +119,16 @@ Each role's file says which of these it uses.
 | `ANSWERED` | Product questions answered or marked `Escalate` | Return answers; ask the user the escalated ones |
 <!-- /role -->
 | `NEEDS_INPUT` | Blocking questions only the user can answer | Ask the user, return the answers |
+<!-- role: market-researcher -->
+| `RESEARCH_READY` | Memo written in the idea folder | Relay the answer |
+<!-- /role -->
+<!-- role: evidence-reviewer -->
+| `CHECKED` | Every claim in the listed memos marked | Show the user the doubtful claims |
+<!-- /role -->
+<!-- role: venture-planner -->
+| `VERDICT_READY` | Verdict on the idea is ready | Show the user |
+| `BUSINESS_PLAN_READY` | Business plan is ready | Show the user |
+<!-- /role -->
 <!-- role: designer -->
 | `BRIEF_READY` | Design brief is complete | Develop |
 <!-- /role -->
@@ -180,6 +214,9 @@ Only `blocker` and `major` findings need fixing before the change ships; the use
 <!-- /role -->
 <!-- role: !developer !tester -->
 4. Do not edit anything in `.shield/`, `.memory/` or `.tickets/`. Propose memory updates in your report instead.
+<!-- /role -->
+<!-- role: market-researcher -->
+   The Market Researcher's one exception is its own memos and tables, written in the idea folder's `research/`.
 <!-- /role -->
 5. Never commit, push, stash, reset, switch branches or otherwise change git state.
 6. Never put secrets, credentials, tokens or personal data in a report. If you find any in the code, flag the location without repeating the value.

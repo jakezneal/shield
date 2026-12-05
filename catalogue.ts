@@ -7,6 +7,7 @@ export const catalogue = {
   groups: [
     { id: "engineering", name: "Engineering" },
     { id: "product", name: "Product" },
+    { id: "venture", name: "Venture" },
   ],
   roles: [
     {
@@ -93,6 +94,45 @@ export const catalogue = {
       group: "product",
       requires: [],
       job: "Shapes larger ideas into a brief and ordered tickets, and proposes priorities. Edits no code",
+      cursorReadonly: true,
+      models: {
+        claude: { model: "opus" },
+        codex: { model: "gpt-6.2-astra", effort: "medium" },
+        cursor: { model: "claude-opus-5-5" },
+      },
+    },
+    {
+      id: "market-researcher",
+      name: "Market Researcher",
+      group: "venture",
+      requires: [],
+      job: "Answers one question about a business idea from the web, with a source for every claim. Writes memos and tables in the idea folder",
+      cursorReadonly: false,
+      models: {
+        claude: { model: "sonnet" },
+        codex: { model: "gpt-6.2-sol", effort: "medium" },
+        cursor: { model: "claude-sonnet-5-5" },
+      },
+    },
+    {
+      id: "evidence-reviewer",
+      name: "Evidence Reviewer",
+      group: "venture",
+      requires: ["market-researcher"],
+      job: "Re-reads the sources behind research memos and marks each claim supported, weak or unsupported. Edits nothing",
+      cursorReadonly: true,
+      models: {
+        claude: { model: "opus", effort: "high" },
+        codex: { model: "gpt-6.2-astra", effort: "high" },
+        cursor: { model: "claude-opus-5-5[effort=high]" },
+      },
+    },
+    {
+      id: "venture-planner",
+      name: "Venture Planner",
+      group: "venture",
+      requires: ["evidence-reviewer"],
+      job: "Judges an idea against its brief from reviewed evidence, and writes the business plan. Edits nothing",
       cursorReadonly: true,
       models: {
         claude: { model: "opus" },

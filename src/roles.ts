@@ -80,6 +80,7 @@ export function promptIntro(catalogue: Catalogue): string[] {
     const out = [
         `Choose the roles to install: names separated by commas, a group (${groupIds(catalogue)}) or all.`,
     ];
+    const width = Math.max(16, ...catalogue.ids.map((id) => id.length + 1));
     for (const group of catalogue.groups) {
         out.push('', group.name);
         for (const r of catalogue.roles) {
@@ -88,7 +89,7 @@ export function promptIntro(catalogue: Catalogue): string[] {
                 r.requires.length === 0
                     ? ''
                     : ` (needs ${r.requires.join(', ')})`;
-            out.push(`  ${padEnd(r.id, 16)}${r.job}${label}`);
+            out.push(`  ${padEnd(r.id, width)}${r.job}${label}`);
         }
     }
     out.push('');

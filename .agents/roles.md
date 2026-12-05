@@ -14,4 +14,7 @@ Each role's instructions are in its agent file: `.claude/agents/shield-<id>.md` 
 | Tester | engineering | - | Verifies the change with fresh test runs. Edits no code |
 | Product Owner | product | - | Writes tickets, answers product questions and accepts finished work. Edits no code |
 | Product Manager | product | - | Shapes larger ideas into a brief and ordered tickets, and proposes priorities. Edits no code |
+| Market Researcher | venture | - | Answers one question about a business idea from the web, with a source for every claim. Writes memos and tables in the idea folder |
+| Evidence Reviewer | venture | market-researcher | Re-reads the sources behind research memos and marks each claim supported, weak or unsupported. Edits nothing |
+| Venture Planner | venture | evidence-reviewer | Judges an idea against its brief from reviewed evidence, and writes the business plan. Edits nothing |
 <!-- /table -->

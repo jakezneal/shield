@@ -14,6 +14,9 @@ Read `.agents/handoffs.md` before dispatching anything. It defines the run folde
 <!-- role: developer|tester -->
   The one exception is command logs, which roles write to `<run folder>/logs/`.
 <!-- /role -->
+<!-- role: market-researcher -->
+  For business ideas, the Market Researcher writes its own memos and tables in the idea folder (`.agents/ideas.md`).
+<!-- /role -->
 <!-- role: architect developer -->
 - **One routine stop: plan approval.** After that, keep going until the run finishes, a role reports `BLOCKED`, or a decision only the user can make comes up.
 <!-- /role -->
@@ -314,6 +317,12 @@ For changes the user made themselves.
 <!-- /role -->
 
 <!-- /role -->
+<!-- role: market-researcher -->
+### Ideas
+
+Follow `.agents/ideas.md`.
+
+<!-- /role -->
 ### Tickets
 
 Follow **Ticket commands** in `.agents/tickets.md`. Save drafts and reports in a run folder named `<YYYY-MM-DD>-ticket-<slug>`.
@@ -323,6 +332,11 @@ Follow **Ticket commands** in `.agents/tickets.md`. Save drafts and reports in a
 For a new installation, or when the user wants to change how shield works in this project.
 
 1. Tell the user which roles are installed (`.agents/roles.md`), and that rerunning shield's `install.sh --add-roles <list>` adds roles and `install.sh --update --roles <list>` replaces them. Roles that aren't installed can't be configured here.
+<!-- role: !architect !developer !reviewer !tester !product-owner !product-manager -->
+2. Only roles for business ideas are installed, so there is no code or ticket source to set up: leave `.memory/workflow.md` as it is.
+3. Each idea keeps its context in its own brief, so there is no project memory to fill in.
+<!-- /role -->
+<!-- role: architect|developer|reviewer|tester|product-owner|product-manager -->
 2. Ask the user, one question at a time, and record the answers in `.memory/workflow.md`:
    - Where does work come from: plain requests (`none`), tickets in this repository (`local`), or Jira (`jira`)? For Jira, ask for the site, project key, ready query, the status names for In progress and Review, and whether shield may update Jira after asking each time (`ask`) or never (`off`).
 <!-- role: product-owner -->
@@ -335,8 +349,14 @@ For a new installation, or when the user wants to change how shield works in thi
    - If a product role is `agent` and `.memory/product.md` is still the blank template, ask the user for the vision, users and current priorities, and write them there.
 <!-- /role -->
 3. For local tickets, create `.tickets/` from `.agents/templates/queue.md`. For Jira, check shield can read the ready query, as in `.agents/tickets.md`.
+<!-- /role -->
 4. If the project configures MCP servers (such as `.mcp.json`), list each server's tools and ask, one server at a time, which roles may use which. Suggest read-only tools (docs, previews, story and test runners) for the roles that need them. Never offer a role a tool that writes to an outside system. Record the answers in `.skills/tools.md`, then follow your tool's section in the shield command to apply them. If a server isn't running, ask the user to start it or skip it.
+<!-- role: architect|developer|reviewer|tester|product-owner|product-manager -->
 5. Continue with **Initialise memory** if `.memory/project.md` is still the blank template.
+<!-- /role -->
+<!-- role: !architect !developer !reviewer !tester !product-owner !product-manager -->
+5. Tell the user to start an idea with the idea command (`/shield-idea new <name>`, or `$shield-idea` in Codex).
+<!-- /role -->
 
 ### Initialise memory
 

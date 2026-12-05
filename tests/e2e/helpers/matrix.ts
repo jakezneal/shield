@@ -39,6 +39,10 @@ export const ROLE_SETS = [
     'reviewer,tester,product-owner',
     'architect,developer,product-owner',
     'reviewer,tester',
+    'venture',
+    'market-researcher',
+    'market-researcher,evidence-reviewer',
+    'engineering,venture',
 ];
 
 const CHECKS = [

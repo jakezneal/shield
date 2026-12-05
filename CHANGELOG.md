@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.15.0 (05/12/2026)
+
+- **Venture roles, shield's first beyond software**, in a new `venture` group (`--roles venture`):
+  - **Market Researcher** answers one question about a business idea from the web, with a source and date for every claim and a method for every number, and writes the memo (and CSV tables, a source on every row) into the idea folder itself.
+  - **Evidence Reviewer** (needs the researcher) re-reads the sources with a fresh context and marks each claim supported, weak or unsupported, with a reason and a follow-up question for the doubtful ones. It edits nothing.
+  - **Venture Planner** (needs the reviewer) judges the idea against its brief from reviewed claims only (continue, change course or stop, with the cheapest next test), and writes the business plan when you go ahead. It has no web access and edits nothing.
+  - None of them signs in, signs up, buys anything or contacts anyone.
+- **`/shield-idea`** (`$shield-idea` in Codex) drives them: `new <name>` asks for the idea and its limits and saves a brief you approve to `<idea>/.memory/brief.md`; anything else is a research question; `review`, `verdict` and `plan` do what they say. A review runs by itself before a verdict or plan. The procedure is in the new `.agents/ideas.md`, and `handoffs.md` describes the idea folder.
+- **A folder with only venture roles skips the software setup:** `/shield-init` asks for no ticket source and drafts no project memory.
+- The role prompt's name column now fits the longest role id.
+- Every role's list of shield commands it must not invoke now includes `shield-idea`.
+
 ## 0.14.0 (05/12/2026)
 
 - **The `delivery` group is now `engineering`.** `--roles engineering` (or `--add-roles engineering`) installs the Architect, Designer, Developer, Reviewer and Tester; `--roles delivery` is no longer accepted. The group column in `.agents/roles.md`, the usage text and the hints follow. Projects record role ids, not groups, so an update needs nothing new.

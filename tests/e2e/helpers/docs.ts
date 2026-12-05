@@ -112,8 +112,16 @@ function report(hits: string[]): boolean {
     return hits.length === 0;
 }
 
+// "Reviewer" inside "Evidence Reviewer" or "evidence-reviewer" names a different role, so a longer role name ending in this one doesn't count.
+const longerNames = (name: string): string =>
+    ROLES.map(roleName)
+        .filter((n) => n.endsWith(` ${name}`))
+        .map((n) => n.slice(0, -name.length - 1))
+        .map((prefix) => `(?<!${prefix}[ -])`)
+        .join('');
+
 const roleAlternatives = (id: string, name: string) =>
-    `(^|[^\\p{L}\\p{N}])${name}(s)?([^\\p{L}\\p{N}_]|_([^\\p{L}\\p{N}]|$)|$)|\\.agents/${id}\\.md|shield-${id}`;
+    `(^|[^\\p{L}\\p{N}])${longerNames(name)}${name}(s)?([^\\p{L}\\p{N}_]|_([^\\p{L}\\p{N}]|$)|$)|\\.agents/${id}\\.md|shield-${id}`;
 
 export function rolePattern(id: string, name: string): RegExp {
     return new RegExp(roleAlternatives(id, name), 'iu');
