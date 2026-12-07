@@ -7,6 +7,8 @@ Which model each role runs on, in each tool. This table is the single place to c
 |---|---|---|---|---|---|
 | Architect | `opus` | `high` | `gpt-6.2-astra` | `high` | `claude-opus-5-5[effort=high]` |
 | Designer | `sonnet` | `-` | `gpt-6.2-sol` | `medium` | `claude-sonnet-5-5` |
+| Information Architect | `sonnet` | `-` | `gpt-6.2-sol` | `medium` | `claude-sonnet-5-5` |
+| UX Designer | `sonnet` | `-` | `gpt-6.2-sol` | `medium` | `claude-sonnet-5-5` |
 | Developer | `sonnet` | `-` | `gpt-6.2-sol` | `medium` | `claude-sonnet-5-5` |
 | Reviewer | `opus` | `high` | `gpt-6.2-astra` | `high` | `claude-opus-5-5[effort=high]` |
 | Tester | `sonnet` | `-` | `gpt-6.2-sol` | `medium` | `claude-sonnet-5-5` |
@@ -86,6 +88,12 @@ Check which models you can use: `claude` `/model`, `codex` `/model`, or `agent m
 <!-- /role -->
 <!-- role: designer -->
 - **Designer**: a balanced coding model.
+<!-- /role -->
+<!-- role: information-architect -->
+- **Information Architect**: a balanced model.
+<!-- /role -->
+<!-- role: ux-designer -->
+- **UX Designer**: a balanced model.
 <!-- /role -->
 <!-- role: product-owner -->
 - **Product Owner**: a balanced coding model.

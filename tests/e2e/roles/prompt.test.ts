@@ -33,7 +33,6 @@ describe('Role prompt', () => {
             installedIn(
                 engineering,
                 'architect',
-                'designer',
                 'developer',
                 'reviewer',
                 'tester',

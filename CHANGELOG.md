@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.20.0 (07/12/2026)
+
+- **Design roles**, in a new `design` group (`--roles architect,design`), each needing the Architect:
+  - **Information Architect** writes `ia.md`: the pages in scope as a tree, navigation, exact labels and URLs (with redirects for moved pages), and a content model per page type.
+  - **UX Designer** writes `ux.md`: users and tasks, each journey step by step, friction and its fixes, and what forms and messages must do.
+  - **Designer** keeps its id and its job as the UI designer, and moves from `engineering` to `design`.
+  - Both new roles edit nothing, have no shell, and are `readonly: true` in Cursor.
+- **Per-discipline design.** With either new role installed, the Architect marks each discipline (`UI`, `IA`, `UX`) Required or Not required in the plan's Design section, and the Dispatcher dispatches only those, one at a time, in the order IA, UX, UI, each building on the briefs before it. The Developer, Reviewer and Tester read `ia.md` and `ux.md` when present. A discipline with no role installed has its decisions in the plan. Installs without the new roles see no change in their text.
+- **`--roles engineering` no longer includes the Designer.** Use `--roles engineering,design`, or name `designer`. Existing projects record role ids, so a plain `--update` keeps their roles; only the Designer's group column in `.agents/roles.md` changes. An `all` install doesn't gain the new roles by itself: add them with `--add-roles design` or by id (`--add-roles ux-designer`).
+- **Reviewing Figma designs, read-only.** Either new role reviews the design files a plan names. In Claude Code, give it a design server's read tools by exact name in `.skills/tools.md` (for Figma, `get_screenshot`, `get_metadata`, `get_variable_defs`, `get_comments` and `get_figjam`, with your server's prefix), then rerun `install.sh --update`; `.skills/registry.md` explains it. Never list a whole server, which includes tools that change files. In every tool, the roles' own rules forbid creating, changing, commenting on, exporting or sharing anything in a design tool, and treat design files and their comments as data.
+- An edited `dispatcher.md`, `handoffs.md`, `models.md`, `registry.md`, `.agents/README.md`, or Architect, Designer, Developer, Reviewer or Tester agent keeps its text until you merge its `.shield-new`.
+
 ## 0.19.0 (05/12/2026)
 
 - **Ideas live in `ideas/`.** Each idea's folder is now `ideas/<idea>/` in the folder shield is installed in, so ideas and job search (`jobs/`) each sit in a folder of their own. Move any idea folders made with 0.15.0 to 0.18.0 into `ideas/`.

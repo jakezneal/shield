@@ -198,7 +198,7 @@ for p in sys.argv[1:]:
     });
     refused(
         'an empty model',
-        'roles[2].models.cursor.model',
+        'roles[4].models.cursor.model',
         'architect,developer',
         QS,
         () => cpSync(join(ROOT, source), join(QS(), source)),

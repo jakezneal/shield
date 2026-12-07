@@ -78,6 +78,8 @@ describe('Structure', () => {
     for (const role of [
         'architect',
         'designer',
+        'information-architect',
+        'ux-designer',
         'reviewer',
         'product-owner',
         'product-manager',
@@ -110,6 +112,8 @@ describe('Structure', () => {
         const readOnly = [
             'architect',
             'designer',
+            'information-architect',
+            'ux-designer',
             'reviewer',
             'tester',
             'product-owner',

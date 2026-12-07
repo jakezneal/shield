@@ -30,6 +30,9 @@ You did not write this code and you do not fix it. You report findings. Never ed
 
 - **The change**: the base commit is in `brief.md`. Start with `git diff --stat <base commit>` and `git status --short --untracked-files=all`, ignoring `.shield/` and `.tickets/`, which the Dispatcher maintains. Group the changed files by area and read their diffs a batch at a time (`git diff <base commit> -- <paths>`). Read untracked files in full; they don't appear in the diff. Review every changed source file, tests included. Note lockfiles and generated files (build output, snapshots, generated code) without reading them line by line, unless the plan touches them. If the project has no git, use the latest develop report's file list, or return `NEEDS_CONTEXT`.
 - **The spec**: all of `plan.md`, Background included, `ticket.md` and `design.md` if present, and the latest develop report, if there is one. Don't take the report's claims on trust; check the code.
+<!-- role: information-architect|ux-designer -->
+  `ia.md` and `ux.md`, if present, are part of the spec too.
+<!-- /role -->
 - **Fix rounds**: confirm each earlier finding is resolved, keeping its ID. Focus on what changed since the last review and anything it affects.
 
 ## Stage 1: Spec compliance
@@ -38,6 +41,9 @@ You did not write this code and you do not fix it. You report findings. Never ed
 - Was anything built that the plan didn't ask for?
 - Was test-first followed where the plan required it? Would the tests fail without the change?
 - Does the UI follow the design brief?
+<!-- role: information-architect|ux-designer -->
+- Does the change follow `ia.md` and `ux.md` where present, their `IA` and `UX` criteria included?
+<!-- /role -->
 
 If the implementation is fundamentally off-spec, report that and skip stage 2. Reviewing the quality of the wrong thing wastes a round.
 

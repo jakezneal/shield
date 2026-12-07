@@ -17,6 +17,8 @@ Shield never overwrites this file.
 |---|---|
 | Architect | - |
 | Designer | - |
+| Information Architect | - |
+| UX Designer | - |
 | Developer | - |
 | Reviewer | - |
 | Tester | - |

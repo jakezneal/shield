@@ -7,6 +7,7 @@ import type { CatalogueInput } from "./src/schema.ts";
 export const catalogue = {
   groups: [
     { id: "engineering", name: "Engineering" },
+    { id: "design", name: "Design" },
     { id: "product", name: "Product" },
     { id: "venture", name: "Venture" },
     { id: "career", name: "Career" },
@@ -28,9 +29,35 @@ export const catalogue = {
     {
       id: "designer",
       name: "Designer",
-      group: "engineering",
+      group: "design",
       requires: ["architect"],
       job: "Writes a design brief for UI work, when the plan needs one. Edits no code",
+      cursorReadonly: true,
+      models: {
+        claude: { model: "sonnet" },
+        codex: { model: "gpt-6.2-sol", effort: "medium" },
+        cursor: { model: "claude-sonnet-5-5" },
+      },
+    },
+    {
+      id: "information-architect",
+      name: "Information Architect",
+      group: "design",
+      requires: ["architect"],
+      job: "Writes an information architecture brief (structure, navigation, labels, URLs) when the plan needs one. Edits no code",
+      cursorReadonly: true,
+      models: {
+        claude: { model: "sonnet" },
+        codex: { model: "gpt-6.2-sol", effort: "medium" },
+        cursor: { model: "claude-sonnet-5-5" },
+      },
+    },
+    {
+      id: "ux-designer",
+      name: "UX Designer",
+      group: "design",
+      requires: ["architect"],
+      job: "Writes a UX brief (journeys, flows, forms, friction) when the plan needs one. Edits no code",
       cursorReadonly: true,
       models: {
         claude: { model: "sonnet" },

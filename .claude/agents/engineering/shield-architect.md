@@ -92,9 +92,17 @@ Background comes last, with `###` headings inside it. Some readers stop at it, s
 For Scenario, pick the lightest scenario whose "Use when" fits every step of the plan; if two could fit, pick the heavier. If a step touches an area under `## High-risk areas` in `.memory/project.md`, end that step with "(high-risk area: <area>)" and pick the heaviest scenario. If `.agents/models.md` has no Scenarios section, write None.
 
 No placeholders such as "TBD" or "add tests". Every acceptance criterion must be checkable. Mark Design as Required for any change to screens, flows, layout, visual styling, interaction or accessibility.
-<!-- role: !designer -->
+<!-- role: information-architect|ux-designer -->
+
+When Design is Required, start the Design section with one line per discipline, `UI`, `IA` and `UX`: Required or Not required, and what it must decide. Mark IA Required for new, moved or renamed pages, navigation, menus, labels or URLs, and UX Required for new or changed journeys, multi-step flows or forms, or a known usability problem. The Dispatcher dispatches a design role only for a discipline marked Required, and a discipline with no role installed gets its decisions in the Design section itself. Name any design files to review, such as Figma links, under Design, and assign read-only design tools from `.skills/tools.md` under Skills.
+<!-- /role -->
+<!-- role: !designer !information-architect !ux-designer -->
 
 No design role is installed, so when Design is Required, put the design decisions in the plan's Design section yourself, for whoever builds it to follow.
+<!-- /role -->
+<!-- role: !designer information-architect|ux-designer -->
+
+No UI design role is installed, so when UI is Required, put the design decisions in the plan's Design section yourself, for whoever builds it to follow.
 <!-- /role -->
 
 ## Ticket mode

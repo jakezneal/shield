@@ -45,7 +45,17 @@ describe('Docs match installed roles', () => {
         'put the design decisions in the plan',
     );
     holds(
-        'with a Designer, the Dispatcher dispatches it',
+        'with a Designer alone, the Dispatcher dispatches it',
+        () => join(fixture('architect,designer,developer'), dispatcher),
+        'Dispatch the **Designer**',
+    );
+    holds(
+        'with every design role, the Dispatcher dispatches each discipline the plan needs',
+        () => X(dispatcher),
+        '**Designer** (UI): save the brief as `design.md`',
+    );
+    lacks(
+        'with every design role, the Dispatcher has no single Designer dispatch',
         () => X(dispatcher),
         'Dispatch the **Designer**',
     );

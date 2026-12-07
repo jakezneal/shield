@@ -48,3 +48,15 @@ Look for skills matching the project's stack and assign them by role:
 
 When UI work has design sources, the Designer may use whatever tooling is available, such as a Figma connection, design-system documentation, a component library or screenshots. Name the tool in the Designer's skills if the project has one. If none is available, the Designer works from the codebase and says so.
 <!-- /role -->
+<!-- role: information-architect|ux-designer -->
+
+## Reviewing design files
+
+Design roles review the design files a plan names, such as Figma frames, and only read them.
+
+- In Claude Code, a role reaches a design tool only through the tools `.skills/tools.md` gives it. List a design server's read tools by exact name, never the whole server (`mcp__<server>__*`), because a whole server includes tools that create and change files.
+- For Figma's MCP server, the read tools are `get_screenshot`, `get_metadata`, `get_variable_defs`, `get_comments` and `get_figjam`, with the server prefix your tool shows: for example `mcp__figma__get_screenshot`, or `mcp__plugin_figma_figma__get_screenshot` for the Figma plugin. Add `create_session` too if your Figma server requires it before reading.
+- Add the row by hand if `/shield-init` didn't list the server, then rerun `install.sh --update`.
+- Codex and Cursor don't restrict tools per role, so there only the role's own rule keeps it read-only.
+- With no design tool, put screenshots or exports of the design in the plan.
+<!-- /role -->

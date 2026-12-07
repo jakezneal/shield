@@ -2,7 +2,7 @@
 
 **shield** is a team of AI roles you assemble for each project. Pick the roles you need and add more later. Each has a clear job and hands you something you can check, and nothing important happens without your approval.
 
-Roles come in groups: engineering roles plan, build, review and test code; venture roles research a business idea, check the evidence and tell you whether it's worth pursuing; career roles search job sites for you and rank what they find against what you want. More groups are on the way.
+Roles come in groups: engineering roles plan, build, review and test code; design roles shape a change's structure, journeys and interface before it's built; venture roles research a business idea, check the evidence and tell you whether it's worth pursuing; career roles search job sites for you and rank what they find against what you want. More groups are on the way.
 
 You install shield into new or existing projects, and your main assistant session coordinates the roles as the **Dispatcher**. Every role is optional: leave out the Developer to build changes yourself, or the Reviewer or Tester to do without that check.
 
@@ -15,6 +15,8 @@ Each role is one Markdown file per tool, and each command is one `SKILL.md`. Shi
   |
   |  Architect   investigates the code, asks you blocking questions, writes a plan
   |  >> you approve the plan                                <- the only routine stop
+  |  Information Architect  briefs structure and navigation (when needed)
+  |  UX Designer briefs journeys and flows (when needed)
   |  Designer    writes a design brief (UI work only)
   |  Developer   builds it on a branch, test-first
   |  Reviewer    checks it against the plan, then for quality  --+
@@ -145,7 +147,8 @@ It keeps the installed roles, accepts the same names, groups and `all` as `--rol
 
 | Group | Roles |
 |---|---|
-| `engineering` | `architect`, `designer`, `developer`, `reviewer`, `tester` |
+| `engineering` | `architect`, `developer`, `reviewer`, `tester` |
+| `design` | `designer`, `information-architect`, `ux-designer` (each needs the Architect) |
 | `product` | `product-owner`, `product-manager` |
 | `venture` | `market-researcher`, `evidence-reviewer` (needs the researcher), `venture-planner` (needs the reviewer) |
 | `career` | `job-scout`, `job-matcher` (needs the scout) |
@@ -153,7 +156,7 @@ It keeps the installed roles, accepts the same names, groups and `all` as `--rol
 - The roles that exist are defined in `catalogue.ts` in your clone of shield, which the installer reads. A project's `.agents/roles.md` lists the roles installed in it. `all` means every role.
 - Every role is optional, and any set is accepted if each role's requirements are met. A role that needs another (the Designer needs the Architect) is refused with an explanation and nothing is changed.
 - Without `--roles`, a fresh install asks you to choose. Without a terminal (CI, or a pipe) it stops and asks you to pass `--roles`; nothing is created. Updates never ask.
-- Everything installed describes only the chosen roles: agent files (each holds its role's full instructions), `roles.md`, the model and tools tables, `workflow.md`, and the Dispatcher's procedure. Without a Designer, the Architect puts design decisions in the plan and the Dispatcher skips the Design phase. Without a Product Owner there are no product-question answers or acceptance phase; without a Product Manager there is no breakdown or prioritising. Ticket drafting then falls to the Architect, and you reorder tickets yourself.
+- Everything installed describes only the chosen roles: agent files (each holds its role's full instructions), `roles.md`, the model and tools tables, `workflow.md`, and the Dispatcher's procedure. Without any design role, the Architect puts design decisions in the plan and the Dispatcher skips the Design phase. With the Information Architect or UX Designer, the Architect marks which design disciplines (structure, journeys, interface) a plan needs, and the Dispatcher briefs only those, in that order. Without a Product Owner there are no product-question answers or acceptance phase; without a Product Manager there is no breakdown or prioritising. Ticket drafting then falls to the Architect, and you reorder tickets yourself.
 - Without the Architect, `/shield` and `/shield-plan` explain that no planning role is installed, then stop. Without the Developer, the run pauses after plan approval for you to build the change; shield then checks it, and findings come to you to fix. Without the Reviewer or Tester, that phase is skipped, and the plan approval and summary say so; without a Tester the outcome is at most `Done with known issues`. Without both, `/shield-review` explains it can't run.
 
 By default shield installs adapters for all three tools. To install only some:
@@ -217,7 +220,7 @@ Every role's model, in every tool, is set in one table: `.agents/models.md` in y
 |---|---|---|---|
 | Architect, Reviewer, Evidence Reviewer | `opus`, high effort | `gpt-6.2-astra`, high | `claude-opus-5-5[effort=high]` |
 | Product Manager, Venture Planner | `opus` | `gpt-6.2-astra`, medium | `claude-opus-5-5` |
-| Designer, Developer, Tester, Product Owner, Market Researcher, Job Scout, Job Matcher | `sonnet` | `gpt-6.2-sol`, medium | `claude-sonnet-5-5` |
+| Designer, Information Architect, UX Designer, Developer, Tester, Product Owner, Market Researcher, Job Scout, Job Matcher | `sonnet` | `gpt-6.2-sol`, medium | `claude-sonnet-5-5` |
 
 **Scenarios** change some roles' models for one run. The Architect names a scenario in each plan, with a reason, and you can choose another when you approve it:
 
@@ -240,10 +243,11 @@ Model names change often. Check what your account can use (`/model` in Claude Co
 |---|---|---|---|
 | Architect, Reviewer, Product Owner, Product Manager | Read-only tools, plus shell | `readonly: true` | By instruction only |
 | Designer | Everything except editing files, so design tools such as Figma are available | `readonly: true` | By instruction only |
+| Information Architect, UX Designer | Read-only tools and the web, plus any design tools `.skills/tools.md` gives them | `readonly: true` | By instruction only |
 | Developer | Read, edit, shell, web | Full | Full |
 | Tester | Everything except editing files, so browser and test tools are available | Full (it must run tests) | By instruction only |
 
-Codex agents inherit your session's sandbox, so it can't make a role read-only. In every tool, roles that need a shell could still change a file through it; only their instructions forbid it.
+The Information Architect and UX Designer review design files such as Figma frames, and only read them. In Claude Code, give them a design server's read tools by exact name in `.skills/tools.md` (`.skills/registry.md` lists Figma's). Codex agents inherit your session's sandbox, so it can't make a role read-only. In every tool, roles that need a shell could still change a file through it; only their instructions forbid it.
 
 ## Repository layout
 

@@ -54,6 +54,12 @@ request or ticket
 <!-- role: !developer -->
   -> you approve the plan                      <- the first routine stop
 <!-- /role -->
+<!-- role: information-architect -->
+  -> Information Architect briefs (structure and navigation only)
+<!-- /role -->
+<!-- role: ux-designer -->
+  -> UX Designer briefs (journeys and flows only)
+<!-- /role -->
 <!-- role: designer -->
   -> Designer briefs (UI work only)
 <!-- /role -->

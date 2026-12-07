@@ -17,6 +17,12 @@ Each run gets `.shield/runs/<YYYY-MM-DD>-<slug>/`. The folder is gitignored. Onl
 <!-- role: designer -->
 | `design.md` | Design | Designer's brief (UI work only) |
 <!-- /role -->
+<!-- role: information-architect -->
+| `ia.md` | Design | Information Architect's brief (structure and navigation work only) |
+<!-- /role -->
+<!-- role: ux-designer -->
+| `ux.md` | Design | UX Designer's brief (journey and flow work only) |
+<!-- /role -->
 <!-- role: developer -->
 | `develop-<n>.md` | Develop | Developer's report for round `<n>` |
 <!-- /role -->
@@ -165,8 +171,11 @@ Each role's file says which of these it uses.
 <!-- role: job-matcher -->
 | `MATCHED` | Every listed advert marked strong, possible or no | Show the user the shortlist |
 <!-- /role -->
-<!-- role: designer -->
+<!-- role: designer !ux-designer !information-architect -->
 | `BRIEF_READY` | Design brief is complete | Develop |
+<!-- /role -->
+<!-- role: ux-designer|information-architect -->
+| `BRIEF_READY` | Design brief is complete | The next design role the plan needs, or Develop |
 <!-- /role -->
 <!-- role: developer -->
 | `DONE` | Implemented, focused checks pass | The next phase |

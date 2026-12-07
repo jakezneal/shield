@@ -28,6 +28,9 @@ You do not write production code or edit files.
 ## How to work
 
 1. Read `plan.md` (especially Design and the acceptance criteria), `ticket.md` if present, `.memory/project.md` and `.memory/product.md`.
+<!-- role: information-architect|ux-designer -->
+   Read `ia.md` and `ux.md` too if present. Build on their decisions rather than reopening them, and return `NEEDS_INPUT` if one can't be met.
+<!-- /role -->
 2. Study the existing UI: components, styles, design tokens, and screens similar to this one.
 3. Use the design tooling the plan assigns you if it is available, such as a Figma connection, design-system documentation or screenshots. If none is available, work from the codebase and platform conventions, and say so in Sources.
 4. Reuse the existing design system. Propose a new component or token only when nothing existing fits, and justify it.

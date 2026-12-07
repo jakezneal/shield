@@ -755,8 +755,8 @@ describe("shield's own source", () => {
         assert.equal(r.status, 1, r.stdout);
         assert.equal(
             r.stderr,
-            "error: catalogue.ts: roles[1].models.codex.model: 'a b' isn't a valid model name\n" +
-                "error: catalogue.ts: roles[1].models.codex.effort: '-' isn't an effort; leave it out for the tool's default\n" +
+            "error: catalogue.ts: roles[3].models.codex.model: 'a b' isn't a valid model name\n" +
+                "error: catalogue.ts: roles[3].models.codex.effort: '-' isn't an effort; leave it out for the tool's default\n" +
                 "error: shield's role catalogue (catalogue.ts) is not valid\n",
         );
         assert.deepEqual(snapshot(t.project), {});
