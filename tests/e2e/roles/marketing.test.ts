@@ -61,7 +61,10 @@ describe('Marketing roles', () => {
     it('the Dispatcher points to the marketing procedure and setup to the brief', () => {
         const text = read(at('.agents/dispatcher.md'));
         assert.ok(text.includes('### Marketing'));
-        assert.match(text, /^5\. Tell the user to write the marketing brief/m);
+        assert.match(
+            text,
+            /^5\. Tell the user how to start with each installed command:\n {3}- Write the marketing brief with the marketing command/m,
+        );
     });
 
     describe('with the Information Architect and UX Designer', () => {
@@ -164,20 +167,23 @@ describe('Marketing roles', () => {
         );
     });
 
-    it('with ideas and jobs, setup numbers the marketing line last', () => {
+    it('with ideas and jobs, setup lists the marketing command last', () => {
         const text = read(
             join(fixture('venture,career,marketing'), '.agents/dispatcher.md'),
         );
-        assert.match(text, /^5\. Tell the user to start an idea/m);
-        assert.match(text, /^6\. Tell the user to set up their job profile/m);
-        assert.match(text, /^7\. Tell the user to write the marketing brief/m);
+        assert.match(
+            text,
+            /^5\. Tell the user how to start with each installed command:\n {3}- Start an idea.*\n {3}- Set up their job profile.*\n {3}- Write the marketing brief/m,
+        );
     });
-    it('with jobs only, setup numbers the marketing line 6', () => {
+    it('with jobs only, setup lists the job and marketing commands', () => {
         const text = read(
             join(fixture('career,marketing'), '.agents/dispatcher.md'),
         );
-        assert.match(text, /^5\. Tell the user to set up their job profile/m);
-        assert.match(text, /^6\. Tell the user to write the marketing brief/m);
+        assert.match(
+            text,
+            /^5\. Tell the user how to start with each installed command:\n {3}- Set up their job profile.*\n {3}- Write the marketing brief/m,
+        );
     });
 
     refused(

@@ -84,6 +84,8 @@ describe('Structure', () => {
         'product-owner',
         'product-manager',
         'marketing-strategist',
+        'lead-researcher',
+        'outreach-writer',
     ]) {
         it(`shield-${role} is read-only in Cursor`, () =>
             assert.equal(models(role).cursorReadonly, 'true'));
@@ -120,6 +122,8 @@ describe('Structure', () => {
             'product-owner',
             'product-manager',
             'marketing-strategist',
+            'lead-researcher',
+            'outreach-writer',
         ];
         assert.ok(
             readOnly.every(

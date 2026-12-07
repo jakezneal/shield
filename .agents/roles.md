@@ -22,4 +22,6 @@ Each role's instructions are in its agent file: `.claude/agents/shield-<id>.md` 
 | Job Scout | career | - | Searches the job sources in the job profile and saves each new advert in the job folder. Judges nothing |
 | Job Matcher | career | job-scout | Checks each new advert against the job profile and ranks the shortlist. Edits nothing |
 | Marketing Strategist | marketing | - | Audits the website against the marketing brief and turns every finding into one prioritised list of changes. Edits nothing |
+| Lead Researcher | sales | - | Finds companies that fit the sales profile, and writes a one-page company brief before a call, from the public web. Edits nothing |
+| Outreach Writer | sales | lead-researcher | Drafts the first email and follow-ups to one company in the sender's voice, from its company brief. Sends nothing |
 <!-- /table -->

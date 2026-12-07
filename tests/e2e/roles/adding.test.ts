@@ -69,7 +69,11 @@ describe('Adding roles', () => {
     it('accepts a group', () => {
         const dir = project('add-group');
         succeeds(dir, '--roles', 'engineering');
-        succeeds(dir, '--add-roles', 'design,product,venture,career,marketing');
+        succeeds(
+            dir,
+            '--add-roles',
+            'design,product,venture,career,marketing,sales',
+        );
         assert.equal(recordedRoles(dir), ALL_ROLES);
     });
     it('accepts all', () => {

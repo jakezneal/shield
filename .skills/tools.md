@@ -30,4 +30,6 @@ Shield never overwrites this file.
 | Job Scout | - |
 | Job Matcher | - |
 | Marketing Strategist | - |
+| Lead Researcher | - |
+| Outreach Writer | - |
 <!-- /table -->

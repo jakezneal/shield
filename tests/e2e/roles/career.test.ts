@@ -57,7 +57,16 @@ describe('Career roles', () => {
             grep(dispatcher, 'Only roles outside software are installed'),
         );
         assert.ok(
-            grep(dispatcher, '5. Tell the user to set up their job profile'),
+            grep(
+                dispatcher,
+                /^5\. Tell the user how to start with each installed command:$/,
+            ),
+        );
+        assert.ok(
+            grep(
+                dispatcher,
+                /^ {3}- Set up their job profile with the job command/,
+            ),
         );
         assert.ok(!grep(dispatcher, 'Where does work come from'));
         assert.ok(!grep(dispatcher, '/shield-idea'));
@@ -83,10 +92,9 @@ describe('Career roles', () => {
         const dispatcher = read(
             join(fixture('venture,career'), '.agents/dispatcher.md'),
         );
-        assert.match(dispatcher, /^5\. Tell the user to start an idea/m);
         assert.match(
             dispatcher,
-            /^6\. Tell the user to set up their job profile/m,
+            /^5\. Tell the user how to start with each installed command:\n {3}- Start an idea with the idea command.*\n {3}- Set up their job profile with the job command/m,
         );
     });
     it('without career roles the job command says how to add them, and there is no script', () => {

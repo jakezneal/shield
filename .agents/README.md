@@ -24,6 +24,9 @@ A team of AI roles assembled for this project, coordinated by your main assistan
 <!-- role: marketing-strategist -->
 | Write a marketing brief, and audit your website for changes that make your services more marketable | `/shield-market [setup, audit <url>]` | `$shield-market ...` |
 <!-- /role -->
+<!-- role: lead-researcher -->
+| Set up a sales profile, find companies that fit, research one before a call, and draft outreach for you to send | `/shield-sales [setup, find, research <company>, email <company>, pipeline, forget <name>]` | `$shield-sales ...` |
+<!-- /role -->
 | Show, draft, refine or prioritise tickets | `/shield-ticket [idea, refine <ID>, prioritise, done <ID>]` | `$shield-ticket ...` |
 | Set up tickets, roles and memory | `/shield-init` | `$shield-init` |
 
@@ -134,7 +137,12 @@ Each product role is `none`, `human` or `agent` in `.memory/workflow.md`. With `
 <!-- /role -->
 - It updates `.tickets/` and adds durable knowledge to `.memory/`, both committed. Review those changes like code.
 - It writes to Jira only after showing you the exact change and getting your yes, and never if you set `Jira updates: off`. It never asks for API tokens.
+<!-- role: !lead-researcher -->
 - It never stores secrets, credentials or personal data.
+<!-- /role -->
+<!-- role: lead-researcher -->
+- It never stores secrets or credentials, and keeps personal data only where you give it: your own details in its profiles, and the contacts you give it for sales, in each company's `.memory/contacts.md`.
+<!-- /role -->
 
 ## Files
 
@@ -147,6 +155,9 @@ Each product role is `none`, `human` or `agent` in `.memory/workflow.md`. With `
 <!-- /role -->
 <!-- role: marketing-strategist -->
 | `marketing/` | Your marketing brief and audits | Never |
+<!-- /role -->
+<!-- role: lead-researcher -->
+| `clients/` | Your sales profile, pipeline, company research, contacts and drafts | Never |
 <!-- /role -->
 | `.agents/skills/shield*/` | Commands for Codex and Cursor, one file each | Yes, unless you've edited them |
 | `.skills/principles.md`, `registry.md` | Shared engineering practices and skill routing | Yes, unless you've edited them |

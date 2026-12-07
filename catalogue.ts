@@ -12,6 +12,7 @@ export const catalogue = {
     { id: "venture", name: "Venture" },
     { id: "career", name: "Career" },
     { id: "marketing", name: "Marketing" },
+    { id: "sales", name: "Sales" },
   ],
   roles: [
     {
@@ -202,6 +203,32 @@ export const catalogue = {
       group: "marketing",
       requires: [],
       job: "Audits the website against the marketing brief and turns every finding into one prioritised list of changes. Edits nothing",
+      cursorReadonly: true,
+      models: {
+        claude: { model: "opus" },
+        codex: { model: "gpt-6.2-astra", effort: "medium" },
+        cursor: { model: "claude-opus-5-5" },
+      },
+    },
+    {
+      id: "lead-researcher",
+      name: "Lead Researcher",
+      group: "sales",
+      requires: [],
+      job: "Finds companies that fit the sales profile, and writes a one-page company brief before a call, from the public web. Edits nothing",
+      cursorReadonly: true,
+      models: {
+        claude: { model: "sonnet" },
+        codex: { model: "gpt-6.2-sol", effort: "medium" },
+        cursor: { model: "claude-sonnet-5-5" },
+      },
+    },
+    {
+      id: "outreach-writer",
+      name: "Outreach Writer",
+      group: "sales",
+      requires: ["lead-researcher"],
+      job: "Drafts the first email and follow-ups to one company in the sender's voice, from its company brief. Sends nothing",
       cursorReadonly: true,
       models: {
         claude: { model: "opus" },

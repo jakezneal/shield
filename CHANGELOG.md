@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.22.0 (07/12/2026)
+
+- **Sales roles**, in a new `sales` group (`--roles sales`), driven by the new `/shield-sales` command (`setup`, `find`, `research <company>`, `email <company>`, `pipeline`, `forget <name>`):
+  - **Lead Researcher** finds companies that fit your sales profile from the public web (at most 10 companies and 30 pages a search, skipping any already in the pipeline), and writes a one-page company brief before a call (at most 15 pages), with a source and date for every claim. It researches companies, never people, and never reads LinkedIn. It runs on Sonnet.
+  - **Outreach Writer** (needs the researcher) drafts a first email of at most 120 words and follow-ups of at most 80 for one company, in a chosen sender's voice, from the profile and the company brief only. Every draft names the sender and the business and ends with your opt-out line, and companies that look like sole traders or partnerships are flagged, because UK PECR needs their consent first. It sends, schedules and tracks nothing, has no web tools, and runs on Opus.
+  - Both edit nothing, have no shell, and are `readonly: true` in Cursor.
+- **Clients folder.** Sales lives in `clients/`: a sales profile in `clients/.memory/profile.md` (setup offers to copy matching lines from the marketing brief), one row per company in `clients/pipeline.md`, searches in `clients/searches/`, and a folder per company from its first lead, with `research/` and `outreach/`. Setup warns that `clients/` holds named contacts, and recommends a private repository both partners clone, never the website's.
+- **Contacts.** Shield keeps only the contacts you give it (work name, job title, work email, where you found them and the date), in each company's `.memory/contacts.md`, never a personal email address or phone number. Only a contact's name and job title reach a dispatch, and only the name a draft. `/shield-sales forget <name>` removes a person; git history keeps earlier copies until you rewrite it.
+- **"Set up shield"** for installs with only non-software roles now has one step 5, "Tell the user how to start with each installed command:", with a bullet per installed command, in place of a numbered step per command.
+- **Adding it.** An `all` install records role ids, so it doesn't gain the sales roles on update: add them with `--add-roles sales`.
+- Every agent file changes (its list of shield commands now includes `shield-sales`), so an edited agent keeps its text until you merge its `.shield-new`. So does an edited `dispatcher.md` in installs with only non-software roles, and an edited `dispatcher.md`, `handoffs.md`, `models.md` or `.agents/README.md` in installs with the sales roles.
+
 ## 0.21.0 (07/12/2026)
 
 - **Marketing Strategist**, in a new `marketing` group (`--roles marketing`), driven by the new `/shield-market` command (`setup`, `audit [url]`). It audits a website against your marketing brief (positioning, messaging, calls to action, proof and trust, search basics, and up to three named competitors) and ends with one prioritised list of changes, each with its impact, effort and a request to pass to `/shield` or `/shield-ticket`. It runs on Opus, edits nothing, has no shell, and is `readonly: true` in Cursor.

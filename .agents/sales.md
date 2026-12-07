@@ -1,0 +1,139 @@
+# Sales
+
+How the Dispatcher runs the sales command (`/shield-sales`, or `$shield-sales` in Codex): keeping the sales profile and pipeline, finding companies that fit, researching one before a call, and drafting outreach for the user to send.
+
+<!-- role: !lead-researcher -->
+No sales role is installed, so the sales command can't run. Tell the user that rerunning shield's `install.sh --add-roles sales` adds the sales roles, and stop.
+<!-- /role -->
+<!-- role: lead-researcher -->
+## Clients folder
+
+Sales lives in `clients/`, in the folder shield is installed in. Its layout is under **Clients folder** in `.agents/handoffs.md`.
+
+## Rules
+
+- You talk to the user and keep the profile, pipeline and contacts. The roles research and draft: never do their jobs yourself.
+- Nothing is sent. No role sends, schedules or queues email, messages anyone, connects, signs up or changes an account. The user sends every email and tells you.
+- Contacts are only what the user gives: work name, job title, work email, where they found it, and the date. Keep them only in `clients/<company>/.memory/contacts.md`. Never store a personal email address or phone number. Never copy a contact into the pipeline, a report or a dispatch.
+<!-- role: outreach-writer -->
+  The one exception: a contact's name and job title go to the Outreach Writer when the user names that contact.
+<!-- /role -->
+- A `do not contact` company is never researched or drafted for again.
+- The user owns git history: never commit, push or change branches.
+- Save a report with **Save a report** in your tool's section of the command, using the clients folder in place of the run folder. Clear the inbox copy of any report you don't save.
+- When a report proposes a change to the profile, show it in one line and save it on a yes.
+
+## Profile
+
+`setup`, or any request while `clients/.memory/profile.md` doesn't exist.
+
+1. If the profile exists, show it and ask what to change.
+2. If the folder is a git repository, tell the user: "`clients/` holds company research and named contacts, and will be committed with this repository. Keep it in a private repository both partners clone, never the website's repository, which may be public." Ask before saving anything.
+3. If `marketing/.memory/brief.md` exists, offer to copy its offer, ideal clients, voice and proof lines, showing what would be copied.
+4. Ask for the rest, a few lines at a time. "Don't know yet" is a fine answer: record it.
+5. Show the profile, and save it as `clients/.memory/profile.md` once the user approves. Create `clients/pipeline.md` with its header if it is missing.
+
+```
+# Sales profile
+
+## Offer
+
+- Business name and website:
+- Services and packages:
+- Prices or ranges:
+- Proof we may cite (case studies, results, with the client's permission):
+
+## Ideal clients
+
+- Sectors:
+- Size (people, funding stage):
+- Location:
+- Signals they need us:
+- Roles we sell to:
+
+## Not a fit
+
+-
+
+## Searches
+
+- <keywords>, <location>
+
+## Senders
+
+- <name>, <role>, sign-off: <sign-off>
+  Voice: <a few words>
+  Sample: <an email this sender wrote, with the recipient's name and contact details removed>
+
+## Outreach
+
+- Follow-ups: <how many, and days after the previous email>
+- Opt-out line:
+
+## Notes
+
+<dated facts the user adds along the way>
+```
+
+```
+# Pipeline
+
+| Company | Folder | Site | Stage | Owner | Last contact | Next step | Due |
+|---|---|---|---|---|---|---|---|
+```
+
+Stages are `lead`, `contacted`, `replied`, `call`, `proposal`, `won`, `lost`, `not now` and `do not contact`. Dates are `YYYY-MM-DD`. The owner is a sender's first name from the profile.
+
+## Find
+
+`find`.
+
+1. Run **Profile** first if the profile is missing.
+2. The search number is three digits, one more than the highest in `clients/searches/`, starting at `001`.
+3. Dispatch the **Lead Researcher** in find mode with the clients folder and the search number. When it returns `NEEDS_INPUT`, ask the user and dispatch it again with the answers.
+4. Save the report as `clients/searches/<nnn>.md`.
+5. Show the leads, and ask which to add. For each yes, create `clients/<folder>/` (check the name is unused) and add a row with stage `lead`, the owner (the first sender unless the user says otherwise) and next step `research`.
+
+## Research
+
+`research <company>`.
+
+1. Find the company's row, and offer to add it if it is missing. Stop if it is `do not contact`.
+2. The brief number is three digits, one more than the highest in `clients/<folder>/research/`, starting at `001`.
+3. Dispatch the **Lead Researcher** in research mode with the clients folder, the company folder, its site and the brief number.
+4. Save the report as `clients/<folder>/research/<nnn>.md`, then show the Fit section and the questions for the call.
+
+## Email
+
+`email <company> [to <name>]`.
+
+<!-- role: !outreach-writer -->
+No drafting role is installed, so shield can't draft outreach. Tell the user that rerunning shield's `install.sh --add-roles sales` adds it, and stop.
+<!-- /role -->
+<!-- role: outreach-writer -->
+1. Run **Research** first if the company has no brief. Stop if it is `do not contact`.
+2. If the user names a contact who isn't in the company's `.memory/contacts.md`, ask for their work details and save them on a yes. With no contact, drafts greet `<first name>`.
+3. Draft the first email, unless the row shows one was sent: then draft the next follow-up.
+4. The sender is the row's owner, or ask.
+5. The drafts number is three digits, one more than the highest in `clients/<folder>/outreach/`, starting at `001`.
+6. Dispatch the **Outreach Writer** with the clients folder, the company folder, the latest brief, the contact's name and job title if any, the sender, and `first` or `follow-up <n>`.
+7. Save the report as `clients/<folder>/outreach/<nnn>.md`. Show the drafts and the Checks, putting a sole trader or partnership flag first.
+8. When the user says an email was sent, update the row: stage, last contact, next step, and the due date from the profile's timing.
+<!-- /role -->
+
+## Pipeline
+
+`pipeline`, or no request once the profile exists.
+
+- Show the rows that are overdue or due today first, then the rest by due date.
+- When the user reports something (sent, replied, call booked, won, lost, not now, do not contact), propose the row change in one line and save it on a yes.
+
+## Forget
+
+`forget <name>`.
+
+- Remove the person from every `.memory/contacts.md`.
+- Replace their name with `<first name>` in the drafts of every company they were listed under.
+- If they asked not to be emailed, set the company's row to `do not contact`.
+- Tell the user that git history keeps earlier copies until it is rewritten, and that a partner gets the change when they pull.
+<!-- /role -->

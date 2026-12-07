@@ -2,7 +2,7 @@
 
 Shield's own work queue, top to bottom. Not installed into projects. Any item that changes an installed file bumps `VERSION`, adds a `CHANGELOG.md` entry and passes "Verify" in `AGENTS.md`. Claude Code comes first. Word counts were measured on an all-roles 0.8.0 install; savings are hypotheses until measured against `scripts/token-baseline.md`.
 
-> **A1 is built (0.12.0). T8 is done: Opus is kept for the Architect and the Reviewer. D1 is settled; D2 (0.13.0), G1 (0.14.0), C1a (0.15.0), M1 (0.16.0), M2 (0.17.0), J1 (0.18.0), DM1 (0.20.0) and DM2 (0.21.0) are built.** Nothing after it is. T6 is shelved.
+> **A1 is built (0.12.0). T8 is done: Opus is kept for the Architect and the Reviewer. D1 is settled; D2 (0.13.0), G1 (0.14.0), C1a (0.15.0), M1 (0.16.0), M2 (0.17.0), J1 (0.18.0), DM1 (0.20.0), DM2 (0.21.0) and S1 (0.22.0) are built.** Nothing after it is. T6 is shelved.
 
 ## Goals
 
@@ -24,9 +24,9 @@ Shield is mainly for its author for now: building new codebases and improving ex
 10. J1: Job search (done; not yet tried on a real search)
 11. DM1: Design disciplines (done; Figma review not yet tried in a real project)
 12. DM2: Marketing website audit (done; not yet tried on a real site)
-13. DM3: Campaigns, awareness, leads and sales
+13. S1: Lead research and outreach (done; not yet tried on a real search)
 
-Later: DM4 content (schedule, production and posting), C1b business roles and hiring, T6, T2, T7, known issues.
+Later: S2 to S4 sales (scoping and proposals, client audits, inbox triage), DM4 content (campaign copy, schedule, production and posting), C1b business roles and hiring, T6, T2, T7, known issues.
 
 ## R. Run shield on a real project and measure it
 
@@ -215,17 +215,37 @@ C1 to C9 check, in order: the frontmatter Stop hook runs as `SubagentStop`; `age
 
 **Depends on:** DM1.
 
-## DM3. Campaigns, awareness, leads and sales
+## S1. Lead research and outreach
 
-**Outcome:** marketing roles, part b: run campaigns and drive awareness, leads and sales for the user's company. Adds a Copywriter and a Lead Researcher to the `marketing` group (Q5), and `/shield-market campaign <goal>` and `leads`.
+**Outcome:** sales roles, step 1, for the user's development studio: find companies that fit the ideal client profile, write a one-page company brief before a call, and draft outreach in the user's voice for the user to send. Replaces DM3's planned Copywriter and Lead Researcher; campaign copy moves to DM4.
+
+**Status:** built on 07/12/2026 as 0.22.0. Decided by the user: a new `sales` group with the Lead Researcher and the Outreach Writer (Q1); a new `/shield-sales` command (`setup`, `find`, `research <company>`, `email <company>`, `pipeline`, `forget <name>`), with "Set up shield" rewritten so new commands don't multiply marker blocks (Q2); contacts only as the user gives them (work name, job title, work email, source and date) in `clients/<company>/.memory/contacts.md`, roles never searching for people, drafts naming the sender with an opt-out and flagging sole traders and partnerships under PECR (Q3); `clients/` committed in a private studio repository both partners clone, never the website's, with a warning at setup (Q4); a folder per company from its first lead, with stages in `clients/pipeline.md` (Q5); a sales profile in `clients/.memory/profile.md`, with setup offering to copy lines from the marketing brief (Q6). Assumptions accepted: public web only; `find` returns at most 10 companies from at most 30 pages and `research` reads at most 15; both roles read-only, the Lead Researcher on Sonnet and the Outreach Writer on Opus with no web tools; first emails at most 120 words and follow-ups at most 80, two by default; the Dispatcher writes `clients/` on the user's yes. Not yet checked: a real `/shield-sales setup`, `find`, `research`, `email ... to <name>` and `forget` in a private studio repository.
 
 **Depends on:** DM2.
 
+## S2. Scoping and proposals
+
+**Outcome:** a Solutions Consultant turns discovery notes into scope and an effort range, and a Proposal Writer writes the proposal and statement of work, in `clients/<company>/discovery/` and `proposals/`.
+
+**Depends on:** S1.
+
+## S3. Client audits
+
+**Outcome:** audits of a client's own site and backlog. The Information Architect, UX Designer and Marketing Strategist audit against the client's brief in `clients/<company>/.memory/brief.md`, writing to `clients/<company>/audits/`, with a new Technical Auditor and a backlog audit mode for the Product Manager.
+
+**Depends on:** S1.
+
+## S4. Inbox triage
+
+**Outcome:** an Inbox Triager reads replies read-only, classifies them, drafts responses and proposes pipeline updates, once a read-only mail connector is verified.
+
+**Depends on:** S1.
+
 ## DM4. Content
 
-**Outcome:** a content group: a content schedule, producing the content and posting it. Needs a decision on writes to outside systems, which shield's roles have never made.
+**Outcome:** a content group: campaign copy (moved here from the old DM3), a content schedule, producing the content and posting it. Needs a decision on writes to outside systems, which shield's roles have never made.
 
-**Depends on:** DM3.
+**Depends on:** DM2.
 
 ## C1b. Business roles and hiring
 
@@ -250,7 +270,7 @@ C1 to C9 check, in order: the frontmatter Stop hook runs as `SubagentStop`; `age
 5. The "no section for your tool" instruction stays; role-set checks pass.
 6. The check that every command has a section per installed tool is replaced by checks for AC1 to AC3.
 
-**Depends on:** S1 (done).
+**Depends on:** the end-to-end test split (done).
 
 ## T7. Dispatcher procedures loaded on demand
 
@@ -296,7 +316,7 @@ Open minor findings from 0.9.1 to 0.11.0:
 
 ## Done
 
-0.4.0 choose roles; 0.5.0 every role optional; 0.6.0 one file per role and per command; 0.7.0 installer in TypeScript; 0.8.0 role catalogue in `catalogue.ts`; 0.9.0 and 0.9.1 reports saved by a hook (T4, still open until R); 0.10.0 plans with the contract first (T3); 0.11.0 command output in logs and the Reviewer listing files first (T5); 0.12.0 add roles to an installed project (A1); T8 model benchmark, Opus kept for the Architect and Reviewer (no version); D1 roles and messaging settled (no version); 0.13.0 shield described as agreed (D2); 0.14.0 role groups (G1); 0.15.0 venture roles and `/shield-idea` (C1a); 0.16.0 model scenarios (M1, AC5 open); 0.17.0 developer levels and escalation (M2); 0.20.0 design disciplines (DM1); 0.21.0 marketing website audit (DM2).
+0.4.0 choose roles; 0.5.0 every role optional; 0.6.0 one file per role and per command; 0.7.0 installer in TypeScript; 0.8.0 role catalogue in `catalogue.ts`; 0.9.0 and 0.9.1 reports saved by a hook (T4, still open until R); 0.10.0 plans with the contract first (T3); 0.11.0 command output in logs and the Reviewer listing files first (T5); 0.12.0 add roles to an installed project (A1); T8 model benchmark, Opus kept for the Architect and Reviewer (no version); D1 roles and messaging settled (no version); 0.13.0 shield described as agreed (D2); 0.14.0 role groups (G1); 0.15.0 venture roles and `/shield-idea` (C1a); 0.16.0 model scenarios (M1, AC5 open); 0.17.0 developer levels and escalation (M2); 0.20.0 design disciplines (DM1); 0.21.0 marketing website audit (DM2); 0.22.0 lead research and outreach (S1).
 
 T3's paired measurement was dropped on 04/12/2026 in favour of real-project figures (R), so its saving is never shown on its own. Its protocol is in this file's history at f52065a.
 

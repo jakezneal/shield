@@ -2,7 +2,7 @@
 
 **shield** is a team of AI roles you assemble for each project. Pick the roles you need and add more later. Each has a clear job and hands you something you can check, and nothing important happens without your approval.
 
-Roles come in groups: engineering roles plan, build, review and test code; design roles shape a change's structure, journeys and interface before it's built; venture roles research a business idea, check the evidence and tell you whether it's worth pursuing; career roles search job sites for you and rank what they find against what you want; marketing roles audit your website against a marketing brief and list the changes that would make your services more marketable. More groups are on the way.
+Roles come in groups: engineering roles plan, build, review and test code; design roles shape a change's structure, journeys and interface before it's built; venture roles research a business idea, check the evidence and tell you whether it's worth pursuing; career roles search job sites for you and rank what they find against what you want; marketing roles audit your website against a marketing brief and list the changes that would make your services more marketable; sales roles find companies that fit your ideal client, research them before a call and draft outreach for you to send. More groups are on the way.
 
 You install shield into new or existing projects, and your main assistant session coordinates the roles as the **Dispatcher**. Every role is optional: leave out the Developer to build changes yourself, or the Reviewer or Tester to do without that check.
 
@@ -48,6 +48,7 @@ Type these as shown in Claude Code and Cursor. In Codex, use `$` instead of `/` 
 | `/shield-idea [new <name>, <question>, review, verdict, plan]` | Start a business idea, ask research questions, check the evidence, get a verdict or business plan |
 | `/shield-jobs [setup, search, match]` | Set up a job profile, search job sites for new adverts and rank them against it |
 | `/shield-market [setup, audit <url>]` | Write a marketing brief, and audit your website for changes that make your services more marketable |
+| `/shield-sales [setup, find, research <company>, email <company>, pipeline, forget <name>]` | Set up a sales profile, find companies that fit, research one before a call, and draft outreach for you to send |
 
 In other tools, ask the assistant to "use shield to …". It finds `.agents/dispatcher.md` through `AGENTS.md`.
 
@@ -107,6 +108,30 @@ Marketing lives in a `marketing/` folder in the folder shield is installed in. F
 The roles read public pages with the web tools, which see text only: no layout, images, local dev servers or password-protected previews. For those, in Claude Code with Claude in Chrome, you can give the auditing roles the browser's reading tools in `.skills/tools.md` (`.skills/registry.md` lists them). Once the site has data, give the Strategist your analytics or search console server's read tools the same way.
 
 Nothing is published, sent or bought: no role contacts anyone, signs up, submits a form, spends money or changes an account, and in a browser they only read. Reports never copy the names or contact details of the people in your testimonials or case studies.
+
+## Sales
+
+Install the sales roles into a private repository for your studio that you and any partners clone, never your website's repository, which may be public:
+
+```bash
+~/Code/shield/install.sh --project ~/studio --roles sales
+```
+
+Or `--add-roles sales` where shield is already installed.
+
+Sales lives in a `clients/` folder in the folder shield is installed in, committed so partners share it: a sales profile, a pipeline with one row per company, and a folder per company from its first lead. From Claude Code:
+
+1. `/shield-sales setup` asks about your offer, proof, ideal clients, who isn't a fit, your searches, each sender's voice with a sample email, follow-up timing and an opt-out line, and saves a profile you approve to `clients/.memory/profile.md`. If you have a marketing brief, it offers to copy the matching lines.
+2. `/shield-sales find` has the Lead Researcher run your searches and check each company's own site, at most 10 companies and 30 pages a search, skipping any already in the pipeline. You pick which to add.
+3. `/shield-sales research <company>` has the Lead Researcher write a one-page company brief before a call: what they do, dated signals, fit, roles to approach, and questions for the call, with a source for every claim, from at most 15 pages.
+4. `/shield-sales email <company> [to <name>]` has the Outreach Writer draft a first email of at most 120 words and follow-ups of at most 80, in the sender's voice, from the brief and your profile only. Tell shield when you send one, and it updates the pipeline.
+5. `/shield-sales pipeline` shows what is due, and records replies, calls, wins and losses when you report them.
+
+Roles research companies, never people. Shield keeps only the contacts you give it: work name, job title, work email, where you found them and the date, in each company's `.memory/contacts.md`. Only a contact's name reaches a draft. `/shield-sales forget <name>` removes a person; git history keeps earlier copies until you rewrite it.
+
+Every draft names the sender and the business and ends with your opt-out line. In the UK, PECR lets you email limited companies with an opt-out, but sole traders and partnerships need consent first, so the drafts flag companies that look like either. This is not legal advice.
+
+Nothing is sent: no role sends, schedules or queues email, adds tracking or contacts anyone. You send every email yourself.
 
 ## Ways of working
 
@@ -171,6 +196,7 @@ It keeps the installed roles, accepts the same names, groups and `all` as `--rol
 | `venture` | `market-researcher`, `evidence-reviewer` (needs the researcher), `venture-planner` (needs the reviewer) |
 | `career` | `job-scout`, `job-matcher` (needs the scout) |
 | `marketing` | `marketing-strategist` |
+| `sales` | `lead-researcher`, `outreach-writer` (needs the researcher) |
 
 - The roles that exist are defined in `catalogue.ts` in your clone of shield, which the installer reads. A project's `.agents/roles.md` lists the roles installed in it. `all` means every role.
 - Every role is optional, and any set is accepted if each role's requirements are met. A role that needs another (the Designer needs the Architect) is refused with an explanation and nothing is changed.
@@ -238,8 +264,8 @@ Every role's model, in every tool, is set in one table: `.agents/models.md` in y
 | Role | Claude Code | Codex | Cursor |
 |---|---|---|---|
 | Architect, Reviewer, Evidence Reviewer | `opus`, high effort | `gpt-6.2-astra`, high | `claude-opus-5-5[effort=high]` |
-| Product Manager, Venture Planner, Marketing Strategist | `opus` | `gpt-6.2-astra`, medium | `claude-opus-5-5` |
-| Designer, Information Architect, UX Designer, Developer, Tester, Product Owner, Market Researcher, Job Scout, Job Matcher | `sonnet` | `gpt-6.2-sol`, medium | `claude-sonnet-5-5` |
+| Product Manager, Venture Planner, Marketing Strategist, Outreach Writer | `opus` | `gpt-6.2-astra`, medium | `claude-opus-5-5` |
+| Designer, Information Architect, UX Designer, Developer, Tester, Product Owner, Market Researcher, Job Scout, Job Matcher, Lead Researcher | `sonnet` | `gpt-6.2-sol`, medium | `claude-sonnet-5-5` |
 
 **Scenarios** change some roles' models for one run. The Architect names a scenario in each plan, with a reason, and you can choose another when you approve it:
 
@@ -264,6 +290,8 @@ Model names change often. Check what your account can use (`/model` in Claude Co
 | Designer | Everything except editing files, so design tools such as Figma are available | `readonly: true` | By instruction only |
 | Information Architect, UX Designer | Read-only tools and the web, plus any design or browser reading tools `.skills/tools.md` gives them | `readonly: true` | By instruction only |
 | Marketing Strategist | Read-only tools and the web, plus any browser or analytics reading tools `.skills/tools.md` gives it | `readonly: true` | By instruction only |
+| Lead Researcher | Read-only tools and the web | `readonly: true` | By instruction only |
+| Outreach Writer | Read-only tools | `readonly: true` | By instruction only |
 | Developer | Read, edit, shell, web | Full | Full |
 | Tester | Everything except editing files, so browser and test tools are available | Full (it must run tests) | By instruction only |
 
