@@ -22,6 +22,8 @@ Which model each role runs on, in each tool. This table is the single place to c
 | Marketing Strategist | `opus` | `-` | `gpt-6.2-astra` | `medium` | `claude-opus-5-5` |
 | Lead Researcher | `sonnet` | `-` | `gpt-6.2-sol` | `medium` | `claude-sonnet-5-5` |
 | Outreach Writer | `opus` | `-` | `gpt-6.2-astra` | `medium` | `claude-opus-5-5` |
+| Solutions Consultant | `opus` | `-` | `gpt-6.2-astra` | `medium` | `claude-opus-5-5` |
+| Proposal Writer | `opus` | `-` | `gpt-6.2-astra` | `medium` | `claude-opus-5-5` |
 <!-- /table -->
 
 `-` means the tool's default. The Dispatcher runs on whatever model your session uses.
@@ -127,6 +129,12 @@ Check which models you can use: `claude` `/model`, `codex` `/model`, or `agent m
 <!-- /role -->
 <!-- role: outreach-writer -->
 - **Outreach Writer**: a capable reasoning model. Its drafts go out under the user's name, one company at a time.
+<!-- /role -->
+<!-- role: solutions-consultant -->
+- **Solutions Consultant**: a capable reasoning model. Its effort ranges and risks set what the user quotes.
+<!-- /role -->
+<!-- role: proposal-writer -->
+- **Proposal Writer**: a capable reasoning model. Its proposals go to clients under the user's name, with prices.
 <!-- /role -->
 <!-- role: developer reviewer -->
 - Where a tool offers more than one provider, a Reviewer from a different model family to the Developer gives a more independent review.

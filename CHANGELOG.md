@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.23.0 (07/12/2026)
+
+- **Scoping and proposals**, two new roles in the `sales` group, driven by two new `/shield-sales` modes:
+  - **`scope <company>`** takes notes from a call, pasted or given as a text file such as a transcript (`.txt`, `.md` or `.vtt`), or asks discovery questions when there are none, and saves them unchanged as `clients/<company>/discovery/<nnn>-notes.md`. The **Solutions Consultant** (needs the Lead Researcher) then writes a scope in `discovery/<nnn>.md`: the problem in the client's terms, 2 to 4 options from your services, risks, and an effort range in person-days for each option, with a recommendation and questions for the client. Unknown technical areas become risks or a paid discovery or spike option. It prices nothing.
+  - **`propose <company> [options]`** has you pick up to 3 options as tiers. The **Proposal Writer** (needs the Solutions Consultant) prices them from a matching package price in your offer, or otherwise effort times your day rates, never below your minimum engagement, and writes a proposal and a statement of work, with its workings, which rule priced each option and the source of every claim kept for you. It never reads the discovery notes, names a case study's client only where your profile allows, and asks when a rate is missing.
+  - Both run on Opus, edit nothing, have no shell or web tools, and are `readonly: true` in Cursor.
+- **Profile.** With the Proposal Writer installed, the sales profile gains `## Rates`, `## Terms` and `## Case studies`. `propose` asks for any that are missing, and saves them on a yes.
+- **Discovery notes** are kept as you give them, only in each company's `discovery/`, and may name people: an exception to the contacts rule. Before saving them, `scope` lists any email addresses or phone numbers it sees, so you can remove them first. Scopes, proposals, the pipeline and dispatches refer to people by job title, and `/shield-sales forget <name>` shows you the matches, then replaces the name with `[name removed]` in every company's notes, whether or not the person was a contact.
+- **Client copies.** The full report is saved in `clients/<company>/proposals/<nnn>.md`, and the proposal and statement of work alone in `<nnn>-proposal.md` and `<nnn>-sow.md`, so internal notes never reach the client's copy. They are drafts for you to check and send; the terms are not legal advice.
+- **Adding it.** Sales and `all` installs record role ids, so they don't gain the new roles on update: add them with `--add-roles sales`. Until then, `scope` and `propose` say how.
+- An edited `.agents/sales.md` or `shield-sales` command keeps its text until you merge its `.shield-new`, in every install. So does an edited `handoffs.md`, `.agents/README.md` or `models.md` in installs with the new roles.
+
 ## 0.22.0 (07/12/2026)
 
 - **Sales roles**, in a new `sales` group (`--roles sales`), driven by the new `/shield-sales` command (`setup`, `find`, `research <company>`, `email <company>`, `pipeline`, `forget <name>`):

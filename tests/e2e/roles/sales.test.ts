@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { fixture, installedIn, refused } from '../helpers/docs.ts';
+import {
+    fixture,
+    hasRoleFiles,
+    installedIn,
+    refused,
+} from '../helpers/docs.ts';
 import { count, files, isFile, read } from '../helpers/fs.ts';
 import { frontmatter } from '../helpers/text.ts';
 
@@ -17,7 +22,11 @@ describe('Sales roles', () => {
     const procedure = () => read(at('.agents/sales.md'));
 
     it('the sales group installs both agents for every tool', () =>
-        assert.ok(installedIn(S(), 'lead-researcher', 'outreach-writer')));
+        assert.ok(
+            ['lead-researcher', 'outreach-writer'].every((id) =>
+                hasRoleFiles(S(), id),
+            ),
+        ));
     it('it installs the sales command and its procedure', () => {
         for (const file of [
             '.claude/skills/shield-sales/SKILL.md',
@@ -103,7 +112,12 @@ describe('Sales roles', () => {
     it('the Dispatcher points to the sales procedure', () =>
         assert.ok(read(at('.agents/dispatcher.md')).includes('### Sales')));
     it('the README lists the command, the clients folder and the contacts it keeps', () => {
-        const text = read(at('.agents/README.md'));
+        const text = read(
+            join(
+                fixture('lead-researcher,outreach-writer'),
+                '.agents/README.md',
+            ),
+        );
         for (const phrase of [
             '`/shield-sales [setup, find, research <company>, email <company>, pipeline, forget <name>]`',
             '| `clients/` | Your sales profile, pipeline, company research, contacts and drafts | Never |',

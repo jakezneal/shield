@@ -2,7 +2,7 @@
 
 **shield** is a team of AI roles you assemble for each project. Pick the roles you need and add more later. Each has a clear job and hands you something you can check, and nothing important happens without your approval.
 
-Roles come in groups: engineering roles plan, build, review and test code; design roles shape a change's structure, journeys and interface before it's built; venture roles research a business idea, check the evidence and tell you whether it's worth pursuing; career roles search job sites for you and rank what they find against what you want; marketing roles audit your website against a marketing brief and list the changes that would make your services more marketable; sales roles find companies that fit your ideal client, research them before a call and draft outreach for you to send. More groups are on the way.
+Roles come in groups: engineering roles plan, build, review and test code; design roles shape a change's structure, journeys and interface before it's built; venture roles research a business idea, check the evidence and tell you whether it's worth pursuing; career roles search job sites for you and rank what they find against what you want; marketing roles audit your website against a marketing brief and list the changes that would make your services more marketable; sales roles find companies that fit your ideal client, research them before a call, draft outreach for you to send, scope work from your call notes and draft proposals for you to check. More groups are on the way.
 
 You install shield into new or existing projects, and your main assistant session coordinates the roles as the **Dispatcher**. Every role is optional: leave out the Developer to build changes yourself, or the Reviewer or Tester to do without that check.
 
@@ -48,7 +48,7 @@ Type these as shown in Claude Code and Cursor. In Codex, use `$` instead of `/` 
 | `/shield-idea [new <name>, <question>, review, verdict, plan]` | Start a business idea, ask research questions, check the evidence, get a verdict or business plan |
 | `/shield-jobs [setup, search, match]` | Set up a job profile, search job sites for new adverts and rank them against it |
 | `/shield-market [setup, audit <url>]` | Write a marketing brief, and audit your website for changes that make your services more marketable |
-| `/shield-sales [setup, find, research <company>, email <company>, pipeline, forget <name>]` | Set up a sales profile, find companies that fit, research one before a call, and draft outreach for you to send |
+| `/shield-sales [setup, find, research <company>, email <company>, scope <company>, propose <company>, pipeline, forget <name>]` | Set up a sales profile, find companies that fit, research one before a call, draft outreach for you to send, scope work from your call notes and draft proposals for you to check |
 
 In other tools, ask the assistant to "use shield to …". It finds `.agents/dispatcher.md` through `AGENTS.md`.
 
@@ -125,13 +125,19 @@ Sales lives in a `clients/` folder in the folder shield is installed in, committ
 2. `/shield-sales find` has the Lead Researcher run your searches and check each company's own site, at most 10 companies and 30 pages a search, skipping any already in the pipeline. You pick which to add.
 3. `/shield-sales research <company>` has the Lead Researcher write a one-page company brief before a call: what they do, dated signals, fit, roles to approach, and questions for the call, with a source for every claim, from at most 15 pages.
 4. `/shield-sales email <company> [to <name>]` has the Outreach Writer draft a first email of at most 120 words and follow-ups of at most 80, in the sender's voice, from the brief and your profile only. Tell shield when you send one, and it updates the pipeline.
-5. `/shield-sales pipeline` shows what is due, and records replies, calls, wins and losses when you report them.
+5. `/shield-sales scope <company>` takes notes from a call, pasted or given as a text file such as a transcript, or asks you discovery questions when there are none, and saves them unchanged in the company's `discovery/`. The Solutions Consultant gives 2 to 4 options from your services, risks and effort ranges in person-days, with a recommendation and questions for the client, and prices nothing.
+6. `/shield-sales propose <company>` has you pick up to 3 options as tiers, and fill in any rates, terms or case studies missing from your profile. The Proposal Writer prices them from a matching package price in your offer, or otherwise from your day rates, and never below your minimum engagement. The report with its workings is saved in `proposals/<nnn>.md`, and the client-facing text alone in `<nnn>-proposal.md` and `<nnn>-sow.md`, for you to check and send. Tell shield when you send it, and it updates the pipeline.
+7. `/shield-sales pipeline` shows what is due, and records replies, calls, wins and losses when you report them.
 
 Roles research companies, never people. Shield keeps only the contacts you give it: work name, job title, work email, where you found them and the date, in each company's `.memory/contacts.md`. Only a contact's name reaches a draft. `/shield-sales forget <name>` removes a person; git history keeps earlier copies until you rewrite it.
 
+Discovery notes are kept as you give them, and may name people. Before saving them, shield lists any email addresses or phone numbers it sees, so you can remove them first. Scopes and proposals refer to people by job title, and `forget` shows you the matches, then removes the name from every company's notes, whether or not the person was a contact. The statement of work is a draft, not legal advice.
+
 Every draft names the sender and the business and ends with your opt-out line. In the UK, PECR lets you email limited companies with an opt-out, but sole traders and partnerships need consent first, so the drafts flag companies that look like either. This is not legal advice.
 
-Nothing is sent: no role sends, schedules or queues email, adds tracking or contacts anyone. You send every email yourself.
+Nothing is sent: no role sends, schedules or queues email, sends a proposal, adds tracking or contacts anyone. You send every email and proposal yourself.
+
+A 0.22.0 sales install records its role ids, so it adds the Solutions Consultant and Proposal Writer with `--add-roles sales`.
 
 ## Ways of working
 
@@ -196,7 +202,7 @@ It keeps the installed roles, accepts the same names, groups and `all` as `--rol
 | `venture` | `market-researcher`, `evidence-reviewer` (needs the researcher), `venture-planner` (needs the reviewer) |
 | `career` | `job-scout`, `job-matcher` (needs the scout) |
 | `marketing` | `marketing-strategist` |
-| `sales` | `lead-researcher`, `outreach-writer` (needs the researcher) |
+| `sales` | `lead-researcher`, `outreach-writer` (needs the researcher), `solutions-consultant` (needs the researcher), `proposal-writer` (needs the consultant) |
 
 - The roles that exist are defined in `catalogue.ts` in your clone of shield, which the installer reads. A project's `.agents/roles.md` lists the roles installed in it. `all` means every role.
 - Every role is optional, and any set is accepted if each role's requirements are met. A role that needs another (the Designer needs the Architect) is refused with an explanation and nothing is changed.
@@ -264,7 +270,7 @@ Every role's model, in every tool, is set in one table: `.agents/models.md` in y
 | Role | Claude Code | Codex | Cursor |
 |---|---|---|---|
 | Architect, Reviewer, Evidence Reviewer | `opus`, high effort | `gpt-6.2-astra`, high | `claude-opus-5-5[effort=high]` |
-| Product Manager, Venture Planner, Marketing Strategist, Outreach Writer | `opus` | `gpt-6.2-astra`, medium | `claude-opus-5-5` |
+| Product Manager, Venture Planner, Marketing Strategist, Outreach Writer, Solutions Consultant, Proposal Writer | `opus` | `gpt-6.2-astra`, medium | `claude-opus-5-5` |
 | Designer, Information Architect, UX Designer, Developer, Tester, Product Owner, Market Researcher, Job Scout, Job Matcher, Lead Researcher | `sonnet` | `gpt-6.2-sol`, medium | `claude-sonnet-5-5` |
 
 **Scenarios** change some roles' models for one run. The Architect names a scenario in each plan, with a reason, and you can choose another when you approve it:
@@ -292,6 +298,7 @@ Model names change often. Check what your account can use (`/model` in Claude Co
 | Marketing Strategist | Read-only tools and the web, plus any browser or analytics reading tools `.skills/tools.md` gives it | `readonly: true` | By instruction only |
 | Lead Researcher | Read-only tools and the web | `readonly: true` | By instruction only |
 | Outreach Writer | Read-only tools | `readonly: true` | By instruction only |
+| Solutions Consultant, Proposal Writer | Read-only tools | `readonly: true` | By instruction only |
 | Developer | Read, edit, shell, web | Full | Full |
 | Tester | Everything except editing files, so browser and test tools are available | Full (it must run tests) | By instruction only |
 

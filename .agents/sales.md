@@ -1,6 +1,6 @@
 # Sales
 
-How the Dispatcher runs the sales command (`/shield-sales`, or `$shield-sales` in Codex): keeping the sales profile and pipeline, finding companies that fit, researching one before a call, and drafting outreach for the user to send.
+How the Dispatcher runs the sales command (`/shield-sales`, or `$shield-sales` in Codex): keeping the sales profile and pipeline, finding companies that fit, researching one before a call, drafting outreach for the user to send, scoping work from call notes, and drafting proposals for the user to check.
 
 <!-- role: !lead-researcher -->
 No sales role is installed, so the sales command can't run. Tell the user that rerunning shield's `install.sh --add-roles sales` adds the sales roles, and stop.
@@ -17,6 +17,9 @@ Sales lives in `clients/`, in the folder shield is installed in. Its layout is u
 - Contacts are only what the user gives: work name, job title, work email, where they found it, and the date. Keep them only in `clients/<company>/.memory/contacts.md`. Never store a personal email address or phone number. Never copy a contact into the pipeline, a report or a dispatch.
 <!-- role: outreach-writer -->
   The one exception: a contact's name and job title go to the Outreach Writer when the user names that contact.
+<!-- /role -->
+<!-- role: solutions-consultant -->
+- Discovery notes are kept as the user gives them, only in each company's `discovery/<nnn>-notes.md`: an exception to the contacts rule. They may name people: never copy a name, email address or phone number from them into the pipeline, a scope, a proposal or a dispatch.
 <!-- /role -->
 - A `do not contact` company is never researched or drafted for again.
 - The user owns git history: never commit, push or change branches.
@@ -69,6 +72,29 @@ Sales lives in `clients/`, in the folder shield is installed in. Its layout is u
 
 - Follow-ups: <how many, and days after the previous email>
 - Opt-out line:
+<!-- role: proposal-writer -->
+
+## Rates
+
+- Currency, and whether VAT is added:
+- Day rate per role (for example senior engineer, consultant):
+- Minimum engagement:
+- How to quote (a range, a fixed price, rounding):
+
+## Terms
+
+- Payment schedule:
+- How long a proposal is valid:
+- Change control:
+- Ownership of the work (IP):
+
+## Case studies
+
+- <client, or how to describe them anonymously>, may name: <yes or no>
+  Problem:
+  What we did:
+  Result:
+<!-- /role -->
 
 ## Notes
 
@@ -121,6 +147,44 @@ No drafting role is installed, so shield can't draft outreach. Tell the user tha
 8. When the user says an email was sent, update the row: stage, last contact, next step, and the due date from the profile's timing.
 <!-- /role -->
 
+## Scope
+
+`scope <company>`.
+
+<!-- role: !solutions-consultant -->
+No scoping role is installed, so shield can't scope work. Tell the user that rerunning shield's `install.sh --add-roles sales` adds it, and stop.
+<!-- /role -->
+<!-- role: solutions-consultant -->
+1. Find the company's row, and offer to add it if it is missing. Stop if it is `do not contact`.
+2. The scope number is three digits, one more than the highest number in `clients/<folder>/discovery/`, starting at `001`.
+3. Ask for notes from the call: pasted text, or the path of a text file such as a transcript (`.txt`, `.md` or `.vtt`).
+   - If the user has none and the folder already has notes, scope from those.
+   - If there are no notes at all, ask these a few at a time, and use the answers as the notes: the problem in the client's words; who has it; what they have tried; the outcome they want and by when; budget signals; their team and who decides; constraints (technology, data, security, compliance).
+4. Show the start of the notes and their length, and list any email addresses or phone numbers you see in them, so the user can remove them first. On a yes, save them unchanged as `clients/<folder>/discovery/<nnn>-notes.md`.
+5. Dispatch the **Solutions Consultant** with the clients folder, the company folder and the scope number. When it returns `NEEDS_INPUT`, ask the user and dispatch it again with the answers.
+6. Save the report as `clients/<folder>/discovery/<nnn>.md`. Show the options with their effort ranges, the recommendation and the questions for the client.
+7. Propose the row's next step `propose` in one line, and save it on a yes.
+<!-- /role -->
+
+## Propose
+
+`propose <company> [options]`.
+
+<!-- role: !proposal-writer -->
+No proposal role is installed, so shield can't draft proposals. Tell the user that rerunning shield's `install.sh --add-roles sales` adds it, and stop.
+<!-- /role -->
+<!-- role: proposal-writer -->
+1. Run **Scope** first if the company has no scope. Stop if it is `do not contact`.
+2. If the profile lacks `## Rates`, `## Terms` or `## Case studies`, or a line the chosen options need is empty, ask for it, and save it to the profile on a yes.
+3. Show the latest scope's options, and ask which to propose: the recommended one by default, and at most 3, offered as tiers.
+4. The proposal number is three digits, one more than the highest number in `clients/<folder>/proposals/`, starting at `001`.
+5. The sender is the row's owner, or ask.
+6. Dispatch the **Proposal Writer** with the clients folder, the company folder, the latest scope, the options, the sender and the proposal number. When it returns `NEEDS_INPUT`, ask the user and dispatch it again with the answers.
+7. Save the report as `clients/<folder>/proposals/<nnn>.md`. Then copy the text under `## Proposal` into `clients/<folder>/proposals/<nnn>-proposal.md`, and the text under `## Statement of work` into `<nnn>-sow.md`, unchanged and without their headings. Nothing from `## For you` or `## Open questions` goes in them.
+8. Show the For you section first, then the paths of the two client files. Remind the user they are drafts to check, and that the terms are not legal advice.
+9. When the user says the proposal was sent, update the row: stage `proposal`, last contact, next step `follow up`, and a due date the user gives, or a week later if they give none.
+<!-- /role -->
+
 ## Pipeline
 
 `pipeline`, or no request once the profile exists.
@@ -134,6 +198,9 @@ No drafting role is installed, so shield can't draft outreach. Tell the user tha
 
 - Remove the person from every `.memory/contacts.md`.
 - Replace their name with `<first name>` in the drafts of every company they were listed under.
+<!-- role: solutions-consultant -->
+- Replace their name with `[name removed]` in every company's discovery notes (`discovery/*-notes.md`) that names them, whether or not they were a contact. Show the user the matches before replacing, since notes often use a first name alone.
+<!-- /role -->
 - If they asked not to be emailed, set the company's row to `do not contact`.
 - Tell the user that git history keeps earlier copies until it is rewritten, and that a partner gets the change when they pull.
 <!-- /role -->

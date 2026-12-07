@@ -32,4 +32,6 @@ Shield never overwrites this file.
 | Marketing Strategist | - |
 | Lead Researcher | - |
 | Outreach Writer | - |
+| Solutions Consultant | - |
+| Proposal Writer | - |
 <!-- /table -->

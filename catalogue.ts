@@ -236,6 +236,32 @@ export const catalogue = {
         cursor: { model: "claude-opus-5-5" },
       },
     },
+    {
+      id: "solutions-consultant",
+      name: "Solutions Consultant",
+      group: "sales",
+      requires: ["lead-researcher"],
+      job: "Turns discovery notes into a scope: the problem, options, risks and an effort range for each. Prices nothing",
+      cursorReadonly: true,
+      models: {
+        claude: { model: "opus" },
+        codex: { model: "gpt-6.2-astra", effort: "medium" },
+        cursor: { model: "claude-opus-5-5" },
+      },
+    },
+    {
+      id: "proposal-writer",
+      name: "Proposal Writer",
+      group: "sales",
+      requires: ["solutions-consultant"],
+      job: "Turns a scope and the profile's rates, terms and case studies into a proposal and statement of work. Sends nothing",
+      cursorReadonly: true,
+      models: {
+        claude: { model: "opus" },
+        codex: { model: "gpt-6.2-astra", effort: "medium" },
+        cursor: { model: "claude-opus-5-5" },
+      },
+    },
   ],
   scenarios: [
     {

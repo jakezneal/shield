@@ -2,7 +2,7 @@
 
 Shield's own work queue, top to bottom. Not installed into projects. Any item that changes an installed file bumps `VERSION`, adds a `CHANGELOG.md` entry and passes "Verify" in `AGENTS.md`. Claude Code comes first. Word counts were measured on an all-roles 0.8.0 install; savings are hypotheses until measured against `scripts/token-baseline.md`.
 
-> **A1 is built (0.12.0). T8 is done: Opus is kept for the Architect and the Reviewer. D1 is settled; D2 (0.13.0), G1 (0.14.0), C1a (0.15.0), M1 (0.16.0), M2 (0.17.0), J1 (0.18.0), DM1 (0.20.0), DM2 (0.21.0) and S1 (0.22.0) are built.** Nothing after it is. T6 is shelved.
+> **A1 is built (0.12.0). T8 is done: Opus is kept for the Architect and the Reviewer. D1 is settled; D2 (0.13.0), G1 (0.14.0), C1a (0.15.0), M1 (0.16.0), M2 (0.17.0), J1 (0.18.0), DM1 (0.20.0), DM2 (0.21.0), S1 (0.22.0) and S2 (0.23.0) are built.** Nothing after it is. T6 is shelved.
 
 ## Goals
 
@@ -25,8 +25,9 @@ Shield is mainly for its author for now: building new codebases and improving ex
 11. DM1: Design disciplines (done; Figma review not yet tried in a real project)
 12. DM2: Marketing website audit (done; not yet tried on a real site)
 13. S1: Lead research and outreach (done; not yet tried on a real search)
+14. S2: Scoping and proposals (done; not yet tried on a real call)
 
-Later: S2 to S4 sales (scoping and proposals, client audits, inbox triage), DM4 content (campaign copy, schedule, production and posting), C1b business roles and hiring, T6, T2, T7, known issues.
+Later: S3 and S4 sales (client audits, inbox triage), DM4 content (campaign copy, schedule, production and posting), C1b business roles and hiring, T6, T2, T7, known issues.
 
 ## R. Run shield on a real project and measure it
 
@@ -229,6 +230,8 @@ C1 to C9 check, in order: the frontmatter Stop hook runs as `SubagentStop`; `age
 
 **Depends on:** S1.
 
+**Status:** built on 07/12/2026 as 0.23.0. Decided by the user: notes pasted or given as a text file (`.txt`, `.md`, `.vtt`), with discovery questions when there are none, saved unchanged as `discovery/<nnn>-notes.md` (Q1); notes kept as given and committed, scopes and proposals using job titles, and `forget` redacting names in notes (Q2); the Solutions Consultant estimates effort in person-days only and the Proposal Writer prices from the profile's rates (Q3); `## Rates`, `## Terms` and `## Case studies` in the sales profile, asked for when missing (Q4); the Markdown report plus client-only copies in `<nnn>-proposal.md` and `<nnn>-sow.md` (Q5); no Architect and no reading of client code, with unknown technical areas as risks or a paid spike option (Q6); `scope <company>` and `propose <company> [options]` in `/shield-sales` (Q7); the Solutions Consultant needs the Lead Researcher, and the Proposal Writer needs the Solutions Consultant (Q8). Assumptions accepted: both roles read-only on Opus with no web tools, reporting `SCOPE_READY` and `PROPOSAL_READY`; a notes file and its scope share a number; the row moves to `proposal` only when the user says it was sent, with a follow-up due a week later by default. Not yet checked: a real `/shield-sales scope` with pasted notes and with none, `propose` on a profile with no Rates section, and `forget` on someone named in the notes, in a private studio repository.
+
 ## S3. Client audits
 
 **Outcome:** audits of a client's own site and backlog. The Information Architect, UX Designer and Marketing Strategist audit against the client's brief in `clients/<company>/.memory/brief.md`, writing to `clients/<company>/audits/`, with a new Technical Auditor and a backlog audit mode for the Product Manager.
@@ -316,7 +319,7 @@ Open minor findings from 0.9.1 to 0.11.0:
 
 ## Done
 
-0.4.0 choose roles; 0.5.0 every role optional; 0.6.0 one file per role and per command; 0.7.0 installer in TypeScript; 0.8.0 role catalogue in `catalogue.ts`; 0.9.0 and 0.9.1 reports saved by a hook (T4, still open until R); 0.10.0 plans with the contract first (T3); 0.11.0 command output in logs and the Reviewer listing files first (T5); 0.12.0 add roles to an installed project (A1); T8 model benchmark, Opus kept for the Architect and Reviewer (no version); D1 roles and messaging settled (no version); 0.13.0 shield described as agreed (D2); 0.14.0 role groups (G1); 0.15.0 venture roles and `/shield-idea` (C1a); 0.16.0 model scenarios (M1, AC5 open); 0.17.0 developer levels and escalation (M2); 0.20.0 design disciplines (DM1); 0.21.0 marketing website audit (DM2); 0.22.0 lead research and outreach (S1).
+0.4.0 choose roles; 0.5.0 every role optional; 0.6.0 one file per role and per command; 0.7.0 installer in TypeScript; 0.8.0 role catalogue in `catalogue.ts`; 0.9.0 and 0.9.1 reports saved by a hook (T4, still open until R); 0.10.0 plans with the contract first (T3); 0.11.0 command output in logs and the Reviewer listing files first (T5); 0.12.0 add roles to an installed project (A1); T8 model benchmark, Opus kept for the Architect and Reviewer (no version); D1 roles and messaging settled (no version); 0.13.0 shield described as agreed (D2); 0.14.0 role groups (G1); 0.15.0 venture roles and `/shield-idea` (C1a); 0.16.0 model scenarios (M1, AC5 open); 0.17.0 developer levels and escalation (M2); 0.20.0 design disciplines (DM1); 0.21.0 marketing website audit (DM2); 0.22.0 lead research and outreach (S1); 0.23.0 scoping and proposals (S2).
 
 T3's paired measurement was dropped on 04/12/2026 in favour of real-project figures (R), so its saving is never shown on its own. Its protocol is in this file's history at f52065a.
 

@@ -24,8 +24,11 @@ A team of AI roles assembled for this project, coordinated by your main assistan
 <!-- role: marketing-strategist -->
 | Write a marketing brief, and audit your website for changes that make your services more marketable | `/shield-market [setup, audit <url>]` | `$shield-market ...` |
 <!-- /role -->
-<!-- role: lead-researcher -->
+<!-- role: lead-researcher !solutions-consultant -->
 | Set up a sales profile, find companies that fit, research one before a call, and draft outreach for you to send | `/shield-sales [setup, find, research <company>, email <company>, pipeline, forget <name>]` | `$shield-sales ...` |
+<!-- /role -->
+<!-- role: solutions-consultant -->
+| Set up a sales profile, find companies that fit, research one before a call, draft outreach for you to send, scope work from your call notes and draft proposals for you to check | `/shield-sales [setup, find, research <company>, email <company>, scope <company>, propose <company>, pipeline, forget <name>]` | `$shield-sales ...` |
 <!-- /role -->
 | Show, draft, refine or prioritise tickets | `/shield-ticket [idea, refine <ID>, prioritise, done <ID>]` | `$shield-ticket ...` |
 | Set up tickets, roles and memory | `/shield-init` | `$shield-init` |
@@ -140,8 +143,11 @@ Each product role is `none`, `human` or `agent` in `.memory/workflow.md`. With `
 <!-- role: !lead-researcher -->
 - It never stores secrets, credentials or personal data.
 <!-- /role -->
-<!-- role: lead-researcher -->
+<!-- role: lead-researcher !solutions-consultant -->
 - It never stores secrets or credentials, and keeps personal data only where you give it: your own details in its profiles, and the contacts you give it for sales, in each company's `.memory/contacts.md`.
+<!-- /role -->
+<!-- role: solutions-consultant -->
+- It never stores secrets or credentials, and keeps personal data only where you give it: your own details in its profiles, and for sales, the contacts you give it, in each company's `.memory/contacts.md`, and the discovery notes you give it, in each company's `discovery/`.
 <!-- /role -->
 
 ## Files
@@ -156,8 +162,11 @@ Each product role is `none`, `human` or `agent` in `.memory/workflow.md`. With `
 <!-- role: marketing-strategist -->
 | `marketing/` | Your marketing brief and audits | Never |
 <!-- /role -->
-<!-- role: lead-researcher -->
+<!-- role: lead-researcher !solutions-consultant -->
 | `clients/` | Your sales profile, pipeline, company research, contacts and drafts | Never |
+<!-- /role -->
+<!-- role: solutions-consultant -->
+| `clients/` | Your sales profile, pipeline, company research, contacts, drafts, discovery notes, scopes and proposals | Never |
 <!-- /role -->
 | `.agents/skills/shield*/` | Commands for Codex and Cursor, one file each | Yes, unless you've edited them |
 | `.skills/principles.md`, `registry.md` | Shared engineering practices and skill routing | Yes, unless you've edited them |

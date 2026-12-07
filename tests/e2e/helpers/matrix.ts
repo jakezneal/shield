@@ -58,6 +58,8 @@ export const ROLE_SETS = [
     'venture,career,marketing',
     'sales',
     'lead-researcher',
+    'lead-researcher,outreach-writer',
+    'lead-researcher,solutions-consultant',
     'marketing,sales',
     'engineering,sales',
     'venture,career,marketing,sales',
