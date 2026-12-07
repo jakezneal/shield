@@ -11,6 +11,7 @@ export const catalogue = {
     { id: "product", name: "Product" },
     { id: "venture", name: "Venture" },
     { id: "career", name: "Career" },
+    { id: "marketing", name: "Marketing" },
   ],
   roles: [
     {
@@ -43,7 +44,7 @@ export const catalogue = {
       id: "information-architect",
       name: "Information Architect",
       group: "design",
-      requires: ["architect"],
+      requires: [],
       job: "Writes an information architecture brief (structure, navigation, labels, URLs) when the plan needs one. Edits no code",
       cursorReadonly: true,
       models: {
@@ -56,7 +57,7 @@ export const catalogue = {
       id: "ux-designer",
       name: "UX Designer",
       group: "design",
-      requires: ["architect"],
+      requires: [],
       job: "Writes a UX brief (journeys, flows, forms, friction) when the plan needs one. Edits no code",
       cursorReadonly: true,
       models: {
@@ -193,6 +194,19 @@ export const catalogue = {
         claude: { model: "sonnet" },
         codex: { model: "gpt-6.2-sol", effort: "medium" },
         cursor: { model: "claude-sonnet-5-5" },
+      },
+    },
+    {
+      id: "marketing-strategist",
+      name: "Marketing Strategist",
+      group: "marketing",
+      requires: [],
+      job: "Audits the website against the marketing brief and turns every finding into one prioritised list of changes. Edits nothing",
+      cursorReadonly: true,
+      models: {
+        claude: { model: "opus" },
+        codex: { model: "gpt-6.2-astra", effort: "medium" },
+        cursor: { model: "claude-opus-5-5" },
       },
     },
   ],

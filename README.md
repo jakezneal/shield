@@ -2,7 +2,7 @@
 
 **shield** is a team of AI roles you assemble for each project. Pick the roles you need and add more later. Each has a clear job and hands you something you can check, and nothing important happens without your approval.
 
-Roles come in groups: engineering roles plan, build, review and test code; design roles shape a change's structure, journeys and interface before it's built; venture roles research a business idea, check the evidence and tell you whether it's worth pursuing; career roles search job sites for you and rank what they find against what you want. More groups are on the way.
+Roles come in groups: engineering roles plan, build, review and test code; design roles shape a change's structure, journeys and interface before it's built; venture roles research a business idea, check the evidence and tell you whether it's worth pursuing; career roles search job sites for you and rank what they find against what you want; marketing roles audit your website against a marketing brief and list the changes that would make your services more marketable. More groups are on the way.
 
 You install shield into new or existing projects, and your main assistant session coordinates the roles as the **Dispatcher**. Every role is optional: leave out the Developer to build changes yourself, or the Reviewer or Tester to do without that check.
 
@@ -47,6 +47,7 @@ Type these as shown in Claude Code and Cursor. In Codex, use `$` instead of `/` 
 | `/shield-init` | Choose tickets and product roles, and draft `.memory/` from the codebase |
 | `/shield-idea [new <name>, <question>, review, verdict, plan]` | Start a business idea, ask research questions, check the evidence, get a verdict or business plan |
 | `/shield-jobs [setup, search, match]` | Set up a job profile, search job sites for new adverts and rank them against it |
+| `/shield-market [setup, audit <url>]` | Write a marketing brief, and audit your website for changes that make your services more marketable |
 
 In other tools, ask the assistant to "use shield to …". It finds `.agents/dispatcher.md` through `AGENTS.md`.
 
@@ -89,6 +90,23 @@ Sources:
 - Any other site, with steps you write into the profile.
 
 Nothing is applied for: no role applies, saves a job, messages a recruiter or changes an account.
+
+## Marketing
+
+Install the marketing role in your website's repository alongside the engineering roles, so audits read the site's code and each change can go straight to `/shield`. Or install it in a folder of its own with the design roles that audit too:
+
+```bash
+~/Code/shield/install.sh --project ~/studio --roles information-architect,ux-designer,marketing
+```
+
+Marketing lives in a `marketing/` folder in the folder shield is installed in. From Claude Code:
+
+1. `/shield-market setup` asks about the business (its offer and prices, ideal clients and their problem, positioning, voice and proof, goals, budget, competitors, and the site's address, code and analytics), and saves a brief you approve to `marketing/.memory/brief.md`.
+2. `/shield-market audit [url]` audits the site at the address given, or the brief's. The Information Architect audits its structure and navigation, the UX Designer the journeys from first page to enquiry, and the Marketing Strategist positioning, messaging, calls to action, proof, search basics and up to three competitors. Each reads at most 15 pages. Their reports land in `marketing/audits/`, and the Strategist's ends with one prioritised list of changes, each with its impact, effort and a request to pass to `/shield` or `/shield-ticket` in the site's project.
+
+The roles read public pages with the web tools, which see text only: no layout, images, local dev servers or password-protected previews. For those, in Claude Code with Claude in Chrome, you can give the auditing roles the browser's reading tools in `.skills/tools.md` (`.skills/registry.md` lists them). Once the site has data, give the Strategist your analytics or search console server's read tools the same way.
+
+Nothing is published, sent or bought: no role contacts anyone, signs up, submits a form, spends money or changes an account, and in a browser they only read. Reports never copy the names or contact details of the people in your testimonials or case studies.
 
 ## Ways of working
 
@@ -148,15 +166,16 @@ It keeps the installed roles, accepts the same names, groups and `all` as `--rol
 | Group | Roles |
 |---|---|
 | `engineering` | `architect`, `developer`, `reviewer`, `tester` |
-| `design` | `designer`, `information-architect`, `ux-designer` (each needs the Architect) |
+| `design` | `designer`, `information-architect`, `ux-designer` (the Designer needs the Architect) |
 | `product` | `product-owner`, `product-manager` |
 | `venture` | `market-researcher`, `evidence-reviewer` (needs the researcher), `venture-planner` (needs the reviewer) |
 | `career` | `job-scout`, `job-matcher` (needs the scout) |
+| `marketing` | `marketing-strategist` |
 
 - The roles that exist are defined in `catalogue.ts` in your clone of shield, which the installer reads. A project's `.agents/roles.md` lists the roles installed in it. `all` means every role.
 - Every role is optional, and any set is accepted if each role's requirements are met. A role that needs another (the Designer needs the Architect) is refused with an explanation and nothing is changed.
 - Without `--roles`, a fresh install asks you to choose. Without a terminal (CI, or a pipe) it stops and asks you to pass `--roles`; nothing is created. Updates never ask.
-- Everything installed describes only the chosen roles: agent files (each holds its role's full instructions), `roles.md`, the model and tools tables, `workflow.md`, and the Dispatcher's procedure. Without any design role, the Architect puts design decisions in the plan and the Dispatcher skips the Design phase. With the Information Architect or UX Designer, the Architect marks which design disciplines (structure, journeys, interface) a plan needs, and the Dispatcher briefs only those, in that order. Without a Product Owner there are no product-question answers or acceptance phase; without a Product Manager there is no breakdown or prioritising. Ticket drafting then falls to the Architect, and you reorder tickets yourself.
+- Everything installed describes only the chosen roles: agent files (each holds its role's full instructions), `roles.md`, the model and tools tables, `workflow.md`, and the Dispatcher's procedure. Without any design role, the Architect puts design decisions in the plan and the Dispatcher skips the Design phase. With the Information Architect or UX Designer, the Architect marks which design disciplines (structure, journeys, interface) a plan needs, and the Dispatcher briefs only those, in that order. Without the Architect, the Information Architect and UX Designer only audit websites with the Marketing Strategist. Without a Product Owner there are no product-question answers or acceptance phase; without a Product Manager there is no breakdown or prioritising. Ticket drafting then falls to the Architect, and you reorder tickets yourself.
 - Without the Architect, `/shield` and `/shield-plan` explain that no planning role is installed, then stop. Without the Developer, the run pauses after plan approval for you to build the change; shield then checks it, and findings come to you to fix. Without the Reviewer or Tester, that phase is skipped, and the plan approval and summary say so; without a Tester the outcome is at most `Done with known issues`. Without both, `/shield-review` explains it can't run.
 
 By default shield installs adapters for all three tools. To install only some:
@@ -219,7 +238,7 @@ Every role's model, in every tool, is set in one table: `.agents/models.md` in y
 | Role | Claude Code | Codex | Cursor |
 |---|---|---|---|
 | Architect, Reviewer, Evidence Reviewer | `opus`, high effort | `gpt-6.2-astra`, high | `claude-opus-5-5[effort=high]` |
-| Product Manager, Venture Planner | `opus` | `gpt-6.2-astra`, medium | `claude-opus-5-5` |
+| Product Manager, Venture Planner, Marketing Strategist | `opus` | `gpt-6.2-astra`, medium | `claude-opus-5-5` |
 | Designer, Information Architect, UX Designer, Developer, Tester, Product Owner, Market Researcher, Job Scout, Job Matcher | `sonnet` | `gpt-6.2-sol`, medium | `claude-sonnet-5-5` |
 
 **Scenarios** change some roles' models for one run. The Architect names a scenario in each plan, with a reason, and you can choose another when you approve it:
@@ -243,7 +262,8 @@ Model names change often. Check what your account can use (`/model` in Claude Co
 |---|---|---|---|
 | Architect, Reviewer, Product Owner, Product Manager | Read-only tools, plus shell | `readonly: true` | By instruction only |
 | Designer | Everything except editing files, so design tools such as Figma are available | `readonly: true` | By instruction only |
-| Information Architect, UX Designer | Read-only tools and the web, plus any design tools `.skills/tools.md` gives them | `readonly: true` | By instruction only |
+| Information Architect, UX Designer | Read-only tools and the web, plus any design or browser reading tools `.skills/tools.md` gives them | `readonly: true` | By instruction only |
+| Marketing Strategist | Read-only tools and the web, plus any browser or analytics reading tools `.skills/tools.md` gives it | `readonly: true` | By instruction only |
 | Developer | Read, edit, shell, web | Full | Full |
 | Tester | Everything except editing files, so browser and test tools are available | Full (it must run tests) | By instruction only |
 

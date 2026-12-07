@@ -19,6 +19,7 @@ Which model each role runs on, in each tool. This table is the single place to c
 | Venture Planner | `opus` | `-` | `gpt-6.2-astra` | `medium` | `claude-opus-5-5` |
 | Job Scout | `sonnet` | `-` | `gpt-6.2-sol` | `medium` | `claude-sonnet-5-5` |
 | Job Matcher | `sonnet` | `-` | `gpt-6.2-sol` | `medium` | `claude-sonnet-5-5` |
+| Marketing Strategist | `opus` | `-` | `gpt-6.2-astra` | `medium` | `claude-opus-5-5` |
 <!-- /table -->
 
 `-` means the tool's default. The Dispatcher runs on whatever model your session uses.
@@ -115,6 +116,9 @@ Check which models you can use: `claude` `/model`, `codex` `/model`, or `agent m
 <!-- /role -->
 <!-- role: job-matcher -->
 - **Job Matcher**: a balanced model. It reads many adverts against one profile; the user reads every match it keeps.
+<!-- /role -->
+<!-- role: marketing-strategist -->
+- **Marketing Strategist**: a capable reasoning model; it runs rarely.
 <!-- /role -->
 <!-- role: developer reviewer -->
 - Where a tool offers more than one provider, a Reviewer from a different model family to the Developer gives a more independent review.

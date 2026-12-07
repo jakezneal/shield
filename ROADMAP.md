@@ -2,7 +2,7 @@
 
 Shield's own work queue, top to bottom. Not installed into projects. Any item that changes an installed file bumps `VERSION`, adds a `CHANGELOG.md` entry and passes "Verify" in `AGENTS.md`. Claude Code comes first. Word counts were measured on an all-roles 0.8.0 install; savings are hypotheses until measured against `scripts/token-baseline.md`.
 
-> **A1 is built (0.12.0). T8 is done: Opus is kept for the Architect and the Reviewer. D1 is settled; D2 (0.13.0), G1 (0.14.0), C1a (0.15.0), M1 (0.16.0), M2 (0.17.0), J1 (0.18.0) and DM1 (0.20.0) are built.** Nothing after it is. T6 is shelved.
+> **A1 is built (0.12.0). T8 is done: Opus is kept for the Architect and the Reviewer. D1 is settled; D2 (0.13.0), G1 (0.14.0), C1a (0.15.0), M1 (0.16.0), M2 (0.17.0), J1 (0.18.0), DM1 (0.20.0) and DM2 (0.21.0) are built.** Nothing after it is. T6 is shelved.
 
 ## Goals
 
@@ -23,7 +23,7 @@ Shield is mainly for its author for now: building new codebases and improving ex
 9. M2: Developer seniorities and escalation (done; not yet seen in a real run)
 10. J1: Job search (done; not yet tried on a real search)
 11. DM1: Design disciplines (done; Figma review not yet tried in a real project)
-12. DM2: Marketing website audit
+12. DM2: Marketing website audit (done; not yet tried on a real site)
 13. DM3: Campaigns, awareness, leads and sales
 
 Later: DM4 content (schedule, production and posting), C1b business roles and hiring, T6, T2, T7, known issues.
@@ -209,13 +209,15 @@ C1 to C9 check, in order: the frontmatter Stop hook runs as `SubagentStop`; `age
 
 **Outcome:** marketing roles, part a: audit the user's current website, in tandem with design, for what would make their services more marketable. Adds an audit mode for the UX Designer and Information Architect outside runs, and relaxes their `requires` so a design and marketing install works without engineering.
 
-**Open questions** (from DM1's planning, unanswered): Q5, which marketing roles; Q6, how far they reach outside the project (read-only web, or accounts and tools); Q7, which command drives them.
+**Status:** built on 07/12/2026 as 0.21.0. Decided by the user: one role, the Marketing Strategist, in a new `marketing` group (Q5); the public web, plus optional read-only browser and analytics tools listed in `.skills/tools.md`, with guidance only (Q6); `/shield-market` with `setup` and `audit [url]`, one `marketing/` folder per install, the brief in `marketing/.memory/brief.md` and reports in `marketing/audits/` (Q7); only the Information Architect and UX Designer audit alongside it (Q8). Not yet checked: a real audit (`/shield-market setup`, then `/shield-market audit <public url>`, with three reports in `marketing/audits/` and each change carrying a `/shield` request), and whether a subagent given the browser's reading tools in `.skills/tools.md` can read a `localhost` page through Claude in Chrome.
+
+**Follow-up:** the Designer's visual audit, once subagent screenshots are proven.
 
 **Depends on:** DM1.
 
 ## DM3. Campaigns, awareness, leads and sales
 
-**Outcome:** marketing roles, part b: run campaigns and drive awareness, leads and sales for the user's company. Q5 to Q7 (see DM2) apply here too.
+**Outcome:** marketing roles, part b: run campaigns and drive awareness, leads and sales for the user's company. Adds a Copywriter and a Lead Researcher to the `marketing` group (Q5), and `/shield-market campaign <goal>` and `leads`.
 
 **Depends on:** DM2.
 
@@ -294,7 +296,7 @@ Open minor findings from 0.9.1 to 0.11.0:
 
 ## Done
 
-0.4.0 choose roles; 0.5.0 every role optional; 0.6.0 one file per role and per command; 0.7.0 installer in TypeScript; 0.8.0 role catalogue in `catalogue.ts`; 0.9.0 and 0.9.1 reports saved by a hook (T4, still open until R); 0.10.0 plans with the contract first (T3); 0.11.0 command output in logs and the Reviewer listing files first (T5); 0.12.0 add roles to an installed project (A1); T8 model benchmark, Opus kept for the Architect and Reviewer (no version); D1 roles and messaging settled (no version); 0.13.0 shield described as agreed (D2); 0.14.0 role groups (G1); 0.15.0 venture roles and `/shield-idea` (C1a); 0.16.0 model scenarios (M1, AC5 open); 0.17.0 developer levels and escalation (M2); 0.20.0 design disciplines (DM1).
+0.4.0 choose roles; 0.5.0 every role optional; 0.6.0 one file per role and per command; 0.7.0 installer in TypeScript; 0.8.0 role catalogue in `catalogue.ts`; 0.9.0 and 0.9.1 reports saved by a hook (T4, still open until R); 0.10.0 plans with the contract first (T3); 0.11.0 command output in logs and the Reviewer listing files first (T5); 0.12.0 add roles to an installed project (A1); T8 model benchmark, Opus kept for the Architect and Reviewer (no version); D1 roles and messaging settled (no version); 0.13.0 shield described as agreed (D2); 0.14.0 role groups (G1); 0.15.0 venture roles and `/shield-idea` (C1a); 0.16.0 model scenarios (M1, AC5 open); 0.17.0 developer levels and escalation (M2); 0.20.0 design disciplines (DM1); 0.21.0 marketing website audit (DM2).
 
 T3's paired measurement was dropped on 04/12/2026 in favour of real-project figures (R), so its saving is never shown on its own. Its protocol is in this file's history at f52065a.
 

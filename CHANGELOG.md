@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.21.0 (07/12/2026)
+
+- **Marketing Strategist**, in a new `marketing` group (`--roles marketing`), driven by the new `/shield-market` command (`setup`, `audit [url]`). It audits a website against your marketing brief (positioning, messaging, calls to action, proof and trust, search basics, and up to three named competitors) and ends with one prioritised list of changes, each with its impact, effort and a request to pass to `/shield` or `/shield-ticket`. It runs on Opus, edits nothing, has no shell, and is `readonly: true` in Cursor.
+- **Marketing brief.** `/shield-market setup` asks about the business, its offer, clients, positioning, goals, competitors and site, and saves `marketing/.memory/brief.md` once you approve. Audits are saved in `marketing/audits/`.
+- **Audit mode for the Information Architect and UX Designer.** With the Marketing Strategist installed, `/shield-market audit` dispatches them first, one at a time, to audit the site's structure and navigation, then its journeys to an enquiry; the Strategist merges their findings into its list. Installs without the Strategist see no change in their text.
+- **The Information Architect and UX Designer no longer need the Architect**, so a design and marketing install works on its own: `--roles information-architect,ux-designer,marketing`. The Designer still needs the Architect.
+- **Adding it.** An `all` install records role ids, so it doesn't gain the Strategist on update: add it with `--add-roles marketing`.
+- **Browser and analytics tools, read-only.** Audits read public pages through the web tools. For local or password-protected sites, in Claude Code with Claude in Chrome, give the auditing roles the browser's reading tools by exact name in `.skills/tools.md`; later, your analytics or search console server's read tools. `.skills/registry.md` explains which, and which never to give. Whether a subagent can use Claude in Chrome isn't yet confirmed. No role publishes, sends, signs up, submits a form, spends or changes an account, and reports never copy the names or contact details of individual people.
+- Every agent file changes (its list of shield commands now includes `shield-market`), so an edited agent keeps its text until you merge its `.shield-new`. So does an edited `dispatcher.md`, `handoffs.md`, `models.md`, `registry.md` or `.agents/README.md`, and an edited `.agents/roles.md` in installs with the Information Architect or UX Designer.
+
 ## 0.20.0 (07/12/2026)
 
 - **Design roles**, in a new `design` group (`--roles architect,design`), each needing the Architect:

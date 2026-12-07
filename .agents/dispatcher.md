@@ -366,6 +366,12 @@ Follow `.agents/ideas.md`.
 Follow `.agents/jobs.md`.
 
 <!-- /role -->
+<!-- role: marketing-strategist -->
+### Marketing
+
+Follow `.agents/marketing.md`.
+
+<!-- /role -->
 ### Tickets
 
 Follow **Ticket commands** in `.agents/tickets.md`. Save drafts and reports in a run folder named `<YYYY-MM-DD>-ticket-<slug>`.
@@ -377,7 +383,12 @@ For a new installation, or when the user wants to change how shield works in thi
 1. Tell the user which roles are installed (`.agents/roles.md`), and that rerunning shield's `install.sh --add-roles <list>` adds roles and `install.sh --update --roles <list>` replaces them. Roles that aren't installed can't be configured here.
 <!-- role: !architect !developer !reviewer !tester !product-owner !product-manager -->
 2. Only roles outside software are installed, so there is no code or ticket source to set up: leave `.memory/workflow.md` as it is.
+<!-- role: !marketing-strategist -->
 3. Their context is in each idea's brief or the job profile, so there is no project memory to fill in.
+<!-- /role -->
+<!-- role: marketing-strategist -->
+3. Their context is in the brief or profile each of their commands keeps, so there is no project memory to fill in.
+<!-- /role -->
 <!-- /role -->
 <!-- role: architect|developer|reviewer|tester|product-owner|product-manager -->
 2. Ask the user, one question at a time, and record the answers in `.memory/workflow.md`:
@@ -406,6 +417,18 @@ For a new installation, or when the user wants to change how shield works in thi
 <!-- /role -->
 <!-- role: job-scout market-researcher -->
 6. Tell the user to set up their job profile with the job command (`/shield-jobs setup`, or `$shield-jobs` in Codex).
+<!-- /role -->
+<!-- role: marketing-strategist !market-researcher !job-scout -->
+5. Tell the user to write the marketing brief with the marketing command (`/shield-market setup`, or `$shield-market` in Codex).
+<!-- /role -->
+<!-- role: marketing-strategist market-researcher !job-scout -->
+6. Tell the user to write the marketing brief with the marketing command (`/shield-market setup`, or `$shield-market` in Codex).
+<!-- /role -->
+<!-- role: marketing-strategist !market-researcher job-scout -->
+6. Tell the user to write the marketing brief with the marketing command (`/shield-market setup`, or `$shield-market` in Codex).
+<!-- /role -->
+<!-- role: marketing-strategist market-researcher job-scout -->
+7. Tell the user to write the marketing brief with the marketing command (`/shield-market setup`, or `$shield-market` in Codex).
 <!-- /role -->
 <!-- /role -->
 

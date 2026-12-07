@@ -29,4 +29,5 @@ Shield never overwrites this file.
 | Venture Planner | - |
 | Job Scout | - |
 | Job Matcher | - |
+| Marketing Strategist | - |
 <!-- /table -->

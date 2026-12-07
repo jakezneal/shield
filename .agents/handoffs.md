@@ -17,10 +17,10 @@ Each run gets `.shield/runs/<YYYY-MM-DD>-<slug>/`. The folder is gitignored. Onl
 <!-- role: designer -->
 | `design.md` | Design | Designer's brief (UI work only) |
 <!-- /role -->
-<!-- role: information-architect -->
+<!-- role: architect information-architect -->
 | `ia.md` | Design | Information Architect's brief (structure and navigation work only) |
 <!-- /role -->
-<!-- role: ux-designer -->
+<!-- role: architect ux-designer -->
 | `ux.md` | Design | UX Designer's brief (journey and flow work only) |
 <!-- /role -->
 <!-- role: developer -->
@@ -90,6 +90,25 @@ Job search uses `jobs/` in place of a run folder. It is the user's, and stays.
 `<nnn>` counts from `001` in each folder. Reports for job search use `Round: 0`.
 
 <!-- /role -->
+<!-- role: marketing-strategist -->
+## Marketing folder
+
+Marketing uses `marketing/` in place of a run folder. It is the user's, and stays.
+
+| File | Written by | Contents |
+|---|---|---|
+| `.memory/brief.md` | Dispatcher, with the user's approval | The business, its offer, clients and goals |
+<!-- role: information-architect -->
+| `audits/<nnn>-ia.md` | Dispatcher | Information Architect's audit |
+<!-- /role -->
+<!-- role: ux-designer -->
+| `audits/<nnn>-ux.md` | Dispatcher | UX Designer's audit |
+<!-- /role -->
+| `audits/<nnn>.md` | Dispatcher | Marketing Strategist's audit: the prioritised changes |
+
+`<nnn>` counts from `001`. Reports for marketing use `Round: 0`.
+
+<!-- /role -->
 ## Dispatch brief
 
 Every dispatch gives the role:
@@ -101,6 +120,9 @@ Every dispatch gives the role:
 <!-- /role -->
 <!-- role: job-scout -->
 - For job search, the job folder path and the adverts to read instead
+<!-- /role -->
+<!-- role: marketing-strategist -->
+- For marketing, the marketing folder path, the audit number and the site address instead
 <!-- /role -->
 - The round number
 <!-- role: architect developer -->
@@ -171,10 +193,13 @@ Each role's file says which of these it uses.
 <!-- role: job-matcher -->
 | `MATCHED` | Every listed advert marked strong, possible or no | Show the user the shortlist |
 <!-- /role -->
+<!-- role: marketing-strategist -->
+| `AUDIT_READY` | Audit is complete | Save it, then the next auditor or show the user |
+<!-- /role -->
 <!-- role: designer !ux-designer !information-architect -->
 | `BRIEF_READY` | Design brief is complete | Develop |
 <!-- /role -->
-<!-- role: ux-designer|information-architect -->
+<!-- role: architect ux-designer|information-architect -->
 | `BRIEF_READY` | Design brief is complete | The next design role the plan needs, or Develop |
 <!-- /role -->
 <!-- role: developer -->

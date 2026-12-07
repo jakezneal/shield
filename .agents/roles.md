@@ -9,8 +9,8 @@ Each role's instructions are in its agent file: `.claude/agents/shield-<id>.md` 
 |---|---|---|---|
 | Architect | engineering | - | Investigates the codebase, asks blocking questions and writes the plan. Edits no code |
 | Designer | design | architect | Writes a design brief for UI work, when the plan needs one. Edits no code |
-| Information Architect | design | architect | Writes an information architecture brief (structure, navigation, labels, URLs) when the plan needs one. Edits no code |
-| UX Designer | design | architect | Writes a UX brief (journeys, flows, forms, friction) when the plan needs one. Edits no code |
+| Information Architect | design | - | Writes an information architecture brief (structure, navigation, labels, URLs) when the plan needs one. Edits no code |
+| UX Designer | design | - | Writes a UX brief (journeys, flows, forms, friction) when the plan needs one. Edits no code |
 | Developer | engineering | - | Implements the plan, test-first for behaviour changes. Edits code |
 | Reviewer | engineering | - | Checks the change against the plan, then for quality. Edits no code |
 | Tester | engineering | - | Verifies the change with fresh test runs. Edits no code |
@@ -21,4 +21,5 @@ Each role's instructions are in its agent file: `.claude/agents/shield-<id>.md` 
 | Venture Planner | venture | evidence-reviewer | Judges an idea against its brief from reviewed evidence, and writes the business plan. Edits nothing |
 | Job Scout | career | - | Searches the job sources in the job profile and saves each new advert in the job folder. Judges nothing |
 | Job Matcher | career | job-scout | Checks each new advert against the job profile and ranks the shortlist. Edits nothing |
+| Marketing Strategist | marketing | - | Audits the website against the marketing brief and turns every finding into one prioritised list of changes. Edits nothing |
 <!-- /table -->

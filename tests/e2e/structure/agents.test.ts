@@ -83,6 +83,7 @@ describe('Structure', () => {
         'reviewer',
         'product-owner',
         'product-manager',
+        'marketing-strategist',
     ]) {
         it(`shield-${role} is read-only in Cursor`, () =>
             assert.equal(models(role).cursorReadonly, 'true'));
@@ -118,6 +119,7 @@ describe('Structure', () => {
             'tester',
             'product-owner',
             'product-manager',
+            'marketing-strategist',
         ];
         assert.ok(
             readOnly.every(
@@ -136,6 +138,18 @@ describe('Structure', () => {
                     l.startsWith(`| ${roleName(role)} |`),
                 ),
             ));
+    }
+    const commands = readdirSync(at('.claude/skills'))
+        .filter((s) => s.startsWith('shield'))
+        .sort();
+    for (const file of sources) {
+        it(`${file} names every shield command it must never invoke`, () => {
+            const list =
+                /^- Never invoke shield's own commands or skills \(([^)]*)\)\.$/m.exec(
+                    read(at(`.claude/agents/${file}`)),
+                )?.[1];
+            assert.deepEqual(list?.split(', ').sort(), commands);
+        });
     }
     for (const file of sources) {
         it(`${file} has a catalogue row`, () =>

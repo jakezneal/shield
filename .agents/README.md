@@ -21,6 +21,9 @@ A team of AI roles assembled for this project, coordinated by your main assistan
 <!-- role: job-scout -->
 | Set up a job profile, search job sites for new adverts and rank them against it | `/shield-jobs [setup, search, match]` | `$shield-jobs ...` |
 <!-- /role -->
+<!-- role: marketing-strategist -->
+| Write a marketing brief, and audit your website for changes that make your services more marketable | `/shield-market [setup, audit <url>]` | `$shield-market ...` |
+<!-- /role -->
 | Show, draft, refine or prioritise tickets | `/shield-ticket [idea, refine <ID>, prioritise, done <ID>]` | `$shield-ticket ...` |
 | Set up tickets, roles and memory | `/shield-init` | `$shield-init` |
 
@@ -141,6 +144,9 @@ Each product role is `none`, `human` or `agent` in `.memory/workflow.md`. With `
 <!-- role: job-scout -->
 | `.agents/scripts/shield-jobs.mjs` | Saves job adverts from the job APIs and the browser, skipping repeats | Yes, unless you've edited it |
 | `jobs/` | Your job profile, adverts, searches and shortlists | Never |
+<!-- /role -->
+<!-- role: marketing-strategist -->
+| `marketing/` | Your marketing brief and audits | Never |
 <!-- /role -->
 | `.agents/skills/shield*/` | Commands for Codex and Cursor, one file each | Yes, unless you've edited them |
 | `.skills/principles.md`, `registry.md` | Shared engineering practices and skill routing | Yes, unless you've edited them |

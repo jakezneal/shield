@@ -60,3 +60,16 @@ Design roles review the design files a plan names, such as Figma frames, and onl
 - Codex and Cursor don't restrict tools per role, so there only the role's own rule keeps it read-only.
 - With no design tool, put screenshots or exports of the design in the plan.
 <!-- /role -->
+<!-- role: marketing-strategist -->
+
+## Auditing websites
+
+Website audits read the site through WebFetch, which reaches public addresses only and returns a page's text: no layout or images, and no local dev servers or password-protected previews.
+
+- For those, in Claude Code with Claude in Chrome, give the auditing roles the browser's reading tools in `.skills/tools.md`, by exact name as your tool shows them. For example: `mcp__claude-in-chrome__tabs_context_mcp`, `mcp__claude-in-chrome__tabs_create_mcp`, `mcp__claude-in-chrome__navigate`, `mcp__claude-in-chrome__get_page_text`, `mcp__claude-in-chrome__read_page` and `mcp__claude-in-chrome__find`. Then rerun `install.sh --update`.
+- Never give them the tools that fill in forms, upload files or run JavaScript, and never the whole server (`mcp__claude-in-chrome__*`).
+- Screenshots come from `mcp__claude-in-chrome__computer`, which can also click and type. Add it only for visual checks, knowing that only the role's own rule keeps it to reading.
+- Once the site has data, give the role that writes the prioritised changes your analytics or search console server's read tools, by exact name. Shield names none, because they vary by provider.
+- It isn't yet confirmed that a Claude Code subagent can use Claude in Chrome. If an audit reports the browser tools missing, use a public or preview address instead.
+- Codex and Cursor don't restrict tools per role, so there only the role's own rule keeps it read-only.
+<!-- /role -->
