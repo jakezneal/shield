@@ -11,6 +11,7 @@ import {
     noEmptySections,
     rolePattern,
 } from '../e2e/helpers/docs.ts';
+import { namesOnlyInstalled } from '../e2e/helpers/references.ts';
 import {
     bodyOf,
     frontmatter,
@@ -196,5 +197,60 @@ describe('docsMatch', () => {
         writeFileSync(join(dir, '.memory/project.md'), 'The Tester.\n');
         assert.equal(docsMatch(dir), false);
         assert.ok(docsMatch(dir, 'managed'));
+    });
+});
+
+describe('namesOnlyInstalled', () => {
+    const installed = {
+        '.claude/skills/shield/SKILL.md': 'Read `.agents/a.md`.\n',
+        '.agents/a.md': 'Run `/shield <request>`, or `$shield` in Codex.\n',
+    };
+    it('passes paths and commands that are installed', () =>
+        assert.ok(namesOnlyInstalled(project(installed))));
+    it('fails a command that is not installed', () =>
+        assert.equal(
+            namesOnlyInstalled(
+                project({ ...installed, 'b.md': 'Use `/shield-idea new`.\n' }),
+            ),
+            false,
+        ));
+    it('fails a path that is not installed', () =>
+        assert.equal(
+            namesOnlyInstalled(
+                project({ ...installed, 'b.md': 'See `.agents/ideas.md`.\n' }),
+            ),
+            false,
+        ));
+    it('ignores scripts, folders and paths inside other folders', () =>
+        assert.ok(
+            namesOnlyInstalled(
+                project({
+                    ...installed,
+                    'b.md': [
+                        'node .agents/scripts/shield-jobs.mjs',
+                        '.claude/hooks/shield-save-report.mjs',
+                        '`.claude/skills/shield*/` and `.claude/agents/shield-<id>.md`',
+                        '`clients/.memory/profile.md` and `ideas/x/.agents/y.md`',
+                        '`.agents/*.md` and `.agents/skills/shield-<name>/SKILL.md`',
+                        '',
+                    ].join('\n'),
+                    '.agents/scripts/shield-jobs.mjs': '',
+                }),
+            ),
+        ));
+    it('fails a missing script', () =>
+        assert.equal(
+            namesOnlyInstalled(
+                project({
+                    ...installed,
+                    'b.md': 'node .agents/scripts/shield-jobs.mjs\n',
+                }),
+            ),
+            false,
+        ));
+    it('leaves out AGENTS.md', () => {
+        const dir = project(installed);
+        writeFileSync(join(dir, 'AGENTS.md'), 'Use `/shield-idea`.\n');
+        assert.ok(namesOnlyInstalled(dir));
     });
 });

@@ -28,7 +28,8 @@ Shield is mainly for its author for now: building new codebases and improving ex
 14. S2: Scoping and proposals (done; not yet tried on a real call)
 15. S3 part 1: Client site audits (done; not yet tried on a real client's site)
 16. S3 part 2: Client backlog audit (done; not yet tried on a real client's backlog)
-17. I1: Install only what the roles need
+17. I1 part 1: Group procedures and commands by role (done)
+18. I1 part 2: Ticket files by ticket source
 
 Later: S4 sales (inbox triage), PM1 Product Manager without web tools, TK1 tickets from several sources (to discuss), Trello live (through a connector, once one is set up and checked), DM4 content (campaign copy, schedule, production and posting), DOC1 role group docs, C1b business roles and hiring, T6, T2, T7, known issues.
 
@@ -252,6 +253,10 @@ C1 to C9 check, in order: the frontmatter Stop hook runs as `SubagentStop`; `age
 Decided by the user on 08/12/2026: ticket files (`.agents/tickets.md`, `.agents/templates/`, `/shield-ticket`) install only when the project chooses local tickets or Jira (through `/shield-init` or an installer option), and are removed when it goes back to plain requests.
 
 **Depends on:** S3 part 2. Reported by the user on 08/12/2026 from a new project.
+
+**Status:** part 1, group procedures and commands by role, built on 08/12/2026 as 0.26.0. Decided by the user: two runs, part 1 first. A table in `src/managed.ts`, `INSTALL_CONDITIONS`, gives each procedure, script and command only some roles use a condition in role marker syntax: `ideas.md` and `/shield-idea` with the Market Researcher, `jobs.md`, `job-sources.md` and `/shield-jobs` with the Job Scout, `marketing.md` and `/shield-market` with the Marketing Strategist, `sales.md` and `/shield-sales` with the Lead Researcher, `/shield` with the Architect, Reviewer or Tester, `/shield-plan` with the Architect and `/shield-review` with the Reviewer or Tester. The report hook, `/shield-init`, `.skills/principles.md`, `.skills/registry.md` and, until part 2, the ticket files install everywhere. A new docs-filtering check makes sure no installed file names a shield file or command that isn't installed.
+
+**Part 2, ticket files by ticket source** (next, as 0.27.0), designed and accepted by the user on 08/12/2026: `.agents/tickets.md`, `.agents/templates/` and `/shield-ticket` install only when `.memory/workflow.md`'s first `- Source:` line is `local` or `jira` (a missing file or line, `none`, an empty or unknown value mean off, an unknown value with a warning, and a warning when `.tickets/` exists without `local`). An installer option, `--tickets <none|local|jira>`, sets the Source line only in a `workflow.md` the run creates, and refuses with nothing changed when an existing one says otherwise (letting it change that one line is the user's choice at that run); it is refused with `--uninstall`. `/shield-init` tells the user to rerun `--update` when the source adds or removes ticket files. A new marker term, `tickets`, reserved like `all`, wraps the Dispatcher's and README's ticket-only text; the Architect, Product Owner and Product Manager name "the ticket template the dispatch names"; the `.skills/tools.md` seed drops its `tickets.md` pointer; no new manifest header. Deferred: seeding `.memory/*.md` only for roles that read them, and a Product Manager installed without tickets or the Lead Researcher, to note at part 2's checkpoint.
 
 ## PM1. Product Manager without web tools
 

@@ -2,10 +2,6 @@
 
 How the Dispatcher runs the marketing command (`/shield-market`, or `$shield-market` in Codex): keeping the marketing brief, and auditing the website for changes that make the business's services more marketable.
 
-<!-- role: !marketing-strategist -->
-No marketing role is installed, so the marketing command can't run. Tell the user that rerunning shield's `install.sh --add-roles marketing` adds the marketing role, and stop.
-<!-- /role -->
-<!-- role: marketing-strategist -->
 ## Marketing folder
 
 Marketing lives in `marketing/`, in the folder shield is installed in, one business per folder. Its layout is under **Marketing folder** in `.agents/handoffs.md`.
@@ -94,5 +90,4 @@ Marketing lives in `marketing/`, in the folder shield is installed in, one busin
    - The **UX Designer**, in audit mode. Save its report as `marketing/audits/<nnn>-ux.md`.
 <!-- /role -->
    - The **Marketing Strategist**, naming any audits saved above. Save its report as `marketing/audits/<nnn>.md`.
-5. Show the user the Summary and the changes in priority order, with the report's path. Each change carries a request to pass to `/shield` or `/shield-ticket` in the site's project. Never start a run or draft tickets yourself.
-<!-- /role -->
+5. Show the user the Summary and the changes in priority order, with the report's path. Each change carries a request to give shield in the site's project, as a run or a ticket. Never start a run or draft tickets yourself.

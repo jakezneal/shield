@@ -92,7 +92,7 @@ export function refused(
 }
 
 /** Files shield installed or created, as relative paths; "managed" leaves out the write-once seeds. */
-function shieldFiles(dir: string, managed?: 'managed'): string[] {
+export function shieldFiles(dir: string, managed?: 'managed'): string[] {
     const listed = lines(read(join(dir, MANIFEST)))
         .filter((l) => !l.startsWith('#'))
         .map((l) => l.trim().split(/[ \t]+/)[1] ?? '')

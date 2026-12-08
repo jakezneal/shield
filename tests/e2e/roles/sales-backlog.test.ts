@@ -259,8 +259,8 @@ describe('Without both roles', () => {
         ]);
         assert.ok(isFile(join(dir, SCRIPT)));
     });
-    it('the command names backlog audits in every install', () => {
-        for (const roles of ['product-manager', 'engineering']) {
+    it('the command names backlog audits in every install that has it', () => {
+        for (const roles of ['lead-researcher', 'sales,product']) {
             const dir = fixture(roles);
             for (const file of [
                 '.claude/skills/shield-sales/SKILL.md',

@@ -155,11 +155,8 @@ describe('Sales roles', () => {
 
     describe('without sales roles', () => {
         const E = () => fixture('engineering');
-        it('the sales command says how to add the roles', () => {
-            const text = read(join(E(), '.agents/sales.md'));
-            assert.ok(text.includes('No sales role is installed'));
-            assert.ok(text.includes('install.sh --add-roles sales'));
-        });
+        it('there is no sales procedure', () =>
+            assert.ok(!isFile(join(E(), '.agents/sales.md'))));
         it('the Dispatcher has no sales entry point', () =>
             assert.ok(
                 !read(join(E(), '.agents/dispatcher.md')).includes('### Sales'),

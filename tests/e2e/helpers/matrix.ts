@@ -15,6 +15,7 @@ import {
     ticketsOk,
 } from './docs.ts';
 import { manifestMatches } from './fs.ts';
+import { namesOnlyInstalled } from './references.ts';
 
 export const ROLE_SETS = [
     'all',
@@ -83,6 +84,10 @@ const CHECKS = [
     ['no role file or mechanics file is installed or mentioned', noOldPaths],
     ['no installed file has two blank lines in a row', noDoubleBlanks],
     ["every role's instructions agree across tools", agentsAgree],
+    [
+        "no installed file names a shield file or command that isn't installed",
+        namesOnlyInstalled,
+    ],
 ] satisfies [string, (dir: string) => boolean][];
 
 export function matrix(slice: 0 | 1 | 2): void {

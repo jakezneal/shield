@@ -40,7 +40,7 @@ import {
     serialiseManifest,
     sha256,
 } from './manifest.ts';
-import { renderDoc } from './markers.ts';
+import { conditionHolds, renderDoc } from './markers.ts';
 import { joinNames } from './roles.ts';
 import { buildMechanics, stageSkill } from './skills.ts';
 import { fillTables, tablesFor } from './tables.ts';
@@ -65,13 +65,43 @@ function filesBelow(srcDir: string, rel: string): string[] {
 
 function skillFiles(ctx: Context): string[] {
     return filesBelow(ctx.srcDir, '.claude/skills').filter(
-        (p) => p.endsWith('/SKILL.md') && p.startsWith('.claude/skills/shield'),
+        (p) =>
+            p.endsWith('/SKILL.md') &&
+            p.startsWith('.claude/skills/shield') &&
+            needed(ctx, p),
     );
 }
 
 export function agentSource(ctx: Context, id: string): string {
     const role = ctx.catalogue.roles.find((r) => r.id === id)!; // ctx.roles holds catalogue roles only
     return `.claude/agents/${role.group}/shield-${id}.md`;
+}
+
+/** Procedures, scripts and commands only some roles use, keyed by source path. Anything else installs for every role. */
+export const INSTALL_CONDITIONS = {
+    '.agents/ideas.md': 'market-researcher',
+    '.agents/jobs.md': 'job-scout',
+    '.agents/job-sources.md': 'job-scout',
+    '.agents/marketing.md': 'marketing-strategist',
+    '.agents/sales.md': 'lead-researcher',
+    '.agents/scripts/shield-jobs.mjs': 'job-scout',
+    '.agents/scripts/shield-site-check.mjs': 'technical-auditor',
+    '.agents/scripts/shield-backlog.mjs': 'lead-researcher product-manager',
+    '.claude/skills/shield/SKILL.md': 'architect|reviewer|tester',
+    '.claude/skills/shield-plan/SKILL.md': 'architect',
+    '.claude/skills/shield-review/SKILL.md': 'reviewer|tester',
+    '.claude/skills/shield-idea/SKILL.md': 'market-researcher',
+    '.claude/skills/shield-jobs/SKILL.md': 'job-scout',
+    '.claude/skills/shield-market/SKILL.md': 'marketing-strategist',
+    '.claude/skills/shield-sales/SKILL.md': 'lead-researcher',
+} satisfies Record<string, string>;
+
+const conditions: Readonly<Record<string, string | undefined>> =
+    INSTALL_CONDITIONS;
+
+function needed(ctx: Context, source: string): boolean {
+    const condition = conditions[source];
+    return condition === undefined || conditionHolds(condition, ctx.roles);
 }
 
 export function listManaged(ctx: Context): string[] {
@@ -83,15 +113,12 @@ export function listManaged(ctx: Context): string[] {
             );
         }
     }
-    const paths = filesBelow(ctx.srcDir, '.agents').filter((p) =>
-        p.endsWith('.md'),
+    const paths = filesBelow(ctx.srcDir, '.agents').filter(
+        (p) =>
+            (p.endsWith('.md') ||
+                (p.startsWith('.agents/scripts/') && p.endsWith('.mjs'))) &&
+            needed(ctx, p),
     );
-    if (hasRole(ctx, 'job-scout'))
-        paths.push('.agents/scripts/shield-jobs.mjs');
-    if (hasRole(ctx, 'technical-auditor'))
-        paths.push('.agents/scripts/shield-site-check.mjs');
-    if (hasRole(ctx, 'lead-researcher') && hasRole(ctx, 'product-manager'))
-        paths.push('.agents/scripts/shield-backlog.mjs');
     paths.push(
         '.skills/principles.md',
         '.skills/registry.md',

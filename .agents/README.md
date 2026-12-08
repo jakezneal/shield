@@ -194,7 +194,7 @@ Each product role is `none`, `human` or `agent` in `.memory/workflow.md`. With `
 ## Customising
 
 - **Change how a role works**: edit the role's agent file, once in each tool you use (`.claude/agents/shield-<role>.md`, `.codex/agents/shield-<role>.toml`, `.cursor/agents/shield-<role>.md`). The role's instructions are in that file.
-- **Change which roles are installed**: `install.sh --add-roles <list>` adds roles and keeps the rest; `install.sh --update --roles <list>` replaces the set. Files of removed roles are deleted unless you've edited them, and shared documents are rewritten to describe only the roles you keep.
+- **Change which roles are installed**: `install.sh --add-roles <list>` adds roles and keeps the rest; `install.sh --update --roles <list>` replaces the set. Files of removed roles, and the procedures and commands only they use, are deleted unless you've edited them, and shared documents are rewritten to describe only the roles you keep.
 - **Change a role's model**: edit `.agents/models.md`.
 - **Give roles project MCP tools**: list them in `.skills/tools.md`, then rerun `install.sh --update` to apply them to the Claude Code agents.
 - **Change a role's other tools or permissions**: edit that tool's agent file.

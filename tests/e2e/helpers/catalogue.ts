@@ -52,6 +52,20 @@ export const SKILLS = [
     'shield-init',
 ];
 
+// The roles any of which install a command; the other commands install for every role.
+const COMMAND_USERS: Record<string, string[]> = {
+    shield: ['architect', 'reviewer', 'tester'],
+    'shield-plan': ['architect'],
+    'shield-review': ['reviewer', 'tester'],
+};
+
+/** The software commands installed with these roles. */
+export function commandsFor(roles: readonly string[]): string[] {
+    return SKILLS.filter(
+        (s) => COMMAND_USERS[s]?.some((r) => roles.includes(r)) ?? true,
+    );
+}
+
 export const CORE = [
     '.agents/README.md',
     '.agents/dispatcher.md',

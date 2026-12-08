@@ -75,14 +75,9 @@ describe('Venture roles', () => {
         assert.ok(ideas.includes('No role that judges ideas is installed'));
         assert.ok(!ideas.includes('## Business plan'));
     });
-    it('without venture roles the idea command says how to add them', () => {
+    it('without venture roles there is no idea procedure', () => {
         const dir = fixture('engineering');
-        assert.ok(
-            grep(
-                join(dir, '.agents/ideas.md'),
-                'No research role is installed',
-            ),
-        );
+        assert.ok(!isFile(join(dir, '.agents/ideas.md')));
         assert.ok(!grep(join(dir, '.agents/dispatcher.md'), '### Ideas'));
         assert.ok(
             grep(

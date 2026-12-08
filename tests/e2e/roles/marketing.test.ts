@@ -131,12 +131,8 @@ describe('Marketing roles', () => {
                 assert.ok(text.includes('whatever the plan says'), id);
             }
         });
-        it('the marketing command says how to add the role', () =>
-            assert.ok(
-                read(join(E(), '.agents/marketing.md')).includes(
-                    'No marketing role is installed',
-                ),
-            ));
+        it('there is no marketing procedure', () =>
+            assert.ok(!isFile(join(E(), '.agents/marketing.md'))));
         it('the Dispatcher has no marketing entry point', () =>
             assert.ok(
                 !read(join(E(), '.agents/dispatcher.md')).includes(

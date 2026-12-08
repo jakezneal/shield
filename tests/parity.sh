@@ -646,7 +646,7 @@ upper
   (FROM=$V; ins "marker error in an agent" bs --roles tester --dry-run)
   (FROM=$V; ins "marker error in an agent that isn't installed" bs --roles developer --dry-run)
   variant marker-skill
-  printf '\n<!-- /role -->\n' >> "$V/.claude/skills/shield-plan/SKILL.md"
+  printf '\n<!-- /role -->\n' >> "$V/.claude/skills/shield-init/SKILL.md"
   (FROM=$V; ins "marker error in a skill" bs --roles developer --dry-run)
   (FROM=$V; ins "marker error in a skill, claude only" bs --roles developer --tools claude --dry-run)
   variant marker-seed

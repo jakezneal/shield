@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { ALL_ROLES, ROLES, SKILLS } from '../helpers/catalogue.ts';
+import { ALL_ROLES, commandsFor, ROLES, SKILLS } from '../helpers/catalogue.ts';
 import { installedIn, recordedRoles, refused } from '../helpers/docs.ts';
 import { grep, has, isFile, manifestMatches, sed } from '../helpers/fs.ts';
 import {
@@ -106,8 +106,13 @@ describe('Choosing roles', () => {
             assert.equal(recordedRoles(dir), want));
         it(`--roles ${set}: manifest checksums match`, () =>
             assert.ok(manifestMatches(dir)));
-        it(`--roles ${set} installs all five commands`, () =>
-            assert.ok(allCommands(dir)));
+        it(`--roles ${set} installs the commands its roles use`, () =>
+            assert.deepEqual(
+                SKILLS.filter((s) =>
+                    isFile(join(dir, `.claude/skills/${s}/SKILL.md`)),
+                ),
+                commandsFor(want.split(' ')),
+            ));
     }
 
     refused('an unknown role', 'Not a role: cto', 'engineering,cto');

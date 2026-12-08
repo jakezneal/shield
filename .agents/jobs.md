@@ -2,10 +2,6 @@
 
 How the Dispatcher runs the job command (`/shield-jobs`, or `$shield-jobs` in Codex): keeping the user's job profile, searching job sources for new adverts, and ranking them against the profile.
 
-<!-- role: !job-scout -->
-No job search role is installed, so the job command can't run. Tell the user that rerunning shield's `install.sh --add-roles career` adds the job search roles, and stop.
-<!-- /role -->
-<!-- role: job-scout -->
 ## Job folder
 
 Job search lives in `jobs/`, in the folder shield is installed in. Its layout is under **Job folder** in `.agents/handoffs.md`.
@@ -95,5 +91,4 @@ Whenever the user says something that belongs in the profile (a new rate, a sect
 2. Dispatch the Job Matcher with the job folder and up to 25 of those adverts, and again for the rest, 25 at a time.
 3. Save each report as `jobs/shortlists/<nnn>.md`, numbered from `001`.
 4. Show the user each strong match (title, company, pay, URL and why), then how many were possible and how many were rejected, with the shortlist's path. The user decides what to apply for.
-<!-- /role -->
 <!-- /role -->

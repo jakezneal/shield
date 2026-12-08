@@ -2,10 +2,6 @@
 
 How the Dispatcher runs the idea command (`/shield-idea`, or `$shield-idea` in Codex): soundboarding a business idea with quick research, checking the evidence, and judging the idea against its brief.
 
-<!-- role: !market-researcher -->
-No research role is installed, so the idea command can't run. Tell the user that rerunning shield's `install.sh --add-roles venture` adds the venture roles, and stop.
-<!-- /role -->
-<!-- role: market-researcher -->
 ## Idea folders
 
 Each idea is a folder of its own in `ideas/`, in the folder shield is installed in (for example `ideas/pet-care/`). Its layout is under **Idea folder** in `.agents/handoffs.md`. Work out which idea the user means from the command or the conversation, and ask if it isn't clear. Never mix two ideas' files.
@@ -96,5 +92,4 @@ No evidence-review role is installed, so memos stay unreviewed. Say so whenever 
 ## Verdict
 
 No role that judges ideas is installed, so there are no verdicts or business plans. Say so if the user asks for one.
-<!-- /role -->
 <!-- /role -->

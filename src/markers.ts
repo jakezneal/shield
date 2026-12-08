@@ -9,6 +9,18 @@ function roleId(cell: string): string {
     return lower(cell.replace(/^[ \t]+|[ \t]+$/g, '')).replace(/[ \t]+/g, '-');
 }
 
+/** A role marker's condition, as a file's install condition. Unlike in a marker, an unknown role isn't an error: it is absent. */
+export function conditionHolds(
+    condition: string,
+    have: readonly string[],
+): boolean {
+    return words(condition).every((term) =>
+        term.startsWith('!')
+            ? !have.includes(term.slice(1))
+            : term.split('|').some((id) => have.includes(id)),
+    );
+}
+
 /** On failure the error is the text that follows "error: " on stderr. */
 export function renderDoc(
     label: string,

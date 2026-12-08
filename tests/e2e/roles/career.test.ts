@@ -97,14 +97,10 @@ describe('Career roles', () => {
             /^5\. Tell the user how to start with each installed command:\n {3}- Start an idea with the idea command.*\n {3}- Set up their job profile with the job command/m,
         );
     });
-    it('without career roles the job command says how to add them, and there is no script', () => {
+    it('without career roles there is no job procedure or script', () => {
         const dir = fixture('engineering');
-        assert.ok(
-            grep(
-                join(dir, '.agents/jobs.md'),
-                'No job search role is installed',
-            ),
-        );
+        assert.ok(!isFile(join(dir, '.agents/jobs.md')));
+        assert.ok(!isFile(join(dir, '.agents/job-sources.md')));
         assert.ok(!isFile(join(dir, SCRIPT)));
         assert.ok(!grep(join(dir, '.agents/dispatcher.md'), '### Jobs'));
     });

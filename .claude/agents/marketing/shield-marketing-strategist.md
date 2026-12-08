@@ -58,7 +58,7 @@ Return status `AUDIT_READY` with these sections:
 ## Proof and trust            case studies, testimonials, results and credentials: what's there and what's missing
 ## Search basics              page titles, descriptions and headings against what the ideal clients would search for
 ## Competitors                how each named competitor positions itself, and the gap to use
-## Changes                    M1, M2 ... in priority order: page, problem, change, source (own, IAn or UXn), impact high, medium or low, effort small, medium or large, and a request to pass to /shield
+## Changes                    M1, M2 ... in priority order: page, problem, change, source (own, IAn or UXn), impact high, medium or low, effort small, medium or large, and a request to give shield in the site's project
 ## Open questions
 ```
 <!-- role: lead-researcher -->

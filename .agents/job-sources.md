@@ -2,10 +2,6 @@
 
 How to search each job source the job profile can name. The profile says which sources to use and how each is reached (`api` or `browser`). For a source not covered here, the profile gives its steps.
 
-<!-- role: !job-scout -->
-No job search role is installed, so nothing reads this file.
-<!-- /role -->
-<!-- role: job-scout -->
 Every source saves adverts through shield's jobs script, run from the project root. It skips adverts already saved (the same source and ID, or the same title, company and location within 60 days) and prints a `new` line for each one it saves, then a count line:
 
 ```
@@ -49,4 +45,3 @@ LinkedIn has no job search API for individuals, and is never scraped: you read i
 4. Save them all with one `add`, with `source` `linkedin` and `url` `https://www.linkedin.com/jobs/view/<id>/`, then close the tab.
 
 Never click Apply, Easy Apply, Save, Follow or Message.
-<!-- /role -->
