@@ -155,7 +155,9 @@ describe('Client audits', () => {
             `| \`${SCRIPT}\` |`,
         ]);
         const hint = read(at('.claude/skills/shield-sales/SKILL.md'));
-        assert.ok(hint.includes('| brief <company> | audit <company> |'));
+        assert.ok(
+            hint.includes('| brief <company> | audit <company> [backlog] |'),
+        );
         assert.ok(
             read(at('.agents/models.md')).includes('**Technical Auditor**:'),
         );

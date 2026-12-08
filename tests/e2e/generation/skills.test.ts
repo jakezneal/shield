@@ -90,11 +90,11 @@ describe('One file per skill', () => {
         lines(read(join(dir, '.agents/shield.manifest'))).length -
         count(read(join(dir, '.agents/shield.manifest')), /^#/);
     const counts = [
-        ['Claude Code only: 60 files', () => CL, fileCount, 60],
-        ['Claude Code only: 48 manifest entries', () => CL, manifestCount, 48],
+        ['Claude Code only: 61 files', () => CL, fileCount, 61],
+        ['Claude Code only: 49 manifest entries', () => CL, manifestCount, 49],
         ['Claude Code only: 55 Markdown files', () => CL, markdownCount, 55],
-        ['all tools: 109 files', P, fileCount, 109],
-        ['all tools: 97 manifest entries', P, manifestCount, 97],
+        ['all tools: 110 files', P, fileCount, 110],
+        ['all tools: 98 manifest entries', P, manifestCount, 98],
         ['all tools: 84 Markdown files', P, markdownCount, 84],
     ] satisfies [string, () => string, (dir: string) => number, number][];
     for (const [title, dir, measure, expected] of counts)

@@ -171,6 +171,9 @@ Each product role is `none`, `human` or `agent` in `.memory/workflow.md`. With `
 <!-- role: technical-auditor -->
 | `.agents/scripts/shield-site-check.mjs` | Checks a client's site as a visitor would: headers, page speed and what it's built with | Yes, unless you've edited it |
 <!-- /role -->
+<!-- role: lead-researcher product-manager -->
+| `.agents/scripts/shield-backlog.mjs` | Prints the open items of a client's backlog export, without people's fields | Yes, unless you've edited it |
+<!-- /role -->
 <!-- role: solutions-consultant !technical-auditor -->
 | `clients/` | Your sales profile, pipeline, company research, contacts, drafts, discovery notes, scopes and proposals | Never |
 <!-- /role -->

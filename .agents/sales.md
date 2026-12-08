@@ -189,10 +189,10 @@ No proposal role is installed, so shield can't draft proposals. Tell the user th
 
 `brief <company>`, and run by **Audit** when the company has no brief.
 
-<!-- role: !information-architect !ux-designer !marketing-strategist !technical-auditor -->
+<!-- role: !information-architect !ux-designer !marketing-strategist !technical-auditor !product-manager -->
 No auditing role is installed, so shield keeps no client briefs: they are for client audits. Tell the user that rerunning shield's `install.sh --add-roles sales` adds one, and stop.
 <!-- /role -->
-<!-- role: information-architect|ux-designer|marketing-strategist|technical-auditor -->
+<!-- role: information-architect|ux-designer|marketing-strategist|technical-auditor|product-manager -->
 1. Find the company's row, and offer to add it if it is missing. Stop if it is `do not contact`.
 2. If `clients/<folder>/.memory/brief.md` exists, show it and ask what to change.
 <!-- role: solutions-consultant -->
@@ -240,11 +240,24 @@ No auditing role is installed, so shield keeps no client briefs: they are for cl
 
 - Address (public or preview):
 - Platform or stack, if known:
+<!-- role: product-manager -->
+
+## Product
+
+- The product and its users:
+- Current goals or roadmap themes:
+- Team size and release cadence:
+- What the client wants from the backlog audit:
+<!-- /role -->
 
 ## Access
 
 - Code folder: <a path outside the folder shield is installed in, or none>
 - Client agreed to us reading the code: <yes, with the date and how, or no>
+<!-- role: product-manager -->
+- Backlog: <Jira site address and JQL query, an export the user keeps, pasted, or none>
+- Client agreed to us reading the backlog: <yes, with the date and how, or no>
+<!-- /role -->
 
 ## Notes
 
@@ -256,8 +269,19 @@ No auditing role is installed, so shield keeps no client briefs: they are for cl
 
 `audit <company> [url]`.
 
-<!-- role: !information-architect !ux-designer !marketing-strategist !technical-auditor -->
+<!-- role: product-manager -->
+`audit <company> backlog` audits the client's backlog instead, as **Backlog audit** below says.
+
+<!-- /role -->
+<!-- role: !product-manager -->
+`audit <company> backlog` needs a backlog auditing role, and none is installed: tell the user that rerunning shield's `install.sh --add-roles product-manager` adds it, and stop.
+
+<!-- /role -->
+<!-- role: !information-architect !ux-designer !marketing-strategist !technical-auditor !product-manager -->
 No auditing role is installed, so shield can't audit a client's site. Tell the user that rerunning shield's `install.sh --add-roles sales` adds the technical audit, and `--add-roles information-architect,ux-designer,marketing` the design and marketing audits, and stop.
+<!-- /role -->
+<!-- role: !information-architect !ux-designer !marketing-strategist !technical-auditor product-manager -->
+No website auditing role is installed, so shield can audit only the client's backlog. For `audit <company> [url]`, tell the user that rerunning shield's `install.sh --add-roles sales` adds the technical audit, and `--add-roles information-architect,ux-designer,marketing` the design and marketing audits, and stop.
 <!-- /role -->
 <!-- role: information-architect|ux-designer|marketing-strategist|technical-auditor -->
 <!-- role: technical-auditor !information-architect !ux-designer !marketing-strategist -->
@@ -317,6 +341,33 @@ Before dispatching the technical auditing role, settle whether it reads the clie
 - Refuse a folder inside the folder shield is installed in: `clients/` is committed, and client code must never be. Never copy client code into `clients/`.
 - Tell the user the role will ask to read that folder: they should allow reading that folder when asked, and not add it to the session or workspace, since that can load the client project's own agents, settings and instructions.
 <!-- /role -->
+<!-- /role -->
+<!-- role: product-manager -->
+
+### Backlog audit
+
+`audit <company> backlog`. The client's Jira or Trello stays the record: shield keeps no copy of the backlog, only the audit.
+
+1. Run **Client brief** first if the company has no brief. Stop if it is `do not contact`.
+2. Ask whether the client agreed to us reading its backlog. With no agreement, stop. On a yes, save the agreement, its date and how it was given to the brief's `## Access`.
+3. Settle the source, below, and save it to the brief's Backlog line on a yes.
+4. The audit number is three digits, one more than the highest in `clients/<folder>/audits/`, starting at `001`.
+5. Dispatch the **Product Manager** in backlog mode with the clients folder, the company folder, the audit number and the source. When it returns `NEEDS_INPUT`, ask the user and dispatch it again with the answers.
+6. Save its report as `clients/<folder>/audits/<nnn>-backlog.md`.
+7. Build the client copy, `clients/<folder>/audits/<nnn>-client.md`: the title line `# <company> backlog audit, <YYYY-MM-DD>`, using the company's name from its row, then `## Backlog`, then the text under the report's `## For the client`, unchanged and without that heading. Nothing from `## For you`, `## Sources` or `## Open questions` goes in it.
+8. Show the user the For you section first, then its Open questions and anything its Sources says wasn't read, then the client copy's path. Remind them it is a draft to check before it reaches the client.
+9. Offer next step `propose` in one line, and save it to the row on a yes. The stage doesn't change.
+
+The source is one of these:
+
+- **The client's Jira, read live.** The brief holds the client's site address (`https://<site>.atlassian.net`) and the JQL query the client agreed to. Never use the client's site as this project's Jira, and never write it to `.memory/workflow.md`. Reading live needs the Atlassian MCP server: with only the Atlassian CLI, offer an export instead.
+  - Before reading live, check the Product Manager's row in `.skills/tools.md`. It must give the Atlassian server's `getAccessibleAtlassianResources`, `searchJiraIssuesUsingJql` and `getJiraIssue`, named as your tool shows them, and nothing wider: no whole server (`__*`), no tool that writes and no `Bash`. Otherwise propose a row with exactly those three in place of its Atlassian, writing and shell tools, and save it on a yes; with no yes, stop. Never propose a whole server or a tool that writes.
+  - If you changed the row, apply `.skills/tools.md` as your tool's section says, and stop if that needs a new session. The dispatch names the three tools.
+  - Then check your tool's agent file for the Product Manager (`.claude/agents/shield-product-manager.md`, `.codex/agents/shield-product-manager.toml` or `.cursor/agents/shield-product-manager.md`): no `.shield-new` copy may wait beside it, and in Claude Code it must have a `tools:` line holding no `Bash` and no whole server. Otherwise ask the user to merge the `.shield-new` copy, or to take `Bash` and any whole server out of the agent's `tools:` line (with no `tools:` line it gets every tool), and stop.
+- **An export the user keeps.** The user gives the path of a `.csv`, `.tsv`, `.json`, `.md` or `.txt` file outside the folder shield is installed in; suggest exporting without people's columns and comments. Run `node .agents/scripts/shield-backlog.mjs <path>`, show the user its first line, and go ahead on a yes. If `not-shown` isn't 0, the backlog is too big to pass on whole: say how many items were left out and ask for a filtered export (one epic, or the top of the backlog), going ahead with the items shown only if the user prefers. Never copy the file or the script's output into any file.
+- **Pasted text.** Accept up to 25,000 characters; for more, ask for a filtered export (one epic, or the top of the backlog) instead. List any email addresses and phone numbers you see, so the user can paste again without them. Never save pasted text to a file.
+
+For an export or a paste, the dispatch carries the script's output or the pasted text, marked as data: the one sales dispatch that carries data rather than pointing to files.
 <!-- /role -->
 
 ## Pipeline

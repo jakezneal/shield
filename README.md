@@ -2,7 +2,7 @@
 
 **shield** is a team of AI roles you assemble for each project. Pick the roles you need and add more later. Each has a clear job and hands you something you can check, and nothing important happens without your approval.
 
-Roles come in groups: engineering roles plan, build, review and test code; design roles shape a change's structure, journeys and interface before it's built; venture roles research a business idea, check the evidence and tell you whether it's worth pursuing; career roles search job sites for you and rank what they find against what you want; marketing roles audit your website against a marketing brief and list the changes that would make your services more marketable; sales roles find companies that fit your ideal client, research them before a call, draft outreach for you to send, scope work from your call notes, draft proposals for you to check, and audit a client's website against its brief. More groups are on the way.
+Roles come in groups: engineering roles plan, build, review and test code; design roles shape a change's structure, journeys and interface before it's built; venture roles research a business idea, check the evidence and tell you whether it's worth pursuing; career roles search job sites for you and rank what they find against what you want; marketing roles audit your website against a marketing brief and list the changes that would make your services more marketable; sales roles find companies that fit your ideal client, research them before a call, draft outreach for you to send, scope work from your call notes, draft proposals for you to check, and audit a client's website or backlog against its brief. More groups are on the way.
 
 You install shield into new or existing projects, and your main assistant session coordinates the roles as the **Dispatcher**. Every role is optional: leave out the Developer to build changes yourself, or the Reviewer or Tester to do without that check.
 
@@ -48,7 +48,7 @@ Type these as shown in Claude Code and Cursor. In Codex, use `$` instead of `/` 
 | `/shield-idea [new <name>, <question>, review, verdict, plan]` | Start a business idea, ask research questions, check the evidence, get a verdict or business plan |
 | `/shield-jobs [setup, search, match]` | Set up a job profile, search job sites for new adverts and rank them against it |
 | `/shield-market [setup, audit <url>]` | Write a marketing brief, and audit your website for changes that make your services more marketable |
-| `/shield-sales [setup, find, research <company>, email <company>, scope <company>, propose <company>, brief <company>, audit <company>, pipeline, forget <name>]` | Set up a sales profile, find companies that fit, research one before a call, draft outreach for you to send, scope work from your call notes, draft proposals for you to check, and audit a client's website against its brief |
+| `/shield-sales [setup, find, research <company>, email <company>, scope <company>, propose <company>, brief <company>, audit <company> [backlog], pipeline, forget <name>]` | Set up a sales profile, find companies that fit, research one before a call, draft outreach for you to send, scope work from your call notes, draft proposals for you to check, and audit a client's website or backlog against its brief |
 
 In other tools, ask the assistant to "use shield to …". It finds `.agents/dispatcher.md` through `AGENTS.md`.
 
@@ -117,7 +117,7 @@ Install the sales roles into a private repository for your studio that you and a
 ~/Code/shield/install.sh --project ~/studio --roles sales
 ```
 
-Or `--add-roles sales` where shield is already installed.
+Or `--add-roles sales` where shield is already installed. Add `--roles sales,product` (or `--add-roles product-manager`) to audit clients' backlogs too.
 
 Sales lives in a `clients/` folder in the folder shield is installed in, committed so partners share it: a sales profile, a pipeline with one row per company, and a folder per company from its first lead. From Claude Code:
 
@@ -128,7 +128,8 @@ Sales lives in a `clients/` folder in the folder shield is installed in, committ
 5. `/shield-sales scope <company>` takes notes from a call, pasted or given as a text file such as a transcript, or asks you discovery questions when there are none, and saves them unchanged in the company's `discovery/`. The Solutions Consultant gives 2 to 4 options from your services, risks and effort ranges in person-days, with a recommendation and questions for the client, and prices nothing.
 6. `/shield-sales propose <company>` has you pick up to 3 options as tiers, and fill in any rates, terms or case studies missing from your profile. The Proposal Writer prices them from a matching package price in your offer, or otherwise from your day rates, and never below your minimum engagement. The report with its workings is saved in `proposals/<nnn>.md`, and the client-facing text alone in `<nnn>-proposal.md` and `<nnn>-sow.md`, for you to check and send. Tell shield when you send it, and it updates the pipeline.
 7. `/shield-sales audit <company> [url]` audits a client's website against a client brief, `clients/<company>/.memory/brief.md`, which `/shield-sales brief <company>` drafts from the company's research and scope for you to approve. The installed auditing roles run in turn: the Information Architect, UX Designer and Marketing Strategist if installed, then the Technical Auditor. Each report keeps what is for the client apart from notes for you, such as the service each finding points to, and shield copies only the client parts, unchanged, into `audits/<nnn>-client.md` for you to check and send.
-8. `/shield-sales pipeline` shows what is due, and records replies, calls, wins and losses when you report them.
+8. `/shield-sales audit <company> backlog` has the Product Manager audit a client's backlog against the same brief, once you confirm the client agreed: unclear or missing acceptance criteria, oversized items, duplicates, dependency risks and fit to the client's goals, with a proposed order and suggested acceptance criteria for at most 5 high-priority items. It reads the client's Jira live, read-only, or an export or pasted text, and saves only `audits/<nnn>-backlog.md` and the client copy, `audits/<nnn>-client.md`.
+9. `/shield-sales pipeline` shows what is due, and records replies, calls, wins and losses when you report them.
 
 Roles research companies, never people. Shield keeps only the contacts you give it: work name, job title, work email, where you found them and the date, in each company's `.memory/contacts.md`. Only a contact's name reaches a draft. `/shield-sales forget <name>` removes a person; git history keeps earlier copies until you rewrite it.
 
@@ -139,6 +140,8 @@ Every draft names the sender and the business and ends with your opt-out line. I
 Nothing is sent: no role sends, schedules or queues email, sends a proposal, adds tracking or contacts anyone. You send every email and proposal yourself.
 
 The Technical Auditor checks the site as a visitor would, through shield's site-check script: security headers, cookies, certificate expiry, what the site is built with and the scripts it loads, on at most 15 pages of one site, one plain request at a time, and speed, accessibility and search scores from Google's PageSpeed Insights. It never scans ports, probes for admin pages or weaknesses, guesses addresses, signs in or submits a form. Where the client agrees, it reads their code, read-only, in a folder outside this repository that you name; it never runs it, and reports a committed secret by file and line, never its value. PageSpeed Insights often refuses requests without a key: put a free `PAGESPEED_API_KEY` in `.env` in the folder shield is installed in (make git ignore `.env` first); the role never reads it.
+
+The client's Jira or Trello stays the record: shield keeps no copy of a backlog. For Jira, the client invites your Atlassian account to their site, and the brief holds the site's address and the JQL query the client agreed to; the site is never used as this project's own Jira. In Claude Code, before reading live, `audit` checks that the Product Manager's row in `.skills/tools.md` gives exactly three Atlassian read tools (`getAccessibleAtlassianResources`, `searchJiraIssuesUsingJql` and `getJiraIssue`) and nothing wider (no whole server, tool that writes or shell), and proposes that row if not, or stops. It also checks the installed agent: no shell and no whole server in its tools, and no `.shield-new` copy waiting to be merged beside it, or it asks you to merge and stops. Together these keep the role from writing to the client's Jira in Claude Code; in Codex and Cursor only its instructions forbid it. Reading Jira live needs the Atlassian MCP server, and Jira Cloud. Otherwise, export the backlog as CSV, TSV, JSON (a Trello board export works), Markdown or text and keep the file outside this repository: shield's backlog script (`.agents/scripts/shield-backlog.mjs`, Node built-ins only) prints only its open items' backlog fields, at most 100 items and about 25 KB so they can be passed to the role whole, leaving out people's columns and masking email addresses and mentions. Masking every `@name` also hides decorators, CSS at-rules and package names such as `@angular/core`, which the role then sees as `[person]`. For a bigger backlog, export a filtered view (one epic, or the top of the backlog). Pasted text of up to 25,000 characters works too. Neither the export nor the paste is saved. Reports refer to people by role.
 
 A 0.22.0 sales install records its role ids, so it adds the Solutions Consultant and Proposal Writer with `--add-roles sales`, and a 0.23.0 sales install adds the Technical Auditor the same way.
 
@@ -295,7 +298,8 @@ Model names change often. Check what your account can use (`/model` in Claude Co
 
 | Role | Claude Code | Cursor | Codex |
 |---|---|---|---|
-| Architect, Reviewer, Product Owner, Product Manager | Read-only tools, plus shell | `readonly: true` | By instruction only |
+| Architect, Reviewer, Product Owner | Read-only tools, plus shell | `readonly: true` | By instruction only |
+| Product Manager | Read-only tools and the web, plus any Jira read tools `.skills/tools.md` gives it | `readonly: true` | By instruction only |
 | Designer | Everything except editing files, so design tools such as Figma are available | `readonly: true` | By instruction only |
 | Information Architect, UX Designer | Read-only tools and the web, plus any design or browser reading tools `.skills/tools.md` gives them | `readonly: true` | By instruction only |
 | Marketing Strategist | Read-only tools and the web, plus any browser or analytics reading tools `.skills/tools.md` gives it | `readonly: true` | By instruction only |

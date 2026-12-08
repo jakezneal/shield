@@ -120,7 +120,7 @@ Sales uses `clients/` in place of a run folder. It is the user's, and stays.
 | `pipeline.md` | Dispatcher, with the user's approval | Stage of every company |
 | `searches/<nnn>.md` | Dispatcher | Lead Researcher's leads |
 | `<company>/.memory/contacts.md` | Dispatcher, with the user's approval | Contacts the user gives |
-<!-- role: information-architect|ux-designer|marketing-strategist|technical-auditor -->
+<!-- role: information-architect|ux-designer|marketing-strategist|technical-auditor|product-manager -->
 | `<company>/.memory/brief.md` | Dispatcher, with the user's approval | Client's brief, for audits |
 <!-- /role -->
 | `<company>/research/<nnn>.md` | Dispatcher | Lead Researcher's company brief |
@@ -147,7 +147,10 @@ Sales uses `clients/` in place of a run folder. It is the user's, and stays.
 <!-- role: technical-auditor -->
 | `<company>/audits/<nnn>-tech.md` | Dispatcher | Technical Auditor's audit |
 <!-- /role -->
-<!-- role: information-architect|ux-designer|marketing-strategist|technical-auditor -->
+<!-- role: product-manager -->
+| `<company>/audits/<nnn>-backlog.md` | Dispatcher | Product Manager's backlog audit |
+<!-- /role -->
+<!-- role: information-architect|ux-designer|marketing-strategist|technical-auditor|product-manager -->
 | `<company>/audits/<nnn>-client.md` | Dispatcher | The For the client part of each audit, copied unchanged for the client |
 <!-- /role -->
 

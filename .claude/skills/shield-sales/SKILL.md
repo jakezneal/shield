@@ -1,7 +1,7 @@
 ---
 name: shield-sales
-description: Sell the user's services with shield. Keep a sales profile and a pipeline of companies, find companies that fit, research one before a call, draft outreach emails in the user's voice, scope work from call notes, draft proposals and statements of work, and audit a client's website against its brief, all for the user to check and send. Use when the user types /shield-sales or $shield-sales, or asks shield to find leads, research a company, draft outreach, scope work, write a proposal or audit a client's site.
-argument-hint: [setup | find | research <company> | email <company> | scope <company> | propose <company> | brief <company> | audit <company> | pipeline | forget <name>]
+description: Sell the user's services with shield. Keep a sales profile and a pipeline of companies, find companies that fit, research one before a call, draft outreach emails in the user's voice, scope work from call notes, draft proposals and statements of work, and audit a client's website or backlog against its brief, all for the user to check and send. Use when the user types /shield-sales or $shield-sales, or asks shield to find leads, research a company, draft outreach, scope work, write a proposal or audit a client's site or backlog.
+argument-hint: [setup | find | research <company> | email <company> | scope <company> | propose <company> | brief <company> | audit <company> [backlog] | pipeline | forget <name>]
 ---
 
 # Shield: sales

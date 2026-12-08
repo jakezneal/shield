@@ -2,7 +2,7 @@
 
 Shield's own work queue, top to bottom. Not installed into projects. Any item that changes an installed file bumps `VERSION`, adds a `CHANGELOG.md` entry and passes "Verify" in `AGENTS.md`. Claude Code comes first. Word counts were measured on an all-roles 0.8.0 install; savings are hypotheses until measured against `scripts/token-baseline.md`.
 
-> **A1 is built (0.12.0). T8 is done: Opus is kept for the Architect and the Reviewer. D1 is settled; D2 (0.13.0), G1 (0.14.0), C1a (0.15.0), M1 (0.16.0), M2 (0.17.0), J1 (0.18.0), DM1 (0.20.0), DM2 (0.21.0), S1 (0.22.0), S2 (0.23.0) and S3 part 1 (0.24.0) are built.** Nothing after it is. T6 is shelved.
+> **A1 is built (0.12.0). T8 is done: Opus is kept for the Architect and the Reviewer. D1 is settled; D2 (0.13.0), G1 (0.14.0), C1a (0.15.0), M1 (0.16.0), M2 (0.17.0), J1 (0.18.0), DM1 (0.20.0), DM2 (0.21.0), S1 (0.22.0), S2 (0.23.0), S3 part 1 (0.24.0) and S3 part 2 (0.25.0) are built.** Nothing after it is. T6 is shelved.
 
 ## Goals
 
@@ -27,9 +27,10 @@ Shield is mainly for its author for now: building new codebases and improving ex
 13. S1: Lead research and outreach (done; not yet tried on a real search)
 14. S2: Scoping and proposals (done; not yet tried on a real call)
 15. S3 part 1: Client site audits (done; not yet tried on a real client's site)
-16. S3 part 2: Client backlog audit
+16. S3 part 2: Client backlog audit (done; not yet tried on a real client's backlog)
+17. I1: Install only what the roles need
 
-Later: S4 sales (inbox triage), DM4 content (campaign copy, schedule, production and posting), DOC1 role group docs, C1b business roles and hiring, T6, T2, T7, known issues.
+Later: S4 sales (inbox triage), PM1 Product Manager without web tools, TK1 tickets from several sources (to discuss), Trello live (through a connector, once one is set up and checked), DM4 content (campaign copy, schedule, production and posting), DOC1 role group docs, C1b business roles and hiring, T6, T2, T7, known issues.
 
 ## R. Run shield on a real project and measure it
 
@@ -242,7 +243,23 @@ C1 to C9 check, in order: the frontmatter Stop hook runs as `SubagentStop`; `age
 
 **Status:** part 1, the site audits, built on 08/12/2026 as 0.24.0. Decided by the user: `/shield-sales audit <company>`, with the Technical Auditor in the `sales` group (Q1); two runs, site audits first and the backlog audit later (Q2); a shipped site-check script using Node built-ins only, the role's Bash used only to run it, unit-tested against a local server (Q3); client code read read-only, at a folder the user gives outside the studio repository, after the user confirms the client agreed (Q4); each report split into For the client and For you, with the client parts copied unchanged into `audits/<nnn>-client.md` (Q6). Assumptions accepted: the client brief is the marketing brief's shape plus `## Access`; any company except `do not contact` may be audited, the stage doesn't change and `propose` is offered next; the order IA, UX, Strategist, Technical Auditor, with only the Technical Auditor reading code; the Technical Auditor on Opus, editing nothing and reporting `AUDIT_READY`, with `readonly: false` in Cursor until it is checked whether a read-only subagent may run the script. Not yet checked: a real `/shield-sales audit` on a public site, without and then with `PAGESPEED_API_KEY`, and with a code folder outside the repository; and, in Cursor, whether a `readonly: true` subagent can run the script, which would let the catalogue set it.
 
-**Part 2, queued:** the Product Manager's backlog audit mode, and how a client's backlog reaches it (Q5): an exported file or pasted text, saved in the company folder after the user's yes, with columns naming people offered for removal first (recommended); as that, plus the Dispatcher running a JQL query the user gives through the Jira access the tool already has; or the Product Manager querying Jira itself.
+**Part 2, the backlog audit,** built on 08/12/2026 as 0.25.0. Decided by the user: the client's Jira or Trello is the single source of truth and no copy of a backlog is kept in `clients/`; the Product Manager reads the client's Jira live, read-only, for this audit only, with writes excluded in Claude Code by its tools list (the three Atlassian read tools in `.skills/tools.md`, and no shell), and by rule in Codex and Cursor; the client invites the user's Atlassian account, and the site and JQL come from the client brief, never this project's Jira settings (Q1, Q2); exports are read where the user keeps them, through a new backlog script, and never copied, and pasted text is passed inline and never saved; after review, the script's output is capped at about 25 KB (in UTF-8 bytes), 100 items and 300-character descriptions so it reaches the role whole, a filtered export (one epic, or the top of the backlog) is asked for when items are left out, and pastes are limited to 25,000 characters; `@name` masking also hides decorators and package names, which the user accepted; before reading live, the Dispatcher also checks the installed agent for a shell, a whole server or an unmerged `.shield-new`; Trello through its JSON or CSV export for now, live Trello later (Q1); `/shield-sales audit <company> backlog` runs only the Product Manager, writing `audits/<nnn>-backlog.md` and the client copy `audits/<nnn>-client.md`, with plain `audit` unchanged (Q3); the Product Manager only, with suggested acceptance criteria for at most 5 high-priority items (Q4). Assumptions accepted: the backlog mode appears when the Lead Researcher and the Product Manager are both installed, with no new `requires`; `workflow.md`'s Product Manager setting governs only this project's own work; finding IDs `B1`, `B2`; `forget` unchanged, since no backlog is kept. Not yet checked: in Claude Code, that individual MCP tool names in a subagent's `tools` work and reach it, that it can't call `createJiraIssue`, and that it picks the client's site when the account reaches two; `audit <company> backlog` on a real Jira CSV and a Trello JSON export; in Cursor, whether a `readonly: true` subagent may call MCP read tools; in Codex, whether a custom agent sees the session's MCP server.
+
+## I1. Install only what the roles need
+
+**Outcome:** an install holds only the files its roles and choices use. Today `install.sh --roles engineering` also installs every group's procedures (`.agents/ideas.md`, `jobs.md`, `job-sources.md`, `marketing.md`, `sales.md`), every command (`/shield-idea`, `/shield-jobs`, `/shield-market`, `/shield-sales`, `/shield-ticket`) and the ticket files, because `listManaged` in `src/managed.ts` takes all of `.agents/` and `.claude/skills/shield*`. Each group's procedures and commands install only with the roles that use them; `--add-roles` brings them in later and removing a role takes them out on update (unless edited). The report hook stays, since every agent's `hooks:` line uses it.
+
+Decided by the user on 08/12/2026: ticket files (`.agents/tickets.md`, `.agents/templates/`, `/shield-ticket`) install only when the project chooses local tickets or Jira (through `/shield-init` or an installer option), and are removed when it goes back to plain requests.
+
+**Depends on:** S3 part 2. Reported by the user on 08/12/2026 from a new project.
+
+## PM1. Product Manager without web tools
+
+**Outcome:** the Product Manager reads third-party backlog text in backlog mode while keeping `WebFetch` and `WebSearch`, held back only by its rule and Claude Code's per-domain prompt. Drop the web tools from the role, or deny them for backlog dispatches once there is a way to. From the S3 part 2 review (R7), queued by the user on 08/12/2026.
+
+## TK1. Tickets from several sources
+
+**Outcome:** to discuss: reading tickets from more than one source at once, for example the local board and Jira. Shelved by the user on 08/12/2026.
 
 ## S4. Inbox triage
 
@@ -331,7 +348,7 @@ Open minor findings from 0.9.1 to 0.11.0:
 
 ## Done
 
-0.4.0 choose roles; 0.5.0 every role optional; 0.6.0 one file per role and per command; 0.7.0 installer in TypeScript; 0.8.0 role catalogue in `catalogue.ts`; 0.9.0 and 0.9.1 reports saved by a hook (T4, still open until R); 0.10.0 plans with the contract first (T3); 0.11.0 command output in logs and the Reviewer listing files first (T5); 0.12.0 add roles to an installed project (A1); T8 model benchmark, Opus kept for the Architect and Reviewer (no version); D1 roles and messaging settled (no version); 0.13.0 shield described as agreed (D2); 0.14.0 role groups (G1); 0.15.0 venture roles and `/shield-idea` (C1a); 0.16.0 model scenarios (M1, AC5 open); 0.17.0 developer levels and escalation (M2); 0.20.0 design disciplines (DM1); 0.21.0 marketing website audit (DM2); 0.22.0 lead research and outreach (S1); 0.23.0 scoping and proposals (S2); 0.24.0 client site audits (S3 part 1).
+0.4.0 choose roles; 0.5.0 every role optional; 0.6.0 one file per role and per command; 0.7.0 installer in TypeScript; 0.8.0 role catalogue in `catalogue.ts`; 0.9.0 and 0.9.1 reports saved by a hook (T4, still open until R); 0.10.0 plans with the contract first (T3); 0.11.0 command output in logs and the Reviewer listing files first (T5); 0.12.0 add roles to an installed project (A1); T8 model benchmark, Opus kept for the Architect and Reviewer (no version); D1 roles and messaging settled (no version); 0.13.0 shield described as agreed (D2); 0.14.0 role groups (G1); 0.15.0 venture roles and `/shield-idea` (C1a); 0.16.0 model scenarios (M1, AC5 open); 0.17.0 developer levels and escalation (M2); 0.20.0 design disciplines (DM1); 0.21.0 marketing website audit (DM2); 0.22.0 lead research and outreach (S1); 0.23.0 scoping and proposals (S2); 0.24.0 client site audits (S3 part 1); 0.25.0 client backlog audits (S3 part 2).
 
 T3's paired measurement was dropped on 04/12/2026 in favour of real-project figures (R), so its saving is never shown on its own. Its protocol is in this file's history at f52065a.
 

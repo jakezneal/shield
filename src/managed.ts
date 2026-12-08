@@ -90,6 +90,8 @@ export function listManaged(ctx: Context): string[] {
         paths.push('.agents/scripts/shield-jobs.mjs');
     if (hasRole(ctx, 'technical-auditor'))
         paths.push('.agents/scripts/shield-site-check.mjs');
+    if (hasRole(ctx, 'lead-researcher') && hasRole(ctx, 'product-manager'))
+        paths.push('.agents/scripts/shield-backlog.mjs');
     paths.push(
         '.skills/principles.md',
         '.skills/registry.md',
