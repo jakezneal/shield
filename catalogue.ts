@@ -262,6 +262,19 @@ export const catalogue = {
         cursor: { model: "claude-opus-5-5" },
       },
     },
+    {
+      id: "technical-auditor",
+      name: "Technical Auditor",
+      group: "sales",
+      requires: ["lead-researcher"],
+      job: "Checks a client's site from outside (speed, accessibility, search basics, security headers, stack) and, where the client agreed, reads its code. Changes nothing",
+      cursorReadonly: false,
+      models: {
+        claude: { model: "opus" },
+        codex: { model: "gpt-6.2-astra", effort: "medium" },
+        cursor: { model: "claude-opus-5-5" },
+      },
+    },
   ],
   scenarios: [
     {

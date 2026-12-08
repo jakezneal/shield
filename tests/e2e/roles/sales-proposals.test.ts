@@ -19,6 +19,10 @@ const S2 = [
     '| `clients/` | Your sales profile, pipeline, company research, contacts, drafts, discovery notes, scopes and proposals | Never |',
     "It never stores secrets or credentials, and keeps personal data only where you give it: your own details in its profiles, and for sales, the contacts you give it, in each company's `.memory/contacts.md`, and the discovery notes you give it, in each company's `discovery/`.",
 ];
+const S3 = [
+    '`/shield-sales [setup, find, research <company>, email <company>, scope <company>, propose <company>, brief <company>, audit <company>, pipeline, forget <name>]`',
+    '| `clients/` | Your sales profile, pipeline, company research, contacts, drafts, discovery notes, scopes, proposals, client briefs and audits | Never |',
+];
 
 const holding = (dir: string, text: string) =>
     files(dir).filter((f) => read(join(dir, f)).includes(text));
@@ -28,7 +32,7 @@ describe('Scoping and proposal roles', () => {
     const at = (file: string) => join(S(), file);
     const agent = (id: string) => read(at(`.claude/agents/shield-${id}.md`));
 
-    it('the sales group installs all four agents for every tool', () =>
+    it('the sales group installs all five agents for every tool', () =>
         assert.ok(
             installedIn(
                 S(),
@@ -36,6 +40,7 @@ describe('Scoping and proposal roles', () => {
                 'outreach-writer',
                 'solutions-consultant',
                 'proposal-writer',
+                'technical-auditor',
             ),
         ));
     it('both only read, on Opus, and are read-only in Cursor', () => {
@@ -128,9 +133,21 @@ describe('Scoping and proposal roles', () => {
             assert.ok(text.includes(phrase), phrase);
     });
     it('the README lists the new modes, folders and the notes it keeps', () => {
-        const text = read(at('.agents/README.md'));
+        const text = read(
+            join(
+                fixture('lead-researcher,solutions-consultant'),
+                '.agents/README.md',
+            ),
+        );
         for (const phrase of S2) assert.ok(text.includes(phrase), phrase);
         for (const phrase of S1) assert.ok(!text.includes(phrase), phrase);
+    });
+    it('with the Technical Auditor too, the README adds client briefs and audits', () => {
+        const text = read(at('.agents/README.md'));
+        for (const phrase of S3) assert.ok(text.includes(phrase), phrase);
+        for (const phrase of [...S1, ...S2.slice(0, 2)])
+            assert.ok(!text.includes(phrase), phrase);
+        assert.ok(text.includes(S2[2]!));
     });
     it('both roles have a tools row', () => {
         const text = read(at('.skills/tools.md'));

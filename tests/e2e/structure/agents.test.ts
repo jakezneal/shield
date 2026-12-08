@@ -128,6 +128,7 @@ describe('Structure', () => {
             'outreach-writer',
             'solutions-consultant',
             'proposal-writer',
+            'technical-auditor',
         ];
         assert.ok(
             readOnly.every(

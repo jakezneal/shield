@@ -63,6 +63,10 @@ export const ROLE_SETS = [
     'marketing,sales',
     'engineering,sales',
     'venture,career,marketing,sales',
+    'information-architect,ux-designer,sales',
+    'architect,ux-designer,lead-researcher',
+    'lead-researcher,technical-auditor',
+    'engineering,design,marketing,sales',
 ];
 
 const CHECKS = [

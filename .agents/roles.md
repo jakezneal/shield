@@ -26,4 +26,5 @@ Each role's instructions are in its agent file: `.claude/agents/shield-<id>.md` 
 | Outreach Writer | sales | lead-researcher | Drafts the first email and follow-ups to one company in the sender's voice, from its company brief. Sends nothing |
 | Solutions Consultant | sales | lead-researcher | Turns discovery notes into a scope: the problem, options, risks and an effort range for each. Prices nothing |
 | Proposal Writer | sales | solutions-consultant | Turns a scope and the profile's rates, terms and case studies into a proposal and statement of work. Sends nothing |
+| Technical Auditor | sales | lead-researcher | Checks a client's site from outside (speed, accessibility, search basics, security headers, stack) and, where the client agreed, reads its code. Changes nothing |
 <!-- /table -->

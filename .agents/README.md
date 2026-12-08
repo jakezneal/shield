@@ -27,8 +27,11 @@ A team of AI roles assembled for this project, coordinated by your main assistan
 <!-- role: lead-researcher !solutions-consultant -->
 | Set up a sales profile, find companies that fit, research one before a call, and draft outreach for you to send | `/shield-sales [setup, find, research <company>, email <company>, pipeline, forget <name>]` | `$shield-sales ...` |
 <!-- /role -->
-<!-- role: solutions-consultant -->
+<!-- role: solutions-consultant !technical-auditor -->
 | Set up a sales profile, find companies that fit, research one before a call, draft outreach for you to send, scope work from your call notes and draft proposals for you to check | `/shield-sales [setup, find, research <company>, email <company>, scope <company>, propose <company>, pipeline, forget <name>]` | `$shield-sales ...` |
+<!-- /role -->
+<!-- role: solutions-consultant technical-auditor -->
+| Set up a sales profile, find companies that fit, research one before a call, draft outreach for you to send, scope work from your call notes, draft proposals for you to check, and audit a client's website against its brief | `/shield-sales [setup, find, research <company>, email <company>, scope <company>, propose <company>, brief <company>, audit <company>, pipeline, forget <name>]` | `$shield-sales ...` |
 <!-- /role -->
 | Show, draft, refine or prioritise tickets | `/shield-ticket [idea, refine <ID>, prioritise, done <ID>]` | `$shield-ticket ...` |
 | Set up tickets, roles and memory | `/shield-init` | `$shield-init` |
@@ -165,8 +168,14 @@ Each product role is `none`, `human` or `agent` in `.memory/workflow.md`. With `
 <!-- role: lead-researcher !solutions-consultant -->
 | `clients/` | Your sales profile, pipeline, company research, contacts and drafts | Never |
 <!-- /role -->
-<!-- role: solutions-consultant -->
+<!-- role: technical-auditor -->
+| `.agents/scripts/shield-site-check.mjs` | Checks a client's site as a visitor would: headers, page speed and what it's built with | Yes, unless you've edited it |
+<!-- /role -->
+<!-- role: solutions-consultant !technical-auditor -->
 | `clients/` | Your sales profile, pipeline, company research, contacts, drafts, discovery notes, scopes and proposals | Never |
+<!-- /role -->
+<!-- role: solutions-consultant technical-auditor -->
+| `clients/` | Your sales profile, pipeline, company research, contacts, drafts, discovery notes, scopes, proposals, client briefs and audits | Never |
 <!-- /role -->
 | `.agents/skills/shield*/` | Commands for Codex and Cursor, one file each | Yes, unless you've edited them |
 | `.skills/principles.md`, `registry.md` | Shared engineering practices and skill routing | Yes, unless you've edited them |

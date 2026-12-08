@@ -120,6 +120,9 @@ Sales uses `clients/` in place of a run folder. It is the user's, and stays.
 | `pipeline.md` | Dispatcher, with the user's approval | Stage of every company |
 | `searches/<nnn>.md` | Dispatcher | Lead Researcher's leads |
 | `<company>/.memory/contacts.md` | Dispatcher, with the user's approval | Contacts the user gives |
+<!-- role: information-architect|ux-designer|marketing-strategist|technical-auditor -->
+| `<company>/.memory/brief.md` | Dispatcher, with the user's approval | Client's brief, for audits |
+<!-- /role -->
 | `<company>/research/<nnn>.md` | Dispatcher | Lead Researcher's company brief |
 <!-- role: outreach-writer -->
 | `<company>/outreach/<nnn>.md` | Dispatcher | Outreach Writer's drafts |
@@ -131,6 +134,21 @@ Sales uses `clients/` in place of a run folder. It is the user's, and stays.
 <!-- role: proposal-writer -->
 | `<company>/proposals/<nnn>.md` | Dispatcher | Proposal Writer's report, with notes for the user |
 | `<company>/proposals/<nnn>-proposal.md`, `<nnn>-sow.md` | Dispatcher | The proposal and statement of work, copied unchanged for the client |
+<!-- /role -->
+<!-- role: information-architect -->
+| `<company>/audits/<nnn>-ia.md` | Dispatcher | Information Architect's audit |
+<!-- /role -->
+<!-- role: ux-designer -->
+| `<company>/audits/<nnn>-ux.md` | Dispatcher | UX Designer's audit |
+<!-- /role -->
+<!-- role: marketing-strategist -->
+| `<company>/audits/<nnn>-marketing.md` | Dispatcher | Marketing Strategist's audit |
+<!-- /role -->
+<!-- role: technical-auditor -->
+| `<company>/audits/<nnn>-tech.md` | Dispatcher | Technical Auditor's audit |
+<!-- /role -->
+<!-- role: information-architect|ux-designer|marketing-strategist|technical-auditor -->
+| `<company>/audits/<nnn>-client.md` | Dispatcher | The For the client part of each audit, copied unchanged for the client |
 <!-- /role -->
 
 `<nnn>` counts from `001` in each folder. Reports for sales use `Round: 0`.
@@ -223,7 +241,7 @@ Each role's file says which of these it uses.
 <!-- role: job-matcher -->
 | `MATCHED` | Every listed advert marked strong, possible or no | Show the user the shortlist |
 <!-- /role -->
-<!-- role: marketing-strategist -->
+<!-- role: marketing-strategist|lead-researcher -->
 | `AUDIT_READY` | Audit is complete | Save it, then the next auditor or show the user |
 <!-- /role -->
 <!-- role: lead-researcher -->

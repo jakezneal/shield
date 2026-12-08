@@ -185,6 +185,140 @@ No proposal role is installed, so shield can't draft proposals. Tell the user th
 9. When the user says the proposal was sent, update the row: stage `proposal`, last contact, next step `follow up`, and a due date the user gives, or a week later if they give none.
 <!-- /role -->
 
+## Client brief
+
+`brief <company>`, and run by **Audit** when the company has no brief.
+
+<!-- role: !information-architect !ux-designer !marketing-strategist !technical-auditor -->
+No auditing role is installed, so shield keeps no client briefs: they are for client audits. Tell the user that rerunning shield's `install.sh --add-roles sales` adds one, and stop.
+<!-- /role -->
+<!-- role: information-architect|ux-designer|marketing-strategist|technical-auditor -->
+1. Find the company's row, and offer to add it if it is missing. Stop if it is `do not contact`.
+2. If `clients/<folder>/.memory/brief.md` exists, show it and ask what to change.
+<!-- role: solutions-consultant -->
+3. Otherwise draft it from the company's latest `research/` brief and `discovery/` scope, where they exist, and ask for the rest a few lines at a time. "Don't know yet" is a fine answer: record it.
+<!-- /role -->
+<!-- role: !solutions-consultant -->
+3. Otherwise draft it from the company's latest `research/` brief, if there is one, and ask for the rest a few lines at a time. "Don't know yet" is a fine answer: record it.
+<!-- /role -->
+4. The brief holds facts about the company only, never about people: no names, email addresses or phone numbers. Contacts stay in `.memory/contacts.md`.
+5. Show the brief, and save it as `clients/<folder>/.memory/brief.md` once the user approves.
+
+```
+# <company name>
+
+<what the company does, in a sentence>
+
+## Offer
+
+- Services or products:
+- Prices or ranges:
+- What makes it different:
+
+## Clients
+
+- Ideal clients:
+- Their problem, in their words:
+- Where they look for help:
+
+## Positioning and voice
+
+- Positioning:
+- Voice:
+- Proof (case studies, testimonials, results):
+
+## Goals
+
+- What the site must get people to do:
+- What the client wants from the audit:
+
+## Competitors
+
+-
+
+## Site
+
+- Address (public or preview):
+- Platform or stack, if known:
+
+## Access
+
+- Code folder: <a path outside the folder shield is installed in, or none>
+- Client agreed to us reading the code: <yes, with the date and how, or no>
+
+## Notes
+
+<dated facts the user adds along the way>
+```
+<!-- /role -->
+
+## Audit
+
+`audit <company> [url]`.
+
+<!-- role: !information-architect !ux-designer !marketing-strategist !technical-auditor -->
+No auditing role is installed, so shield can't audit a client's site. Tell the user that rerunning shield's `install.sh --add-roles sales` adds the technical audit, and `--add-roles information-architect,ux-designer,marketing` the design and marketing audits, and stop.
+<!-- /role -->
+<!-- role: information-architect|ux-designer|marketing-strategist|technical-auditor -->
+<!-- role: technical-auditor !information-architect !ux-designer !marketing-strategist -->
+No design or marketing role that audits websites is installed, so the audit is technical only.
+
+<!-- /role -->
+<!-- role: !technical-auditor -->
+No technical auditing role is installed, so the audit leaves out speed, accessibility and security checks, and the client's code. Rerunning shield's `install.sh --add-roles sales` adds it.
+
+<!-- /role -->
+1. Run **Client brief** first if the company has no brief. Stop if it is `do not contact`.
+2. Take the address from the command, or else from the brief. If the site needs a password or is local, ask for a public or preview address: the audit reads only what a visitor can.
+3. The audit number is three digits, one more than the highest in `clients/<folder>/audits/`, starting at `001`.
+4. Dispatch each role below with the clients folder, the company folder, the address and the audit number, one at a time, naming the audits saved before it. When one returns `NEEDS_INPUT`, ask the user and dispatch it again with the answers.
+<!-- role: information-architect -->
+   - The **Information Architect**, in audit mode. Save its report as `clients/<folder>/audits/<nnn>-ia.md`.
+<!-- /role -->
+<!-- role: ux-designer information-architect -->
+   - The **UX Designer**, in audit mode, naming the information architecture audit. Save its report as `clients/<folder>/audits/<nnn>-ux.md`.
+<!-- /role -->
+<!-- role: ux-designer !information-architect -->
+   - The **UX Designer**, in audit mode. Save its report as `clients/<folder>/audits/<nnn>-ux.md`.
+<!-- /role -->
+<!-- role: marketing-strategist -->
+   - The **Marketing Strategist**, for a client's site. Save its report as `clients/<folder>/audits/<nnn>-marketing.md`.
+<!-- /role -->
+<!-- role: technical-auditor -->
+   - The **Technical Auditor**, with the code folder from **Client code** below if there is one. Save its report as `clients/<folder>/audits/<nnn>-tech.md`.
+<!-- /role -->
+5. Build the client copy, `clients/<folder>/audits/<nnn>-client.md`. Start with a title line, `# <company> website audit, <YYYY-MM-DD>`, using the company's name from its row. Then, for each report saved above, in this order, add its heading and the text under its `## For the client`, unchanged and without that heading:
+<!-- role: information-architect -->
+   - `## Information architecture` for `<nnn>-ia.md`
+<!-- /role -->
+<!-- role: ux-designer -->
+   - `## User experience` for `<nnn>-ux.md`
+<!-- /role -->
+<!-- role: marketing-strategist -->
+   - `## Marketing` for `<nnn>-marketing.md`
+<!-- /role -->
+<!-- role: technical-auditor -->
+   - `## Technical` for `<nnn>-tech.md`
+<!-- /role -->
+
+   Nothing from `## For you`, `## Sources` or `## Open questions` goes in it.
+6. Show the user each report's For you section first, then its Open questions and anything its Sources says wasn't checked, then the client copy's path. Remind them it is a draft to check before it reaches the client, and that anything a report marks to tell the client in person stays out of it.
+<!-- role: technical-auditor -->
+   If the technical audit's Sources says PageSpeed Insights refused for want of a key, tell the user to add `PAGESPEED_API_KEY=<key>` themselves to `.env` in the folder shield is installed in (Google gives a free key) and run the audit again. If the folder is a git repository and `.gitignore` doesn't ignore `.env`, tell them to add it there first. Never read `.env`, ask for a key, write one down or show one.
+<!-- /role -->
+7. Offer next step `propose` in one line, and save it to the row on a yes. The stage doesn't change.
+<!-- role: technical-auditor -->
+
+### Client code
+
+Before dispatching the technical auditing role, settle whether it reads the client's code:
+
+- Use the brief's Access line only after the user confirms the client agreed to us reading its code. Otherwise ask; with no agreement, no code is read. Save the folder and the agreement, with the date, to the brief on a yes.
+- Refuse a folder inside the folder shield is installed in: `clients/` is committed, and client code must never be. Never copy client code into `clients/`.
+- Tell the user the role will ask to read that folder: they should allow reading that folder when asked, and not add it to the session or workspace, since that can load the client project's own agents, settings and instructions.
+<!-- /role -->
+<!-- /role -->
+
 ## Pipeline
 
 `pipeline`, or no request once the profile exists.
