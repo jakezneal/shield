@@ -31,7 +31,7 @@ Shield is mainly for its author for now: building new codebases and improving ex
 17. I1 part 1: Group procedures and commands by role (done)
 18. NPM1 part 1: The npm package and its bin (done)
 19. I1 part 2: Ticket files by ticket source
-20. NPM1 part 2: Installer wording for npm and clones
+20. NPM1 part 2: Installer wording for npm and clones (done)
 21. NPM1 part 3: CI, release and the first publish
 22. NPM1 part 4: A programmatic API for forge
 
@@ -269,7 +269,7 @@ Decided by the user on 08/12/2026: ticket files (`.agents/tickets.md`, `.agents/
 **Status:** planned on 09/12/2026 as four runs, each leaving shield working. Decided by the user: `tsc` rather than tsdown, and shield's own argument parsing rather than citty, for now, so `install.sh` parity holds; the move to tsdown and citty comes with part 4, matching primer and hola.
 
 1. **Part 1, the package and its bin,** built on 09/12/2026 as 0.27.0. `package.json` is the `@jakezneal/shield` package; its `shield` bin is `src/cli.ts`, compiled with the catalogue into `dist/` by `tsc` when packed, since Node won't strip types under `node_modules`. `install.sh` is unchanged and never reads `dist/`. A packed test compares the package's installs with `install.sh`'s byte for byte. Nothing is published.
-2. **Part 2, installer wording:** installed files stop telling users to rerun `install.sh` (about 25 lines in `.agents/*.md`, `.skills/*.md`, every command's `SKILL.md`, `.claude/shield-mechanics.md` and the `templates/` marker lines, and the manifest's header comment) and name the installer in a way that works for the package and a clone. Don't publish before it lands.
+2. **Part 2, installer wording,** built on 09/12/2026 as 0.27.1: installed files stop telling users to rerun `install.sh` (34 lines in `.agents/*.md`, `.skills/*.md`, every command's `SKILL.md`, `.claude/shield-mechanics.md` and the `templates/` marker lines, and the manifest's header comment) and name the installer in a way that works for the package and a clone.
 3. **Part 3, CI and release:** `ci.yml` and `release.yml` on the forge and packages pattern, CI running `pnpm test` and `pnpm test:e2e:dash`, and the first publish with npm trusted publishing and provenance. Needs decisions first: the licence (MIT recommended, to match forge and packages) and the release process (the hand-written `VERSION` and `CHANGELOG.md`, recommended, or Changesets). The publish removes the README's "Not on npm yet" line.
 4. **Part 4, a programmatic API for forge:** `install(options)`, which prints nothing, never prompts and returns its changes, with an `exports` field and generated `.d.ts` files; then a ticket in jakezneal/forge for a `shield` tool that calls it, as forge uses `@jakezneal/primer`.
 

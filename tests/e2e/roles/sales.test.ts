@@ -147,7 +147,7 @@ describe('Sales roles', () => {
         assert.ok(installedIn(dir, 'lead-researcher'));
         const text = read(join(dir, '.agents/sales.md'));
         assert.ok(text.includes('No drafting role is installed'));
-        assert.ok(text.includes('install.sh --add-roles sales'));
+        assert.ok(text.includes('installer with `--add-roles sales`'));
         assert.ok(
             !read(join(dir, '.agents/handoffs.md')).includes('DRAFTS_READY'),
         );

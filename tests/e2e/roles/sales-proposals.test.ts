@@ -8,7 +8,7 @@ import { frontmatter } from '../helpers/text.ts';
 const READ = 'Read, Grep, Glob, Skill';
 const SCOPING = 'No scoping role is installed';
 const PROPOSING = 'No proposal role is installed';
-const ADD = 'install.sh --add-roles sales';
+const ADD = 'installer with `--add-roles sales`';
 const S1 = [
     '`/shield-sales [setup, find, research <company>, email <company>, pipeline, forget <name>]`',
     '| `clients/` | Your sales profile, pipeline, company research, contacts and drafts | Never |',

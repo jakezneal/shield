@@ -331,7 +331,7 @@ The Information Architect and UX Designer review design files such as Figma fram
 
 | Path | Purpose |
 |---|---|
-| `.agents/`, `.skills/`, `.memory/`, `.claude/` | What gets installed, apart from `.claude/shield-mechanics.md`. Each role's source is `.claude/agents/<group>/shield-<role>.md`, and each command's is `.claude/skills/<name>/SKILL.md`. `install.sh` generates the Codex and Cursor agents and the shared `.agents/skills/` from them, and the role, model and tools tables from `catalogue.ts`. `.memory/`, `.skills/local.md` and `.skills/tools.md` are blank templates |
+| `.agents/`, `.skills/`, `.memory/`, `.claude/` | What gets installed, apart from `.claude/shield-mechanics.md`. Each role's source is `.claude/agents/<group>/shield-<role>.md`, and each command's is `.claude/skills/<name>/SKILL.md`. The installer generates the Codex and Cursor agents and the shared `.agents/skills/` from them, and the role, model and tools tables from `catalogue.ts`. `.memory/`, `.skills/local.md` and `.skills/tools.md` are blank templates |
 | `.codex/shield-mechanics.md`, `.cursor/shield-mechanics.md`, `.claude/shield-mechanics.md` | The steps for each tool, written into every installed command as its `## In <Tool>` section |
 | `templates/` | Sections added to a project's `AGENTS.md`, `CLAUDE.md` and `.gitignore` |
 | `catalogue.ts` | The role catalogue: every role's group, requirements, description, models and Cursor read-only flag, and the model scenarios, as plain data checked with Zod |

@@ -172,7 +172,7 @@ describe('Client audits', () => {
     it('with no auditing role, the audit says how to add one', () => {
         const text = read(join(fixture('lead-researcher'), '.agents/sales.md'));
         assert.ok(text.includes(NONE));
-        assert.ok(text.includes('install.sh --add-roles sales'));
+        assert.ok(text.includes('installer with `--add-roles sales`'));
         assert.ok(text.includes('## Client brief'));
         assert.ok(text.includes('so shield keeps no client briefs'));
         assert.ok(!text.includes('audits/'));

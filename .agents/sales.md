@@ -130,7 +130,7 @@ Stages are `lead`, `contacted`, `replied`, `call`, `proposal`, `won`, `lost`, `n
 `email <company> [to <name>]`.
 
 <!-- role: !outreach-writer -->
-No drafting role is installed, so shield can't draft outreach. Tell the user that rerunning shield's `install.sh --add-roles sales` adds it, and stop.
+No drafting role is installed, so shield can't draft outreach. Tell the user that rerunning shield's installer with `--add-roles sales` adds it, and stop.
 <!-- /role -->
 <!-- role: outreach-writer -->
 1. Run **Research** first if the company has no brief. Stop if it is `do not contact`.
@@ -148,7 +148,7 @@ No drafting role is installed, so shield can't draft outreach. Tell the user tha
 `scope <company>`.
 
 <!-- role: !solutions-consultant -->
-No scoping role is installed, so shield can't scope work. Tell the user that rerunning shield's `install.sh --add-roles sales` adds it, and stop.
+No scoping role is installed, so shield can't scope work. Tell the user that rerunning shield's installer with `--add-roles sales` adds it, and stop.
 <!-- /role -->
 <!-- role: solutions-consultant -->
 1. Find the company's row, and offer to add it if it is missing. Stop if it is `do not contact`.
@@ -167,7 +167,7 @@ No scoping role is installed, so shield can't scope work. Tell the user that rer
 `propose <company> [options]`.
 
 <!-- role: !proposal-writer -->
-No proposal role is installed, so shield can't draft proposals. Tell the user that rerunning shield's `install.sh --add-roles sales` adds it, and stop.
+No proposal role is installed, so shield can't draft proposals. Tell the user that rerunning shield's installer with `--add-roles sales` adds it, and stop.
 <!-- /role -->
 <!-- role: proposal-writer -->
 1. Run **Scope** first if the company has no scope. Stop if it is `do not contact`.
@@ -186,7 +186,7 @@ No proposal role is installed, so shield can't draft proposals. Tell the user th
 `brief <company>`, and run by **Audit** when the company has no brief.
 
 <!-- role: !information-architect !ux-designer !marketing-strategist !technical-auditor !product-manager -->
-No auditing role is installed, so shield keeps no client briefs: they are for client audits. Tell the user that rerunning shield's `install.sh --add-roles sales` adds one, and stop.
+No auditing role is installed, so shield keeps no client briefs: they are for client audits. Tell the user that rerunning shield's installer with `--add-roles sales` adds one, and stop.
 <!-- /role -->
 <!-- role: information-architect|ux-designer|marketing-strategist|technical-auditor|product-manager -->
 1. Find the company's row, and offer to add it if it is missing. Stop if it is `do not contact`.
@@ -270,14 +270,14 @@ No auditing role is installed, so shield keeps no client briefs: they are for cl
 
 <!-- /role -->
 <!-- role: !product-manager -->
-`audit <company> backlog` needs a backlog auditing role, and none is installed: tell the user that rerunning shield's `install.sh --add-roles product-manager` adds it, and stop.
+`audit <company> backlog` needs a backlog auditing role, and none is installed: tell the user that rerunning shield's installer with `--add-roles product-manager` adds it, and stop.
 
 <!-- /role -->
 <!-- role: !information-architect !ux-designer !marketing-strategist !technical-auditor !product-manager -->
-No auditing role is installed, so shield can't audit a client's site. Tell the user that rerunning shield's `install.sh --add-roles sales` adds the technical audit, and `--add-roles information-architect,ux-designer,marketing` the design and marketing audits, and stop.
+No auditing role is installed, so shield can't audit a client's site. Tell the user that rerunning shield's installer with `--add-roles sales` adds the technical audit, and `--add-roles information-architect,ux-designer,marketing` the design and marketing audits, and stop.
 <!-- /role -->
 <!-- role: !information-architect !ux-designer !marketing-strategist !technical-auditor product-manager -->
-No website auditing role is installed, so shield can audit only the client's backlog. For `audit <company> [url]`, tell the user that rerunning shield's `install.sh --add-roles sales` adds the technical audit, and `--add-roles information-architect,ux-designer,marketing` the design and marketing audits, and stop.
+No website auditing role is installed, so shield can audit only the client's backlog. For `audit <company> [url]`, tell the user that rerunning shield's installer with `--add-roles sales` adds the technical audit, and `--add-roles information-architect,ux-designer,marketing` the design and marketing audits, and stop.
 <!-- /role -->
 <!-- role: information-architect|ux-designer|marketing-strategist|technical-auditor -->
 <!-- role: technical-auditor !information-architect !ux-designer !marketing-strategist -->
@@ -285,7 +285,7 @@ No design or marketing role that audits websites is installed, so the audit is t
 
 <!-- /role -->
 <!-- role: !technical-auditor -->
-No technical auditing role is installed, so the audit leaves out speed, accessibility and security checks, and the client's code. Rerunning shield's `install.sh --add-roles sales` adds it.
+No technical auditing role is installed, so the audit leaves out speed, accessibility and security checks, and the client's code. Rerunning shield's installer with `--add-roles sales` adds it.
 
 <!-- /role -->
 1. Run **Client brief** first if the company has no brief. Stop if it is `do not contact`.

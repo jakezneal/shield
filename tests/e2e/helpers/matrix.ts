@@ -15,7 +15,7 @@ import {
     ticketsOk,
 } from './docs.ts';
 import { manifestMatches } from './fs.ts';
-import { namesOnlyInstalled } from './references.ts';
+import { namesInstallerOnce, namesOnlyInstalled } from './references.ts';
 
 export const ROLE_SETS = [
     'all',
@@ -88,6 +88,7 @@ const CHECKS = [
         "no installed file names a shield file or command that isn't installed",
         namesOnlyInstalled,
     ],
+    ["only the guide names the installer's entry points", namesInstallerOnce],
 ] satisfies [string, (dir: string) => boolean][];
 
 export function matrix(slice: 0 | 1 | 2): void {

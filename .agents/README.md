@@ -45,7 +45,7 @@ If it can't run agents in separate contexts, shield will ask you to open a fresh
 
 ## The team
 
-The roles installed in this project, and what each does, are listed in `.agents/roles.md`. The Dispatcher is the main session: it coordinates the run and is the only one who talks to you. To add roles, rerun shield's `install.sh --add-roles <list>`; `install.sh --update --roles <list>` replaces the whole set, which is how roles are removed.
+The roles installed in this project, and what each does, are listed in `.agents/roles.md`. The Dispatcher is the main session: it coordinates the run and is the only one who talks to you. To add roles, rerun shield's installer with `--add-roles <list>`; `--update --roles <list>` replaces the whole set, which is how roles are removed. The installer is `npx @jakezneal/shield@latest`, or `install.sh` in a clone of shield, with the same options: run it from this project with `--here`, or from elsewhere with `--project <path>`.
 
 Models for each role, in each tool, are set in `.agents/models.md`.
 
@@ -155,7 +155,7 @@ Each product role is `none`, `human` or `agent` in `.memory/workflow.md`. With `
 
 ## Files
 
-| Path | Purpose | Updated by `install.sh --update`? |
+| Path | Purpose | Updated by `--update`? |
 |---|---|---|
 | `.agents/*.md`, `.agents/templates/` | Dispatcher procedure, handoffs, tickets, models, role list, templates | Yes, unless you've edited them |
 <!-- role: job-scout -->
@@ -194,9 +194,9 @@ Each product role is `none`, `human` or `agent` in `.memory/workflow.md`. With `
 ## Customising
 
 - **Change how a role works**: edit the role's agent file, once in each tool you use (`.claude/agents/shield-<role>.md`, `.codex/agents/shield-<role>.toml`, `.cursor/agents/shield-<role>.md`). The role's instructions are in that file.
-- **Change which roles are installed**: `install.sh --add-roles <list>` adds roles and keeps the rest; `install.sh --update --roles <list>` replaces the set. Files of removed roles, and the procedures and commands only they use, are deleted unless you've edited them, and shared documents are rewritten to describe only the roles you keep.
+- **Change which roles are installed**: shield's installer with `--add-roles <list>` adds roles and keeps the rest; `--update --roles <list>` replaces the set. Files of removed roles, and the procedures and commands only they use, are deleted unless you've edited them, and shared documents are rewritten to describe only the roles you keep.
 - **Change a role's model**: edit `.agents/models.md`.
-- **Give roles project MCP tools**: list them in `.skills/tools.md`, then rerun `install.sh --update` to apply them to the Claude Code agents.
+- **Give roles project MCP tools**: list them in `.skills/tools.md`, then rerun shield's installer with `--update` to apply them to the Claude Code agents.
 - **Change a role's other tools or permissions**: edit that tool's agent file.
 - **Point roles at project skills or guidance**: add them to `.skills/local.md`.
 - **Set writing conventions** (language, commit message style): `.memory/project.md`.

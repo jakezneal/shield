@@ -74,7 +74,7 @@ Keep the Reviewer at its row above or stronger in every scenario: on a weaker mo
 ## Changing a model
 
 1. Edit the table. The change applies from the next dispatch.
-2. If your tool can't choose a model per dispatch, also change that role's agent file. `install.sh --update` will then keep your edited file and put shield's new version beside it.
+2. If your tool can't choose a model per dispatch, also change that role's agent file. Rerunning shield's installer with `--update` will then keep your edited file and put shield's new version beside it.
 
 Check which models you can use: `claude` `/model`, `codex` `/model`, or `agent models` in Cursor's CLI. Model names and effort levels change often, and admins can restrict them.
 

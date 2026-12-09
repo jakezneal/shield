@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.27.1 (09/12/2026)
+
+- **Installed instructions name the installer, not its entry.** Every "rerun `install.sh` with ..." in the installed guides, procedures, commands and `.skills/` files now says "rerun shield's installer with `--...`", which works for `npx @jakezneal/shield@latest` and for `install.sh` in a clone. `.agents/README.md` says what the installer is and how to point it at a project (`--here` or `--project <path>`).
+- **The marker comments and the manifest header** in `AGENTS.md`, `CLAUDE.md`, `.gitignore` and `.agents/shield.manifest` say "shield's installer" too. The next update replaces the marker lines and reports `AGENTS.md`, `.gitignore` and (with Claude Code) `CLAUDE.md` as updated, once. Text outside the blocks is untouched.
+- An edited `.agents/*.md`, `.skills/registry.md`, command or `.claude/skills` copy keeps its text, with the new wording beside it as a `.shield-new` to merge. An existing `.skills/tools.md` keeps its old line, because shield never changes that file; the instruction there is still correct for a clone.
+- The installer's output and options are unchanged.
+
 ## 0.27.0 (09/12/2026)
 
 - **Run shield from npm.** `npx @jakezneal/shield@latest --here --roles engineering` (or `pnpm dlx @jakezneal/shield@latest`) installs, updates, adds roles to and uninstalls shield with the same options as `install.sh`, with no clone of shield and no `pnpm install`. Keep `@latest`, since npx can reuse an older copy it has cached. The package isn't published yet.

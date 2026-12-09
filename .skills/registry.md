@@ -56,7 +56,7 @@ Design roles review the design files a plan names, such as Figma frames, and onl
 
 - In Claude Code, a role reaches a design tool only through the tools `.skills/tools.md` gives it. List a design server's read tools by exact name, never the whole server (`mcp__<server>__*`), because a whole server includes tools that create and change files.
 - For Figma's MCP server, the read tools are `get_screenshot`, `get_metadata`, `get_variable_defs`, `get_comments` and `get_figjam`, with the server prefix your tool shows: for example `mcp__figma__get_screenshot`, or `mcp__plugin_figma_figma__get_screenshot` for the Figma plugin. Add `create_session` too if your Figma server requires it before reading.
-- Add the row by hand if `/shield-init` didn't list the server, then rerun `install.sh --update`.
+- Add the row by hand if `/shield-init` didn't list the server, then rerun shield's installer with `--update`.
 - Codex and Cursor don't restrict tools per role, so there only the role's own rule keeps it read-only.
 - With no design tool, put screenshots or exports of the design in the plan.
 <!-- /role -->
@@ -66,7 +66,7 @@ Design roles review the design files a plan names, such as Figma frames, and onl
 
 Website audits read the site through WebFetch, which reaches public addresses only and returns a page's text: no layout or images, and no local dev servers or password-protected previews.
 
-- For those, in Claude Code with Claude in Chrome, give the auditing roles the browser's reading tools in `.skills/tools.md`, by exact name as your tool shows them. For example: `mcp__claude-in-chrome__tabs_context_mcp`, `mcp__claude-in-chrome__tabs_create_mcp`, `mcp__claude-in-chrome__navigate`, `mcp__claude-in-chrome__get_page_text`, `mcp__claude-in-chrome__read_page` and `mcp__claude-in-chrome__find`. Then rerun `install.sh --update`.
+- For those, in Claude Code with Claude in Chrome, give the auditing roles the browser's reading tools in `.skills/tools.md`, by exact name as your tool shows them. For example: `mcp__claude-in-chrome__tabs_context_mcp`, `mcp__claude-in-chrome__tabs_create_mcp`, `mcp__claude-in-chrome__navigate`, `mcp__claude-in-chrome__get_page_text`, `mcp__claude-in-chrome__read_page` and `mcp__claude-in-chrome__find`. Then rerun shield's installer with `--update`.
 - Never give them the tools that fill in forms, upload files or run JavaScript, and never the whole server (`mcp__claude-in-chrome__*`).
 - Screenshots come from `mcp__claude-in-chrome__computer`, which can also click and type. Add it only for visual checks, knowing that only the role's own rule keeps it to reading.
 - Once the site has data, give the role that writes the prioritised changes your analytics or search console server's read tools, by exact name. Shield names none, because they vary by provider.
