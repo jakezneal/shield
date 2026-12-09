@@ -57,7 +57,7 @@ In other tools, ask the assistant to "use shield to …". It finds `.agents/disp
 Install the venture roles once in a folder for your own work (it can hold the career roles too: `--roles venture,career`). Each idea gets a folder of its own in its `ideas/` folder:
 
 ```bash
-~/Code/shield/install.sh --project ~/hq --roles venture
+npx @jakezneal/shield@latest --project ~/hq --roles venture
 ```
 
 Then, from Claude Code in that folder:
@@ -75,7 +75,7 @@ The roles only read the web: they never sign up, buy anything or contact anyone,
 Install the career roles once in a folder for your own work, alongside the venture roles if you like. Job search lives in its `jobs/` folder:
 
 ```bash
-~/Code/shield/install.sh --project ~/hq --roles career
+npx @jakezneal/shield@latest --project ~/hq --roles career
 ```
 
 Then, from Claude Code in that folder:
@@ -97,7 +97,7 @@ Nothing is applied for: no role applies, saves a job, messages a recruiter or ch
 Install the marketing role in your website's repository alongside the engineering roles, so audits read the site's code and each change can go straight to `/shield`. Or install it in a folder of its own with the design roles that audit too:
 
 ```bash
-~/Code/shield/install.sh --project ~/studio --roles information-architect,ux-designer,marketing
+npx @jakezneal/shield@latest --project ~/studio --roles information-architect,ux-designer,marketing
 ```
 
 Marketing lives in a `marketing/` folder in the folder shield is installed in. From Claude Code:
@@ -114,7 +114,7 @@ Nothing is published, sent or bought: no role contacts anyone, signs up, submits
 Install the sales roles into a private repository for your studio that you and any partners clone, never your website's repository, which may be public:
 
 ```bash
-~/Code/shield/install.sh --project ~/studio --roles sales
+npx @jakezneal/shield@latest --project ~/studio --roles sales
 ```
 
 Or `--add-roles sales` where shield is already installed. Add `--roles sales,product` (or `--add-roles product-manager`) to audit clients' backlogs too.
@@ -161,24 +161,21 @@ The Product Owner and Product Manager can each be `none`, `human` or `agent`, in
 
 ## Install
 
-Clone this repository, then run the installer against your project:
+Not on npm yet: until then, use [From a clone](#from-a-clone) below.
+
+Run the installer from npm, with no clone of shield, from inside your project:
 
 ```bash
-git clone https://github.com/jakezneal/shield ~/Code/shield
-cd ~/Code/shield && pnpm install
+npx @jakezneal/shield@latest --here --roles engineering
 ```
 
-The installer is TypeScript run directly by Node (22.18 or later, no build step), so `pnpm install` only fetches its packages (`zod` to run it, the rest to develop shield). Run it again after a pull that changes `pnpm-lock.yaml`.
+Or against a project elsewhere:
 
 ```bash
-~/Code/shield/install.sh --project /path/to/your/project
+npx @jakezneal/shield@latest --project /path/to/your/project --roles engineering
 ```
 
-Or from inside the project:
-
-```bash
-~/Code/shield/install.sh --here
-```
+`pnpm dlx @jakezneal/shield@latest` works the same way. Keep `@latest`: npx can reuse an older copy it has cached, which would install or update to that older version.
 
 Preview any command first with `--dry-run`. Then commit the new files and start a new session in your tool. Run `/shield-init` to choose tickets and how roles are used, and to fill in `.memory/`.
 
@@ -187,18 +184,18 @@ Preview any command first with `--dry-run`. Then commit the new files and start 
 Pick the roles to install with `--roles`, a comma-separated list of role names, groups or `all`:
 
 ```bash
-~/Code/shield/install.sh --here --roles engineering
-~/Code/shield/install.sh --here --roles architect,developer,reviewer,tester,product-owner
-~/Code/shield/install.sh --here --roles architect,reviewer,tester   # you write the code; shield plans and checks it
+npx @jakezneal/shield@latest --here --roles engineering
+npx @jakezneal/shield@latest --here --roles architect,developer,reviewer,tester,product-owner
+npx @jakezneal/shield@latest --here --roles architect,reviewer,tester   # you write the code; shield plans and checks it
 ```
 
 To add roles to a project that already has shield, without restating the ones it has, use `--add-roles`:
 
 ```bash
-~/Code/shield/install.sh --here --add-roles product-owner
+npx @jakezneal/shield@latest --here --add-roles product-owner
 ```
 
-It keeps the installed roles, accepts the same names, groups and `all` as `--roles`, and checks requirements against the combined set. It runs an update, so every file also moves to your clone's version. It can't be combined with `--roles` or `--uninstall`.
+It keeps the installed roles, accepts the same names, groups and `all` as `--roles`, and checks requirements against the combined set. It runs an update, so every file also moves to the installer's version. It can't be combined with `--roles` or `--uninstall`.
 
 | Group | Roles |
 |---|---|
@@ -210,7 +207,7 @@ It keeps the installed roles, accepts the same names, groups and `all` as `--rol
 | `marketing` | `marketing-strategist` |
 | `sales` | `lead-researcher`, `outreach-writer` (needs the researcher), `solutions-consultant` (needs the researcher), `proposal-writer` (needs the consultant), `technical-auditor` (needs the researcher) |
 
-- The roles that exist are defined in `catalogue.ts` in your clone of shield, which the installer reads. A project's `.agents/roles.md` lists the roles installed in it. `all` means every role.
+- The roles that exist are defined in shield's `catalogue.ts`, which the installer reads. A project's `.agents/roles.md` lists the roles installed in it. `all` means every role.
 - Every role is optional, and any set is accepted if each role's requirements are met. A role that needs another (the Designer needs the Architect) is refused with an explanation and nothing is changed.
 - Without `--roles`, a fresh install asks you to choose. Without a terminal (CI, or a pipe) it stops and asks you to pass `--roles`; nothing is created. Updates never ask.
 - Everything installed describes only the chosen roles: agent files (each holds its role's full instructions), `roles.md`, the model and tools tables, `workflow.md`, and the Dispatcher's procedure. Without any design role, the Architect puts design decisions in the plan and the Dispatcher skips the Design phase. With the Information Architect or UX Designer, the Architect marks which design disciplines (structure, journeys, interface) a plan needs, and the Dispatcher briefs only those, in that order. Without the Architect, the Information Architect and UX Designer only audit websites with the Marketing Strategist. Without a Product Owner there are no product-question answers or acceptance phase; without a Product Manager there is no breakdown or prioritising. Ticket drafting then falls to the Architect, and you reorder tickets yourself.
@@ -220,7 +217,7 @@ It keeps the installed roles, accepts the same names, groups and `all` as `--rol
 By default shield installs adapters for all three tools. To install only some:
 
 ```bash
-~/Code/shield/install.sh --here --tools claude,cursor
+npx @jakezneal/shield@latest --here --tools claude,cursor
 ```
 
 Updates remember the choice; pass `--tools` again with `--update` to change it. Roles work the same way: updates keep the roles you chose, `--add-roles <list>` adds to them and `--update --roles <list>` replaces them.
@@ -251,7 +248,7 @@ To change how a role works, edit its agent file (`.claude/agents/shield-<role>.m
 ### Update
 
 ```bash
-~/Code/shield/install.sh --project /path/to/your/project --update
+npx @jakezneal/shield@latest --project /path/to/your/project --update
 ```
 
 Files you haven't edited are updated. Files you have edited are kept, and the new version is written beside them as `<file>.shield-new` for you to merge. `.memory/`, `.skills/local.md`, `.skills/tools.md` and `.tickets/` are never touched. Adding roles with `--add-roles` or changing them with `--roles` adds the new roles' files, procedures and commands, and removes those that only dropped roles used unless you've edited them; shield then tells you which rows to add to or remove from `.skills/tools.md`, and warns if `.memory/workflow.md` still sets a dropped product role to `human` or `agent` (shield treats it as `none`). Each Claude Code agent gets the extra tools `.skills/tools.md` lists for its role. Updating from 0.5.0 removes the old `.agents/<role>.md` and mechanics files unless you've edited them; an edited one is kept with a notice saying where its content now belongs (the role's agent file). Add `--force` to replace edited files instead; your versions are backed up under `.shield/backups/`.
@@ -259,14 +256,31 @@ Files you haven't edited are updated. Files you have edited are kept, and the ne
 ### Uninstall
 
 ```bash
-~/Code/shield/install.sh --project /path/to/your/project --uninstall
+npx @jakezneal/shield@latest --project /path/to/your/project --uninstall
 ```
 
 Removes shield's files and marked sections. Keeps `.memory/`, `.skills/local.md`, `.skills/tools.md`, `.tickets/`, files you've edited, and `.shield/` run history.
 
+### From a clone
+
+To run shield from its source instead, as when working on it, clone this repository and install its packages:
+
+```bash
+git clone https://github.com/jakezneal/shield ~/Code/shield
+cd ~/Code/shield && pnpm install
+```
+
+In a clone, the installer is TypeScript run directly by Node (22.18 or later, no build step), so `pnpm install` only fetches its packages (`zod` to run it, the rest to develop shield). Run it again after a pull that changes `pnpm-lock.yaml`. `install.sh` takes the same options as the npm package:
+
+```bash
+~/Code/shield/install.sh --project /path/to/your/project
+~/Code/shield/install.sh --here
+```
+
 ### Requirements
 
-- macOS or Linux with a POSIX shell (for `install.sh`, a small wrapper), Node.js 22.18 or later (for the installer itself) and pnpm. Run `pnpm install` once in your clone of shield. Installed projects need neither Node nor pnpm, though the Claude Code report hook uses Node when it is there. Windows should work through WSL or Git Bash, but is untested.
+- macOS or Linux with Node.js 22.18 or later, for the installer. Installed projects don't need Node, though the Claude Code report hook uses it when it is there. Windows should work through WSL or Git Bash, but is untested.
+- Only to work on shield or run it from a clone: pnpm, and a POSIX shell for `install.sh`, a small wrapper.
 - Claude Code, Codex or Cursor, recent enough to support subagents and skills. Codex only loads `.codex/` in projects you trust.
 - For Jira: the Atlassian MCP server or the Atlassian CLI (`acli`), signed in. Your Atlassian admin may need to allow the MCP server.
 
@@ -322,10 +336,13 @@ The Information Architect and UX Designer review design files such as Figma fram
 | `templates/` | Sections added to a project's `AGENTS.md`, `CLAUDE.md` and `.gitignore` |
 | `catalogue.ts` | The role catalogue: every role's group, requirements, description, models and Cursor read-only flag, and the model scenarios, as plain data checked with Zod |
 | `scripts/` | `pnpm catalogue` refreshes the tables in shield's own `.agents/roles.md`, `.agents/models.md` and `.skills/tools.md` from the catalogue. `pnpm meter` reports a run's token use from Claude Code transcripts, with past runs in `scripts/token-baseline.md` (development only) |
-| `install.sh` | The installer's entry point: a POSIX sh wrapper that runs `src/main.js` with Node |
-| `src/`, `package.json`, `pnpm-lock.yaml`, `tsconfig.json` | The installer, in TypeScript with Zod, run by Node with no build step |
+| `install.sh` | The installer's entry point in a clone: a POSIX sh wrapper that runs `src/main.js` with Node |
+| `src/`, `package.json`, `pnpm-lock.yaml`, `tsconfig.json` | The installer, in TypeScript with Zod, run by Node with no build step in a clone. `package.json` is also the `@jakezneal/shield` npm package |
+| `src/cli.ts` | The npm package's `shield` bin, run only once compiled |
+| `tsconfig.build.json` | Compiles `catalogue.ts` and `src/` into `dist/` for the npm package (`pnpm build`, run by `pnpm pack`) |
+| `dist/` | The compiled installer, built by `pnpm pack` and never committed |
 | `.prettierrc.json`, `.prettierignore`, `.oxlintrc.json` | Formatting and lint settings (development only) |
-| `tests/e2e/` | Installer and structure tests, a folder per behaviour, run through the `install.sh` command line (`node --test`) |
+| `tests/e2e/` | Installer and structure tests, a folder per behaviour, run through the `install.sh` command line (`node --test`). `tests/e2e/package/` packs the npm package and checks that it installs exactly as `install.sh` does |
 | `tests/unit/` | Unit tests for the installer's modules (`node --test`) |
 | `tests/parity.sh` | Compares two versions of the installer over a matrix of installs, updates and refusals (development only) |
 | `VERSION`, `CHANGELOG.md` | Release version and history |
@@ -337,7 +354,7 @@ pnpm install --frozen-lockfile
 pnpm test
 ```
 
-`pnpm test` checks the formatting (`pnpm format` fixes it), lints, type-checks, runs the unit tests and then the end-to-end tests. Also run those with the installer under `dash`:
+`pnpm test` checks the formatting (`pnpm format` fixes it), lints, type-checks, runs the unit tests and then the end-to-end tests, which include packing the npm package and comparing it with `install.sh`. Also run those with the installer under `dash`:
 
 ```bash
 pnpm test:e2e:dash

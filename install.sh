@@ -1,10 +1,11 @@
 #!/bin/sh
 # shield installer: install, update or remove shield in a project.
 #
-# POSIX sh wrapper. The installer itself is TypeScript in src/, run by Node 22.18
-# or later with no build step. Run it from a local clone of the shield repository,
-# after `pnpm install` there:
+# The clone's POSIX sh wrapper. The installer itself is TypeScript in src/, run
+# here by Node 22.18 or later with no build step. Run it from a local clone of the
+# shield repository, after `pnpm install` there:
 #   ./install.sh --project /path/to/project
+# The npm package's entry is src/cli.ts instead, built into dist/ when packed.
 #
 # See src/install.ts for the safety rules it keeps.
 

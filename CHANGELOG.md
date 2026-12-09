@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.27.0 (09/12/2026)
+
+- **Run shield from npm.** `npx @jakezneal/shield@latest --here --roles engineering` (or `pnpm dlx @jakezneal/shield@latest`) installs, updates, adds roles to and uninstalls shield with the same options as `install.sh`, with no clone of shield and no `pnpm install`. Keep `@latest`, since npx can reuse an older copy it has cached. The package isn't published yet.
+- **Installed files are unchanged.** The package installs exactly what `install.sh` does from a clone, and prints the same output, apart from its help, which names `shield` in place of `install.sh`. It needs Node.js 22.18 or later, and refuses older versions with the same error as `install.sh`.
+- **`install.sh` works as before** from a clone, after `pnpm install` there, and runs the TypeScript sources with no build step. Only the npm package is compiled, into `dist/` when packed, which is never committed and which `install.sh` never reads.
+- Ticket files by ticket source, announced for 0.27.0, move to 0.28.0.
+
 ## 0.26.0 (08/12/2026)
 
 - **Procedures and commands install only with the roles that use them.** `.agents/ideas.md` and `/shield-idea` install with the Market Researcher, `.agents/jobs.md`, `job-sources.md` and `/shield-jobs` with the Job Scout, `.agents/marketing.md` and `/shield-market` with the Marketing Strategist, and `.agents/sales.md` and `/shield-sales` with the Lead Researcher. `/shield` installs with the Architect, Reviewer or Tester, `/shield-plan` with the Architect and `/shield-review` with the Reviewer or Tester. Each command's Claude Code copy (`.claude/skills/`) and Codex and Cursor copy (`.agents/skills/`) follow the same rule. The three scripts keep their conditions. Before, every install had every procedure and command, and the ones without their roles only said how to add them.

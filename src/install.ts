@@ -64,12 +64,17 @@ class Exit extends Error {
     }
 }
 
-function usage(version: string): string {
+export interface Entry {
+    program: string;
+    catalogue: string;
+}
+
+function usage(version: string, program: string): string {
     return `shield installer ${version}
 
 Usage:
-  install.sh --project <path> [options]
-  install.sh --here [options]
+  ${program} --project <path> [options]
+  ${program} --here [options]
 
 Modes (default: install):
   --update      Update an existing installation. Files you've edited are kept,
@@ -132,7 +137,11 @@ function logicalCwd(): string {
     return cwd;
 }
 
-function parseArguments(args: readonly string[], version: string): Options {
+function parseArguments(
+    args: readonly string[],
+    version: string,
+    program: string,
+): Options {
     const options: Options = {
         mode: Mode.Install,
         target: '',
@@ -198,13 +207,13 @@ function parseArguments(args: readonly string[], version: string): Options {
         else if (arg === '--dry-run') options.dryRun = true;
         else if (arg === '--force') options.force = true;
         else if (arg === '-h' || arg === '--help') {
-            writeOut(usage(version));
+            writeOut(usage(version, program));
             throw new Exit(0);
         } else if (arg === '--version') {
             writeOut(`${version}\n`);
             throw new Exit(0);
         } else {
-            writeErr(usage(version));
+            writeErr(usage(version, program));
             throw new Die(`unknown option: ${arg}`);
         }
     }
@@ -216,7 +225,7 @@ function parseArguments(args: readonly string[], version: string): Options {
         options.mode = Mode.Update;
     }
     if (options.target === '') {
-        writeErr(usage(version));
+        writeErr(usage(version, program));
         throw new Die('choose a target with --project <path> or --here');
     }
     return options;
@@ -258,7 +267,11 @@ function isGitRepository(target: string): boolean | undefined {
     return result.status === 0;
 }
 
-async function run(args: readonly string[], srcDir: string): Promise<void> {
+async function run(
+    args: readonly string[],
+    srcDir: string,
+    entry: Entry,
+): Promise<void> {
     let version: string;
     try {
         version = readFileSync(join(srcDir, 'VERSION'), 'utf8').replace(
@@ -268,7 +281,7 @@ async function run(args: readonly string[], srcDir: string): Promise<void> {
     } catch {
         version = 'unknown';
     }
-    const options = parseArguments(args, version);
+    const options = parseArguments(args, version, entry.program);
     const tools = options.tools === '' ? '' : normaliseTools(options.tools);
     if (!isDirectory(options.target))
         throw new Die(`target is not a directory: ${options.target}`);
@@ -277,7 +290,7 @@ async function run(args: readonly string[], srcDir: string): Promise<void> {
         throw new Die('refusing to install shield into its own source folder');
     if (!isFile(join(srcDir, '.agents/dispatcher.md')))
         throw new Die(
-            `shield's files weren't found next to install.sh (${srcDir})`,
+            `shield's files weren't found next to ${entry.program} (${srcDir})`,
         );
 
     const ctx: Context = {
@@ -298,7 +311,7 @@ async function run(args: readonly string[], srcDir: string): Promise<void> {
         keptEdits: false,
     };
 
-    ctx.catalogue = await loadCatalogue(srcDir);
+    ctx.catalogue = await loadCatalogue(srcDir, entry.catalogue);
     const { catalogue } = ctx;
     const groupList = catalogue.groups.map((g) => g.id).join(', ');
     const manifestPath = at(ctx, MANIFEST);
@@ -499,9 +512,10 @@ function summary(ctx: Context, mode: ModeType): void {
 export async function main(
     args: readonly string[],
     srcDir: string,
+    entry: Entry = { program: 'install.sh', catalogue: 'catalogue.ts' },
 ): Promise<number> {
     try {
-        await run(args, srcDir);
+        await run(args, srcDir, entry);
         return 0;
     } catch (e) {
         if (e instanceof Exit) return e.code;

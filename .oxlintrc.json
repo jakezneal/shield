@@ -11,5 +11,5 @@
             { "assertionStyle": "never" }
         ]
     },
-    "ignorePatterns": ["tests/e2e/inventory/**"]
+    "ignorePatterns": ["tests/e2e/inventory/**", "dist/**"]
 }

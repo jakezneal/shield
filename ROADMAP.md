@@ -29,7 +29,11 @@ Shield is mainly for its author for now: building new codebases and improving ex
 15. S3 part 1: Client site audits (done; not yet tried on a real client's site)
 16. S3 part 2: Client backlog audit (done; not yet tried on a real client's backlog)
 17. I1 part 1: Group procedures and commands by role (done)
-18. I1 part 2: Ticket files by ticket source
+18. NPM1 part 1: The npm package and its bin (done)
+19. I1 part 2: Ticket files by ticket source
+20. NPM1 part 2: Installer wording for npm and clones
+21. NPM1 part 3: CI, release and the first publish
+22. NPM1 part 4: A programmatic API for forge
 
 Later: S4 sales (inbox triage), PM1 Product Manager without web tools, TK1 tickets from several sources (to discuss), Trello live (through a connector, once one is set up and checked), DM4 content (campaign copy, schedule, production and posting), DOC1 role group docs, C1b business roles and hiring, T6, T2, T7, known issues.
 
@@ -256,7 +260,20 @@ Decided by the user on 08/12/2026: ticket files (`.agents/tickets.md`, `.agents/
 
 **Status:** part 1, group procedures and commands by role, built on 08/12/2026 as 0.26.0. Decided by the user: two runs, part 1 first. A table in `src/managed.ts`, `INSTALL_CONDITIONS`, gives each procedure, script and command only some roles use a condition in role marker syntax: `ideas.md` and `/shield-idea` with the Market Researcher, `jobs.md`, `job-sources.md` and `/shield-jobs` with the Job Scout, `marketing.md` and `/shield-market` with the Marketing Strategist, `sales.md` and `/shield-sales` with the Lead Researcher, `/shield` with the Architect, Reviewer or Tester, `/shield-plan` with the Architect and `/shield-review` with the Reviewer or Tester. The report hook, `/shield-init`, `.skills/principles.md`, `.skills/registry.md` and, until part 2, the ticket files install everywhere. A new docs-filtering check makes sure no installed file names a shield file or command that isn't installed.
 
-**Part 2, ticket files by ticket source** (next, as 0.27.0), designed and accepted by the user on 08/12/2026: `.agents/tickets.md`, `.agents/templates/` and `/shield-ticket` install only when `.memory/workflow.md`'s first `- Source:` line is `local` or `jira` (a missing file or line, `none`, an empty or unknown value mean off, an unknown value with a warning, and a warning when `.tickets/` exists without `local`). An installer option, `--tickets <none|local|jira>`, sets the Source line only in a `workflow.md` the run creates, and refuses with nothing changed when an existing one says otherwise (letting it change that one line is the user's choice at that run); it is refused with `--uninstall`. `/shield-init` tells the user to rerun `--update` when the source adds or removes ticket files. A new marker term, `tickets`, reserved like `all`, wraps the Dispatcher's and README's ticket-only text; the Architect, Product Owner and Product Manager name "the ticket template the dispatch names"; the `.skills/tools.md` seed drops its `tickets.md` pointer; no new manifest header. Deferred: seeding `.memory/*.md` only for roles that read them, and a Product Manager installed without tickets or the Lead Researcher, to note at part 2's checkpoint.
+**Part 2, ticket files by ticket source** (next, as 0.28.0, after NPM1 part 1 took 0.27.0), designed and accepted by the user on 08/12/2026: `.agents/tickets.md`, `.agents/templates/` and `/shield-ticket` install only when `.memory/workflow.md`'s first `- Source:` line is `local` or `jira` (a missing file or line, `none`, an empty or unknown value mean off, an unknown value with a warning, and a warning when `.tickets/` exists without `local`). An installer option, `--tickets <none|local|jira>`, sets the Source line only in a `workflow.md` the run creates, and refuses with nothing changed when an existing one says otherwise (letting it change that one line is the user's choice at that run); it is refused with `--uninstall`. `/shield-init` tells the user to rerun `--update` when the source adds or removes ticket files. A new marker term, `tickets`, reserved like `all`, wraps the Dispatcher's and README's ticket-only text; the Architect, Product Owner and Product Manager name "the ticket template the dispatch names"; the `.skills/tools.md` seed drops its `tickets.md` pointer; no new manifest header. Deferred: seeding `.memory/*.md` only for roles that read them, and a Product Manager installed without tickets or the Lead Researcher, to note at part 2's checkpoint.
+
+## NPM1. Install shield from npm
+
+**Outcome:** shield installs, updates and uninstalls from npm as `npx @jakezneal/shield@latest`, with no clone of shield, and tools such as jakezneal/forge can install it too.
+
+**Status:** planned on 09/12/2026 as four runs, each leaving shield working. Decided by the user: `tsc` rather than tsdown, and shield's own argument parsing rather than citty, for now, so `install.sh` parity holds; the move to tsdown and citty comes with part 4, matching primer and hola.
+
+1. **Part 1, the package and its bin,** built on 09/12/2026 as 0.27.0. `package.json` is the `@jakezneal/shield` package; its `shield` bin is `src/cli.ts`, compiled with the catalogue into `dist/` by `tsc` when packed, since Node won't strip types under `node_modules`. `install.sh` is unchanged and never reads `dist/`. A packed test compares the package's installs with `install.sh`'s byte for byte. Nothing is published.
+2. **Part 2, installer wording:** installed files stop telling users to rerun `install.sh` (about 25 lines in `.agents/*.md`, `.skills/*.md`, every command's `SKILL.md`, `.claude/shield-mechanics.md` and the `templates/` marker lines, and the manifest's header comment) and name the installer in a way that works for the package and a clone. Don't publish before it lands.
+3. **Part 3, CI and release:** `ci.yml` and `release.yml` on the forge and packages pattern, CI running `pnpm test` and `pnpm test:e2e:dash`, and the first publish with npm trusted publishing and provenance. Needs decisions first: the licence (MIT recommended, to match forge and packages) and the release process (the hand-written `VERSION` and `CHANGELOG.md`, recommended, or Changesets). The publish removes the README's "Not on npm yet" line.
+4. **Part 4, a programmatic API for forge:** `install(options)`, which prints nothing, never prompts and returns its changes, with an `exports` field and generated `.d.ts` files; then a ticket in jakezneal/forge for a `shield` tool that calls it, as forge uses `@jakezneal/primer`.
+
+Follow-ups: a guard against `--update` moving a project to an older version (npx can run a cached older copy without `@latest`), and testing the bin on Windows.
 
 ## PM1. Product Manager without web tools
 

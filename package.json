@@ -1,17 +1,56 @@
 {
-    "name": "shield-installer",
-    "private": true,
+    "name": "@jakezneal/shield",
+    "version": "0.27.0",
+    "description": "Install shield, a team of AI roles you assemble for each project, into Claude Code, Codex and Cursor.",
+    "keywords": [
+        "agents",
+        "ai",
+        "claude-code",
+        "codex",
+        "cursor",
+        "workflow"
+    ],
+    "homepage": "https://github.com/jakezneal/shield#readme",
+    "bugs": {
+        "url": "https://github.com/jakezneal/shield/issues"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/jakezneal/shield.git"
+    },
     "type": "module",
-    "description": "The shield installer, run by Node with no build step.",
+    "bin": {
+        "shield": "./dist/src/cli.js"
+    },
+    "files": [
+        ".agents",
+        ".claude/agents",
+        ".claude/hooks",
+        ".claude/skills",
+        ".claude/shield-mechanics.md",
+        ".codex/shield-mechanics.md",
+        ".cursor/shield-mechanics.md",
+        ".memory",
+        ".skills",
+        "templates",
+        "dist",
+        "VERSION",
+        "CHANGELOG.md"
+    ],
     "packageManager": "pnpm@12.26.0",
     "engines": {
         "node": ">=22.18"
+    },
+    "publishConfig": {
+        "access": "public"
     },
     "scripts": {
         "format": "prettier --write .",
         "format:check": "prettier --check .",
         "lint": "oxlint",
         "typecheck": "tsc --noEmit",
+        "build": "rm -rf dist && tsc -p tsconfig.build.json",
+        "prepack": "pnpm build",
         "catalogue": "node --disable-warning=ExperimentalWarning scripts/catalogue.ts write",
         "meter": "node --disable-warning=ExperimentalWarning scripts/token-meter.ts",
         "test:unit": "node --test \"tests/unit/*.test.ts\"",
