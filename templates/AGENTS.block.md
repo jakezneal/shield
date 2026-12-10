@@ -1,4 +1,4 @@
-<!-- shield:start: managed by shield's install.sh. Edits between these markers are replaced on update. -->
+<!-- shield:start: managed by shield's installer. Edits between these markers are replaced on update. -->
 ## shield agent team
 
 This project uses shield: a team of agents coordinated by the main assistant session acting as Dispatcher. The installed roles are listed in `.agents/roles.md`. Guide: `.agents/README.md`.

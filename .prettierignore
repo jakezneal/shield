@@ -8,3 +8,5 @@
 /tests/e2e/inventory/
 # Written by pnpm.
 /pnpm-lock.yaml
+# Built by pnpm build from the TypeScript sources, and never committed.
+/dist/

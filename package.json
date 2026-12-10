@@ -1,28 +1,72 @@
 {
-    "name": "shield-installer",
-    "private": true,
+    "name": "@jakezneal/shield",
+    "version": "0.27.1",
+    "description": "Install shield, a team of AI roles you assemble for each project, into Claude Code, Codex and Cursor.",
+    "keywords": [
+        "agents",
+        "ai",
+        "claude-code",
+        "codex",
+        "cursor",
+        "workflow"
+    ],
+    "homepage": "https://github.com/jakezneal/shield#readme",
+    "bugs": {
+        "url": "https://github.com/jakezneal/shield/issues"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/jakezneal/shield.git"
+    },
+    "license": "MIT",
     "type": "module",
-    "description": "The shield installer, run by Node with no build step.",
+    "bin": {
+        "shield": "./dist/src/cli.js"
+    },
+    "files": [
+        ".agents",
+        ".claude/agents",
+        ".claude/hooks",
+        ".claude/skills",
+        ".claude/shield-mechanics.md",
+        ".codex/shield-mechanics.md",
+        ".cursor/shield-mechanics.md",
+        ".memory",
+        ".skills",
+        "templates",
+        "dist",
+        "VERSION",
+        "CHANGELOG.md"
+    ],
     "packageManager": "pnpm@12.26.0",
     "engines": {
         "node": ">=22.18"
+    },
+    "publishConfig": {
+        "access": "public"
     },
     "scripts": {
         "format": "prettier --write .",
         "format:check": "prettier --check .",
         "lint": "oxlint",
         "typecheck": "tsc --noEmit",
+        "build": "rm -rf dist && tsc -p tsconfig.build.json",
+        "prepack": "pnpm build",
         "catalogue": "node --disable-warning=ExperimentalWarning scripts/catalogue.ts write",
         "meter": "node --disable-warning=ExperimentalWarning scripts/token-meter.ts",
         "test:unit": "node --test \"tests/unit/*.test.ts\"",
         "test:e2e": "node --test \"tests/e2e/**/*.test.ts\"",
         "test:e2e:dash": "TEST_SHELL=dash pnpm test:e2e",
-        "test": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test:unit && pnpm test:e2e"
+        "test": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test:unit && pnpm test:e2e",
+        "changeset": "changeset",
+        "version": "changeset version && node --disable-warning=ExperimentalWarning scripts/version.ts",
+        "release": "changeset publish"
     },
     "dependencies": {
         "zod": "4.6.7"
     },
     "devDependencies": {
+        "@changesets/cli": "3.1.0",
         "@jakezneal/prettier-config": "0.2.0",
         "@types/node": "26.6.11",
         "oxlint": "1.96.0",

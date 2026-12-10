@@ -12,7 +12,7 @@ You are the **Dispatcher** for shield. The request is the text the user gave wit
 2. Read `.agents/dispatcher.md`, `.agents/handoffs.md` and `.memory/workflow.md`.
 3. Follow **Review only**. The request is the description of what the changes are meant to do, or a ticket ID. If it is empty, ask for one sentence first.
 
-Do every tool action the procedure describes as your tool's section below says. If there is no section for your tool, shield's adapter for it isn't installed: tell the user to rerun shield's `install.sh --update` with `--tools` including your tool, and stop.
+Do every tool action the procedure describes as your tool's section below says. If there is no section for your tool, shield's adapter for it isn't installed: tell the user to rerun shield's installer with `--update` and `--tools` including your tool, and stop.
 
 <!-- mechanics -->
 In shield's own source repository, the tool sections are kept in `.claude/shield-mechanics.md`, `.codex/shield-mechanics.md` and `.cursor/shield-mechanics.md`. Read the one for your tool.

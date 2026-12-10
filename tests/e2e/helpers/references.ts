@@ -25,3 +25,30 @@ export function namesOnlyInstalled(dir: string): boolean {
     if (missing.length > 0) console.error([...new Set(missing)].join('\n'));
     return missing.length === 0;
 }
+
+export const ENTRY = /install\.sh|@jakezneal\/shield/;
+const GUIDE = '.agents/README.md';
+
+/** Only the guide's team paragraph names the installer's entry points, install.sh or the package. */
+export function namesInstallerOnce(dir: string): boolean {
+    const names = [
+        ...shieldFiles(dir),
+        '.agents/shield.manifest',
+        'CLAUDE.md',
+        '.gitignore',
+    ];
+    const hits = [...new Set(names)].flatMap((file) =>
+        isFile(join(dir, file))
+            ? read(join(dir, file))
+                  .split('\n')
+                  .filter((line) => ENTRY.test(line))
+                  .map((line) => ({ file, line }))
+            : [],
+    );
+    const ok =
+        hits.length === 1 &&
+        hits[0]?.file === GUIDE &&
+        hits[0].line.startsWith('The roles installed in this project');
+    if (!ok) console.error(hits.map((h) => `${h.file}: ${h.line}`).join('\n'));
+    return ok;
+}

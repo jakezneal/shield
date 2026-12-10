@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {
+    mkdirSync,
     mkdtempSync,
     readdirSync,
     readFileSync,
@@ -74,6 +75,23 @@ describe('loading the catalogue', () => {
             loadCatalogue(source('export const roles = [];\n')),
             new Die("catalogue.ts doesn't export a catalogue"),
         );
+    });
+
+    it('loads a compiled catalogue from the file it is given', async () => {
+        const dir = source();
+        const file = 'dist/catalogue.js';
+        await assert.rejects(
+            loadCatalogue(dir, file),
+            new Die(`shield's role catalogue wasn't found (${file} in ${dir})`),
+        );
+        mkdirSync(join(dir, 'dist'));
+        writeFileSync(
+            join(dir, file),
+            `export const catalogue = ${JSON.stringify(data)};\n`,
+        );
+        const loaded = await loadCatalogue(dir, file);
+        assert.deepEqual(loaded.roles, catalogue.roles);
+        assert.deepEqual(loaded.groups, catalogue.groups);
     });
 
     it("looks up a role's display name", () => {

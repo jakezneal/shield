@@ -1,6 +1,6 @@
 # Roles
 
-The roles installed in this project. Add roles by rerunning `install.sh --add-roles <list>`, or replace the whole set with `install.sh --update --roles <list>`. The Dispatcher is the main session, not a role: it coordinates the run and is the only one who talks to you.
+The roles installed in this project. Add roles by rerunning shield's installer with `--add-roles <list>`, or replace the whole set with `--update --roles <list>`. The Dispatcher is the main session, not a role: it coordinates the run and is the only one who talks to you.
 
 Each role's instructions are in its agent file: `.claude/agents/shield-<id>.md` (Claude Code), `.codex/agents/shield-<id>.toml` (Codex) or `.cursor/agents/shield-<id>.md` (Cursor), where `<id>` is the role's name in lower case with hyphens.
 

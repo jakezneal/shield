@@ -79,7 +79,7 @@ describe('the manifest', () => {
                 'h1  a.md',
                 'h2  b.md',
             ]),
-            '# shield 0.7.0\n# tools: claude cursor\n# roles: tester\n# Checksums of the shield files installed here, used by install.sh --update and --uninstall. Do not edit.\nh1  a.md\nh2  b.md\n',
+            "# shield 0.7.0\n# tools: claude cursor\n# roles: tester\n# Checksums of the shield files installed here, used by shield's installer for --update and --uninstall. Do not edit.\nh1  a.md\nh2  b.md\n",
         );
     });
 

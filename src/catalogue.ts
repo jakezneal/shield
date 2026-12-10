@@ -6,11 +6,14 @@ import { type Catalogue, validateCatalogue } from './schema.ts';
 
 export type { Catalogue, Group, Role } from './schema.ts';
 
-export async function loadCatalogue(srcDir: string): Promise<Catalogue> {
-    const path = join(srcDir, 'catalogue.ts');
+export async function loadCatalogue(
+    srcDir: string,
+    file = 'catalogue.ts',
+): Promise<Catalogue> {
+    const path = join(srcDir, file);
     if (!existsSync(path))
         throw new Die(
-            `shield's role catalogue wasn't found (catalogue.ts in ${srcDir})`,
+            `shield's role catalogue wasn't found (${file} in ${srcDir})`,
         );
     let module: { catalogue?: unknown };
     try {
@@ -20,11 +23,11 @@ export async function loadCatalogue(srcDir: string): Promise<Catalogue> {
             .split('\n')
             .find((l) => l.trim() !== '');
         throw new Die(
-            `catalogue.ts couldn't be loaded (${reason?.trim() ?? 'no reason given'})`,
+            `${file} couldn't be loaded (${reason?.trim() ?? 'no reason given'})`,
         );
     }
     if (module.catalogue === undefined)
-        throw new Die("catalogue.ts doesn't export a catalogue");
+        throw new Die(`${file} doesn't export a catalogue`);
     return validateCatalogue(module.catalogue);
 }
 
