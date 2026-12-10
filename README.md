@@ -325,6 +325,23 @@ Model names change often. Check what your account can use (`/model` in Claude Co
 
 The Information Architect and UX Designer review design files such as Figma frames, and only read them. In Claude Code, give them a design server's read tools by exact name in `.skills/tools.md` (`.skills/registry.md` lists Figma's). Codex agents inherit your session's sandbox, so it can't make a role read-only. In every tool, roles that need a shell could still change a file through it; only their instructions forbid it.
 
+## Using the role catalogue in code
+
+Other tools can list shield's roles and groups, for example to offer them in a picker and pass the chosen ids to `--roles`:
+
+```ts
+import { groups, roles } from '@jakezneal/shield/catalogue';
+
+for (const group of groups)
+    console.log(group.name, group.roles.map((role) => role.id).join(' '));
+```
+
+- `roles` is every role, as a `ShieldRole`: its `id` (what `--roles` and `--add-roles` take), `name`, `description`, `group` (its group's id) and `requires` (the ids of the roles it must be installed with, or the installer refuses it).
+- `groups` is every group, as a `ShieldGroup`: its `id`, `name` and `roles`, the same `ShieldRole` objects as in `roles`.
+- Both are frozen and in display order.
+- The package is ESM only. In TypeScript, use `moduleResolution` `nodenext`, `node16` or `bundler`.
+- No other path in the package can be imported, apart from `@jakezneal/shield/package.json`.
+
 ## Repository layout
 
 | Path | Purpose |
@@ -337,7 +354,8 @@ The Information Architect and UX Designer review design files such as Figma fram
 | `install.sh` | The installer's entry point in a clone: a POSIX sh wrapper that runs `src/main.js` with Node |
 | `src/`, `package.json`, `pnpm-lock.yaml`, `tsconfig.json` | The installer, in TypeScript with Zod, run by Node with no build step in a clone. `package.json` is also the `@jakezneal/shield` npm package |
 | `src/cli.ts` | The npm package's `shield` bin, run only once compiled |
-| `tsconfig.build.json` | Compiles `catalogue.ts` and `src/` into `dist/` for the npm package (`pnpm build`, run by `pnpm pack`) |
+| `src/public-catalogue.ts` | `@jakezneal/shield/catalogue`: the roles and groups for other tools, a public interface |
+| `tsconfig.build.json` | Compiles `catalogue.ts` and `src/` into `dist/` for the npm package, with type declarations (`pnpm build`, run by `pnpm pack`) |
 | `dist/` | The compiled installer, built by `pnpm pack` and never committed |
 | `.prettierrc.json`, `.prettierignore`, `.oxlintrc.json` | Formatting and lint settings (development only) |
 | `tests/e2e/` | Installer and structure tests, a folder per behaviour, run through the `install.sh` command line (`node --test`). `tests/e2e/package/` packs the npm package and checks that it installs exactly as `install.sh` does |
@@ -356,7 +374,7 @@ pnpm install --frozen-lockfile
 pnpm test
 ```
 
-`pnpm test` checks the formatting (`pnpm format` fixes it), lints, type-checks, runs the unit tests and then the end-to-end tests, which include packing the npm package and comparing it with `install.sh`. Also run those with the installer under `dash`:
+`pnpm test` checks the formatting (`pnpm format` fixes it), lints, type-checks, runs the unit tests and then the end-to-end tests, which include packing the npm package, comparing it with `install.sh`, and importing and type-checking its catalogue from a consumer. Also run those with the installer under `dash`:
 
 ```bash
 pnpm test:e2e:dash

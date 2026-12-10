@@ -20,6 +20,13 @@
     },
     "license": "MIT",
     "type": "module",
+    "exports": {
+        "./catalogue": {
+            "types": "./dist/src/public-catalogue.d.ts",
+            "default": "./dist/src/public-catalogue.js"
+        },
+        "./package.json": "./package.json"
+    },
     "bin": {
         "shield": "./dist/src/cli.js"
     },
