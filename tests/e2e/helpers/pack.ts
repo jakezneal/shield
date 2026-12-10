@@ -24,6 +24,7 @@ export function pack(dir: string): Packed {
         'tsconfig.build.json',
         'README.md',
         'CHANGELOG.md',
+        'LICENSE',
     ])
         cpSync(join(ROOT, f), join(src, f));
     const out = join(dir, 'tarball');

@@ -120,6 +120,7 @@ describe('The npm package', () => {
             'package.json',
             'README.md',
             'CHANGELOG.md',
+            'LICENSE',
             'VERSION',
             '.claude/shield-mechanics.md',
             '.codex/shield-mechanics.md',

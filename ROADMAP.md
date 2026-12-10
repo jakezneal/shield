@@ -1,6 +1,6 @@
 # Roadmap
 
-Shield's own work queue, top to bottom. Not installed into projects. Any item that changes an installed file bumps `VERSION`, adds a `CHANGELOG.md` entry and passes "Verify" in `AGENTS.md`. Claude Code comes first. Word counts were measured on an all-roles 0.8.0 install; savings are hypotheses until measured against `scripts/token-baseline.md`.
+Shield's own work queue, top to bottom. Not installed into projects. Any item that changes an installed file adds a changeset and passes "Verify" in `AGENTS.md`. Claude Code comes first. Word counts were measured on an all-roles 0.8.0 install; savings are hypotheses until measured against `scripts/token-baseline.md`.
 
 > **A1 is built (0.12.0). T8 is done: Opus is kept for the Architect and the Reviewer. D1 is settled; D2 (0.13.0), G1 (0.14.0), C1a (0.15.0), M1 (0.16.0), M2 (0.17.0), J1 (0.18.0), DM1 (0.20.0), DM2 (0.21.0), S1 (0.22.0), S2 (0.23.0), S3 part 1 (0.24.0) and S3 part 2 (0.25.0) are built.** Nothing after it is. T6 is shelved.
 
@@ -32,7 +32,7 @@ Shield is mainly for its author for now: building new codebases and improving ex
 18. NPM1 part 1: The npm package and its bin (done)
 19. I1 part 2: Ticket files by ticket source
 20. NPM1 part 2: Installer wording for npm and clones (done)
-21. NPM1 part 3: CI, release and the first publish
+21. NPM1 part 3: CI, release and the first publish (built; the owner publishes after the merge)
 22. NPM1 part 4: A programmatic API for forge
 
 Later: S4 sales (inbox triage), PM1 Product Manager without web tools, TK1 tickets from several sources (to discuss), Trello live (through a connector, once one is set up and checked), DM4 content (campaign copy, schedule, production and posting), DOC1 role group docs, C1b business roles and hiring, T6, T2, T7, known issues.
@@ -270,7 +270,7 @@ Decided by the user on 08/12/2026: ticket files (`.agents/tickets.md`, `.agents/
 
 1. **Part 1, the package and its bin,** built on 09/12/2026 as 0.27.0. `package.json` is the `@jakezneal/shield` package; its `shield` bin is `src/cli.ts`, compiled with the catalogue into `dist/` by `tsc` when packed, since Node won't strip types under `node_modules`. `install.sh` is unchanged and never reads `dist/`. A packed test compares the package's installs with `install.sh`'s byte for byte. Nothing is published.
 2. **Part 2, installer wording,** built on 09/12/2026 as 0.27.1: installed files stop telling users to rerun `install.sh` (34 lines in `.agents/*.md`, `.skills/*.md`, every command's `SKILL.md`, `.claude/shield-mechanics.md` and the `templates/` marker lines, and the manifest's header comment) and name the installer in a way that works for the package and a clone.
-3. **Part 3, CI and release:** `ci.yml` and `release.yml` on the forge and packages pattern, CI running `pnpm test` and `pnpm test:e2e:dash`, and the first publish with npm trusted publishing and provenance. Needs decisions first: the licence (MIT recommended, to match forge and packages) and the release process (the hand-written `VERSION` and `CHANGELOG.md`, recommended, or Changesets). The publish removes the README's "Not on npm yet" line.
+3. **Part 3, CI and release,** built on 09/12/2026, to publish as 0.27.2. Decided by the user: the MIT licence, and Changesets as the release process, as forge and packages use it, with `VERSION` kept and written from `package.json` by `scripts/version.ts`. Built: `LICENSE`; `.github/workflows/ci.yml` (on pull requests and `main`: `pnpm test` under bash and `pnpm test:e2e:dash` on Ubuntu, and the unit and end-to-end tests on Node 22.18) and `release.yml` (the Version Packages pull request, then the publish through npm trusted publishing with provenance), with every action pinned to a commit SHA and a test that enforces it, and every checkout keeping no token (`persist-credentials: false`, which the release job adds to forge's file, since changesets/action pushes through the GitHub API with its own token) with a test that enforces it too; `.changeset/` with this part's changeset; `.node-version`; `AGENTS.md`'s changeset rule in place of the `VERSION` and `CHANGELOG.md` one. New changelog entries take Changesets' undated format, and the history stays as it is. The README's "Not on npm yet" line is gone. Left to the owner after the merge: allow GitHub Actions to create pull requests in the repository's settings, publish 0.27.1 by hand from a clean `main`, add `release.yml` as the package's trusted publisher on npmjs.com, then merge the Version Packages pull request to publish 0.27.2 with provenance.
 4. **Part 4, a programmatic API for forge:** `install(options)`, which prints nothing, never prompts and returns its changes, with an `exports` field and generated `.d.ts` files; then a ticket in jakezneal/forge for a `shield` tool that calls it, as forge uses `@jakezneal/primer`.
 
 Follow-ups: a guard against `--update` moving a project to an older version (npx can run a cached older copy without `@latest`), and testing the bin on Windows.

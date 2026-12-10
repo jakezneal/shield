@@ -161,8 +161,6 @@ The Product Owner and Product Manager can each be `none`, `human` or `agent`, in
 
 ## Install
 
-Not on npm yet: until then, use [From a clone](#from-a-clone) below.
-
 Run the installer from npm, with no clone of shield, from inside your project:
 
 ```bash
@@ -345,7 +343,11 @@ The Information Architect and UX Designer review design files such as Figma fram
 | `tests/e2e/` | Installer and structure tests, a folder per behaviour, run through the `install.sh` command line (`node --test`). `tests/e2e/package/` packs the npm package and checks that it installs exactly as `install.sh` does |
 | `tests/unit/` | Unit tests for the installer's modules (`node --test`) |
 | `tests/parity.sh` | Compares two versions of the installer over a matrix of installs, updates and refusals (development only) |
-| `VERSION`, `CHANGELOG.md` | Release version and history |
+| `VERSION`, `CHANGELOG.md` | Release version and history, both written by the Version Packages pull request |
+| `.changeset/` | The Changesets config and pending changesets, one per change, which become the next release's changelog entries |
+| `.github/workflows/` | `ci.yml` runs the checks on every pull request and push to `main`; `release.yml` opens the Version Packages pull request and publishes to npm with provenance when it is merged |
+| `.node-version` | The Node.js version CI and releases use |
+| `LICENSE` | The MIT licence |
 
 ## Testing
 
@@ -371,4 +373,4 @@ After changing `catalogue.ts`, run `pnpm catalogue`.
 
 ## Licence
 
-To be decided.
+MIT. See [LICENSE](LICENSE).

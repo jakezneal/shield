@@ -7,7 +7,10 @@ import { ROOT, run, VERSION } from '../helpers/run.ts';
 describe('Structure', () => {
     it('the changelog has an entry for this version', () =>
         assert.ok(
-            grep(join(ROOT, 'CHANGELOG.md'), new RegExp(`^## ${VERSION} `)),
+            grep(
+                join(ROOT, 'CHANGELOG.md'),
+                new RegExp(`^## ${VERSION.replaceAll('.', '\\.')}( |$)`),
+            ),
         ));
     it("no em dashes in shield's files", () => {
         const include = ['md', 'mdc', 'toml', 'block'].map(

@@ -17,6 +17,7 @@ const Manifest = z.object({
     devDependencies: z.record(z.string(), z.string()),
     engines: z.object({ node: z.string() }),
     publishConfig: z.object({ access: z.string() }).optional(),
+    license: z.string(),
 });
 
 const manifest = Manifest.parse(
@@ -34,6 +35,14 @@ describe('package.json', () => {
         assert.equal(
             manifest.version,
             readFileSync(join(ROOT, 'VERSION'), 'utf8').trim(),
+        ));
+
+    it('is under the MIT licence', () => assert.equal(manifest.license, 'MIT'));
+
+    it('ships the MIT licence text', () =>
+        assert.equal(
+            readFileSync(join(ROOT, 'LICENSE'), 'utf8').split('\n')[0],
+            'MIT License',
         ));
 
     it('runs the compiled cli as its shield bin', () =>

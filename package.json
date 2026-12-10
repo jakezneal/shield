@@ -18,6 +18,7 @@
         "type": "git",
         "url": "git+https://github.com/jakezneal/shield.git"
     },
+    "license": "MIT",
     "type": "module",
     "bin": {
         "shield": "./dist/src/cli.js"
@@ -56,12 +57,16 @@
         "test:unit": "node --test \"tests/unit/*.test.ts\"",
         "test:e2e": "node --test \"tests/e2e/**/*.test.ts\"",
         "test:e2e:dash": "TEST_SHELL=dash pnpm test:e2e",
-        "test": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test:unit && pnpm test:e2e"
+        "test": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test:unit && pnpm test:e2e",
+        "changeset": "changeset",
+        "version": "changeset version && node --disable-warning=ExperimentalWarning scripts/version.ts",
+        "release": "changeset publish"
     },
     "dependencies": {
         "zod": "4.6.7"
     },
     "devDependencies": {
+        "@changesets/cli": "3.1.0",
         "@jakezneal/prettier-config": "0.2.0",
         "@types/node": "26.6.11",
         "oxlint": "1.96.0",
