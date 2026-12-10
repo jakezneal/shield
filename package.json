@@ -1,6 +1,6 @@
 {
     "name": "@jakezneal/shield",
-    "version": "0.27.1",
+    "version": "0.27.2",
     "description": "Install shield, a team of AI roles you assemble for each project, into Claude Code, Codex and Cursor.",
     "keywords": [
         "agents",

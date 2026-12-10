@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.27.2
+
+### Patch Changes
+
+- 512f3e0: **Published from GitHub Actions, with provenance.** shield's releases are now published to npm by its release workflow, through npm trusted publishing, and shield is under the MIT licence. Installed files and the installer's output are unchanged.
+
 ## 0.27.1 (09/12/2026)
 
 - **Installed instructions name the installer, not its entry.** Every "rerun `install.sh` with ..." in the installed guides, procedures, commands and `.skills/` files now says "rerun shield's installer with `--...`", which works for `npx @jakezneal/shield@latest` and for `install.sh` in a clone. `.agents/README.md` says what the installer is and how to point it at a project (`--here` or `--project <path>`).
