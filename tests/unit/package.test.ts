@@ -11,6 +11,10 @@ const Manifest = z.object({
     private: z.unknown().optional(),
     version: z.string(),
     bin: z.record(z.string(), z.string()).optional(),
+    exports: z.unknown().optional(),
+    main: z.unknown().optional(),
+    module: z.unknown().optional(),
+    types: z.unknown().optional(),
     files: z.array(z.string()).optional(),
     scripts: z.record(z.string(), z.string()),
     dependencies: z.record(z.string(), z.string()),
@@ -47,6 +51,33 @@ describe('package.json', () => {
 
     it('runs the compiled cli as its shield bin', () =>
         assert.deepEqual(manifest.bin, { shield: './dist/src/cli.js' }));
+
+    it('exports only the catalogue and its manifest', () => {
+        assert.deepEqual(manifest.exports, {
+            './catalogue': {
+                types: './dist/src/public-catalogue.d.ts',
+                default: './dist/src/public-catalogue.js',
+            },
+            './package.json': './package.json',
+        });
+        assert.equal(manifest.main, undefined);
+        assert.equal(manifest.module, undefined);
+        assert.equal(manifest.types, undefined);
+    });
+
+    it('emits type declarations when built', () =>
+        assert.equal(
+            z
+                .object({
+                    compilerOptions: z.object({ declaration: z.boolean() }),
+                })
+                .parse(
+                    JSON.parse(
+                        readFileSync(join(ROOT, 'tsconfig.build.json'), 'utf8'),
+                    ),
+                ).compilerOptions.declaration,
+            true,
+        ));
 
     it('needs only zod at run time', () =>
         assert.deepEqual(manifest.dependencies, { zod: '4.6.7' }));

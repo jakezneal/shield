@@ -115,7 +115,10 @@ describe('The npm package', () => {
         );
         const compiled = readdirSync(join(ROOT, 'src'))
             .filter((f) => f.endsWith('.ts'))
-            .map((f) => `dist/src/${f.replace(/\.ts$/, '.js')}`);
+            .flatMap((f) => [
+                `dist/src/${f.replace(/\.ts$/, '.js')}`,
+                `dist/src/${f.replace(/\.ts$/, '.d.ts')}`,
+            ]);
         const expected = [
             'package.json',
             'README.md',
@@ -126,6 +129,7 @@ describe('The npm package', () => {
             '.codex/shield-mechanics.md',
             '.cursor/shield-mechanics.md',
             'dist/catalogue.js',
+            'dist/catalogue.d.ts',
             ...compiled,
             ...tracked,
         ].sort();
