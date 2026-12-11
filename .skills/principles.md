@@ -5,7 +5,7 @@ Practices every shield role follows, whatever the stack. Role files say how each
 ## Planning
 
 - Keep runs small enough to review in one sitting. Split large requests into runs that each leave the project working.
-- Write decisions down, in the plan or in `.memory/decisions.md`, rather than leaving them in conversation.
+- Write decisions down, in the plan or in a decision record in `.memory/records/`, rather than leaving them in conversation.
 - Give each role exactly the context it needs: the run folder, the files to read, the findings to address.
 - If a role reports `NEEDS_CONTEXT`, `DONE_WITH_CONCERNS` or `BLOCKED`, change the context, the plan or the size of the work before retrying. Retrying unchanged rarely helps.
 

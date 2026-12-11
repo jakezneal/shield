@@ -13,8 +13,6 @@ const SEEDS = [
     '.skills/tools.md',
     '.memory/project.md',
     '.memory/commands.md',
-    '.memory/decisions.md',
-    '.memory/pitfalls.md',
     '.memory/product.md',
     '.memory/workflow.md',
     'AGENTS.md',

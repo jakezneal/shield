@@ -44,13 +44,7 @@ function project(files: Record<string, string>): string {
         '.memory/project.md',
         '.memory/commands.md',
     ];
-    for (const f of [
-        ...seeds,
-        '.memory/decisions.md',
-        '.memory/pitfalls.md',
-        '.memory/product.md',
-        '.memory/workflow.md',
-    ]) {
+    for (const f of [...seeds, '.memory/product.md', '.memory/workflow.md']) {
         if (!(f in all)) all[f] = 'text\n';
     }
     for (const [path, text] of Object.entries(all)) {

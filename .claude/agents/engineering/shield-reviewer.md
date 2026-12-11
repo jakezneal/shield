@@ -56,7 +56,7 @@ In priority order:
 3. Data: loss, corruption, migrations, concurrency
 4. Regressions in existing behaviour
 5. Missing or weak tests
-6. Maintainability: clarity, duplication, consistency with project conventions and `.memory/decisions.md`
+6. Maintainability: clarity, duplication, consistency with project conventions and active decision records
 7. Performance, where it matters
 
 Skip style-only comments unless they hurt clarity or break a project convention.

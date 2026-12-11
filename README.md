@@ -229,7 +229,7 @@ CLAUDE.md          "@AGENTS.md" import between markers, unless it already import
 .agents/           roles.md, Dispatcher procedure, handoffs, tickets, model table, templates, manifest
 .agents/skills/    shield commands for Codex and Cursor (one SKILL.md each)
 .skills/           shared principles, skill routing, local.md for project-specific skills, tools.md for each role's project tools
-.memory/           project, product, workflow, commands, decisions, pitfalls (created if missing, never overwritten)
+.memory/           project, product, workflow, commands (created if missing, never overwritten), and records/ for decisions, pitfalls and other facts
 .claude/           Claude Code agents (shield-*, one file per role you chose), commands (one SKILL.md each) and the report hook
 .codex/            Codex agents (shield-*.toml)
 .cursor/           Cursor agents (shield-*)

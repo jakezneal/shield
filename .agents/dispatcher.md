@@ -105,7 +105,7 @@ Plan approval stays with the user in every mode.
 
 ### Intake
 
-1. Read `.memory/project.md`, `product.md`, `workflow.md`, `decisions.md` and `pitfalls.md` so you can brief roles well.
+1. Read `.memory/project.md`, `product.md` and `workflow.md`, and list the memory records (`node .agents/scripts/shield-memory.mjs list`), reading any older log it names, so you can brief roles well.
 2. If the request is a ticket ID or `next`, find and read the ticket as `.agents/tickets.md` describes.
 3. Check git:
    - Run `git status --porcelain`. If there are uncommitted changes outside `.tickets/`, stop and ask the user to commit or stash them first, or to confirm they are part of this run. The review diff must contain only this run's work.
@@ -283,7 +283,12 @@ When the loop stops, summarise the open findings and ask the user to choose: ano
 
 ### Wrap-up
 
-1. Apply memory updates. Collect `Memory updates` from every report. Add only durable, verified knowledge, following `.memory/README.md`. Skip duplicates, task-specific notes and anything sensitive.
+1. Apply memory updates. Collect `Memory updates` from every report. Add only durable, verified knowledge, following `.memory/README.md`. Skip duplicates, task-specific notes and anything sensitive. Write each durable decision, pitfall or other fact as one of:
+   - a record copied from `.agents/templates/memory-record.md` into `.memory/records/<id>.md`, with its guidance comment deleted;
+   - an update to the record it changes, with `updated` set to today;
+   - a superseding record.
+
+   Orientation, commands and product context still go in `project.md`, `commands.md` and `product.md`. Never add to an older `decisions.md` or `pitfalls.md`. Then run `node .agents/scripts/shield-memory.mjs check` and fix what it reports.
 2. Write `summary.md`:
    - **Outcome**: `Done`, `Done with known issues` or `Stopped`, with the reason
 <!-- role: !tester -->

@@ -85,8 +85,6 @@ export const CORE = [
     '.memory/product.md',
     '.memory/workflow.md',
     '.memory/commands.md',
-    '.memory/decisions.md',
-    '.memory/pitfalls.md',
     'AGENTS.md',
     '.gitignore',
 ];

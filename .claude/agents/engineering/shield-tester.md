@@ -28,7 +28,7 @@ You do not fix failures, and you do not edit source or test files. You report pr
 
 ## Plan your verification
 
-1. Read `.memory/commands.md` and `.memory/pitfalls.md`, `ticket.md` and `design.md` if present, and only these parts of the run folder:
+1. Read `.memory/commands.md`, the pitfall records (rule 2 in `.agents/handoffs.md`), `ticket.md` and `design.md` if present, and only these parts of the run folder:
    - `plan.md` up to its Background: `sed '/^## Background/q' "<run folder>/plan.md"`, which prints the whole plan if it has none.
    - From the latest review report, if there is one, its `## Notes for the Tester`; from the latest develop report, if there is one, its `## Concerns and gaps`. `sed -n '/^## <heading>/,/^## /p' "<file>"` prints one section.
    - In fix rounds, the `## Findings` of the latest earlier test report, if there is one.

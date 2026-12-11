@@ -1,0 +1,162 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, it } from 'node:test';
+import { fixture } from '../helpers/docs.ts';
+import { files, grep, isDir, isFile, lines, read } from '../helpers/fs.ts';
+import { inst, project } from '../helpers/run.ts';
+
+const MANIFEST = '.agents/shield.manifest';
+const TEMPLATE = '.agents/templates/memory-record.md';
+const SCRIPT = '.agents/scripts/shield-memory.mjs';
+const LOGS = ['.memory/decisions.md', '.memory/pitfalls.md'];
+const KEYS = [
+    'schema_version',
+    'id',
+    'type',
+    'title',
+    'summary',
+    'status',
+    'priority',
+    'created',
+    'updated',
+    'last_verified',
+    'tags',
+    'applies_to',
+    'related',
+    'supersedes',
+    'superseded_by',
+];
+
+const listed = (dir: string, file: string) =>
+    lines(read(join(dir, MANIFEST))).some((l) => l.endsWith(`  ${file}`));
+
+function script(dir: string, ...args: string[]) {
+    const r = spawnSync(process.execPath, [join(dir, SCRIPT), ...args], {
+        cwd: dir,
+        encoding: 'utf8',
+    });
+    return { code: r.status, out: r.stdout, err: r.stderr };
+}
+
+const succeeds = (dir: string, ...args: string[]) => {
+    const r = inst('--project', dir, ...args);
+    assert.equal(r.status, 0, r.out);
+};
+
+describe('Memory records install with the software roles', () => {
+    for (const [roles, wanted] of [
+        ['engineering', true],
+        ['product-manager', true],
+        ['venture', false],
+    ] satisfies [string, boolean][]) {
+        it(`--roles ${roles} ${wanted ? 'installs' : "doesn't install"} the template and script`, () => {
+            const dir = fixture(roles);
+            for (const f of [TEMPLATE, SCRIPT]) {
+                assert.equal(isFile(join(dir, f)), wanted, f);
+                assert.equal(listed(dir, f), wanted, f);
+            }
+        });
+        it(`--roles ${roles} seeds no older logs`, () => {
+            const dir = fixture(roles);
+            for (const f of LOGS) assert.ok(!isFile(join(dir, f)), f);
+        });
+    }
+    it("the template's frontmatter holds every key, in order", () => {
+        const text = read(join(fixture('engineering'), TEMPLATE));
+        const front = text.split('---\n')[1] ?? '';
+        assert.deepEqual(
+            lines(front).map((l) => l.split(':')[0]),
+            KEYS,
+        );
+        for (const section of [
+            '## Decision',
+            '## Revisit when',
+            '## Symptom',
+            '## How to check',
+            '## Details',
+            '## Why',
+        ])
+            assert.ok(text.includes(`\n${section}\n`), section);
+    });
+});
+
+describe('A record from the installed template', () => {
+    const dir = fixture('engineering');
+    const copy = project('memory-records-filled');
+    it('passes check and appears in list', () => {
+        succeeds(copy, '--roles', 'engineering');
+        const filled = read(join(dir, TEMPLATE))
+            .replace('short-kebab-case-id', 'use-pnpm')
+            .replace('title: Short title', 'title: Use pnpm')
+            .replaceAll('YYYY-MM-DD', '2026-12-11')
+            .replace(/<!--\n[\s\S]*?\n-->\n\n/, '');
+        assert.ok(!filled.includes('Copy this file'));
+        mkdirSync(join(copy, '.memory/records'), { recursive: true });
+        writeFileSync(join(copy, '.memory/records/use-pnpm.md'), filled);
+        const checked = script(copy, 'check');
+        assert.equal(checked.code, 0, checked.out + checked.err);
+        assert.equal(checked.out, 'ok: 1 records\n');
+        const listedRows = script(copy, 'list');
+        assert.equal(listedRows.code, 0, listedRows.err);
+        assert.equal(lines(listedRows.out).length, 2, listedRows.out);
+        assert.ok(listedRows.out.includes('use-pnpm\tdecision\tactive'));
+    });
+});
+
+describe('Older logs are left alone', () => {
+    const dir = project('memory-records-older');
+    const decisions =
+        '# Decisions\n\n### 01/12/2026: Use pnpm\n\n- **Decision**: pnpm only.\n';
+    const pitfalls =
+        '# Pitfalls\n\nTraps future agents and people should avoid. Newest first.\n\n## Template\n\n### DD/MM/YYYY: Pitfall title\n\n- **Symptom**:\n- **Cause**:\n- **How to avoid it**:\n- **How to check**:\n';
+    const unchanged = () => {
+        assert.equal(read(join(dir, LOGS[0]!)), decisions);
+        assert.equal(read(join(dir, LOGS[1]!)), pitfalls);
+        for (const f of LOGS) assert.ok(!listed(dir, f), `${f} is listed`);
+    };
+    it('install keeps them byte for byte', () => {
+        mkdirSync(join(dir, '.memory'), { recursive: true });
+        writeFileSync(join(dir, LOGS[0]!), decisions);
+        writeFileSync(join(dir, LOGS[1]!), pitfalls);
+        succeeds(dir, '--roles', 'architect,developer');
+        unchanged();
+    });
+    it('list names only the log with entries', () => {
+        const r = script(dir, 'list');
+        assert.equal(
+            r.out,
+            'No records.\nOlder log, not yet moved into records: .memory/decisions.md (read it too)\n',
+        );
+    });
+    it('--update keeps them', () => {
+        succeeds(dir, '--update');
+        unchanged();
+    });
+    it('--add-roles keeps them', () => {
+        succeeds(dir, '--add-roles', 'reviewer');
+        unchanged();
+    });
+    it('--uninstall keeps them', () => {
+        succeeds(dir, '--uninstall');
+        assert.equal(read(join(dir, LOGS[0]!)), decisions);
+        assert.equal(read(join(dir, LOGS[1]!)), pitfalls);
+        assert.ok(!isDir(join(dir, '.agents')));
+    });
+});
+
+describe('Where the older logs are named', () => {
+    it('only the memory guide, handoffs, Dispatcher and script name them', () => {
+        const dir = fixture('all');
+        const naming = files(dir).filter((f) =>
+            grep(join(dir, f), /decisions\.md|pitfalls\.md/),
+        );
+        assert.deepEqual(naming, [
+            '.agents/dispatcher.md',
+            '.agents/handoffs.md',
+            SCRIPT,
+            '.memory/README.md',
+        ]);
+    });
+});

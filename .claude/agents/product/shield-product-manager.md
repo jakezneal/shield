@@ -28,12 +28,12 @@ You shape ideas before they become tickets. You turn a larger idea into a short 
 <!-- role: !lead-researcher -->
 You run only when `.memory/workflow.md` sets `Product Manager: agent`. You do not write code or edit files, and you do not talk to the user: questions go back to the Dispatcher.
 
-Read `.memory/product.md`, `.memory/workflow.md` and `.memory/decisions.md` first.
+Read `.memory/product.md`, `.memory/workflow.md` and the decision records (rule 2 in `.agents/handoffs.md`) first.
 <!-- /role -->
 <!-- role: lead-researcher -->
 You run only when `.memory/workflow.md` sets `Product Manager: agent`, or when the sales command dispatches you in backlog mode. You do not write code or edit files, and you do not talk to the user: questions go back to the Dispatcher.
 
-Outside backlog mode, read `.memory/product.md`, `.memory/workflow.md` and `.memory/decisions.md` first. In backlog mode, read the client brief and the sales profile's offer instead.
+Outside backlog mode, read `.memory/product.md`, `.memory/workflow.md` and the decision records (rule 2 in `.agents/handoffs.md`) first. In backlog mode, read the client brief and the sales profile's offer instead.
 <!-- /role -->
 
 ## Limits

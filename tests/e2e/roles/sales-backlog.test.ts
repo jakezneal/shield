@@ -17,7 +17,7 @@ const JIRA_TOOLS = [
 const RUN_ONLY =
     'You run only when `.memory/workflow.md` sets `Product Manager: agent`. You do not write code';
 const READ_FIRST =
-    'Read `.memory/product.md`, `.memory/workflow.md` and `.memory/decisions.md` first.';
+    'Read `.memory/product.md`, `.memory/workflow.md` and the decision records (rule 2 in `.agents/handoffs.md`) first.';
 const NO_BACKLOG =
     '`audit <company> backlog` needs a backlog auditing role, and none is installed';
 const ADD_PM =

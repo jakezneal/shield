@@ -345,6 +345,9 @@ Only `blocker` and `major` findings need fixing before the change ships; the use
 
 1. Read this file before anything else. Your role's instructions are in your agent definition.
 2. Read the `.memory/` files relevant to your job. They hold verified project knowledge: commands that work, decisions already made, known traps.
+<!-- role: architect|developer|reviewer|tester|product-owner|product-manager -->
+   Decisions, pitfalls and other durable facts are records, one file each in `.memory/records/`. Run `node .agents/scripts/shield-memory.mjs list` (with many records, add `--path <folder>` for the area you work on), then read with `get <id> ...` the records that bear on your work and every `critical` one. Without a shell, search `.memory/records/` for `summary:` lines instead. If the list names an older `decisions.md` or `pitfalls.md`, read that file too.
+<!-- /role -->
 3. Do your role's job only. Roles that plan don't code, the role that builds never approves its own work, and roles that check never fix.
 <!-- role: developer|tester -->
 4. Do not edit anything in `.shield/`, apart from the command logs described under Run folder, or in `.memory/` or `.tickets/`. Propose memory updates in your report instead.

@@ -30,11 +30,12 @@ Shield is mainly for its author for now: building new codebases and improving ex
 16. S3 part 2: Client backlog audit (done; not yet tried on a real client's backlog)
 17. I1 part 1: Group procedures and commands by role (done)
 18. NPM1 part 1: The npm package and its bin (done)
-19. I1 part 2: Ticket files by ticket source
-20. NPM1 part 2: Installer wording for npm and clones (done)
-21. NPM1 part 3: CI, release and the first publish (built; the owner publishes after the merge)
-22. NPM1 part 4a: The role catalogue for forge (built)
-23. NPM1 part 4b: A programmatic API for forge
+19. MEM1: Memory records (run 1 built; runs 2 and 3 to come)
+20. I1 part 2: Ticket files by ticket source
+21. NPM1 part 2: Installer wording for npm and clones (done)
+22. NPM1 part 3: CI, release and the first publish (built; the owner publishes after the merge)
+23. NPM1 part 4a: The role catalogue for forge (built)
+24. NPM1 part 4b: A programmatic API for forge
 
 Later: S4 sales (inbox triage), PM1 Product Manager without web tools, TK1 tickets from several sources (to discuss), Trello live (through a connector, once one is set up and checked), DM4 content (campaign copy, schedule, production and posting), DOC1 role group docs, C1b business roles and hiring, T6, T2, T7, known issues.
 
@@ -262,6 +263,20 @@ Decided by the user on 08/12/2026: ticket files (`.agents/tickets.md`, `.agents/
 **Status:** part 1, group procedures and commands by role, built on 08/12/2026 as 0.26.0. Decided by the user: two runs, part 1 first. A table in `src/managed.ts`, `INSTALL_CONDITIONS`, gives each procedure, script and command only some roles use a condition in role marker syntax: `ideas.md` and `/shield-idea` with the Market Researcher, `jobs.md`, `job-sources.md` and `/shield-jobs` with the Job Scout, `marketing.md` and `/shield-market` with the Marketing Strategist, `sales.md` and `/shield-sales` with the Lead Researcher, `/shield` with the Architect, Reviewer or Tester, `/shield-plan` with the Architect and `/shield-review` with the Reviewer or Tester. The report hook, `/shield-init`, `.skills/principles.md`, `.skills/registry.md` and, until part 2, the ticket files install everywhere. A new docs-filtering check makes sure no installed file names a shield file or command that isn't installed.
 
 **Part 2, ticket files by ticket source** (next, as the minor after NPM1 part 4a), designed and accepted by the user on 08/12/2026: `.agents/tickets.md`, `.agents/templates/` and `/shield-ticket` install only when `.memory/workflow.md`'s first `- Source:` line is `local` or `jira` (a missing file or line, `none`, an empty or unknown value mean off, an unknown value with a warning, and a warning when `.tickets/` exists without `local`). An installer option, `--tickets <none|local|jira>`, sets the Source line only in a `workflow.md` the run creates, and refuses with nothing changed when an existing one says otherwise (letting it change that one line is the user's choice at that run); it is refused with `--uninstall`. `/shield-init` tells the user to rerun `--update` when the source adds or removes ticket files. A new marker term, `tickets`, reserved like `all`, wraps the Dispatcher's and README's ticket-only text; the Architect, Product Owner and Product Manager name "the ticket template the dispatch names"; the `.skills/tools.md` seed drops its `tickets.md` pointer; no new manifest header. Deferred: seeding `.memory/*.md` only for roles that read them, and a Product Manager installed without tickets or the Lead Researcher, to note at part 2's checkpoint.
+
+**Note for part 2, from MEM1:** the ticket condition must cover `.agents/templates/ticket.md` and `queue.md` file by file, and leave `.agents/templates/memory-record.md` on the software roles' condition. The `decisions.md` and `pitfalls.md` seeds are already gone.
+
+## MEM1. Memory records
+
+**Outcome:** projects keep decisions, pitfalls and other durable facts as individually addressable records, `.memory/records/<id>.md`, each from one universal template with YAML frontmatter (`schema_version`, `id`, `type`, `title`, `summary`, `status`, `priority`, `created`, `updated`, `last_verified`, `tags`, `applies_to`, `related`, `supersedes`, `superseded_by`), so related records link, retrieval is cheaper, and the folder can later open in Obsidian. Raised by the user on 11/12/2026; no knowledge is lost for existing or new projects.
+
+**Status:** run 1 built on 11/12/2026. Decided by the user: a shipped Node built-ins script, `.agents/scripts/shield-memory.mjs`, with `list`, `get` and `check`, and QMD later as optional search (Q1); types `decision`, `pitfall`, `architecture`, `convention` and `knowledge`, with `requirement` and `feature` dropped (Q2); three runs: run 1 is records only (template, script, the Dispatcher writes records, roles read records and any older log, new installs stop seeding `decisions.md` and `pitfalls.md`), run 2 migrates old entries, run 3 adds QMD search and Obsidian setup (Q3); migration led by the Dispatcher with the user's approval, a dry run first, and entries it can't parse left in the old file (Q4). Assumptions accepted: records flat in `.memory/records/`, the id equal to the filename; the template in `.agents/templates/`, managed by shield; both installed with the six software roles; flat YAML, ISO dates and quoted `"[[id]]"` links; `list` shows active records by default, by priority then most recently updated; only the Dispatcher writes records, superseding rather than contradicting.
+
+**Run 2:** a `migrate` command, offered by `/shield-init` and at wrap-up, that moves `decisions.md` and `pitfalls.md` entries into records after a dry run and the user's approval.
+
+**Run 3:** QMD as an optional read-only search tool in `.skills/tools.md`; Obsidian vault setup (`.memory/.obsidian/` in `.gitignore`, the Templates folder, `aliases`).
+
+**Depends on:** nothing. Queued ahead of I1 part 2 at the user's request.
 
 ## NPM1. Install shield from npm
 

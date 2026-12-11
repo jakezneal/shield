@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {
+    existsSync,
     lstatSync,
     mkdirSync,
     readdirSync,
@@ -112,7 +113,7 @@ describe('The npm package', () => {
                 '--',
                 ...PACKED_FOLDERS,
             ]).stdout,
-        );
+        ).filter((p) => existsSync(join(ROOT, p)));
         const compiled = readdirSync(join(ROOT, 'src'))
             .filter((f) => f.endsWith('.ts'))
             .flatMap((f) => [

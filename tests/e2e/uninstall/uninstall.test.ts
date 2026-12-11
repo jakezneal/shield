@@ -24,7 +24,7 @@ describe('Uninstall from an existing project', () => {
         assert.ok(sameFile(at('.gitignore'), original('.gitignore'))));
     it('keeps .memory/', () => assert.ok(isFile(at('.memory/project.md'))));
     it('keeps memory files shield created', () =>
-        assert.ok(isFile(at('.memory/pitfalls.md'))));
+        assert.ok(isFile(at('.memory/commands.md'))));
     it('keeps .skills/local.md', () =>
         assert.ok(isFile(at('.skills/local.md'))));
     it('removes shield agents', () =>

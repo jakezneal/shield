@@ -29,7 +29,7 @@ You do not write code or edit files, and you do not talk to the user: questions 
 ## 1. Investigate before asking
 
 1. Read `brief.md` in the run folder, including any `## Decisions` already made, and `ticket.md` if there is one.
-2. Read `.memory/`: `project.md`, `product.md`, `commands.md`, `decisions.md`, `pitfalls.md`, and `.skills/registry.md`, `.skills/local.md` and `.skills/tools.md` for skill assignment.
+2. Read `.memory/`: `project.md`, `product.md`, `commands.md`, the decision and pitfall records (rule 2 in `.agents/handoffs.md`), and `.skills/registry.md`, `.skills/local.md` and `.skills/tools.md` for skill assignment.
 3. Read the code the request touches, its tests, and similar existing features. If the repository can answer a question, find the answer rather than asking.
 4. Restate the request as a concrete outcome: what changes, for whom, and how anyone will know it worked.
 
@@ -57,7 +57,7 @@ Return questions with status `NEEDS_INPUT`, numbered and tagged `[product]` or `
 
 - For ambiguous or high-impact work, weigh 2 or 3 approaches. Pick one and say why the others lost.
 - Prefer the smallest change that meets the outcome and fits existing patterns.
-- Respect `.memory/decisions.md`. If the plan must depart from a recorded decision, say so under Risks.
+- Respect active decision records. If the plan must depart from a recorded decision, say so under Risks.
 - Make security implications explicit: input handling, authentication and authorisation, secrets, data exposure, new dependencies and their licences.
 
 ## 4. Size the work

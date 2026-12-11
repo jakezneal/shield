@@ -158,6 +158,9 @@ Each product role is `none`, `human` or `agent` in `.memory/workflow.md`. With `
 | Path | Purpose | Updated by `--update`? |
 |---|---|---|
 | `.agents/*.md`, `.agents/templates/` | Dispatcher procedure, handoffs, tickets, models, role list, templates | Yes, unless you've edited them |
+<!-- role: architect|developer|reviewer|tester|product-owner|product-manager -->
+| `.agents/scripts/shield-memory.mjs` | Lists, prints and checks memory records | Yes, unless you've edited it |
+<!-- /role -->
 <!-- role: job-scout -->
 | `.agents/scripts/shield-jobs.mjs` | Saves job adverts from the job APIs and the browser, skipping repeats | Yes, unless you've edited it |
 | `jobs/` | Your job profile, adverts, searches and shortlists | Never |
@@ -184,7 +187,7 @@ Each product role is `none`, `human` or `agent` in `.memory/workflow.md`. With `
 | `.skills/principles.md`, `registry.md` | Shared engineering practices and skill routing | Yes, unless you've edited them |
 | `.skills/local.md` | This project's skills and guidance | Never |
 | `.skills/tools.md` | Project tools (such as MCP servers) each role may use | Never |
-| `.memory/*.md` | Project knowledge, product context and workflow settings | Never (except `README.md`) |
+| `.memory/` | Project knowledge (one record per decision, pitfall or other fact in `records/`), product context and workflow settings | Never (except `README.md`) |
 | `.tickets/` | Local tickets, if you use them | Never |
 | `.claude/agents/`, `.claude/skills/shield*/` | Claude Code agents (each holds a role's full instructions) and commands | Yes, unless you've edited them |
 | `.codex/agents/` | Codex agents | Yes, unless you've edited them |

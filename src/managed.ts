@@ -87,6 +87,10 @@ export const INSTALL_CONDITIONS = {
     '.agents/scripts/shield-jobs.mjs': 'job-scout',
     '.agents/scripts/shield-site-check.mjs': 'technical-auditor',
     '.agents/scripts/shield-backlog.mjs': 'lead-researcher product-manager',
+    '.agents/scripts/shield-memory.mjs':
+        'architect|developer|reviewer|tester|product-owner|product-manager',
+    '.agents/templates/memory-record.md':
+        'architect|developer|reviewer|tester|product-owner|product-manager',
     '.claude/skills/shield/SKILL.md': 'architect|reviewer|tester',
     '.claude/skills/shield-plan/SKILL.md': 'architect',
     '.claude/skills/shield-review/SKILL.md': 'reviewer|tester',
