@@ -300,7 +300,7 @@ describe('token meter missing values', () => {
             [20, 200, 10, 15],
         );
         const out = render(r, false);
-        assert.match(out, /^developer .* 200 +unknown +10 +unknown +0$/m);
+        assert.match(out, /^developer .* 200 +unknown +10 +unknown +0 +0$/m);
     });
 
     it('gives an unknown cost without a cache write split, or for an unpriced model, speed or region', () => {
@@ -351,7 +351,7 @@ describe('token meter missing values', () => {
         }
         assert.match(
             render(r, true),
-            /^\| developer \| 0 \| unknown \| unknown \| 0 \| unknown \| unknown \| unknown \| unknown \| unknown \| unknown \|$/m,
+            /^\| developer \| 0 \| unknown \| unknown \| 0 \| unknown \| unknown \| unknown \| unknown \| unknown \| unknown \| unknown \|$/m,
         );
     });
 });
@@ -377,7 +377,7 @@ describe('token meter cost', () => {
             ]),
         );
         // 4 + 5 + 8 + 10 * 0.20 + 0.1 * 20
-        assert.match(render(r, false), /^developer .*\$21\.00 +0$/m);
+        assert.match(render(r, false), /^developer .*\$21\.00 +0 +0$/m);
     });
 });
 
@@ -403,12 +403,18 @@ describe('token meter Haiku prices', () => {
 
     it('uses the lower prices up to 100,000 prompt tokens, cache reads included', () => {
         // 50,000 * 0.10 + 50,000 * 0.01 + 1,000,000 * 0.50, per million
-        assert.match(render(haiku(50_000), false), /^developer .*\$0\.51 +0$/m);
+        assert.match(
+            render(haiku(50_000), false),
+            /^developer .*\$0\.51 +0 +0$/m,
+        );
     });
 
     it('uses the higher prices over 100,000 prompt tokens', () => {
         // 50,001 * 0.50 + 50,000 * 0.05 + 1,000,000 * 2.50, per million
-        assert.match(render(haiku(50_001), false), /^developer .*\$2\.53 +0$/m);
+        assert.match(
+            render(haiku(50_001), false),
+            /^developer .*\$2\.53 +0 +0$/m,
+        );
     });
 });
 
@@ -684,10 +690,283 @@ describe('token meter plan words', () => {
             [4, 2, 3, '-'],
         );
         const out = render(r, true);
-        assert.match(out, /^\| role \|.*\| cost \| plan words \|$/m);
-        assert.match(out, /^\| architect \|.*\| 4 \|$/m);
-        assert.match(out, /^\| dispatcher \|.*\| - \|$/m);
+        assert.match(out, /^\| role \|.*\| plan words \| memory bytes \|$/m);
+        assert.match(out, /^\| architect \|.*\| 4 \| 0 \|$/m);
+        assert.match(out, /^\| dispatcher \|.*\| - \| 0 \|$/m);
         assert.match(out, /^- Plan words read downstream: 5$/m);
+    });
+});
+
+describe('token meter memory', () => {
+    const bytes = (n: number) => 'a'.repeat(n);
+    const memory = (lines: Json[]) => report(simple(lines)).rows[0]!.memory;
+    const bash = (id: string, command: string): Json =>
+        tool(id, 'Bash', { command });
+    const readOf = (id: string, file_path: string): Json =>
+        tool(id, 'Read', { file_path });
+
+    it('classes each kind of memory read, and leaves out what only mentions memory', () => {
+        const m = memory([
+            assistant('a1', [
+                bash('k1', 'node .agents/scripts/shield-memory.mjs recall'),
+                readOf('k2', '/x/.memory/records/x.md'),
+                bash('k3', 'sed -n 1,40p .memory/decisions.md'),
+                readOf('k4', `/x/.shield/runs/${SLUG}/memory-tester.md`),
+                tool('k5', 'Grep', { path: '.memory', pattern: 'x' }),
+                bash('k6', 'cat .memory/project.md'),
+                bash('n1', 'sed -n 1p .agents/scripts/shield-memory.mjs'),
+                tool('n2', 'Grep', { pattern: '.memory' }),
+                tool('n3', 'Write', {
+                    file_path: '.memory/records/x.md',
+                    content: '',
+                }),
+            ]),
+            result('k1', bytes(10)),
+            result('k2', bytes(20)),
+            result('k3', bytes(30)),
+            result('k4', bytes(40)),
+            result('k5', bytes(50)),
+            result('k6', bytes(60)),
+            result('n1', bytes(1000)),
+            result('n2', bytes(1000)),
+            result('n3', bytes(1000)),
+        ]);
+        assert.deepEqual(
+            [m.script, m.records, m.olderLogs, m.runCopy, m.other],
+            [10, 20, 30, 40, 110],
+        );
+        assert.deepEqual([m.bytes, m.calls], [210, 6]);
+    });
+
+    it('counts a Glob and a quoted or relative script call, in bytes not characters', () => {
+        const m = memory([
+            assistant('a1', [
+                tool('g1', 'Glob', { pattern: '.memory/records/*.md' }),
+                bash(
+                    'g2',
+                    'cd x && node "./.agents/scripts/shield-memory.mjs" list',
+                ),
+                bash('g3', 'node ../shield-memory.mjs get a'),
+            ]),
+            result('g1', 'éé'),
+            result('g2', 'ab'),
+            result('g3', 'c'),
+        ]);
+        assert.deepEqual([m.records, m.script], [4, 3]);
+    });
+
+    it('takes the first match: records, then the script first of all', () => {
+        const m = memory([
+            assistant('a1', [
+                bash('p1', 'cat .memory/records/x.md .memory/project.md'),
+                bash(
+                    'p2',
+                    'node .agents/scripts/shield-memory.mjs get x; cat .memory/project.md',
+                ),
+            ]),
+            result('p1', bytes(5)),
+            result('p2', bytes(7)),
+        ]);
+        assert.deepEqual([m.script, m.records, m.other], [7, 5, 0]);
+    });
+
+    it('counts a preview, and a read of the file it names under the same kind', () => {
+        const m = memory([
+            assistant('a1', [bash('s1', 'cat .memory/decisions.md')]),
+            result(
+                's1',
+                `<persisted-output>\nsaved to: /t/tool-results/one.txt\n${bytes(20)}\n</persisted-output>`,
+            ),
+            assistant('a2', [
+                readOf('s2', '/t/tool-results/one.txt'),
+                readOf('s3', '/t/tool-results/two.txt'),
+            ]),
+            result('s2', bytes(100)),
+            result('s3', bytes(1000)),
+        ]);
+        const preview = Buffer.byteLength(
+            `<persisted-output>\nsaved to: /t/tool-results/one.txt\n${bytes(20)}\n</persisted-output>`,
+        );
+        assert.equal(m.olderLogs, preview + 100);
+        assert.equal(m.other, 0);
+        assert.equal(m.calls, 2);
+    });
+
+    it('leaves out a code identifier that ends in memory, and gives unknown calls without a transcript', () => {
+        const m = memory([
+            assistant('a1', [
+                bash('i1', 'grep -n "r.memory[" scripts/x.ts'),
+                bash('i2', 'grep -n x r.memory;'),
+                bash('i3', 'cat ./.memory/project.md'),
+                bash('i4', 'ls "$X"/.memory'),
+                bash('i5', 'echo p=.memory'),
+            ]),
+            result('i1', bytes(100)),
+            result('i2', bytes(100)),
+            result('i3', bytes(1)),
+            result('i4', bytes(2)),
+            result('i5', bytes(4)),
+        ]);
+        assert.deepEqual([m.other, m.calls], [7, 3]);
+        const r = report({
+            main: [assistant('m1', [dispatch('t1', 'developer', 0)])],
+            agents: [{ toolUseId: 't1', role: 'developer', lines: null }],
+        });
+        assert.equal(r.rows[0]!.memory.calls, 'unknown');
+        assert.equal(r.total.memory.calls, 'unknown');
+    });
+
+    it('gives unknown for a read with no recognised result, in the row, the role and the total', () => {
+        for (const lines of [
+            [],
+            [result('u1', [{ type: 'image', source: MARKER }])],
+        ]) {
+            const r = report(
+                simple([
+                    assistant('a1', [
+                        bash('u1', 'cat .memory/project.md'),
+                        bash('u2', 'cat .memory/records/x.md'),
+                    ]),
+                    result('u2', bytes(8)),
+                    ...lines,
+                ]),
+            );
+            for (const row of [r.rows[0]!, r.byRole[0]!, r.total]) {
+                assert.deepEqual(
+                    [row.memory.other, row.memory.bytes, row.memory.carried],
+                    ['unknown', 'unknown', 'unknown'],
+                );
+                assert.equal(row.memory.records, 8);
+            }
+            const out = render(r, false);
+            assert.match(out, /^total .* unknown +unknown +unknown +unknown$/m);
+        }
+    });
+
+    it('estimates carried and share from the responses after the read', () => {
+        const r = report(
+            simple([
+                assistant('a1', [bash('c1', 'cat .memory/project.md')]),
+                result('c1', bytes(400)),
+                assistant('a2'),
+                assistant('a3'),
+            ]),
+        );
+        assert.equal(r.rows[0]!.memory.carried, 200);
+        const out = render(r, true);
+        assert.match(
+            out,
+            /^\| developer \| 1 \| 1 \| 0 \| 0 \| 0 \| 0 \| 400 \| 400 \| 200 \| 6\.0 \|$/m,
+        );
+        assert.match(
+            out,
+            /^\| total \| 1 \| 1 \| 0 \| 0 \| 0 \| 0 \| 400 \| 400 \| 200 \| 4\.5 \|$/m,
+        );
+    });
+
+    it('gives zeros and a zero share for a role that read no memory', () => {
+        const out = render(report(simple([assistant('a1')])), true);
+        assert.match(
+            out,
+            /^\| developer \| 1 \| 0 \| 0 \| 0 \| 0 \| 0 \| 0 \| 0 \| 0 \| 0\.0 \|$/m,
+        );
+    });
+
+    it('counts a read once across resumed transcripts', () => {
+        const lines = [
+            assistant('a1', [bash('c1', 'cat .memory/project.md')]),
+            result('c1', bytes(9)),
+        ];
+        const first = build(simple(lines));
+        const second = build(simple(lines));
+        const r = measure(first.run, [first.session, second.session]);
+        assert.deepEqual(
+            [r.rows[0]!.memory.other, r.rows[0]!.memory.calls],
+            [9, 1],
+        );
+    });
+
+    it("counts the dispatcher's reads inside its window only", () => {
+        const ref = (id: string, slug: string) =>
+            tool(id, 'Read', { file_path: `/x/.shield/runs/${slug}/plan.md` });
+        const r = report({
+            main: [
+                assistant('m0', [bash('d0', 'cat .memory/project.md')]),
+                result('d0', bytes(5)),
+                assistant('m1', [ref('r1', SLUG)]),
+                assistant('m2', [bash('d2', 'cat .memory/project.md')]),
+                result('d2', bytes(8)),
+                assistant('m3', [ref('r3', OTHER)]),
+                assistant('m4', [bash('d4', 'cat .memory/project.md')]),
+                result('d4', bytes(9)),
+                assistant('m5', [dispatch('t1', 'developer', 0)]),
+            ],
+            agents: [
+                {
+                    toolUseId: 't1',
+                    role: 'developer',
+                    lines: [assistant('a1')],
+                },
+            ],
+        });
+        const m = r.dispatcher.memory;
+        assert.deepEqual([m.other, m.calls, m.carried], [8, 1, 2]);
+    });
+
+    it('accepts upper-case letters in the run name', () => {
+        const slug = '2026-01-02-ABC-12-alpha';
+        const r = (() => {
+            const { run, session } = build(
+                {
+                    main: [
+                        assistant('m1', [dispatch('t1', 'developer', 0, slug)]),
+                    ],
+                    agents: [
+                        {
+                            toolUseId: 't1',
+                            role: 'developer',
+                            lines: [
+                                assistant('a1', [
+                                    tool('p1', 'Read', {
+                                        file_path: planFile(slug),
+                                    }),
+                                    tool('p2', 'Read', {
+                                        file_path: planFile('2026-01-03-DEF-1'),
+                                    }),
+                                ]),
+                                result('p1', 'one two'),
+                                result('p2', 'x y z'),
+                            ],
+                        },
+                    ],
+                },
+                slug,
+            );
+            return measure(run, [session]);
+        })();
+        assert.equal(r.dispatcher.turns, 1);
+        assert.equal(r.rows[0]!.planWords, 2);
+    });
+
+    it('renders the table, and the output passes the baseline cell rule', () => {
+        const r = report(
+            simple([
+                assistant('a1', [bash('c1', 'cat .memory/project.md')]),
+                result('c1', bytes(4)),
+            ]),
+        );
+        const out = render(r, true);
+        assert.match(
+            out,
+            /^\| role \| dispatches \| calls \| script \| records \| older logs \| run copy \| other \| memory bytes \| carried \| share % \|$/m,
+        );
+        assert.match(out, /^\| dispatcher \| - \| 0 \|/m);
+        assert.ok(!out.includes('/'));
+        assert.ok(tableCells(`${readBaseline()}\n${out}`) > 0);
+        assert.match(
+            render(r, false),
+            /^role +dispatches +calls +script .* share %$/m,
+        );
     });
 });
 
@@ -859,6 +1138,23 @@ describe('token meter command line', () => {
                             tool('p1', 'Read', { file_path: planFile() }),
                         ]),
                         result('p1', `1\t${MARKER} ${MARKER}`),
+                        assistant('a5', [
+                            tool('mm', 'Bash', {
+                                command: `cat .memory/${MARKER}.md`,
+                            }),
+                            tool('mr', 'Read', {
+                                file_path: `/${MARKER}/.memory/records/${MARKER}.md`,
+                            }),
+                            tool('ms', 'Read', {
+                                file_path: `/${MARKER}/tool-results/${MARKER}.txt`,
+                            }),
+                        ]),
+                        result('mm', MARKER),
+                        result(
+                            'mr',
+                            `<persisted-output>\nsaved to: /${MARKER}/tool-results/${MARKER}.txt\n${MARKER}\n</persisted-output>`,
+                        ),
+                        result('ms', MARKER),
                         assistant('a2', [], {
                             model: MARKER,
                             line: { version: MARKER },
@@ -875,6 +1171,7 @@ describe('token meter command line', () => {
             assert.equal(result.status, 0, result.stderr);
             assert.match(result.stdout, /developer/);
             assert.match(result.stdout, /Plan words read downstream: 2/);
+            assert.match(result.stdout, /memory bytes/);
             assert.match(result.stderr, /^note: .*2\.1\.331.*\n$/);
             for (const output of [result.stdout, result.stderr]) {
                 assert.ok(!output.includes(MARKER));
@@ -981,9 +1278,46 @@ describe('token meter command line', () => {
     });
 });
 
+function tableCells(body: string): number {
+    const words = new Set([
+        'unknown',
+        '-',
+        'total',
+        'dispatcher',
+        'other',
+        ...catalogue.roles.map((r) => r.id),
+    ]);
+    const lines = body.split('\n');
+    let cells = 0;
+    lines.forEach((line, i) => {
+        if (
+            !line.startsWith('|') ||
+            /^\|[-| :]+\|$/.test(line) ||
+            /^\|[-| :]+\|$/.test(lines[i + 1] ?? '')
+        )
+            return;
+        for (const cell of line
+            .slice(1, -1)
+            .split('|')
+            .map((c) => c.trim())) {
+            cells++;
+            const model = cell
+                .split('+')
+                .every((m) => Object.hasOwn(PRICES.models, m));
+            assert.ok(
+                /^\$?\d+(\.\d+)?$/.test(cell) || words.has(cell) || model,
+                `line ${i + 1}`,
+            );
+        }
+    });
+    return cells;
+}
+
+const readBaseline = () =>
+    readFileSync(join(root, 'scripts/token-baseline.md'), 'utf8');
+
 describe('token baseline', () => {
-    const baseline = () =>
-        readFileSync(join(root, 'scripts/token-baseline.md'), 'utf8');
+    const baseline = readBaseline;
 
     it('has at least three runs and no paths, ids or run names', () => {
         const body = baseline();
@@ -999,37 +1333,6 @@ describe('token baseline', () => {
     });
 
     it('holds only numbers and known ids in its tables', () => {
-        const words = new Set([
-            'unknown',
-            '-',
-            'total',
-            'dispatcher',
-            'other',
-            ...catalogue.roles.map((r) => r.id),
-        ]);
-        const lines = baseline().split('\n');
-        let cells = 0;
-        lines.forEach((line, i) => {
-            if (
-                !line.startsWith('|') ||
-                /^\|[-| :]+\|$/.test(line) ||
-                /^\|[-| :]+\|$/.test(lines[i + 1] ?? '')
-            )
-                return;
-            for (const cell of line
-                .slice(1, -1)
-                .split('|')
-                .map((c) => c.trim())) {
-                cells++;
-                const model = cell
-                    .split('+')
-                    .every((m) => Object.hasOwn(PRICES.models, m));
-                assert.ok(
-                    /^\$?\d+(\.\d+)?$/.test(cell) || words.has(cell) || model,
-                    `line ${i + 1}`,
-                );
-            }
-        });
-        assert.ok(cells > 0);
+        assert.ok(tableCells(baseline()) > 0);
     });
 });

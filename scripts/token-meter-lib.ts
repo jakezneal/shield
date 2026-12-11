@@ -74,12 +74,33 @@ export interface Usage {
     cost: Count;
 }
 
+const MemoryKind = {
+    Script: 'script',
+    Records: 'records',
+    OlderLogs: 'olderLogs',
+    RunCopy: 'runCopy',
+    Other: 'other',
+} as const;
+type MemoryKindType = (typeof MemoryKind)[keyof typeof MemoryKind];
+
+const KIND_ORDER = Object.values(MemoryKind);
+
+/** Bytes of tool results that read memory, by kind. */
+export interface Memory extends Record<MemoryKindType, Count> {
+    calls: Count;
+    bytes: Count;
+    /** Estimated tokens of cache reads the results cost later: tokens times the responses after. */
+    carried: Count;
+}
+
 export interface Row extends Usage {
     role: string;
     round: Count | '-';
     model: string;
     resumed: number | '-';
+    dispatches: number | '-';
     planWords: Count | '-';
+    memory: Memory;
 }
 
 export interface Findings {
@@ -440,7 +461,7 @@ function modelsOf(responses: Response[]): string {
 function runRefs(input: unknown): string[] {
     return [
         ...(JSON.stringify(input) ?? '').matchAll(
-            /\.shield\/runs\/(\d{4}-\d{2}-\d{2}-[a-z0-9-]+)/g,
+            /\.shield\/runs\/(\d{4}-\d{2}-\d{2}-[A-Za-z0-9-]+)/g,
         ),
     ].map((m) => m[1]!);
 }
@@ -473,20 +494,117 @@ function planWordsOf(transcripts: Transcript[], slug: string): Count {
     );
 }
 
+const NO_MEMORY = {
+    calls: 'unknown',
+    script: 'unknown',
+    records: 'unknown',
+    olderLogs: 'unknown',
+    runCopy: 'unknown',
+    other: 'unknown',
+    bytes: 'unknown',
+    carried: 'unknown',
+} satisfies Memory;
+
+function memoryKind(
+    use: ToolUse,
+    saved: Map<string, MemoryKindType>,
+): MemoryKindType | null {
+    if (!isObject(use.input)) return null;
+    const input = use.input;
+    const fields = (...keys: string[]): string =>
+        keys
+            .map((key) => input[key])
+            .filter((v): v is string => typeof v === 'string')
+            .join('\n');
+    let named: string;
+    if (use.name === 'Bash') {
+        named = fields('command');
+        if (/\bnode\s+["']?(?:[^\s;&|"']*\/)?shield-memory\.mjs\b/.test(named))
+            return MemoryKind.Script;
+    } else if (use.name === 'Read') {
+        named = fields('file_path');
+        const inherited = saved.get(named);
+        if (inherited) return inherited;
+    } else if (use.name === 'Grep') {
+        named = fields('path', 'glob');
+    } else if (use.name === 'Glob') {
+        named = fields('pattern', 'path');
+    } else {
+        return null;
+    }
+    if (named.includes('.memory/records')) return MemoryKind.Records;
+    if (/\.memory\/(?:decisions|pitfalls)\.md/.test(named))
+        return MemoryKind.OlderLogs;
+    if (/\.shield\/runs\/[^/\s"']+\/memory-[a-z-]+\.md/.test(named))
+        return MemoryKind.RunCopy;
+    if (/(?:^|[\s/"'=])\.memory(?![\w.-])/.test(named)) return MemoryKind.Other;
+    return null;
+}
+
+/** What an agent's tool calls read from memory, with the responses in the order they were made. */
+function memoryOf(responses: Response[], results: Map<string, string>): Memory {
+    let calls = 0;
+    const memory: Memory = {
+        calls,
+        script: 0,
+        records: 0,
+        olderLogs: 0,
+        runCopy: 0,
+        other: 0,
+        bytes: 0,
+        carried: 0,
+    };
+    const counted = new Set<string>();
+    // a persisted preview names the file that holds the rest, and a later Read of it is memory too
+    const saved = new Map<string, MemoryKindType>();
+    responses.forEach((response, index) => {
+        for (const use of response.tools) {
+            const id = String(use.id);
+            const kind = counted.has(id) ? null : memoryKind(use, saved);
+            if (kind === null) continue;
+            counted.add(id);
+            calls++;
+            const text = results.get(id);
+            if (text === undefined) {
+                memory[kind] = 'unknown';
+                memory.carried = 'unknown';
+                continue;
+            }
+            const size = Buffer.byteLength(text);
+            memory[kind] = add([memory[kind], size]);
+            memory.carried = add([
+                memory.carried,
+                Math.round(size / 4) * (responses.length - 1 - index),
+            ]);
+            if (text.startsWith('<persisted-output>')) {
+                const path = /saved to:\s*(\S+)/.exec(text)?.[1];
+                if (path) saved.set(path, kind);
+            }
+        }
+    });
+    memory.calls = calls;
+    memory.bytes = add(KIND_ORDER.map((kind) => memory[kind]));
+    return memory;
+}
+
 function rowFor(
     role: string,
     round: Row['round'],
     resumed: Row['resumed'],
     responses: Response[] | null,
     planWords: Row['planWords'],
+    results: Map<string, string>,
 ): Row {
+    const dispatches = role === 'dispatcher' ? '-' : 1;
     if (!responses)
         return {
             role,
             round,
             model: 'unknown',
             resumed,
+            dispatches,
             planWords,
+            memory: NO_MEMORY,
             ...NO_USAGE,
         };
     // with nothing to count, the tokens are not known to be zero
@@ -499,13 +617,17 @@ function rowFor(
         round,
         model: modelsOf(responses),
         resumed,
+        dispatches,
         planWords,
+        memory: memoryOf(responses, results),
         ...usage,
     };
 }
 
 function sumRows(role: string, rows: Row[]): Row {
     const column = (key: keyof Usage): Count => add(rows.map((r) => r[key]));
+    const memoryColumn = (key: Exclude<keyof Memory, 'calls'>): Count =>
+        add(rows.map((r) => r.memory[key]));
     return {
         role,
         round: '-',
@@ -515,6 +637,22 @@ function sumRows(role: string, rows: Row[]): Row {
         resumed: rows.every((r) => r.resumed === '-')
             ? '-'
             : rows.reduce((n, r) => n + (r.resumed === '-' ? 0 : r.resumed), 0),
+        dispatches: rows.every((r) => r.dispatches === '-')
+            ? '-'
+            : rows.reduce(
+                  (n, r) => n + (r.dispatches === '-' ? 0 : r.dispatches),
+                  0,
+              ),
+        memory: {
+            calls: add(rows.map((r) => r.memory.calls)),
+            script: memoryColumn('script'),
+            records: memoryColumn('records'),
+            olderLogs: memoryColumn('olderLogs'),
+            runCopy: memoryColumn('runCopy'),
+            other: memoryColumn('other'),
+            bytes: memoryColumn('bytes'),
+            carried: memoryColumn('carried'),
+        },
         turns: column('turns'),
         input: column('input'),
         cacheWrites: column('cacheWrites'),
@@ -705,6 +843,7 @@ export function measure(runFolder: string, sessionPaths: string[]): Report {
     const dispatches = new Map<string, Dispatch>();
     const sends = new Map<string, string>();
     const dispatcher = new Map<string, Response>();
+    const mainResults = new Map(sessions.flatMap((s) => [...s.main.results]));
     for (const session of sessions) {
         for (const d of session.dispatches)
             if (d.run === slug) dispatches.set(d.toolUseId, d);
@@ -745,7 +884,7 @@ export function measure(runFolder: string, sessionPaths: string[]): Report {
             agentIds.has(to),
         ).length;
         if (files.length === 0)
-            return rowFor(d.role, d.round, resumed, null, 'unknown');
+            return rowFor(d.role, d.round, resumed, null, 'unknown', new Map());
         const responses = new Map<string, Response>();
         const transcripts = files.map((file) =>
             readTranscript(file.path, file.label),
@@ -761,6 +900,7 @@ export function measure(runFolder: string, sessionPaths: string[]): Report {
             resumed,
             [...responses.values()],
             responses.size > 0 ? planWordsOf(transcripts, slug) : 'unknown',
+            new Map(transcripts.flatMap((t) => [...t.results])),
         );
     });
 
@@ -770,6 +910,7 @@ export function measure(runFolder: string, sessionPaths: string[]): Report {
         '-',
         dispatcher.size > 0 ? [...dispatcher.values()] : null,
         '-',
+        mainResults,
     );
     const all = [...rows, main];
     const roles = [...new Set(all.map((r) => r.role))];
@@ -847,6 +988,43 @@ function usageCells(r: Row): string[] {
         .concat(cost);
 }
 
+const MEMORY_HEADER = [
+    'role',
+    'dispatches',
+    'calls',
+    'script',
+    'records',
+    'older logs',
+    'run copy',
+    'other',
+    'memory bytes',
+    'carried',
+    'share %',
+];
+
+function memoryCells(r: Row): string[] {
+    const prompt = add([r.input, r.cacheWrites, r.cacheReads]);
+    const { carried } = r.memory;
+    const share =
+        prompt === 'unknown' || prompt === 0 || carried === 'unknown'
+            ? 'unknown'
+            : ((carried / prompt) * 100).toFixed(1);
+    const { calls, script, records, olderLogs, runCopy, other, bytes } =
+        r.memory;
+    return [
+        r.dispatches,
+        calls,
+        script,
+        records,
+        olderLogs,
+        runCopy,
+        other,
+        bytes,
+        carried,
+        share,
+    ].map(String);
+}
+
 export function render(report: Report, markdown: boolean): string {
     const rows = [...report.rows, report.dispatcher];
     const findings = report.findings.map(({ name, counts }) =>
@@ -861,13 +1039,21 @@ export function render(report: Report, markdown: boolean): string {
     );
     const blocks = [
         table(
-            ['role', 'round', 'model', ...USAGE_HEADER, 'plan words'],
+            [
+                'role',
+                'round',
+                'model',
+                ...USAGE_HEADER,
+                'plan words',
+                'memory bytes',
+            ],
             rows.map((r) => [
                 r.role,
                 String(r.round),
                 r.model,
                 ...usageCells(r),
                 String(r.planWords),
+                String(r.memory.bytes),
             ]),
             markdown,
         ),
@@ -876,6 +1062,14 @@ export function render(report: Report, markdown: boolean): string {
             [...report.byRole, report.total].map((r) => [
                 r.role,
                 ...usageCells(r),
+            ]),
+            markdown,
+        ),
+        table(
+            MEMORY_HEADER,
+            [...report.byRole, report.total].map((r) => [
+                r.role,
+                ...memoryCells(r),
             ]),
             markdown,
         ),
@@ -890,6 +1084,7 @@ export function render(report: Report, markdown: boolean): string {
         [
             "The dispatcher row is an estimate: main-session responses between the run's first and last reference.",
             `Estimated cost at list prices of ${PRICES.date}, USD per million tokens. A subscription bills differently.`,
+            "Memory bytes count tool results that read the memory folder, the memory script or a run's saved memory copy; carried estimates the cache reads they cost later in the same dispatch, at 4 bytes a token.",
         ].join(markdown ? ' ' : '\n'),
     ];
     return `${blocks.join('\n\n')}\n`;

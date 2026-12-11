@@ -44,6 +44,18 @@ Search, 1 case, which follows a recall in practice:
 - Expected records shown: 1 of 1
 - Tokens: 279, against a baseline of 4977
 
+### Memory comparison method (2026-12-11)
+
+`pnpm -s meter --markdown` ends its output with a memory table: per role and for the dispatcher, the memory reads of every dispatch by kind (`script`, `records`, `older logs`, `run copy`, `other`), their bytes, an estimate of the cache reads they cost later (`carried`, at 4 bytes a token) and `share %`, carried as a share of the row's prompt tokens. Before-and-after numbers from a real project are not recorded here, because the repository is public; they stay with the project's owner.
+
+To compare a project before and after memory records:
+
+- Before the after runs, update the project to shield 0.31.1 or later by rerunning shield's installer with `--update`, keeping the same roles, and migrate its older logs into records, with a dry run first.
+- Measure at least three runs on each side, each with an Architect, Developer, Reviewer and Tester, from sessions that name the run, with `pnpm -s meter --markdown <run folder> <session.jsonl ...>`. Pass every session that names the run.
+- Sum the before tables and the after tables separately, for each role and the dispatcher, and report the dispatches, the memory bytes per dispatch, the calls per dispatch, and the share, as summed carried divided by summed prompt tokens, so that per-run shares are never averaged.
+- Report the change in memory bytes per dispatch and in share as a percentage of before, and the split by kind, to show whether older logs and other reads gave way to script output.
+- Treat the result as indicative: the runs differ in task, and carried assumes no compaction.
+
 ## Run 1
 
 | role | round | model | turns | resumed | input | cache writes | cache reads | output | cost |
