@@ -414,9 +414,9 @@ describe('recall matching', () => {
             'query',
             'token',
         ]);
-        assert.equal(whyOf(r.out, 'token'), 'words token');
-        assert.equal(whyOf(r.out, 'limit'), 'tag rate-limit');
-        assert.equal(whyOf(r.out, 'classy'), 'words class, status, analysis');
+        assert.equal(whyOf(r.out, 'token'), 'key token');
+        assert.equal(whyOf(r.out, 'limit'), 'key limit');
+        assert.equal(whyOf(r.out, 'classy'), 'key class, status, analysis');
     });
     it('matches bodies only for --query words', async () => {
         const files = records({
@@ -439,7 +439,7 @@ describe('recall matching', () => {
             'zebras giraffe',
         ]);
         assert.deepEqual(shownIds(query.out), ['zebra']);
-        assert.equal(whyOf(query.out, 'zebra'), 'body zebra');
+        assert.equal(whyOf(query.out, 'zebra'), 'key zebra');
     });
     it('names the scope of a record matched on words only', async () => {
         const dir = project(
@@ -459,7 +459,7 @@ describe('recall matching', () => {
         ]);
         assert.equal(
             whyOf(r.out, 'billing'),
-            'words billing; scoped to src/billing',
+            'key billing; scoped to src/billing',
         );
     });
     it('joins every reason in the why column', async () => {
@@ -479,10 +479,7 @@ describe('recall matching', () => {
             '--query',
             'token auth',
         ]);
-        assert.equal(
-            whyOf(r.out, 'auth'),
-            'path src/api; words token; tag auth',
-        );
+        assert.equal(whyOf(r.out, 'auth'), 'path src/api; key token, auth');
     });
 });
 
@@ -632,27 +629,117 @@ describe('recall sections', () => {
             /^More matched \(get them, or raise --limit or --budget\): .*api-39, pnpm-only$/,
         );
     });
-    it('counts the cut records when their ids exceed the budget', async () => {
-        const all: Record<string, Fields> = {};
-        for (let i = 0; i < 60; i += 1)
-            all[
-                `a-matched-record-with-a-long-id-${String(i).padStart(3, '0')}`
-            ] = { title: 'User' };
-        const r = await run(project(records(all)), [
+    const longIds = (prefix: string, n: number): string[] =>
+        Array.from(
+            { length: n },
+            (_, i) => `${prefix}-${String(i).padStart(3, '0')}`,
+        );
+    const matchedIds = longIds('a-matched-record-with-a-long-id', 60);
+    const unmatchedIds = longIds('an-unmatched-record-with-a-long-id', 60);
+    const userRecords = (ids: string[]): Record<string, Fields> =>
+        Object.fromEntries(ids.map((id) => [id, { title: 'User' }]));
+    const plainRecords = (ids: string[]): Record<string, Fields> =>
+        Object.fromEntries(ids.map((id) => [id, {}]));
+    it('names the cut records when their ids exceed the budget', async () => {
+        const r = await run(project(records(userRecords(matchedIds))), [
             'recall',
             '--query',
             'user',
             '--budget',
             '500',
         ]);
-        const shown = shownIds(r.out).length;
+        const shown = shownIds(r.out);
+        assert.ok(shown.length > 0 && shown.length < 60, r.out);
+        assert.equal(
+            line(r.out, 'More matched'),
+            `More matched (get them, or raise --limit or --budget): ${matchedIds.slice(shown.length).join(', ')}`,
+        );
+    });
+    it('names some cut records and counts the rest when the output cap is near', async () => {
+        const dir = project(
+            records({
+                ...userRecords(matchedIds),
+                ...plainRecords(unmatchedIds),
+            }),
+        );
+        const r = await run(
+            dir,
+            ['recall', '--query', 'user', '--limit', '2'],
+            { SHIELD_MEMORY_MAX_BYTES: '1500' },
+        );
+        assert.equal(r.code, 0, r.err);
+        assert.ok(Buffer.byteLength(r.out) <= 1500, r.out);
+        const more =
+            /^More matched \(get them, or raise --limit or --budget\): (.+) and (\d+) more$/m.exec(
+                r.out,
+            );
+        assert.ok(more !== null, r.out);
+        const named = (more[1] ?? '').split(', ');
+        assert.deepEqual(named, matchedIds.slice(2, 2 + named.length));
+        assert.equal(named.length + Number(more[2]), 58);
         assert.ok(
             r.out.includes(
-                `\n${60 - shown} more matched; raise --limit or --budget\n`,
+                '\n60 active records not matched; list shows them\n',
             ),
             r.out,
         );
-        assert.equal(line(r.out, 'More matched'), undefined);
+    });
+    it('still names the cut and unmatched records when a critical record is too long to fit', async () => {
+        const all: Record<string, Fields> = {
+            'crit-huge': {
+                priority: 'critical',
+                body: `# Rule\n\n${'Always do this first. '.repeat(1400)}\n`,
+            },
+            ...userRecords(matchedIds.slice(0, 40)),
+            ...plainRecords(unmatchedIds.slice(0, 20)),
+        };
+        const r = await run(project(records(all)), [
+            'recall',
+            '--query',
+            'user',
+            '--limit',
+            '5',
+        ]);
+        assert.equal(r.code, 0, r.err);
+        assert.ok(
+            r.out.includes(
+                '\nLonger than the room left, printed anyway (read the output in full): crit-huge\n',
+            ),
+            r.out.slice(0, 400),
+        );
+        assert.equal(
+            line(r.out, 'More matched'),
+            `More matched (get them, or raise --limit or --budget): ${matchedIds.slice(5, 40).join(', ')}`,
+        );
+        assert.equal(
+            line(r.out, 'Not matched: '),
+            `Not matched: ${unmatchedIds.slice(0, 20).join(', ')}`,
+        );
+    });
+    it('keeps only the room a short Not matched line needs when More matched is named', async () => {
+        const dir = project(
+            records({ ...userRecords(matchedIds.slice(0, 10)), u: {} }),
+        );
+        const args = ['recall', '--query', 'user', '--limit', '1'];
+        const roomy = await run(dir, args);
+        assert.equal(line(roomy.out, 'Not matched: '), 'Not matched: u');
+        const exact = await run(dir, args, {
+            SHIELD_MEMORY_MAX_BYTES: String(Buffer.byteLength(roomy.out)),
+        });
+        assert.equal(exact.out, roomy.out);
+    });
+    it('counts the cut records when not one id fits the output cap', async () => {
+        const r = await run(
+            project(records(userRecords(matchedIds))),
+            ['recall', '--query', 'user', '--limit', '1'],
+            { SHIELD_MEMORY_MAX_BYTES: '400' },
+        );
+        assert.equal(r.code, 0, r.err);
+        assert.ok(Buffer.byteLength(r.out) <= 400, r.out);
+        assert.ok(
+            r.out.includes('\n59 more matched; raise --limit or --budget\n'),
+            r.out,
+        );
     });
     const crowded = (): Record<string, string> => {
         const all: Record<string, Fields> = {};
@@ -684,7 +771,7 @@ describe('recall sections', () => {
             /^Must follow \(critical\): 14 records, /,
         );
         const printed = inFull(r.out);
-        assert.ok(printed.length >= 1 && printed.length < 14, r.out);
+        assert.ok(printed.length > 6 && printed.length < 14, r.out);
         assert.equal(
             lines[header + 1],
             `Get these now (critical, too long to print here): ${crits.filter((id) => !printed.includes(id)).join(', ')}`,
@@ -702,22 +789,52 @@ describe('recall sections', () => {
             '6000',
         ]);
         assert.equal(r.code, 0, r.err);
-        assert.deepEqual(inFull(r.out), ['crit-00']);
+        const printed = inFull(r.out);
+        assert.ok(printed.length >= 1 && printed.length < 14, r.out);
         const lines = r.out.split('\n');
         const header = lines.findIndex((l) => l.startsWith('Must follow'));
-        assert.match(lines[header + 1] ?? '', /^Get these now .*: crit-01, /);
         assert.equal(
-            lines[header + 2],
+            lines[header + 1],
+            `Get these now (critical, too long to print here): ${crits.filter((id) => !printed.includes(id)).join(', ')}`,
+        );
+        const note = lines.indexOf(
             'Longer than the room left, printed anyway (read the output in full): crit-00',
         );
-        const record = r.out.slice(
-            r.out.indexOf('==> '),
-            r.out.indexOf('Matched: '),
-        );
-        assert.ok(
-            Buffer.byteLength(r.out) - Buffer.byteLength(record) <= 25_000,
-            String(Buffer.byteLength(r.out)),
-        );
+        if (note === -1)
+            assert.ok(
+                Buffer.byteLength(r.out) <= 25_000,
+                String(Buffer.byteLength(r.out)),
+            );
+        else {
+            assert.equal(note, header + 2);
+            assert.deepEqual(printed, ['crit-00']);
+            const record = r.out.slice(
+                r.out.indexOf('==> '),
+                r.out.indexOf('Matched: '),
+            );
+            assert.ok(
+                Buffer.byteLength(r.out) - Buffer.byteLength(record) <= 25_000,
+                String(Buffer.byteLength(r.out)),
+            );
+        }
+    });
+    it('prints more critical records in full when few rows match', async () => {
+        const all: Record<string, Fields> = {};
+        for (let i = 0; i < 14; i += 1)
+            all[`crit-${String(i).padStart(2, '0')}`] = {
+                priority: 'critical',
+                body: `# Rule\n\n${'Always do this first. '.repeat(80)}\n`,
+            };
+        all['one-user'] = { title: 'User' };
+        const r = await run(project(records(all)), [
+            'recall',
+            '--query',
+            'user',
+        ]);
+        assert.equal(r.code, 0, r.err);
+        assert.ok(Buffer.byteLength(r.out) <= 25_000);
+        assert.ok(inFull(r.out).length >= 9, String(inFull(r.out).length));
+        assert.equal(line(r.out, 'Longer than the room left'), undefined);
     });
     it('says which --query words it ignored', async () => {
         const r = await run(project(records({ a: { title: 'Token' } })), [
@@ -730,25 +847,42 @@ describe('recall sections', () => {
             'Ignored words (too common, too short or numbers): the, ui, 42',
         );
     });
-    it('counts unmatched records when their ids exceed the budget', async () => {
-        const all: Record<string, Fields> = {};
-        for (let i = 0; i < 200; i += 1)
-            all[
-                `an-unmatched-record-with-a-long-id-${String(i).padStart(3, '0')}`
-            ] = {};
-        const r = await run(project(records(all)), [
+    it('names unmatched records when their ids exceed the budget', async () => {
+        const ids = longIds('an-unmatched-record-with-a-long-id', 200);
+        const r = await run(project(records(plainRecords(ids))), [
             'recall',
             '--budget',
             '500',
         ]);
         assert.equal(r.code, 0, r.err);
-        assert.ok(
-            r.out.includes(
-                '\n200 active records not matched; list shows them\n',
-            ),
+        assert.equal(
+            line(r.out, 'Not matched: '),
+            `Not matched: ${ids.join(', ')}`,
+        );
+    });
+    it('names some unmatched records and counts the rest when the output cap is near', async () => {
+        const dir = project(records(plainRecords(unmatchedIds)));
+        const r = await run(dir, ['recall'], {
+            SHIELD_MEMORY_MAX_BYTES: '1200',
+        });
+        assert.equal(r.code, 0, r.err);
+        assert.ok(Buffer.byteLength(r.out) <= 1200, r.out);
+        const not = /^Not matched: (.+) and (\d+) more; list shows them$/m.exec(
             r.out,
         );
-        assert.equal(line(r.out, 'Not matched: '), undefined);
+        assert.ok(not !== null, r.out);
+        const named = (not[1] ?? '').split(', ');
+        assert.deepEqual(named, unmatchedIds.slice(0, named.length));
+        assert.equal(named.length + Number(not[2]), 60);
+        const none = await run(dir, ['recall'], {
+            SHIELD_MEMORY_MAX_BYTES: '200',
+        });
+        assert.ok(
+            none.out.includes(
+                '\n60 active records not matched; list shows them\n',
+            ),
+            none.out,
+        );
     });
     it('ends with the footers, and prints No records. when there are none', async () => {
         const dir = project({
@@ -760,8 +894,19 @@ describe('recall sections', () => {
         assert.deepEqual(r.out.trimEnd().split('\n').slice(1), [
             'No records.',
             'Unreadable, run check: .memory/records/broken.md',
-            'Older log, not yet moved into records: .memory/pitfalls.md (read it too)',
+            'Older log, nothing left to move, only text outside entries: .memory/pitfalls.md (read it too)',
         ]);
+    });
+    it('names an older log with an entry as not yet moved', async () => {
+        const dir = project({
+            '.memory/pitfalls.md':
+                '# Pitfalls\n\nOur own intro.\n\n### 01/12/2026: Tabs\n\nTabs break the build.\n',
+        });
+        const r = await run(dir, ['recall']);
+        assert.equal(
+            r.out.trimEnd().split('\n').at(-1),
+            'Older log, not yet moved into records: .memory/pitfalls.md (read it too)',
+        );
     });
     it('describes the task on the first line', async () => {
         const dir = project({
@@ -777,6 +922,216 @@ describe('recall sections', () => {
             firstLine(r.out),
             'Memory for the Dispatcher: 6 paths (a/1.ts, a/2.ts, a/3.ts, a/4.ts, a/5.ts, …), 3 keywords from brief.md, plan.md; module depth 2, limit 30, budget 3000 tokens',
         );
+    });
+});
+
+/** Distinct made-up words with letters only, so none is a stopword or a number. */
+const madeUp = (n: number, stem = 'qz'): string[] =>
+    Array.from(
+        { length: n },
+        (_, i) =>
+            `${stem}${String.fromCharCode(97 + Math.floor(i / 26))}${String.fromCharCode(97 + (i % 26))}`,
+    );
+
+describe('recall main and key words', () => {
+    it('says on the first line when the 50 most used words are main', async () => {
+        const dir = project({
+            ...records({ 'a-record': {} }),
+            [`${RUN}/plan.md`]: plan({ Outcome: madeUp(61).join(' ') }),
+        });
+        const r = await run(dir, [
+            'recall',
+            '--role',
+            'developer',
+            '--run',
+            RUN,
+        ]);
+        assert.equal(
+            firstLine(r.out),
+            'Memory for developer: 0 paths, 61 keywords (the 50 most used are main) from plan.md; module depth 2, limit 30, budget 3000 tokens',
+        );
+        const few = await run(
+            project({
+                ...records({ 'a-record': {} }),
+                [`${RUN}/plan.md`]: plan({ Outcome: madeUp(50).join(' ') }),
+            }),
+            ['recall', '--role', 'developer', '--run', RUN],
+        );
+        assert.ok(firstLine(few.out).includes(', 50 keywords from plan.md;'));
+    });
+    it('ranks a record with more key words above records with more common words', async () => {
+        const dir = project(
+            records({
+                'common-a': { title: 'Report export schedule' },
+                'common-b': { title: 'Report export schedule' },
+                'common-c': { title: 'Report export schedule' },
+                rare: { title: 'Cron daylight' },
+            }),
+        );
+        const r = await run(dir, [
+            'recall',
+            '--query',
+            'cron daylight report export schedule',
+        ]);
+        assert.deepEqual(shownIds(r.out), [
+            'rare',
+            'common-a',
+            'common-b',
+            'common-c',
+        ]);
+        assert.equal(whyOf(r.out, 'rare'), 'key cron, daylight');
+        assert.equal(
+            whyOf(r.out, 'common-a'),
+            'words report, export, schedule',
+        );
+    });
+    it('puts key words after the path and before words, tags and body', async () => {
+        const dir = project(
+            records({
+                target: {
+                    title: 'Cron daylight report',
+                    tags: '[scheduling]',
+                    applies_to: '[src/jobs]',
+                },
+                'other-a': { title: 'Report', tags: '[scheduling]' },
+                'other-b': { title: 'Report', tags: '[scheduling]' },
+            }),
+        );
+        const r = await run(dir, [
+            'recall',
+            '--path',
+            'src/jobs/run.ts',
+            '--query',
+            'cron daylight report scheduling',
+        ]);
+        assert.equal(
+            whyOf(r.out, 'target'),
+            'path src/jobs; key cron, daylight; words report; tag scheduling',
+        );
+    });
+    it('counts a word in at most 1 in 20 records, and at least 2, as key', async () => {
+        const at = (n: number): Record<string, Fields> => {
+            const all: Record<string, Fields> = {};
+            for (let i = 0; i < 3; i += 1)
+                all[`sprocket-${i}`] = { title: 'Sprocket' };
+            for (let i = 0; i < 4; i += 1)
+                all[`widget-${i}`] = { title: 'Widget' };
+            for (let i = 0; i < 2; i += 1) all[`gear-${i}`] = { title: 'Gear' };
+            for (let i = 9; i < n; i += 1)
+                all[`filler-${String(i).padStart(2, '0')}`] = {};
+            return all;
+        };
+        const query = ['recall', '--query', 'sprocket widget gear'];
+        const sixty = await run(project(records(at(60))), query);
+        assert.equal(whyOf(sixty.out, 'sprocket-0'), 'key sprocket');
+        assert.equal(whyOf(sixty.out, 'widget-0'), 'words widget');
+        assert.equal(whyOf(sixty.out, 'gear-0'), 'key gear');
+        const twenty = await run(project(records(at(20))), query);
+        assert.equal(whyOf(twenty.out, 'sprocket-0'), 'words sprocket');
+        assert.equal(whyOf(twenty.out, 'gear-0'), 'key gear');
+    });
+    it('takes main words by use, ties by first use, and --query words always', async () => {
+        const twice = madeUp(55);
+        const [early, late] = [twice[0] ?? '', twice[51] ?? ''];
+        const dir = project({
+            ...records({
+                'r-early': { title: early },
+                'r-late': { title: late },
+                'r-lonely': { title: 'Lonely' },
+                'r-solo': { title: 'Solo' },
+            }),
+            [`${RUN}/plan.md`]: plan({
+                Outcome: `${twice.join(' ')} lonely ${twice.join(' ')}`,
+            }),
+        });
+        const r = await run(dir, [
+            'recall',
+            '--role',
+            'developer',
+            '--run',
+            RUN,
+            '--query',
+            'solo',
+        ]);
+        assert.ok(
+            firstLine(r.out).includes(
+                ', 57 keywords (the 50 most used are main) from plan.md, --query;',
+            ),
+            r.out,
+        );
+        assert.equal(whyOf(r.out, 'r-early'), `key ${early}`);
+        assert.equal(whyOf(r.out, 'r-late'), `words ${late}`);
+        assert.equal(whyOf(r.out, 'r-lonely'), 'words lonely');
+        assert.equal(whyOf(r.out, 'r-solo'), 'key solo');
+    });
+});
+
+describe('recall leaves run files out of task paths', () => {
+    it('refuses run-file names, .shield paths and run logs, and keeps the rest', async () => {
+        const refused = [
+            'brief.md',
+            'ticket.md',
+            'plan.md',
+            'plan-v2.md',
+            'design.md',
+            'ia.md',
+            'ux.md',
+            'summary.md',
+            'answers-1.md',
+            'develop-0.md',
+            'escalate-1.md',
+            'review-2.md',
+            'test-1.md',
+            'acceptance-1.md',
+            'memory-product-owner.md',
+            '.shield/runs/x/plan.md',
+            'logs/developer-0-1.log',
+        ];
+        const dir = project({
+            [`${RUN}/plan.md`]: plan({
+                Steps: [...refused, 'docs/plan.md', 'src/brief.md', 'notes.md']
+                    .map((p) => `\`${p}\``)
+                    .join(' '),
+            }),
+        });
+        const r = await run(dir, [
+            'recall',
+            '--role',
+            'developer',
+            '--run',
+            RUN,
+        ]);
+        assert.ok(
+            firstLine(r.out).includes(
+                ': 3 paths (docs/plan.md, src/brief.md, notes.md), ',
+            ),
+            r.out,
+        );
+        const given = await run(dir, ['recall', '--path', 'brief.md']);
+        assert.ok(
+            firstLine(given.out).includes(': 1 paths (brief.md), '),
+            given.out,
+        );
+    });
+    it('prints every critical record when a plan names only run files', async () => {
+        const dir = project({
+            ...records({
+                'crit-billing': {
+                    priority: 'critical',
+                    applies_to: '[src/billing]',
+                },
+                'crit-all': { priority: 'critical' },
+            }),
+            [`${RUN}/plan.md`]: plan({ Steps: 'Read `brief.md` first.' }),
+        });
+        const r = await run(dir, [
+            'recall',
+            '--role',
+            'developer',
+            '--run',
+            RUN,
+        ]);
+        assert.deepEqual(inFull(r.out).sort(), ['crit-all', 'crit-billing']);
     });
 });
 
@@ -946,7 +1301,7 @@ describe('search', () => {
             'zebra-pitfall',
             'zebra',
         ]);
-        assert.equal(whyOf(r.out, 'zebra'), 'body zebra');
+        assert.equal(whyOf(r.out, 'zebra'), 'key zebra');
         assert.ok(!r.out.includes('Must follow'), r.out);
         assert.equal(
             r.out.trimEnd().split('\n').at(-1),
@@ -983,6 +1338,42 @@ describe('search', () => {
         );
         const none = await run(project(files), ['search', 'zebra']);
         assert.equal(line(none.out, 'Ignored words'), undefined);
+    });
+    it('lists a body word that many titles hold under body, not key', async () => {
+        const dir = project(
+            records({
+                'stripe-a': { title: 'Stripe' },
+                'stripe-b': { title: 'Stripe' },
+                'stripe-c': { title: 'Stripe' },
+                inside: { body: '# Plain\n\nA stripe.\n' },
+            }),
+        );
+        const r = await run(dir, ['search', 'stripe']);
+        assert.equal(whyOf(r.out, 'inside'), 'body stripe');
+        assert.equal(whyOf(r.out, 'stripe-a'), 'words stripe');
+    });
+    it('names the records it cut past the budget', async () => {
+        const ids = Array.from(
+            { length: 60 },
+            (_, i) =>
+                `a-matched-record-with-a-long-id-${String(i).padStart(3, '0')}`,
+        );
+        const r = await run(
+            project(
+                records(
+                    Object.fromEntries(
+                        ids.map((id) => [id, { title: 'User' }]),
+                    ),
+                ),
+            ),
+            ['search', 'user', '--budget', '500'],
+        );
+        const shown = shownIds(r.out);
+        assert.ok(shown.length > 0 && shown.length < 60, r.out);
+        assert.equal(
+            line(r.out, 'More matched'),
+            `More matched (get them, or raise --limit or --budget): ${ids.slice(shown.length).join(', ')}`,
+        );
     });
     it('matches --path by path and module', async () => {
         const r = await run(project(files), [

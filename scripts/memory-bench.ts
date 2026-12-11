@@ -15,7 +15,11 @@
 // is kept out of the recall totals.
 //
 // The script's stopword list was tuned on these fixtures, so the token figures
-// flatter it; real runs are measured separately (MEM1 run 4).
+// flatter it; real runs are measured separately (MEM1 run 4). The key-word
+// constants (main words and the rare share) were chosen on a real project,
+// measured locally, and only aggregate numbers were recorded. `first 10` counts
+// the expected records in the first 10 rows or printed in full; a case's `top`
+// records must be there.
 import { execFileSync } from 'node:child_process';
 import {
     mkdirSync,
@@ -64,12 +68,17 @@ const Cases = z.array(
                 plan: z.string().optional(),
             })
             .optional(),
+        planFile: z
+            .string()
+            .regex(/^[a-z0-9-]+\.md$/)
+            .optional(),
         paths: z.array(z.string()).optional(),
         query: z.string().optional(),
         words: z.array(z.string()).optional(),
         expected: z.array(z.string()),
         mandatory: z.array(z.string()),
         stretch: z.array(z.string()),
+        top: z.array(z.string()).optional(),
     }),
 );
 type Case = z.infer<typeof Cases>[number];
@@ -85,6 +94,7 @@ export interface CaseResult {
     shown: number;
     expectedFound: number;
     expected: number;
+    firstTen: number;
     relevantShown: number;
     criticalInFull: number;
     mandatory: number;
@@ -94,6 +104,7 @@ export interface CaseResult {
     baselineTokens: number;
     missingExpected: string[];
     missingMandatory: string[];
+    missingTop: string[];
 }
 
 export type Totals = Omit<
@@ -104,6 +115,7 @@ export type Totals = Omit<
     | 'planBytes'
     | 'missingExpected'
     | 'missingMandatory'
+    | 'missingTop'
 >;
 
 export interface BenchReport {
@@ -112,7 +124,9 @@ export interface BenchReport {
     search: Totals;
 }
 
-const MORE = /^More matched \(get them, or raise --limit or --budget\): (.*)$/m;
+const MORE =
+    /^More matched \(get them, or raise --limit or --budget\): (.*?)(?: and (\d+) more)?$/m;
+const FIRST = 10;
 const COUNTED = /^(\d+) more matched; raise --limit or --budget$/m;
 
 const tokens = (text: string): number => Math.ceil(Buffer.byteLength(text) / 4);
@@ -172,14 +186,21 @@ function runCase(
     list: string,
 ): CaseResult {
     const command = c.command ?? 'recall';
+    const files =
+        c.planFile === undefined
+            ? c.files
+            : {
+                  ...c.files,
+                  plan: readFileSync(join(FIXTURES, c.planFile), 'utf8'),
+              };
     const args: string[] = [command];
     if (command === 'search') args.push(...(c.words ?? []));
     else {
         if (c.role !== undefined) args.push('--role', c.role);
-        if (c.files !== undefined) {
+        if (files !== undefined) {
             const run = `.shield/runs/${c.name}`;
             mkdirSync(join(dir, run), { recursive: true });
-            for (const [name, text] of Object.entries(c.files))
+            for (const [name, text] of Object.entries(files))
                 if (text !== undefined)
                     writeFileSync(join(dir, run, `${name}.md`), text);
             args.push('--run', run);
@@ -193,9 +214,10 @@ function runCase(
     ].map((m) => m[1] ?? '');
     const rows = rowIds(out);
     const shown = new Set([...inFull, ...rows]);
-    const named = (MORE.exec(out)?.[1] ?? '')
-        .split(', ')
-        .filter((id) => id !== '');
+    const more = MORE.exec(out);
+    const named = (more?.[1] ?? '').split(', ').filter((id) => id !== '');
+    const unnamed = Number(more?.[2] ?? 0);
+    const first = new Set([...inFull, ...rows.slice(0, FIRST)]);
     const found = new Set([...shown, ...named]);
     const relevant = new Set([...c.expected, ...c.mandatory, ...c.stretch]);
     const toGet = c.expected.filter((id) => !inFull.includes(id));
@@ -208,13 +230,14 @@ function runCase(
         name: c.name,
         role: command === 'search' ? '-' : (c.role ?? 'dispatcher'),
         command,
-        planBytes: Buffer.byteLength(c.files?.plan ?? ''),
+        planBytes: Buffer.byteLength(files?.plan ?? ''),
         matched: Number(/^Matched: (\d+) of/m.exec(out)?.[1] ?? 0),
-        cut: named.length + Number(COUNTED.exec(out)?.[1] ?? 0),
+        cut: named.length + unnamed + Number(COUNTED.exec(out)?.[1] ?? 0),
         named: named.length,
         shown: shown.size,
         expectedFound: c.expected.filter((id) => found.has(id)).length,
         expected: c.expected.length,
+        firstTen: c.expected.filter((id) => first.has(id)).length,
         relevantShown: [...shown].filter((id) => relevant.has(id)).length,
         criticalInFull: c.mandatory.filter((id) => inFull.includes(id)).length,
         mandatory: c.mandatory.length,
@@ -224,6 +247,7 @@ function runCase(
         baselineTokens: tokens(baseline),
         missingExpected: c.expected.filter((id) => !found.has(id)),
         missingMandatory: c.mandatory.filter((id) => !inFull.includes(id)),
+        missingTop: (c.top ?? []).filter((id) => !first.has(id)),
     };
 }
 
@@ -236,6 +260,7 @@ function totals(results: CaseResult[]): Totals {
         shown: sum('shown'),
         expectedFound: sum('expectedFound'),
         expected: sum('expected'),
+        firstTen: sum('firstTen'),
         relevantShown: sum('relevantShown'),
         criticalInFull: sum('criticalInFull'),
         mandatory: sum('mandatory'),
@@ -290,6 +315,7 @@ export function render(report: BenchReport, markdown: boolean): string {
         'named',
         'shown',
         'expected',
+        'first 10',
         'precision',
         'critical',
         'stretch',
@@ -305,6 +331,7 @@ export function render(report: BenchReport, markdown: boolean): string {
         String(r.named),
         String(r.shown),
         ratio(r.expectedFound, r.expected),
+        ratio(r.firstTen, r.expected),
         percent(r.relevantShown, r.shown),
         ratio(r.criticalInFull, r.mandatory),
         ratio(r.stretchFound, r.stretch),

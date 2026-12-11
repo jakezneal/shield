@@ -26,21 +26,23 @@ Costs:
 
 ### Memory retrieval benchmark (2026-12-11)
 
-Measured with `pnpm -s bench:memory`, on the 60 fixture records and 13 cases: 12 `recall` cases, one with an 18 KB plan, and one `search` follow-up. Tokens are bytes divided by 4. They count the command's output plus `get` of the expected records it didn't print in full, against `list` plus `get` of the expected records and every active critical one. The stopword list was tuned on these fixtures, so the saving is a ceiling, not a measurement; real runs come with MEM1 run 4.
+Measured with `pnpm -s bench:memory`, on the 88 fixture records and 14 cases: 13 `recall` cases, one with an 18 KB plan and one with a 28 KB plan over migrated-style records, and one `search` follow-up. Tokens are bytes divided by 4. They count the command's output plus `get` of the expected records it didn't print in full, against `list` plus `get` of the expected records and every active critical one. The stopword list was tuned on these fixtures, so the saving is a ceiling, not a measurement; real runs come with MEM1 run 4. First 10 counts the expected records in the first 10 rows or printed in full.
 
-Recall, 12 cases:
+Recall, 13 cases:
 
-- Expected records shown or named: 19 of 19
-- Critical records printed in full: 38 of 38
+- Expected records shown or named: 20 of 20
+- Expected records in the first 10: 17 of 20 (16 of 20 before key words)
+- Critical records printed in full: 40 of 40
 - Stretch records shown: 3 of 5
-- Records matched: 202; cut by the limit or budget: 23, all named; shown: 217; relevant among those shown: 27%
-- Tokens: 24629, against a baseline of 44331, a saving of 44%
-- The 18 KB plan alone: 3391 tokens against 3934, a saving of 14%
+- Records matched: 322; cut by the limit or budget: 92, all named; shown: 270; relevant among those shown: 23%
+- Tokens: 31016, against a baseline of 66007, a saving of 53%
+- The 18 KB plan alone: 3630 tokens against 5327, a saving of 32%
+- The 28 KB plan alone: its key record at row 8, after the 7 high-priority matches (outside the first 30 rows before key words); 2837 tokens against 4956, a saving of 43%
 
 Search, 1 case, which follows a recall in practice:
 
 - Expected records shown: 1 of 1
-- Tokens: 279, against a baseline of 3584
+- Tokens: 279, against a baseline of 4977
 
 ## Run 1
 

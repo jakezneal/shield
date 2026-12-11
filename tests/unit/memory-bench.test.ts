@@ -5,7 +5,7 @@ import { runBench } from '../../scripts/memory-bench.ts';
 describe('memory retrieval benchmark', () => {
     const report = runBench();
     it('runs every case', () => {
-        assert.equal(report.cases.length, 13);
+        assert.equal(report.cases.length, 14);
     });
     for (const result of report.cases) {
         it(`${result.name} prints every mandatory record in full`, () => {
@@ -20,6 +20,18 @@ describe('memory retrieval benchmark', () => {
         assert.ok(long !== undefined);
         assert.ok(long.planBytes >= 10_000 && long.planBytes <= 30_000);
         assert.ok(long.cut > 0, String(long.cut));
+    });
+    // Within 10, not exactly row 8: the case's 7 high-priority matches rank first by design, and fixtures added later may add more.
+    it('puts the key record for a long plan and migrated records in the first 10 rows', () => {
+        const migrated = report.cases.find(
+            (r) => r.name === 'developer-long-plan-migrated',
+        );
+        assert.ok(migrated !== undefined);
+        assert.ok(
+            migrated.planBytes >= 20_000 && migrated.planBytes <= 45_000,
+            String(migrated.planBytes),
+        );
+        assert.deepEqual(migrated.missingTop, []);
     });
     it('recall costs no more tokens than listing and getting', () => {
         assert.ok(

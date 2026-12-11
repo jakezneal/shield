@@ -459,19 +459,28 @@ function check(args) {
     return { out: lines, code: 1 };
 }
 
-/** Whether an older log holds anything beyond the blank text earlier versions seeded. */
-function hasEntries(path, shipped) {
+/** What an older log holds beyond the blank text earlier versions seeded: 'entries', 'text' when only text outside entries is left, or undefined for nothing. */
+function olderLog(path, log) {
     try {
-        if (lstatSync(path).isSymbolicLink()) return true;
+        if (lstatSync(path).isSymbolicLink()) return 'entries';
     } catch {
-        return false;
+        return undefined;
     }
-    const text = readRegular(path);
-    if (text === undefined) return false;
-    return text.split('\n').some((line) => {
-        const bare = line.trim();
-        return bare !== '' && !shipped.includes(bare);
-    });
+    const bytes = readBytes(path);
+    if (bytes === undefined) return undefined;
+    const left = normalise(bytes.toString('utf8'))
+        .split('\n')
+        .some((line) => {
+            const bare = line.trim();
+            return bare !== '' && !log.shipped.includes(bare);
+        });
+    if (!left) return undefined;
+    if (!isUtf8(bytes)) return 'entries';
+    const plan = planLog(log, bytes, { today: localToday() });
+    return plan.pending.length > 0 ||
+        plan.items.some((item) => item.kind === 'keep')
+        ? 'entries'
+        : 'text';
 }
 
 const PRIORITY_RANK = new Map(PRIORITIES.map((p, i) => [p, i]));
@@ -508,6 +517,8 @@ function options(args) {
 }
 
 const more = (n) => `… ${n} more; narrow with --type, --tag or --path`;
+const moreNamed = (n) =>
+    `… ${n} more (get them, or narrow with --type, --tag or --path): `;
 
 const readable = (r) =>
     r.errors === undefined &&
@@ -547,11 +558,16 @@ function footers(all) {
             `Unreadable, run check: ${named}${rest > 0 ? ` and ${rest} more` : ''}`,
         );
     }
-    for (const { name, shipped } of LOGS) {
-        const log = `.memory/${name}`;
-        if (hasEntries(log, shipped))
+    for (const log of LOGS) {
+        const path = `.memory/${log.name}`;
+        const held = olderLog(path, log);
+        if (held === 'entries')
             footer.push(
-                `Older log, not yet moved into records: ${log} (read it too)`,
+                `Older log, not yet moved into records: ${path} (read it too)`,
+            );
+        else if (held === 'text')
+            footer.push(
+                `Older log, nothing left to move, only text outside entries: ${path} (read it too)`,
             );
     }
     return footer;
@@ -590,25 +606,46 @@ function list(args) {
                 paths.some((p) => within(p, path) || within(path, p))
             );
         })
-        .sort(byImportance)
-        .map(row);
+        .sort(byImportance);
+    const ids = rows.map((r) => r.stem);
 
     const footer = footers(all);
     const head = rows.length === 0 ? ['No records.'] : [HEADER];
-    const room =
-        MAX_LIST - size(head) - size(footer) - size([more(rows.length)]);
+    const room = MAX_LIST - size(head) - size(footer);
+    const idBytes = new Array(ids.length + 1).fill(0);
+    for (let i = ids.length - 1; i >= 0; i -= 1)
+        idBytes[i] = idBytes[i + 1] + Buffer.byteLength(ids[i]) + 2;
+    const naming = (from) =>
+        from === ids.length
+            ? 0
+            : Buffer.byteLength(moreNamed(ids.length - from)) +
+              idBytes[from] -
+              1;
     const shown = [];
     let used = 0;
-    for (const line of rows) {
+    for (const r of rows) {
+        const line = row(r);
         const bytes = Buffer.byteLength(line) + 1;
-        if (used + bytes > room) break;
+        const rest = shown.length + 1;
+        const counting =
+            rest === ids.length ? 0 : size([more(ids.length - rest)]);
+        if (
+            used + bytes >
+            Math.min(room - counting, Math.max(room - naming(rest), room / 2))
+        )
+            break;
         shown.push(line);
         used += bytes;
     }
-    const cut = rows.length - shown.length;
-    return {
-        out: [...head, ...shown, ...(cut > 0 ? [more(cut)] : []), ...footer],
-    };
+    const cut = ids.slice(shown.length);
+    const tail =
+        cut.length === 0
+            ? []
+            : [
+                  namedIds(moreNamed(cut.length), cut, room - used) ??
+                      more(cut.length),
+              ];
+    return { out: [...head, ...shown, ...tail, ...footer] };
 }
 
 function capped(text) {
@@ -738,6 +775,15 @@ const MAX_LISTED_WORDS = 5;
 const MAX_FIRST_PATHS = 5;
 const SPAN = /`([^`\n]+)`/g;
 const EXTENSION = /\.[A-Za-z0-9]{1,8}$/;
+// Files a run folder holds, which name the run's own notes rather than the project's code.
+const RUN_FILE =
+    /^(?:brief|ticket|plan(?:-v\d+)?|design|ia|ux|summary|(?:answers|develop|escalate|review|test|acceptance)-\d+|memory-[a-z-]+)\.md$/;
+const RUN_LOG = /^logs\/[a-z-]+-\d+-\d+\.log$/;
+// Long plans give hundreds of keywords; only the most used decide the order.
+const MAIN_WORDS = 50;
+// A main word in the titles, summaries or tags of at most 1 in RARE_SHARE active records, and at least RARE_MIN, is a key word.
+const RARE_SHARE = 20;
+const RARE_MIN = 2;
 
 const fold = (word) =>
     word.endsWith('ies')
@@ -786,7 +832,14 @@ function taskPaths(text) {
         if (bare.startsWith('-') || unsafePath(bare) || bare.includes('://'))
             continue;
         const path = withoutDot(bare);
-        if (path !== '') out.push(path);
+        if (
+            path === '' ||
+            (!path.includes('/') && RUN_FILE.test(path)) ||
+            `${path}/`.startsWith('.shield/') ||
+            RUN_LOG.test(path)
+        )
+            continue;
+        out.push(path);
     }
     return out;
 }
@@ -841,7 +894,7 @@ function runFolder(arg) {
     return folder;
 }
 
-/** The paths and keywords the strategy takes from a run folder, and the files they came from. */
+/** The paths, keywords and main words the strategy takes from a run folder, and the files they came from. */
 function runContext(folder, strategy) {
     const files = [];
     const texts = [];
@@ -856,7 +909,16 @@ function runContext(folder, strategy) {
         .split('\n')
         .filter((l) => !/^[ \t]{0,3}#/.test(l))
         .join('\n');
-    return { files, paths: taskPaths(text), keywords: words(prose) };
+    const uses = new Map();
+    for (const word of words(prose)) uses.set(word, (uses.get(word) ?? 0) + 1);
+    const keywords = [...uses.keys()];
+    const main =
+        keywords.length > MAIN_WORDS
+            ? [...keywords]
+                  .sort((a, b) => uses.get(b) - uses.get(a))
+                  .slice(0, MAIN_WORDS)
+            : keywords;
+    return { files, paths: taskPaths(text), keywords, main };
 }
 
 const whole = (text, [min, max]) =>
@@ -980,7 +1042,7 @@ const listed = (items) =>
         ? `${items.slice(0, MAX_LISTED_WORDS).join(', ')} and ${items.length - MAX_LISTED_WORDS} more`
         : items.join(', ');
 
-/** What a record matches in the task: its group (0 path, 1 module, 2 words, 3 body), the distinct keywords and the why text. */
+/** What a record matches in the task: its group (0 path, 1 module, 2 words, 3 body), the distinct key words and keywords, and the why text. */
 function match(record, task) {
     const applies = many(record.fields, 'applies_to').map(withoutDot);
     const paths = applies.filter((a) =>
@@ -1005,9 +1067,6 @@ function match(record, task) {
     const tagWords = new Set(tags.flatMap(words));
     const said = task.keywords.filter((k) => own.has(k));
     const tagged = task.keywords.filter((k) => !own.has(k) && tagWords.has(k));
-    const taggedBy = tags.filter((t) =>
-        words(t).some((w) => tagged.includes(w)),
-    );
     const body =
         task.bodyKeywords.length === 0
             ? new Set()
@@ -1026,12 +1085,20 @@ function match(record, task) {
                   ? 3
                   : undefined;
     if (group === undefined) return undefined;
+    const isKey = task.isKey ?? (() => false);
+    const hit = unique([...said, ...tagged, ...inBody]);
+    const key = hit.filter(isKey);
+    const plain = (found) => found.filter((k) => !isKey(k));
+    const taggedBy = tags.filter((t) =>
+        words(t).some((w) => plain(tagged).includes(w)),
+    );
     const why = [
         ...(paths.length > 0 ? [`path ${listed(paths)}`] : []),
         ...(modules.length > 0 ? [`module ${listed(modules)}`] : []),
-        ...(said.length > 0 ? [`words ${listed(said)}`] : []),
+        ...(key.length > 0 ? [`key ${listed(key)}`] : []),
+        ...(plain(said).length > 0 ? [`words ${listed(plain(said))}`] : []),
         ...(taggedBy.length > 0 ? [`tag ${listed(taggedBy)}`] : []),
-        ...(inBody.length > 0 ? [`body ${listed(inBody)}`] : []),
+        ...(plain(inBody).length > 0 ? [`body ${listed(plain(inBody))}`] : []),
         ...(group >= 2 && applies.length > 0
             ? [`scoped to ${listed(applies)}`]
             : []),
@@ -1039,14 +1106,34 @@ function match(record, task) {
     return {
         record,
         group,
-        distinct: unique([...said, ...tagged, ...inBody]).length,
+        key: key.length,
+        distinct: hit.length,
         why: why.join('; '),
     };
+}
+
+/** Which words count as key: main words in the titles, summaries or tags of few active records. */
+function keyWords(active, main) {
+    const seen = new Map();
+    for (const r of active)
+        for (const word of new Set(
+            words(
+                [
+                    one(r.fields, 'title'),
+                    one(r.fields, 'summary'),
+                    ...many(r.fields, 'tags'),
+                ].join(' '),
+            ),
+        ))
+            seen.set(word, (seen.get(word) ?? 0) + 1);
+    const most = Math.max(RARE_MIN, Math.floor(active.length / RARE_SHARE));
+    return (word) => main.has(word) && (seen.get(word) ?? 0) <= most;
 }
 
 const ranked = (types) => (a, b) =>
     a.group - b.group ||
     rank(a.record) - rank(b.record) ||
+    b.key - a.key ||
     b.distinct - a.distinct ||
     (types.length === 0
         ? 0
@@ -1057,7 +1144,7 @@ const ranked = (types) => (a, b) =>
 
 const tokens = (bytes) => Math.ceil(bytes / 4);
 
-/** The Matched rows that fit the limit and the budget, then the ids of the rest if they fit what is left of it, and the bytes used. */
+/** The Matched rows that fit the limit and the budget, the ids of the rest, and the rows' bytes. */
 function matchedRows(found, limit, budget) {
     const rows = [];
     let used = 0;
@@ -1069,21 +1156,34 @@ function matchedRows(found, limit, budget) {
         rows.push(line);
         used += bytes;
     }
-    const cut = found.slice(rows.length).map((f) => f.record.stem);
-    const named = `More matched (get them, or raise --limit or --budget): ${cut.join(', ')}`;
-    let rest = [];
-    if (cut.length > 0 && used + Buffer.byteLength(named) + 1 <= budget * 4) {
-        rest = [named];
-        used += Buffer.byteLength(named) + 1;
-    } else if (cut.length > 0)
-        rest = [`${cut.length} more matched; raise --limit or --budget`];
     return {
-        lines: [
-            ...(rows.length > 0 ? [`${HEADER}\twhy`, ...rows] : []),
-            ...rest,
-        ],
+        lines: rows.length > 0 ? [`${HEADER}\twhy`, ...rows] : [],
+        cut: found.slice(rows.length).map((f) => f.record.stem),
         used,
     };
+}
+
+const MORE_MATCHED = 'More matched (get them, or raise --limit or --budget): ';
+const moreMatched = (n) => `${n} more matched; raise --limit or --budget`;
+
+/** A line naming the ids in room bytes: all of them, the first few and a count of the rest, or undefined when not one fits. */
+function namedIds(prefix, ids, room, suffix = '') {
+    const all = `${prefix}${ids.join(', ')}`;
+    if (size([all]) <= room) return all;
+    let bytes = Buffer.byteLength(prefix) + 1;
+    let fits = 0;
+    for (let k = 1; k < ids.length; k += 1) {
+        bytes += Buffer.byteLength(ids[k - 1]) + (k > 1 ? 2 : 0);
+        if (
+            bytes + Buffer.byteLength(` and ${ids.length - k} more${suffix}`) >
+            room
+        )
+            break;
+        fits = k;
+    }
+    return fits === 0
+        ? undefined
+        : `${prefix}${ids.slice(0, fits).join(', ')} and ${ids.length - fits} more${suffix}`;
 }
 
 /** A note naming the words given that matching leaves out, or none. */
@@ -1112,7 +1212,7 @@ function recall(args) {
     const depth = limits.moduleDepth;
     const context =
         chosen.run === undefined
-            ? { files: [], paths: [], keywords: [] }
+            ? { files: [], paths: [], keywords: [], main: [] }
             : runContext(runFolder(chosen.run), strategy);
     const query = words(chosen.query.join(' '));
     const paths = unique([...context.paths, ...chosen.paths]);
@@ -1138,7 +1238,11 @@ function recall(args) {
                   .map((p) => oneLine(p, 100))
                   .join(', ')}${paths.length > MAX_FIRST_PATHS ? ', …' : ''})`
             : ''
-    }, ${keywords.length} keywords from ${sources.length > 0 ? sources.join(', ') : 'none'}; module depth ${depth}, limit ${limit}, budget ${budget} tokens`;
+    }, ${keywords.length} keywords${
+        context.keywords.length > MAIN_WORDS
+            ? ` (the ${MAIN_WORDS} most used are main)`
+            : ''
+    } from ${sources.length > 0 ? sources.join(', ') : 'none'}; module depth ${depth}, limit ${limit}, budget ${budget} tokens`;
 
     const all = readRecords();
     const active = all
@@ -1147,6 +1251,7 @@ function recall(args) {
     const head = [first, ...limits.notes, ...ignoredWords(chosen.query)];
     if (active.length === 0)
         return { out: [...head, 'No records.', ...footers(all)] };
+    task.isKey = keyWords(active, new Set([...context.main, ...query]));
 
     const critical = active.filter(
         (r) => one(r.fields, 'priority') === 'critical',
@@ -1171,8 +1276,6 @@ function recall(args) {
         .filter((r) => !hitStems.has(r.stem))
         .map((r) => r.stem);
     const table = matchedRows(hits, limit, budget);
-    const notMatched = `Not matched: ${unmatched.join(', ')}`;
-    const room = budget * 4 - table.used;
     const elsewhereLines =
         elsewhere.length > 0
             ? [
@@ -1190,19 +1293,38 @@ function recall(args) {
         `Get these now (critical, too long to print here): ${ids.join(', ')}`;
     const tooLong = (id) =>
         `Longer than the room left, printed anyway (read the output in full): ${id}`;
-    // What the whole output can't exceed once the matched rows have their budget, so a shell tool returns it in full.
+    const notMatched = 'Not matched: ';
+    const notCounted = `${unmatched.length} active records not matched; list shows them`;
+    const named = [
+        ...(table.cut.length > 0
+            ? [`${MORE_MATCHED}${table.cut.join(', ')}`]
+            : []),
+        ...(unmatched.length > 0
+            ? [`${notMatched}${unmatched.join(', ')}`]
+            : []),
+    ];
+    const counted = [
+        ...(table.cut.length > 0 ? [moreMatched(table.cut.length)] : []),
+        ...(unmatched.length > 0 ? [notCounted] : []),
+    ];
+    // The id lines keep at least the room they had when they shared the rows' budget, and always room for their counts.
+    const idsReserve = Math.max(
+        size(counted),
+        Math.min(size(named), Math.max(0, budget * 4 - table.used)),
+    );
+    // What the critical records can take so the whole output stays within what a shell tool returns in full.
     const cap =
         MAX_LIST -
-        budget * 4 -
         size([
             ...head,
             ...elsewhereLines,
             matchedLine,
-            `${HEADER}\twhy`,
+            ...table.lines,
             ...footer,
             getNow(mustFollow.map((r) => r.stem)),
             tooLong(mustFollow[0]?.stem ?? ''),
         ]) -
+        idsReserve -
         MUST_FOLLOW_HEADER;
     const printed = [];
     const later = [];
@@ -1218,26 +1340,47 @@ function recall(args) {
         }
     }
     const full = printed.join('\n');
-    return {
-        out: [
-            ...head,
-            `Must follow (critical): ${mustFollow.length} records, about ${tokens(Buffer.byteLength(full))} tokens`,
-            ...(later.length > 0 ? [getNow(later)] : []),
-            ...(printedBytes > cap ? [tooLong(mustFollow[0].stem)] : []),
-            ...(full === '' ? [] : [full.replace(/\n$/, '')]),
-            ...elsewhereLines,
-            matchedLine,
-            ...table.lines,
-            ...(unmatched.length === 0
-                ? []
-                : Buffer.byteLength(notMatched) + 1 <= room
-                  ? [notMatched]
-                  : [
-                        `${unmatched.length} active records not matched; list shows them`,
-                    ]),
-            ...footer,
-        ],
-    };
+    const over = printed.length > 0 && printedBytes > cap;
+    const before = [
+        ...head,
+        `Must follow (critical): ${mustFollow.length} records, about ${tokens(Buffer.byteLength(full))} tokens`,
+        ...(later.length > 0 ? [getNow(later)] : []),
+        ...(over ? [tooLong(mustFollow[0].stem)] : []),
+        ...(full === '' ? [] : [full.replace(/\n$/, '')]),
+        ...elsewhereLines,
+        matchedLine,
+        ...table.lines,
+    ];
+    // Past the cap already through one long critical record, the id lines still get their reserve.
+    let room = MAX_LIST - size(before) - size(footer);
+    if (over) room = Math.max(idsReserve, room);
+    const more =
+        table.cut.length === 0
+            ? []
+            : [
+                  namedIds(
+                      MORE_MATCHED,
+                      table.cut,
+                      room -
+                          (unmatched.length > 0
+                              ? Math.min(
+                                    size([notCounted]),
+                                    size([
+                                        `${notMatched}${unmatched.join(', ')}`,
+                                    ]),
+                                )
+                              : 0),
+                  ) ?? moreMatched(table.cut.length),
+              ];
+    room -= size(more);
+    const not =
+        unmatched.length === 0
+            ? []
+            : [
+                  namedIds(notMatched, unmatched, room, '; list shows them') ??
+                      notCounted,
+              ];
+    return { out: [...before, ...more, ...not, ...footer] };
 }
 
 function search(args) {
@@ -1248,6 +1391,7 @@ function search(args) {
     const depth = limits.moduleDepth;
     const keywords = unique(words(chosen.words.join(' ')));
     const paths = unique(chosen.paths);
+    const all = readRecords();
     const task = {
         paths,
         modules: unique(
@@ -1256,8 +1400,13 @@ function search(args) {
         depth,
         keywords,
         bodyKeywords: keywords,
+        isKey: keyWords(
+            all
+                .filter(readable)
+                .filter((r) => one(r.fields, 'status') === 'active'),
+            new Set(keywords),
+        ),
     };
-    const all = readRecords();
     const pool = all
         .filter(readable)
         .filter(
@@ -1279,21 +1428,39 @@ function search(args) {
         .map((r) =>
             searched
                 ? match(r, task)
-                : { record: r, group: 0, distinct: 0, why: filters.join('; ') },
+                : {
+                      record: r,
+                      group: 0,
+                      key: 0,
+                      distinct: 0,
+                      why: filters.join('; '),
+                  },
         )
         .filter((m) => m !== undefined)
         .sort(ranked([]));
     const kind = chosen.all === true ? 'records' : 'active records';
-    return {
-        out: [
-            ...ignoredWords(chosen.words),
-            ...limits.notes,
-            `Matched: ${hits.length} of ${pool.length} ${kind}`,
-            ...matchedRows(hits, limit, budget).lines,
-            ...footers(all),
-            `${pool.length - hits.length} other ${kind} not matched`,
-        ],
-    };
+    const table = matchedRows(hits, limit, budget);
+    const before = [
+        ...ignoredWords(chosen.words),
+        ...limits.notes,
+        `Matched: ${hits.length} of ${pool.length} ${kind}`,
+        ...table.lines,
+    ];
+    const after = [
+        ...footers(all),
+        `${pool.length - hits.length} other ${kind} not matched`,
+    ];
+    const more =
+        table.cut.length === 0
+            ? []
+            : [
+                  namedIds(
+                      MORE_MATCHED,
+                      table.cut,
+                      MAX_LIST - size(before) - size(after),
+                  ) ?? moreMatched(table.cut.length),
+              ];
+    return { out: [...before, ...more, ...after] };
 }
 
 const SECTIONS = [

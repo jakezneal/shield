@@ -450,6 +450,7 @@ For a `decisions.md` or `pitfalls.md` from an earlier version of shield, which `
 3. Show the user the dry run, including any entry given today's date because its heading had none, and ask whether to go ahead.
 4. If they approve, run `node .agents/scripts/shield-memory.mjs migrate --write`, then `node .agents/scripts/shield-memory.mjs check`, and fix what `check` reports. If `--write` exits 1, show the user the `failed` lines; those entries stay in the log, and running this procedure again picks them up.
 5. Tell the user what moved and what was kept. For the kept entries, offer two routes: they fix them in the log and you run this procedure again, or, with their approval, you write each as a record copied from `.agents/templates/memory-record.md` into `.memory/records/<id>.md`, with its guidance comment deleted, delete it from the log and run `check` again.
+6. If `list` says a log has nothing left to move, only text outside entries, `migrate` can't move it. Show the user that text and offer, with their approval, to delete the log, or to write what matters as a record from `.agents/templates/memory-record.md` and then delete the log.
 
 <!-- /role -->
 ### Initialise memory

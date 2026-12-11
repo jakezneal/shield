@@ -171,6 +171,15 @@
         "stretch": []
     },
     {
+        "name": "developer-long-plan-migrated",
+        "role": "developer",
+        "planFile": "long-plan-migrated.md",
+        "expected": ["odometer-rollover-on-older-trackers"],
+        "top": ["odometer-rollover-on-older-trackers"],
+        "mandatory": ["no-secrets-in-git", "migrations-need-rollback"],
+        "stretch": []
+    },
+    {
         "name": "search-body-only",
         "command": "search",
         "words": ["webkit"],

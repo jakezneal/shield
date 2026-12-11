@@ -153,6 +153,8 @@ Traps future agents and people should avoid. Newest first.
 `;
 const OLDER = (name: string) =>
     `Older log, not yet moved into records: .memory/${name} (read it too)`;
+const TEXT_ONLY = (name: string) =>
+    `Older log, nothing left to move, only text outside entries: .memory/${name} (read it too)`;
 
 describe('list', () => {
     it('prints No records. with no folder', async () => {
@@ -325,7 +327,10 @@ describe('list', () => {
             '.memory/pitfalls.md': '# Pitfalls\n\nTabs break the build.\n',
         });
         const r = await run(dir, ['list']);
-        assert.equal(r.out.trimEnd().split('\n').at(-1), OLDER('pitfalls.md'));
+        assert.equal(
+            r.out.trimEnd().split('\n').at(-1),
+            TEXT_ONLY('pitfalls.md'),
+        );
         assert.deepEqual(ids(r.out), ['a-record']);
     });
     it("is silent for 0.28.0's blank logs, with CRLF too", async () => {
@@ -344,7 +349,7 @@ describe('list', () => {
             ),
         });
         const r = await run(dir, ['list']);
-        assert.equal(r.out, `No records.\n${OLDER('decisions.md')}\n`);
+        assert.equal(r.out, `No records.\n${TEXT_ONLY('decisions.md')}\n`);
     });
     it('names a log whose template section was replaced by prose', async () => {
         const dir = project({
@@ -352,7 +357,25 @@ describe('list', () => {
                 '# Decisions\n\nDurable project decisions and why they were made. Newest first.\n\nWe deploy on Fridays.\n',
         });
         const r = await run(dir, ['list']);
+        assert.ok(r.out.includes(TEXT_ONLY('decisions.md')), r.out);
+    });
+    it('names a log with text outside entries and an entry it cannot move as not yet moved', async () => {
+        const dir = project({
+            '.memory/decisions.md':
+                '# Decisions\n\nOur intro.\n\n### 31/02/2026: Not a real date\n\n- **Decision**: kept.\n',
+        });
+        const r = await run(dir, ['list']);
         assert.ok(r.out.includes(OLDER('decisions.md')), r.out);
+    });
+    it('names a symlinked log as not yet moved', async () => {
+        const dir = project({ 'elsewhere.md': 'Just text.\n' });
+        mkdirSync(join(dir, '.memory'));
+        symlinkSync(
+            join(dir, 'elsewhere.md'),
+            join(dir, '.memory/pitfalls.md'),
+        );
+        const r = await run(dir, ['list']);
+        assert.equal(r.out, `No records.\n${OLDER('pitfalls.md')}\n`);
     });
     it('names a log that keeps its template but adds entries before it', async () => {
         const dir = project({
@@ -433,12 +456,15 @@ describe('list', () => {
             'No records.\nUnreadable, run check: .memory/records/broken-000.md, .memory/records/broken-001.md, .memory/records/broken-002.md, .memory/records/broken-003.md, .memory/records/broken-004.md and 195 more\n',
         );
     });
-    it('cuts long output with a line saying how many more', async () => {
+    const tail = (cut: number) =>
+        `… ${cut} more (get them, or narrow with --type, --tag or --path): `;
+    it('cuts long output and names the rows it cut', async () => {
         const many: Record<string, Record<string, string>> = {};
         for (let i = 0; i < 40; i += 1)
             many[`record-${String(i).padStart(2, '0')}`] = {
                 summary: 'A summary that takes up a fair bit of room.',
             };
+        const all = Object.keys(many);
         const r = await run(project(records(many)), ['list'], {
             SHIELD_MEMORY_MAX_BYTES: '1000',
         });
@@ -448,7 +474,54 @@ describe('list', () => {
         assert.ok(shown > 0 && shown < 40, String(shown));
         assert.equal(
             r.out.trimEnd().split('\n').at(-1),
-            `… ${40 - shown} more; narrow with --type, --tag or --path`,
+            `${tail(40 - shown)}${all.slice(shown).join(', ')}`,
+        );
+    });
+    it('shows or names every one of 150 records within 25,000 bytes', async () => {
+        const many: Record<string, Record<string, string>> = {};
+        for (let i = 0; i < 150; i += 1)
+            many[
+                `a-record-with-a-fairly-long-id-${String(i).padStart(3, '0')}`
+            ] = { summary: `"${'A summary that takes up room. '.repeat(6)}"` };
+        const all = Object.keys(many);
+        const r = await run(project(records(many)), ['list']);
+        assert.equal(r.code, 0, r.err);
+        assert.ok(Buffer.byteLength(r.out) <= 25_000);
+        const shown = ids(r.out).length;
+        assert.ok(shown > 0 && shown < 150, String(shown));
+        assert.equal(
+            r.out.trimEnd().split('\n').at(-1),
+            `${tail(150 - shown)}${all.slice(shown).join(', ')}`,
+        );
+    });
+    it('names some cut rows and counts the rest under a lower cap', async () => {
+        const many: Record<string, Record<string, string>> = {};
+        for (let i = 0; i < 150; i += 1)
+            many[
+                `a-record-with-a-fairly-long-id-${String(i).padStart(3, '0')}`
+            ] = { summary: 'A summary.' };
+        const all = Object.keys(many);
+        const r = await run(project(records(many)), ['list'], {
+            SHIELD_MEMORY_MAX_BYTES: '2000',
+        });
+        assert.equal(r.code, 0, r.err);
+        assert.ok(Buffer.byteLength(r.out) <= 2000, String(r.out.length));
+        const shown = ids(r.out).length;
+        const last = r.out.trimEnd().split('\n').at(-1) ?? '';
+        assert.ok(last.startsWith(tail(150 - shown)), last);
+        const partial = / and (\d+) more$/.exec(last);
+        assert.ok(partial !== null, last);
+        const named = last
+            .slice(tail(150 - shown).length, partial.index)
+            .split(', ');
+        assert.deepEqual(named, all.slice(shown, shown + named.length));
+        assert.equal(shown + named.length + Number(partial[1]), 150);
+        const tiny = await run(project(records(many)), ['list'], {
+            SHIELD_MEMORY_MAX_BYTES: '120',
+        });
+        assert.match(
+            tiny.out.trimEnd().split('\n').at(-1) ?? '',
+            /^… \d+ more; narrow with --type, --tag or --path$/,
         );
     });
     it('reads records with a BOM and CRLF line endings', async () => {

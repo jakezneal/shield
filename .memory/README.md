@@ -41,13 +41,13 @@ New records start from `.agents/templates/memory-record.md`. `node .agents/scrip
 
 `node .agents/scripts/shield-memory.mjs recall --role <role> --run <run folder>` gives a role the records its task needs, and `search <words>` (with `--path`, `--type`, `--tag` or `--all`) finds more at any time. Both need only Node.
 
-- **Words**: lowercase, split on anything that isn't a letter or digit, leaving out words under 3 characters, numbers and common words such as "the" and "with", with plurals folded ("queries" matches "query"). Tags are split on hyphens too.
-- **Paths**: a record matches by path when an `applies_to` entry holds a task path or sits inside one, and by module when they share their first folders (the module depth: at 2, `src/api/users.ts` and `src/api/auth/token.ts` are both in `src/api`).
+- **Words**: lowercase, split on anything that isn't a letter or digit, leaving out words under 3 characters, numbers and common words such as "the" and "with", with plurals folded ("queries" matches "query"). Tags are split on hyphens too. Main words are the 50 the task's run text uses most (all of them when it gives 50 or fewer), plus any given to `search` or `recall --query`. Key words are main words that few records hold, in the titles, summaries or tags of at most 1 in 20 active records (at least 2), and every word still matches.
+- **Paths**: a record matches by path when an `applies_to` entry holds a task path or sits inside one, and by module when they share their first folders (the module depth: at 2, `src/api/users.ts` and `src/api/auth/token.ts` are both in `src/api`). Run-file names such as `brief.md` and `plan.md`, and paths under `.shield/`, don't count as task paths.
 - **Where words match**: a record's title, summary and tags. Words given to `search` or `recall --query` match its body too.
-- **Order**: path matches, then module, words and body matches. Within each, higher priority comes first, then more matched words, the types the strategy puts first, the newest `updated` and the id. Each row says why it matched.
+- **Order**: path matches, then module, words and body matches. Within each, higher priority comes first, then more key words, then more matched words, the types the strategy puts first, the newest `updated` and the id. Each row says why it matched, with its key words under `key`.
 - **Ignored words**: words given to `search` or `--query` that matching leaves out are named, so an empty answer isn't mistaken for no records.
 
-`recall` first prints in full every active `critical` record that applies: unscoped, matching a task path or module, or any when no paths are known. So the whole output stays within the 25,000 bytes a shell tool returns in full, it prints only the critical records that fit beside the matched rows' budget, at least one, and names the rest under Get these now, straight after the Must follow line. It names the critical records scoped elsewhere, lists the other matches up to the limit and budget, names those it cut under More matched, and names every active record that didn't match, giving a count only when the ids don't fit the budget, so nothing is hidden. Drafts, superseded and archived records appear only with `search --all`.
+`recall` first prints in full every active `critical` record that applies: unscoped, matching a task path or module, or any when no paths are known. So the whole output stays within the 25,000 bytes a shell tool returns in full, it prints only the critical records that fit beside the matched rows and the lines naming other records, at least one, and names the rest under Get these now, straight after the Must follow line. It names the critical records scoped elsewhere, lists the other matches up to the limit and budget, names those it cut under More matched, and names every active record that didn't match. Those ids are named as far as the 25,000 bytes allow once the critical records are printed, and the rest are counted, so nothing is hidden. Drafts, superseded and archived records appear only with `search --all`.
 
 `--role` picks a strategy, which decides which run text gives the task's paths (written in backticks) and words, and which types come first in a tie. It never leaves records out.
 
@@ -60,7 +60,7 @@ New records start from `.agents/templates/memory-record.md`. `node .agents/scrip
 | Product decisions | `brief.md`, `ticket.md`; `plan.md` Outcome, Acceptance criteria | decision, knowledge, convention, architecture, pitfall |
 | None (the Dispatcher) | `brief.md`, `ticket.md`; `plan.md` Outcome | none |
 
-`.memory/workflow.md` sets the limits under `## Memory`: `Memory limit` (1 to 200 matched rows, default 30), `Memory budget` (500 to 6,000 tokens of matched rows, default 3,000; critical records don't count) and `Module depth` (1 to 5 folders, default 2). `--limit` and `--budget` override them for one call.
+`.memory/workflow.md` sets the limits under `## Memory`: `Memory limit` (1 to 200 matched rows, default 30), `Memory budget` (500 to 6,000 tokens of matched rows, default 3,000; critical records and the lines naming other records don't count) and `Module depth` (1 to 5 folders, default 2). `--limit` and `--budget` override them for one call.
 <!-- /role -->
 
 ### Older logs
@@ -68,7 +68,7 @@ New records start from `.agents/templates/memory-record.md`. `node .agents/scrip
 A `decisions.md` or `pitfalls.md` from an earlier version of shield is still read until its entries are moved into records. Nothing new is added to it.
 <!-- role: architect|developer|reviewer|tester|product-owner|product-manager -->
 
-`node .agents/scripts/shield-memory.mjs migrate` shows how its entries would move into records, and `migrate --write` moves them. The Dispatcher offers this, and runs it only with your approval. Entries it can't read stay in the log, and a log left with nothing in it is deleted.
+`node .agents/scripts/shield-memory.mjs migrate` shows how its entries would move into records, and `migrate --write` moves them. The Dispatcher offers this, and runs it only with your approval. Entries it can't read stay in the log, and a log left with nothing in it is deleted. A log left with only text outside any entry is named as having nothing left to move, and the Dispatcher offers to delete it or write what matters as a record.
 <!-- /role -->
 
 ## Writing rules
