@@ -1,12 +1,17 @@
-import { Buffer } from 'node:buffer';
+import { Buffer, isUtf8 } from 'node:buffer';
 import {
     closeSync,
     constants,
+    fchmodSync,
     fstatSync,
     lstatSync,
+    mkdirSync,
     openSync,
     readdirSync,
     readFileSync,
+    renameSync,
+    unlinkSync,
+    writeFileSync,
 } from 'node:fs';
 import process from 'node:process';
 
@@ -49,7 +54,9 @@ const HEADER = 'id\ttype\tstatus\tpriority\tupdated\ttitle\tsummary';
 const LOGS = [
     {
         name: 'decisions.md',
+        type: 'decision',
         shipped: [
+            '# Decisions',
             'Durable project decisions and why they were made. Newest first.',
             '## Template',
             '### DD/MM/YYYY: Decision title',
@@ -62,7 +69,9 @@ const LOGS = [
     },
     {
         name: 'pitfalls.md',
+        type: 'pitfall',
         shipped: [
+            '# Pitfalls',
             'Traps future agents and people should avoid. Newest first.',
             '## Template',
             '### DD/MM/YYYY: Pitfall title',
@@ -81,6 +90,9 @@ const USAGE = `Usage: node .agents/scripts/shield-memory.mjs <command>
       The records in full.
   check
       Checks every record and the links between them.
+  migrate [--write]
+      Shows how the entries in an older decisions.md or pitfalls.md would
+      move into records; --write moves them.
 `;
 
 class Failure extends Error {}
@@ -98,8 +110,8 @@ const oneLine = (text, max = 200) => {
     return flat.length > max ? `${flat.slice(0, max - 3)}...` : flat;
 };
 
-/** A regular file's text, never through a symlink; undefined when it isn't one. */
-function readRegular(path) {
+/** A regular file's bytes, never through a symlink; undefined when it isn't one. */
+function readBytes(path) {
     try {
         if (!lstatSync(path).isFile()) return undefined;
     } catch {
@@ -119,10 +131,16 @@ function readRegular(path) {
     }
     try {
         if (!fstatSync(fd).isFile()) return undefined;
-        return normalise(readFileSync(fd, 'utf8'));
+        return readFileSync(fd);
     } finally {
         closeSync(fd);
     }
+}
+
+/** A regular file's text, never through a symlink; undefined when it isn't one. */
+function readRegular(path) {
+    const bytes = readBytes(path);
+    return bytes === undefined ? undefined : normalise(bytes.toString('utf8'));
 }
 
 function scalar(text) {
@@ -283,6 +301,19 @@ function recordsFolder() {
     }
 }
 
+function toRecord(stem, path, text) {
+    const { fields, errors } = parse(text);
+    if (errors !== undefined) return { stem, path, errors };
+    return {
+        stem,
+        path,
+        fields,
+        missing: REQUIRED.filter((k) => !fields.has(k)),
+        supersedes: many(fields, 'supersedes').map(linked),
+        supersededBy: linked(one(fields, 'superseded_by')),
+    };
+}
+
 /** Every record: regular .md files directly inside the records folder, never followed links. */
 function readRecords() {
     if (!recordsFolder()) return [];
@@ -294,19 +325,7 @@ function readRecords() {
             const path = `${RECORDS}/${name}`;
             const text = readRegular(path);
             if (text === undefined) return [];
-            const stem = name.slice(0, -'.md'.length);
-            const { fields, errors } = parse(text);
-            if (errors !== undefined) return [{ stem, path, errors }];
-            return [
-                {
-                    stem,
-                    path,
-                    fields,
-                    missing: REQUIRED.filter((k) => !fields.has(k)),
-                    supersedes: many(fields, 'supersedes').map(linked),
-                    supersededBy: linked(one(fields, 'superseded_by')),
-                },
-            ];
+            return [toRecord(name.slice(0, -'.md'.length), path, text)];
         });
 }
 
@@ -610,10 +629,659 @@ function get(args) {
     };
 }
 
+const SECTIONS = [
+    'Decision',
+    'Context',
+    'Alternatives considered',
+    'Consequences',
+    'Revisit when',
+    'Symptom',
+    'Cause',
+    'How to avoid it',
+    'How to check',
+];
+const SUMMARY_FROM = {
+    decision: ['Decision'],
+    pitfall: ['How to avoid it', 'Symptom'],
+};
+const MAX_SLUG = 60;
+const FENCE = /^[ \t]*(`{3,}|~{3,})/;
+const HEADING = /^(#{1,6})(?:[ \t]+(.*?))?[ \t]*$/;
+const DATE_LIKE = /^(?:\d+[/.-]\d+[/.-]\d+|DD\/MM\/YYYY|YYYY-MM-DD)/;
+const SEPARATOR = /^(?:[ \t]*:|[ \t]+[-\u{2013}\u{2014}](?=[ \t]|$))[ \t]*/u;
+const FIELD = /^ ?[-*+][ \t]+\*\*([^*]+?)(?:\*\*:|:\*\*)[ \t]*(.*)$/;
+
+function splitLines(bytes) {
+    const lines = [];
+    let start = 0;
+    for (let i = 0; i < bytes.length; i += 1) {
+        if (bytes[i] !== 0x0a && bytes[i] !== 0x0d) continue;
+        const end = bytes[i] === 0x0d && bytes[i + 1] === 0x0a ? i + 2 : i + 1;
+        lines.push({
+            bytes: bytes.subarray(start, end),
+            text: bytes.subarray(start, i).toString('utf8'),
+        });
+        start = end;
+        i = end - 1;
+    }
+    if (start < bytes.length)
+        lines.push({
+            bytes: bytes.subarray(start),
+            text: bytes.subarray(start).toString('utf8'),
+        });
+    if (lines.length > 0)
+        lines[0].text = lines[0].text.replace(/^\u{FEFF}/u, '');
+    return lines;
+}
+
+function codeLines(texts) {
+    let open = '';
+    return texts.map((text) => {
+        const fence = FENCE.exec(text)?.[1];
+        if (open === '') {
+            if (fence === undefined) return false;
+            open = fence;
+            return true;
+        }
+        if (
+            fence !== undefined &&
+            fence[0] === open[0] &&
+            fence.length >= open.length &&
+            text.trim() === fence
+        )
+            open = '';
+        return true;
+    });
+}
+
+function heading(text) {
+    const match = HEADING.exec(text);
+    if (match === null) return undefined;
+    return {
+        level: match[1].length,
+        text: (match[2] ?? '').replace(/(?:^|[ \t]+)#+$/, '').trim(),
+    };
+}
+
+function realDate(like) {
+    const dmy = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(like);
+    const pad = (n) => n.padStart(2, '0');
+    const iso = dmy === null ? like : `${dmy[3]}-${pad(dmy[2])}-${pad(dmy[1])}`;
+    return isDate(iso) ? iso : undefined;
+}
+
+function localToday() {
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+const blankEnds = (lines) => {
+    const first = lines.findIndex((l) => l.trim() !== '');
+    if (first === -1) return [];
+    const last = lines.findLastIndex((l) => l.trim() !== '');
+    return lines.slice(first, last + 1);
+};
+
+function dedent(lines) {
+    const indents = lines
+        .filter((l) => l.trim() !== '')
+        .map((l) => /^[ \t]*/.exec(l)[0].length);
+    const common = indents.length === 0 ? 0 : Math.min(...indents);
+    return lines.map((l) => l.slice(common));
+}
+
+function content(texts, code) {
+    const prose = [];
+    const fields = [];
+    for (let i = 0; i < texts.length; i += 1) {
+        const field = code[i] ? null : FIELD.exec(texts[i]);
+        if (field !== null && field[1].trim() !== '') {
+            const label = field[1].trim();
+            fields.push({
+                label:
+                    SECTIONS.find(
+                        (s) => s.toLowerCase() === label.toLowerCase(),
+                    ) ?? label,
+                first: field[2],
+                rest: [],
+            });
+        } else if (fields.length === 0) prose.push(texts[i]);
+        else fields.at(-1).rest.push(texts[i]);
+    }
+    return {
+        prose: blankEnds(prose).join('\n'),
+        sections: fields
+            .map((f) => ({
+                label: f.label,
+                text: blankEnds([f.first, ...dedent(f.rest)]).join('\n'),
+            }))
+            .filter((s) => s.text !== ''),
+    };
+}
+
+function cleanSummary(text) {
+    return text
+        .split('\n')
+        .filter((l) => !FENCE.test(l))
+        .map((l) => l.trim().replace(/^(?:[-*+]|\d+[.)])[ \t]+/, ''))
+        .join(' ')
+        .replaceAll('**', '')
+        .replace(/\s+/g, ' ')
+        .replace(/[\p{Cc}\p{Cf}]/gu, '')
+        .replace(/ {2,}/g, ' ')
+        .trim();
+}
+
+function summarise(type, sections, prose, title) {
+    const preferred = (SUMMARY_FROM[type] ?? []).flatMap((label) =>
+        sections.filter((s) => s.label === label).map((s) => s.text),
+    );
+    for (const source of [
+        ...preferred,
+        ...sections.map((s) => s.text),
+        prose,
+        title,
+    ]) {
+        const text = cleanSummary(source);
+        if (text === '') continue;
+        const points = [...text];
+        if (points.length <= MAX_SUMMARY) return text;
+        const head = points.slice(0, MAX_SUMMARY - 1).join('');
+        const space = head.lastIndexOf(' ');
+        return `${space > 0 ? head.slice(0, space) : head}…`;
+    }
+    return '';
+}
+
+function slug(title) {
+    const base = title
+        .normalize('NFKD')
+        .replace(/\p{M}/gu, '')
+        .toLowerCase()
+        .replace(/['\u{2019}]/gu, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+    if (base.length <= MAX_SLUG || base[MAX_SLUG] === '-')
+        return base.slice(0, MAX_SLUG);
+    const cut = base.slice(0, MAX_SLUG);
+    const dash = cut.lastIndexOf('-');
+    return dash > 0 ? cut.slice(0, dash) : cut;
+}
+
+const quoted = (text) => `"${text.replace(/[\\"]/g, (c) => `\\${c}`)}"`;
+
+function recordBody(title, prose, sections) {
+    return `${[
+        `# ${title}`,
+        ...(prose === '' ? [] : [prose]),
+        ...sections.map((s) => `## ${s.label}\n\n${s.text}`),
+    ].join('\n\n')}\n`;
+}
+
+const bodyOf = (text) => {
+    const lines = text.split('\n');
+    const end = lines.findIndex((l, i) => i > 0 && l.trimEnd() === '---');
+    return end === -1 ? undefined : lines.slice(end + 2).join('\n');
+};
+
+function recordText({ id, type, title, summary, date, body }) {
+    const front = [
+        '---',
+        'schema_version: 1',
+        `id: ${id}`,
+        `type: ${type}`,
+        `title: ${quoted(title)}`,
+        `summary: ${quoted(summary)}`,
+        'status: active',
+        'priority: normal',
+        `created: ${date}`,
+        `updated: ${date}`,
+        'last_verified:',
+        'tags: []',
+        'applies_to: []',
+        'related: []',
+        'supersedes: []',
+        'superseded_by:',
+        '---',
+    ];
+    return `${front.join('\n')}\n\n${body}`;
+}
+
+function taken(path) {
+    try {
+        lstatSync(path);
+        return true;
+    } catch (e) {
+        return e?.code !== 'ENOENT';
+    }
+}
+
+const realFolder = (path) => {
+    try {
+        return lstatSync(path).isDirectory();
+    } catch {
+        return false;
+    }
+};
+
+function planLog(log, bytes, state) {
+    const lines = splitLines(bytes);
+    const texts = lines.map((l) => l.text);
+    const code = codeLines(texts);
+    const heads = texts.map((t, i) => (code[i] ? undefined : heading(t)));
+    const starts = (h) =>
+        h !== undefined &&
+        (h.level === 3 || (h.level === 2 && DATE_LIKE.test(h.text)));
+    const shipped = (i) => log.shipped.includes(texts[i].trim());
+    const text = (i) => texts[i].trim() !== '' && !shipped(i);
+
+    const entries = [];
+    const outside = [];
+    let run = [];
+    for (let i = 0; i < texts.length;) {
+        if (!starts(heads[i])) {
+            if (text(i)) run.push(i);
+            i += 1;
+            continue;
+        }
+        if (run.length > 0) outside.push(run);
+        run = [];
+        let end = i + 1;
+        while (end < texts.length && !(heads[end]?.level <= 3)) end += 1;
+        entries.push({ start: i, end });
+        i = end;
+    }
+    if (run.length > 0) outside.push(run);
+
+    const pending = [];
+    const items = outside.map((found) => ({
+        kind: 'text',
+        line: found[0] + 1,
+        last: found.at(-1) + 1,
+    }));
+    for (const { start, end } of entries) {
+        const under = [];
+        for (let i = start + 1; i < end; i += 1) under.push(i);
+        if (shipped(start) && under.every((i) => !text(i) || shipped(i)))
+            continue;
+        const keep = (reason) =>
+            items.push({
+                kind: 'keep',
+                line: start + 1,
+                heading: texts[start].trim(),
+                reason,
+            });
+        const { text: written } = heads[start];
+        const like = DATE_LIKE.exec(written)?.[0];
+        let date = state.today;
+        let rest = written;
+        if (like !== undefined) {
+            date = realDate(like);
+            if (date === undefined) {
+                keep('not a real date');
+                continue;
+            }
+            rest = written.slice(like.length);
+            const separator = SEPARATOR.exec(rest);
+            if (separator === null && rest.trim() !== '') {
+                keep('no separator after the date');
+                continue;
+            }
+            rest = separator === null ? '' : rest.slice(separator[0].length);
+        }
+        const title = rest.trim();
+        if (title === '') {
+            keep('no title');
+            continue;
+        }
+        const { prose, sections } = content(
+            under.map((i) => texts[i]),
+            under.map((i) => code[i]),
+        );
+        if (prose === '' && sections.length === 0) {
+            keep('nothing under the heading');
+            continue;
+        }
+        pending.push({
+            line: start + 1,
+            start,
+            end,
+            title,
+            date,
+            dated: like !== undefined,
+            prose,
+            sections,
+            body: recordBody(title, prose, sections),
+        });
+    }
+    return { log, lines, items, pending, outsideText: outside.length > 0 };
+}
+
+/** Marks the entries an earlier run already wrote, dated ones first, so an entry with no date can't take a dated entry's record. */
+function matchRecorded(plans, state) {
+    const all = plans.flatMap((plan) =>
+        (plan.pending ?? []).map((entry) => ({ type: plan.log.type, entry })),
+    );
+    for (const dated of [true, false])
+        for (const { type, entry } of all) {
+            if (entry.dated !== dated) continue;
+            // A dateless entry took today's date, so a rerun on another day matches on the title alone.
+            const key = [type, entry.title, ...(dated ? [entry.date] : [])];
+            // Only a record this script wrote from the same entry counts, so no unrelated or edited record removes the entry's text.
+            entry.recorded = (state.existing.get(key.join('\n')) ?? []).find(
+                (r) => !state.claimed.has(r.path) && r.body === entry.body,
+            )?.path;
+            if (entry.recorded !== undefined) state.claimed.add(entry.recorded);
+        }
+}
+
+function placeEntries(plan, state) {
+    const { log, items } = plan;
+    for (const entry of plan.pending) {
+        const { line, start, end, title, date, body } = entry;
+        if (entry.recorded !== undefined) {
+            items.push({
+                kind: 'already',
+                line,
+                start,
+                end,
+                path: entry.recorded,
+                title,
+            });
+            continue;
+        }
+        const base = slug(title) || `${log.type}-${date}`;
+        let id = base;
+        for (let n = 2; state.given.has(id) || state.isTaken(id); n += 1)
+            id = `${base}-${n}`;
+        const summary = summarise(log.type, entry.sections, entry.prose, title);
+        const path = `${RECORDS}/${id}.md`;
+        const record = recordText({
+            id,
+            type: log.type,
+            title,
+            summary,
+            date,
+            body,
+        });
+        const candidate = toRecord(id, path, normalise(record));
+        const found = problems(candidate, state.byStem);
+        if (found.length > 0) {
+            items.push({
+                kind: 'keep',
+                line,
+                heading: plan.lines[start].text.trim(),
+                reason: `would not pass check: ${found.join('; ')}`,
+            });
+            continue;
+        }
+        state.given.add(id);
+        state.byStem.set(id, candidate);
+        items.push({
+            kind: 'move',
+            line,
+            start,
+            end,
+            id,
+            path,
+            record,
+            title,
+            summary,
+            date,
+            dated: entry.dated,
+        });
+    }
+    items.sort((a, b) => a.line - b.line);
+}
+
+const moreLines = (n) => `… ${n} more lines`;
+
+function cappedLines(lines) {
+    const size = (all) =>
+        all.reduce((total, l) => total + Buffer.byteLength(l) + 1, 0);
+    if (size(lines) <= MAX_LIST) return lines;
+    const room = MAX_LIST - size([moreLines(lines.length)]);
+    const shown = [];
+    let used = 0;
+    for (const line of lines) {
+        const bytes = Buffer.byteLength(line) + 1;
+        if (used + bytes > room) break;
+        shown.push(line);
+        used += bytes;
+    }
+    return [...shown, moreLines(lines.length - shown.length)];
+}
+
+const reasonOf = (e) => oneLine(e?.code ?? e?.message ?? String(e), 80);
+
+function report(plan, write) {
+    const counts = [
+        ['move', write ? 'moved' : 'to move'],
+        ['already', 'already in records'],
+        ['keep', write ? 'kept' : 'to keep'],
+        ['failed', 'failed'],
+    ]
+        .map(([kind, words]) => [
+            plan.items.filter((item) => item.kind === kind).length,
+            words,
+        ])
+        .filter(([n]) => n > 0)
+        .map(([n, words]) => `${n} ${words}`);
+    const out = [
+        `${plan.log.path}: ${counts.length > 0 ? counts.join(', ') : write ? 'nothing moved' : 'nothing to move'}`,
+    ];
+    for (const item of plan.items) {
+        const title = oneLine(item.title ?? '');
+        if (item.kind === 'move') {
+            const when = item.dated ? item.date : `no date so ${item.date}`;
+            out.push(
+                `  ${write ? 'moved' : 'move'} ${item.path}, ${when}: ${title}`,
+                `    summary: ${item.summary}`,
+            );
+        } else if (item.kind === 'already')
+            out.push(
+                `  ${write ? 'removed, already in records' : 'already in records'} ${item.path}: ${title}`,
+            );
+        else if (item.kind === 'keep')
+            out.push(
+                `  ${write ? 'kept' : 'keep'} line ${item.line}, "${oneLine(item.heading)}": ${item.reason}`,
+            );
+        else if (item.kind === 'failed')
+            out.push(
+                `  failed ${item.path}: ${item.reason}; the entry stays in its log`,
+            );
+        else
+            out.push(
+                `  ${write ? 'kept' : 'keep'} ${item.line === item.last ? `line ${item.line}` : `lines ${item.line}-${item.last}`}: text outside any entry`,
+            );
+    }
+    if (plan.failed !== undefined)
+        out.push(
+            `  failed ${plan.log.path}: ${plan.failed}; the entries stay in the log`,
+        );
+    else
+        out.push(
+            `  ${write ? 'done' : 'afterwards'}: ${plan.deleted ? 'the log is deleted' : "the log keeps what can't be moved"}`,
+        );
+    return out;
+}
+
+const leavesNothing = (plan) =>
+    !plan.outsideText &&
+    plan.items.every((item) => item.kind === 'move' || item.kind === 'already');
+
+const BOM = Buffer.from([0xef, 0xbb, 0xbf]);
+
+function create(path, data, mode) {
+    const fd = openSync(path, 'wx', mode);
+    let done = false;
+    try {
+        // The mode given to open is narrowed by the umask; some filesystems refuse chmod, so the mode is kept only where it can be.
+        if (mode !== undefined && (fstatSync(fd).mode & 0o777) !== mode)
+            try {
+                fchmodSync(fd, mode);
+            } catch {}
+        writeFileSync(fd, data);
+        done = true;
+    } finally {
+        closeSync(fd);
+        if (!done)
+            try {
+                unlinkSync(path);
+            } catch {}
+    }
+}
+
+function rewrite(plan) {
+    const { path, name } = plan.log;
+    if (plan.deleted) {
+        unlinkSync(path);
+        return;
+    }
+    const gone = new Set();
+    for (const item of plan.items)
+        if (item.kind === 'move' || item.kind === 'already')
+            for (let i = item.start; i < item.end; i += 1) gone.add(i);
+    if (gone.size === 0) return;
+    const temp = `.memory/.${name}.shield-migrate`;
+    try {
+        unlinkSync(temp);
+    } catch (e) {
+        if (e?.code !== 'ENOENT') throw e;
+    }
+    const kept = plan.lines.filter((_, i) => !gone.has(i)).map((l) => l.bytes);
+    if (gone.has(0) && plan.lines[0].bytes.subarray(0, 3).equals(BOM))
+        kept.unshift(BOM);
+    try {
+        create(temp, Buffer.concat(kept), lstatSync(path).mode & 0o777);
+        renameSync(temp, path);
+    } catch (e) {
+        try {
+            unlinkSync(temp);
+        } catch {}
+        throw e;
+    }
+}
+
+function migrate(args) {
+    if (args.length > 1 || (args.length === 1 && args[0] !== '--write'))
+        throw new Usage(
+            args.length > 1
+                ? 'migrate takes at most one option'
+                : `unknown option ${oneLine(args[0], 60)}`,
+        );
+    const write = args.length === 1;
+    const found = LOGS.flatMap((log) => {
+        const path = `.memory/${log.name}`;
+        let stat;
+        try {
+            stat = lstatSync(path);
+        } catch {
+            return [];
+        }
+        if (stat.isSymbolicLink())
+            return [{ ...log, path, skipped: "it's a symbolic link" }];
+        const bytes = readBytes(path);
+        if (bytes === undefined) return [];
+        if (!isUtf8(bytes))
+            return [{ ...log, path, skipped: "it isn't UTF-8" }];
+        return [{ ...log, path, bytes }];
+    });
+    if (found.length === 0) return { out: ['No older logs.'] };
+
+    const records = readRecords();
+    const existing = new Map();
+    for (const r of records.filter((r) => r.fields !== undefined)) {
+        const [type, title, created] = ['type', 'title', 'created'].map((k) =>
+            one(r.fields, k),
+        );
+        const text = readRegular(r.path);
+        const found = { path: r.path, body: text && bodyOf(text) };
+        for (const key of [
+            `${type}\n${title}\n${created}`,
+            `${type}\n${title}`,
+        ])
+            existing.set(key, [...(existing.get(key) ?? []), found]);
+    }
+    const folder = recordsFolder();
+    const state = {
+        today: localToday(),
+        existing,
+        claimed: new Set(),
+        given: new Set(),
+        byStem: new Map(records.map((r) => [r.stem, r])),
+        isTaken: (id) => folder && taken(`${RECORDS}/${id}.md`),
+    };
+    const plans = found.map((log) =>
+        log.skipped === undefined ? planLog(log, log.bytes, state) : { log },
+    );
+    matchRecorded(plans, state);
+    for (const plan of plans) {
+        if (plan.items === undefined) continue;
+        placeEntries(plan, state);
+        plan.deleted = leavesNothing(plan);
+    }
+
+    let code = 0;
+    let written = 0;
+    if (write && plans.some((plan) => plan.items !== undefined)) {
+        if (!realFolder('.memory') || (taken(RECORDS) && !realFolder(RECORDS)))
+            throw new Failure(
+                ".memory/records isn't a folder shield can write to",
+            );
+        const moves = plans.flatMap((plan) =>
+            (plan.items ?? []).filter((item) => item.kind === 'move'),
+        );
+        let folderError;
+        if (moves.length > 0 && !taken(RECORDS))
+            try {
+                mkdirSync(RECORDS);
+            } catch (e) {
+                folderError = reasonOf(e);
+            }
+        for (const item of moves) {
+            try {
+                if (folderError !== undefined) throw new Error(folderError);
+                create(item.path, item.record);
+                written += 1;
+            } catch (e) {
+                item.kind = 'failed';
+                item.reason = folderError ?? reasonOf(e);
+                code = 1;
+            }
+        }
+        for (const plan of plans) {
+            if (plan.items === undefined) continue;
+            plan.deleted = leavesNothing(plan);
+            try {
+                rewrite(plan);
+            } catch (e) {
+                plan.failed = reasonOf(e);
+                code = 1;
+            }
+        }
+    }
+
+    const out = [
+        write
+            ? `Wrote ${written} records.`
+            : 'Dry run: nothing written. Add --write to move these entries.',
+    ];
+    for (const plan of plans)
+        if (plan.items === undefined)
+            out.push(
+                `${plan.log.path}: skipped, ${plan.log.skipped}; move its entries by hand`,
+            );
+        else out.push(...report(plan, write));
+    return { out: cappedLines(out), code };
+}
+
 function main([command, ...args]) {
     if (command === 'list') return list(args);
     if (command === 'get') return get(args);
     if (command === 'check') return check(args);
+    if (command === 'migrate') return migrate(args);
     throw new Usage();
 }
 

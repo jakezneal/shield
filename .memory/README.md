@@ -39,6 +39,10 @@ New records start from `.agents/templates/memory-record.md`. `node .agents/scrip
 ### Older logs
 
 A `decisions.md` or `pitfalls.md` from an earlier version of shield is still read until its entries are moved into records. Nothing new is added to it.
+<!-- role: architect|developer|reviewer|tester|product-owner|product-manager -->
+
+`node .agents/scripts/shield-memory.mjs migrate` shows how its entries would move into records, and `migrate --write` moves them. The Dispatcher offers this, and runs it only with your approval. Entries it can't read stay in the log, and a log left with nothing in it is deleted.
+<!-- /role -->
 
 ## Writing rules
 

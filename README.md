@@ -251,6 +251,8 @@ npx @jakezneal/shield@latest --project /path/to/your/project --update
 
 Files you haven't edited are updated. Files you have edited are kept, and the new version is written beside them as `<file>.shield-new` for you to merge. `.memory/`, `.skills/local.md`, `.skills/tools.md` and `.tickets/` are never touched. Adding roles with `--add-roles` or changing them with `--roles` adds the new roles' files, procedures and commands, and removes those that only dropped roles used unless you've edited them; shield then tells you which rows to add to or remove from `.skills/tools.md`, and warns if `.memory/workflow.md` still sets a dropped product role to `human` or `agent` (shield treats it as `none`). Each Claude Code agent gets the extra tools `.skills/tools.md` lists for its role. Updating from 0.5.0 removes the old `.agents/<role>.md` and mechanics files unless you've edited them; an edited one is kept with a notice saying where its content now belongs (the role's agent file). Add `--force` to replace edited files instead; your versions are backed up under `.shield/backups/`.
 
+Projects from 0.28.0 or earlier keep their `.memory/decisions.md` and `.memory/pitfalls.md`, and the Dispatcher offers to move their entries into records.
+
 ### Uninstall
 
 ```bash

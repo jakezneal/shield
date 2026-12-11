@@ -325,7 +325,7 @@ When the loop stops, summarise the open findings and ask the user to choose: ano
    - **Suggested commit message**, following the project's convention in `.memory/project.md` if it has one, and including the ticket ID
    - **Agent run summary**: the run's scenario if it has one, and any escalation with the old and new scenario; each role, the configured model, the actual model if your tool shows it (otherwise `Unknown`), and the rounds it ran
 3. Update the ticket as `.agents/tickets.md` describes.
-4. Tell the user the outcome, the branch, that changes are uncommitted for them to review and commit, and where `summary.md` is. With local tickets, offer the next Ready ticket.
+4. Tell the user the outcome, the branch, that changes are uncommitted for them to review and commit, and where `summary.md` is. With local tickets, offer the next Ready ticket. If the list at Intake named an older log, offer to move its entries into records as a change of its own, once they have committed this run's changes (**Move older logs**).
 <!-- /role -->
 <!-- /role -->
 
@@ -416,6 +416,7 @@ For a new installation, or when the user wants to change how shield works in thi
 4. If the project configures MCP servers (such as `.mcp.json`), list each server's tools and ask, one server at a time, which roles may use which. Suggest read-only tools (docs, previews, story and test runners) for the roles that need them. Never offer a role a tool that writes to an outside system. Record the answers in `.skills/tools.md`, then follow your tool's section in the shield command to apply them. If a server isn't running, ask the user to start it or skip it.
 <!-- role: architect|developer|reviewer|tester|product-owner|product-manager -->
 5. Continue with **Initialise memory** if `.memory/project.md` is still the blank template.
+6. Then, if `node .agents/scripts/shield-memory.mjs list` names an older log, offer to move its entries into records, as **Move older logs** describes.
 <!-- /role -->
 <!-- role: !architect !developer !reviewer !tester !product-owner !product-manager -->
 <!-- role: market-researcher|job-scout|marketing-strategist|lead-researcher -->
@@ -435,6 +436,18 @@ For a new installation, or when the user wants to change how shield works in thi
 <!-- /role -->
 <!-- /role -->
 
+<!-- role: architect|developer|reviewer|tester|product-owner|product-manager -->
+### Move older logs
+
+For a `decisions.md` or `pitfalls.md` from an earlier version of shield, which `node .agents/scripts/shield-memory.mjs list` names as an older log. Move it only with the user's approval.
+
+1. Run `node .agents/scripts/shield-memory.mjs migrate`. This dry run writes nothing. It lists each entry it would move, with its record, date and summary, and each it would keep, with the reason.
+2. If `.memory/` has uncommitted changes, ask the user to commit them first, so git can restore the logs. Without git, tell the user that a log can't be restored once it is changed or deleted.
+3. Show the user the dry run, including any entry given today's date because its heading had none, and ask whether to go ahead.
+4. If they approve, run `node .agents/scripts/shield-memory.mjs migrate --write`, then `node .agents/scripts/shield-memory.mjs check`, and fix what `check` reports. If `--write` exits 1, show the user the `failed` lines; those entries stay in the log, and running this procedure again picks them up.
+5. Tell the user what moved and what was kept. For the kept entries, offer two routes: they fix them in the log and you run this procedure again, or, with their approval, you write each as a record copied from `.agents/templates/memory-record.md` into `.memory/records/<id>.md`, with its guidance comment deleted, delete it from the log and run `check` again.
+
+<!-- /role -->
 ### Initialise memory
 
 For existing projects that have empty `.memory/` templates.

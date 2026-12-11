@@ -30,7 +30,7 @@ Shield is mainly for its author for now: building new codebases and improving ex
 16. S3 part 2: Client backlog audit (done; not yet tried on a real client's backlog)
 17. I1 part 1: Group procedures and commands by role (done)
 18. NPM1 part 1: The npm package and its bin (done)
-19. MEM1: Memory records (run 1 built; runs 2 and 3 to come)
+19. MEM1: Memory records (runs 1 and 2 built; run 3 to come)
 20. I1 part 2: Ticket files by ticket source
 21. NPM1 part 2: Installer wording for npm and clones (done)
 22. NPM1 part 3: CI, release and the first publish (built; the owner publishes after the merge)
@@ -272,7 +272,7 @@ Decided by the user on 08/12/2026: ticket files (`.agents/tickets.md`, `.agents/
 
 **Status:** run 1 built on 11/12/2026. Decided by the user: a shipped Node built-ins script, `.agents/scripts/shield-memory.mjs`, with `list`, `get` and `check`, and QMD later as optional search (Q1); types `decision`, `pitfall`, `architecture`, `convention` and `knowledge`, with `requirement` and `feature` dropped (Q2); three runs: run 1 is records only (template, script, the Dispatcher writes records, roles read records and any older log, new installs stop seeding `decisions.md` and `pitfalls.md`), run 2 migrates old entries, run 3 adds QMD search and Obsidian setup (Q3); migration led by the Dispatcher with the user's approval, a dry run first, and entries it can't parse left in the old file (Q4). Assumptions accepted: records flat in `.memory/records/`, the id equal to the filename; the template in `.agents/templates/`, managed by shield; both installed with the six software roles; flat YAML, ISO dates and quoted `"[[id]]"` links; `list` shows active records by default, by priority then most recently updated; only the Dispatcher writes records, superseding rather than contradicting.
 
-**Run 2:** a `migrate` command, offered by `/shield-init` and at wrap-up, that moves `decisions.md` and `pitfalls.md` entries into records after a dry run and the user's approval.
+**Run 2:** built on 11/12/2026. A `migrate` command, offered by `/shield-init` and at wrap-up, that moves `decisions.md` and `pitfalls.md` entries into records after a dry run and the user's approval. Assumptions accepted: a fully moved log is deleted, not left as a pointer, and so is a blank one; a heading with no date moves with today's date, flagged in the dry run, and a date that isn't real or is in US order stays in the log; summaries come from Decision for decisions and How to avoid it, then Symptom, for pitfalls; migrated records are `active` and `normal`, with no tags; at wrap-up the offer comes after the user commits the run, so the migration is a commit of its own; `--write` moves, and the command is a dry run without it.
 
 **Run 3:** QMD as an optional read-only search tool in `.skills/tools.md`; Obsidian vault setup (`.memory/.obsidian/` in `.gitignore`, the Templates folder, `aliases`).
 

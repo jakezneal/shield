@@ -159,7 +159,7 @@ Each product role is `none`, `human` or `agent` in `.memory/workflow.md`. With `
 |---|---|---|
 | `.agents/*.md`, `.agents/templates/` | Dispatcher procedure, handoffs, tickets, models, role list, templates | Yes, unless you've edited them |
 <!-- role: architect|developer|reviewer|tester|product-owner|product-manager -->
-| `.agents/scripts/shield-memory.mjs` | Lists, prints and checks memory records | Yes, unless you've edited it |
+| `.agents/scripts/shield-memory.mjs` | Lists, prints and checks memory records, and moves older logs into them | Yes, unless you've edited it |
 <!-- /role -->
 <!-- role: job-scout -->
 | `.agents/scripts/shield-jobs.mjs` | Saves job adverts from the job APIs and the browser, skipping repeats | Yes, unless you've edited it |
