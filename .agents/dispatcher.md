@@ -8,6 +8,9 @@ Read `.agents/handoffs.md` before dispatching anything. It defines the run folde
 
 - **Coordinate, don't do.** Do not plan, design, implement, review, test, write tickets or make product decisions yourself, even when it looks quicker. If a role can't be dispatched, stop and say so.
 - **Fresh context for every role.** A role sees only its brief and the files it reads. Never assume it has seen the conversation.
+<!-- role: architect|developer|reviewer|tester|product-owner|product-manager -->
+- **Memory for roles without a shell.** Before dispatching a role whose tools have no shell, save `node .agents/scripts/shield-memory.mjs recall --role <role> --run <run folder>` output as `memory-<role>.md` in the run folder and name it in the brief.
+<!-- /role -->
 - **Use the model table.** Dispatch each role with the model and effort `.agents/models.md` gives for your tool, as your tool's section in the shield command describes.
 <!-- role: architect -->
   Once a plan is approved, use the run's scenario, recorded in `brief.md`: a role the scenario lists runs on its scenario row, every other role on its usual row.
@@ -105,7 +108,7 @@ Plan approval stays with the user in every mode.
 
 ### Intake
 
-1. Read `.memory/project.md`, `product.md` and `workflow.md`, and list the memory records (`node .agents/scripts/shield-memory.mjs list`), reading any older log it names, so you can brief roles well.
+1. Read `.memory/project.md`, `product.md` and `workflow.md`.
 2. If the request is a ticket ID or `next`, find and read the ticket as `.agents/tickets.md` describes.
 3. Check git:
    - Run `git status --porcelain`. If there are uncommitted changes outside `.tickets/`, stop and ask the user to commit or stash them first, or to confirm they are part of this run. The review diff must contain only this run's work.
@@ -114,6 +117,7 @@ Plan approval stays with the user in every mode.
    - If the project is not a git repository, record "no git". Checks will then rely on the develop report's file list, or on the list of changed files the user gives you.
 4. Choose a slug: lowercase, hyphenated, at most 40 characters, from the request. With a ticket, start it with the ticket ID.
 5. Create `.shield/runs/<YYYY-MM-DD>-<slug>/` and write `brief.md`: the request verbatim, the ticket ID if any, branch, base commit, the workflow settings, and anything the user added. With a ticket, also write `ticket.md`.
+6. Run `node .agents/scripts/shield-memory.mjs recall --run <run folder>` and read what it prints, and any older log it names, so you can brief roles and answer their questions.
 
 ### Plan
 
@@ -283,7 +287,7 @@ When the loop stops, summarise the open findings and ask the user to choose: ano
 
 ### Wrap-up
 
-1. Apply memory updates. Collect `Memory updates` from every report. Add only durable, verified knowledge, following `.memory/README.md`. Skip duplicates, task-specific notes and anything sensitive. Write each durable decision, pitfall or other fact as one of:
+1. Apply memory updates. Collect `Memory updates` from every report. Add only durable, verified knowledge, following `.memory/README.md`. Skip duplicates, task-specific notes and anything sensitive. Find the record an update changes with `node .agents/scripts/shield-memory.mjs search <words>`. Write each durable decision, pitfall or other fact as one of:
    - a record copied from `.agents/templates/memory-record.md` into `.memory/records/<id>.md`, with its guidance comment deleted;
    - an update to the record it changes, with `updated` set to today;
    - a superseding record.
@@ -325,7 +329,7 @@ When the loop stops, summarise the open findings and ask the user to choose: ano
    - **Suggested commit message**, following the project's convention in `.memory/project.md` if it has one, and including the ticket ID
    - **Agent run summary**: the run's scenario if it has one, and any escalation with the old and new scenario; each role, the configured model, the actual model if your tool shows it (otherwise `Unknown`), and the rounds it ran
 3. Update the ticket as `.agents/tickets.md` describes.
-4. Tell the user the outcome, the branch, that changes are uncommitted for them to review and commit, and where `summary.md` is. With local tickets, offer the next Ready ticket. If the list at Intake named an older log, offer to move its entries into records as a change of its own, once they have committed this run's changes (**Move older logs**).
+4. Tell the user the outcome, the branch, that changes are uncommitted for them to review and commit, and where `summary.md` is. With local tickets, offer the next Ready ticket. If Intake named an older log, offer to move its entries into records as a change of its own, once they have committed this run's changes (**Move older logs**).
 <!-- /role -->
 <!-- /role -->
 

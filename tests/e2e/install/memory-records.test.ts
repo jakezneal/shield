@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { fixture } from '../helpers/docs.ts';
+import { roleFiles } from '../helpers/catalogue.ts';
+import { docsMatch, fixture } from '../helpers/docs.ts';
 import { files, grep, isDir, isFile, lines, read } from '../helpers/fs.ts';
 import { inst, project } from '../helpers/run.ts';
 
@@ -102,6 +103,50 @@ describe('A record from the installed template', () => {
         assert.equal(listedRows.code, 0, listedRows.err);
         assert.equal(lines(listedRows.out).length, 2, listedRows.out);
         assert.ok(listedRows.out.includes('use-pnpm\tdecision\tactive'));
+    });
+});
+
+describe('recall from the installed script', () => {
+    it('finds a record by the path a plan names', () => {
+        const dir = fixture('engineering');
+        const copy = project('memory-records-recall');
+        succeeds(copy, '--roles', 'engineering');
+        const record = read(join(dir, TEMPLATE))
+            .replace('short-kebab-case-id', 'api-errors')
+            .replace('title: Short title', 'title: Error shape')
+            .replace('applies_to: []', 'applies_to: [src/api]')
+            .replaceAll('YYYY-MM-DD', '2026-12-11')
+            .replace(/<!--\n[\s\S]*?\n-->\n\n/, '');
+        mkdirSync(join(copy, '.memory/records'), { recursive: true });
+        writeFileSync(join(copy, '.memory/records/api-errors.md'), record);
+        const run = '.shield/runs/2026-12-11-users';
+        mkdirSync(join(copy, run), { recursive: true });
+        writeFileSync(
+            join(copy, run, 'plan.md'),
+            '## Steps\n\n1. Change `src/api/users.ts`.\n',
+        );
+        const r = script(copy, 'recall', '--role', 'developer', '--run', run);
+        assert.equal(r.code, 0, r.err);
+        const row = lines(r.out).find((l) => l.startsWith('api-errors\t'));
+        assert.ok(row?.endsWith('\tpath src/api'), r.out);
+    });
+    it("every tool's developer agent names its recall command", () => {
+        const dir = fixture('engineering');
+        for (const f of roleFiles('developer'))
+            assert.ok(
+                read(join(dir, f)).includes('recall --role developer'),
+                f,
+            );
+    });
+});
+
+describe('Role ids in the memory script', () => {
+    it('only its strategy keys escape the missing-role check', () => {
+        const dir = project('memory-records-role-ids');
+        succeeds(dir, '--roles', 'architect');
+        assert.ok(docsMatch(dir));
+        appendFileSync(join(dir, SCRIPT), '// ask the developer\n');
+        assert.ok(!docsMatch(dir));
     });
 });
 

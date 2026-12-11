@@ -125,6 +125,10 @@ export function rolePattern(id: string, name: string): RegExp {
     return new RegExp(roleAlternatives(id, name), 'iu');
 }
 
+// The memory script takes every software role's id as a --role value, whichever roles are installed, so only the strategy keys naming them are allowed.
+const MEMORY_SCRIPT = '.agents/scripts/shield-memory.mjs';
+const STRATEGY_KEY = /^ {4}(?:'[a-z-]+'|[a-z]+): (?:\{|PRODUCT,)$/;
+
 export function docsMatch(dir: string, managed?: 'managed'): boolean {
     const missing = ROLES.filter((r) => !hasInstalled(dir, r)).map((r) =>
         roleAlternatives(r, roleName(r)),
@@ -133,7 +137,21 @@ export function docsMatch(dir: string, managed?: 'managed'): boolean {
         ['<!-- role:', '<!-- /role', ...missing].join('|'),
         'iu',
     );
-    return report(holding(dir, shieldFiles(dir, managed), pattern));
+    const files = shieldFiles(dir, managed);
+    const hits = holding(
+        dir,
+        files.filter((f) => f !== MEMORY_SCRIPT),
+        pattern,
+    );
+    if (
+        files.includes(MEMORY_SCRIPT) &&
+        isFile(join(dir, MEMORY_SCRIPT)) &&
+        lines(read(join(dir, MEMORY_SCRIPT))).some(
+            (l) => !STRATEGY_KEY.test(l) && pattern.test(l),
+        )
+    )
+        hits.push(MEMORY_SCRIPT);
+    return report(hits);
 }
 
 export function noEmptySections(dir: string): boolean {

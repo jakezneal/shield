@@ -30,7 +30,7 @@ Shield is mainly for its author for now: building new codebases and improving ex
 16. S3 part 2: Client backlog audit (done; not yet tried on a real client's backlog)
 17. I1 part 1: Group procedures and commands by role (done)
 18. NPM1 part 1: The npm package and its bin (done)
-19. MEM1: Memory records (runs 1 and 2 built; run 3 to come)
+19. MEM1: Memory records (runs 1 to 3 built; runs 4 and 5 to come)
 20. I1 part 2: Ticket files by ticket source
 21. NPM1 part 2: Installer wording for npm and clones (done)
 22. NPM1 part 3: CI, release and the first publish (built; the owner publishes after the merge)
@@ -274,7 +274,11 @@ Decided by the user on 08/12/2026: ticket files (`.agents/tickets.md`, `.agents/
 
 **Run 2:** built on 11/12/2026. A `migrate` command, offered by `/shield-init` and at wrap-up, that moves `decisions.md` and `pitfalls.md` entries into records after a dry run and the user's approval. Assumptions accepted: a fully moved log is deleted, not left as a pointer, and so is a blank one; a heading with no date moves with today's date, flagged in the dry run, and a date that isn't real or is in US order stays in the log; summaries come from Decision for decisions and How to avoid it, then Symptom, for pitfalls; migrated records are `active` and `normal`, with no tags; at wrap-up the offer comes after the user commits the run, so the migration is a commit of its own; `--write` moves, and the command is a dry run without it.
 
-**Run 3:** QMD as an optional read-only search tool in `.skills/tools.md`; Obsidian vault setup (`.memory/.obsidian/` in `.gitignore`, the Templates folder, `aliases`).
+**Run 3:** built on 11/12/2026: native memory retrieval, in place of QMD, which MEM1 drops because the request ruled out an external application, MCP server or embedding model. New `recall` and `search` commands match records by the task's paths, modules and keywords, say why each matched, always print the critical records that apply in full, and name or count every active record not shown. Each software role runs `recall` with its own strategy; the Dispatcher runs it at Intake, uses `search` at wrap-up and saves `recall` output for a role without a shell. Limits, a token budget and the module depth are set in `.memory/workflow.md`. A fixture benchmark (`pnpm bench:memory`) asserts in `pnpm test` that every expected record is shown or named, every applicable critical record is printed in full, and `recall` costs no more tokens than `list` and `get`; the saving is reported, not gated, until run 4 measures real runs, since the stopwords were tuned on the fixtures. After review the user decided this in place of the planned 50% threshold, and asked for records cut by the limit to be named, high priority first within each match group, Must follow sized so the whole output stays within 25,000 bytes, with the rest named first, and ignored search words named. Decided by the user: the first plan, with weighted ranking, was too complex for a first pass given the risk of missed records, and the user's scope list replaced it. Assumptions accepted: both commands in the existing script; mandatory context is the active critical records that apply, with the others named; matching in four groups (path, module, words, body) instead of weighted scores; modules are folder prefixes, 2 deep by default; defaults of 30 rows, 3,000 tokens and depth 2 under `## Memory` in `workflow.md`, with per-call flags; role strategies fixed in the script, choosing only the run text read and the order of types; the Product Manager reads a `memory-product-manager.md` the Dispatcher saves instead of getting a shell; benchmarks on fixtures, asserted in `pnpm test`; QMD dropped and Obsidian moved later. Run 2's open minor finding is fixed: `list` names an older log whose only change is its title.
+
+**Run 4:** memory tokens in real runs: a memory column in `pnpm meter` (bytes of `shield-memory.mjs` output and of `.memory/records/` reads per role), a before-and-after measurement on a real project (with item R), and per-role limits if the numbers call for them.
+
+**Run 5:** Obsidian vault setup (`.memory/.obsidian/` in `.gitignore`, the Templates folder, `aliases`).
 
 **Depends on:** nothing. Queued ahead of I1 part 2 at the user's request.
 

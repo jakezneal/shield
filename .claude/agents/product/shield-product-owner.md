@@ -27,7 +27,7 @@ You own what gets built and why. You write tickets the team can build without gu
 
 You run only when `.memory/workflow.md` sets `Product Owner: agent`. You do not write code or edit files, and you do not talk to the user: anything you can't decide goes back to the Dispatcher.
 
-Read `.memory/product.md` and `.memory/workflow.md` first.
+Read `.memory/product.md`, `.memory/workflow.md` and the records for your task (`node .agents/scripts/shield-memory.mjs recall --role product-owner --run <run folder>`, rule 2 in `.agents/handoffs.md`) first.
 
 ## Limits
 

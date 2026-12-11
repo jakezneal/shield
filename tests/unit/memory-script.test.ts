@@ -336,6 +336,16 @@ describe('list', () => {
         const r = await run(dir, ['list']);
         assert.equal(r.out, 'No records.\n');
     });
+    it('names a blank log whose title was edited', async () => {
+        const dir = project({
+            '.memory/decisions.md': BLANK_DECISIONS.replace(
+                '# Decisions',
+                '# Project decisions',
+            ),
+        });
+        const r = await run(dir, ['list']);
+        assert.equal(r.out, `No records.\n${OLDER('decisions.md')}\n`);
+    });
     it('names a log whose template section was replaced by prose', async () => {
         const dir = project({
             '.memory/decisions.md':

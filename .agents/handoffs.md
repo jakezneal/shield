@@ -41,6 +41,9 @@ Each run gets `.shield/runs/<YYYY-MM-DD>-<slug>/`. The folder is gitignored. Onl
 <!-- role: developer|tester -->
 | `logs/<role>-<round>-<n>.log` | Develop or Test | Long command output, written by the role that ran the command |
 <!-- /role -->
+<!-- role: architect|developer|reviewer|tester|product-owner|product-manager -->
+| `memory-<role>.md` | Before a dispatch | `recall` output for a role without a shell |
+<!-- /role -->
 | `summary.md` | Wrap-up | Outcome, evidence, open issues, memory updates, suggested commit message |
 
 <!-- role: developer|tester -->
@@ -184,6 +187,9 @@ Every dispatch gives the role:
 <!-- /role -->
 - For fix rounds: the finding IDs to address and the reports that hold them
 - The skills `plan.md` assigns to this role, or `None`
+<!-- role: architect|developer|reviewer|tester|product-owner|product-manager -->
+- For a role without a shell, the `memory-<role>.md` saved for it
+<!-- /role -->
 - Anything the user decided since the last report
 
 Keep briefs short and point to files. Do not paste whole reports.
@@ -346,7 +352,7 @@ Only `blocker` and `major` findings need fixing before the change ships; the use
 1. Read this file before anything else. Your role's instructions are in your agent definition.
 2. Read the `.memory/` files relevant to your job. They hold verified project knowledge: commands that work, decisions already made, known traps.
 <!-- role: architect|developer|reviewer|tester|product-owner|product-manager -->
-   Decisions, pitfalls and other durable facts are records, one file each in `.memory/records/`. Run `node .agents/scripts/shield-memory.mjs list` (with many records, add `--path <folder>` for the area you work on), then read with `get <id> ...` the records that bear on your work and every `critical` one. Without a shell, search `.memory/records/` for `summary:` lines instead. If the list names an older `decisions.md` or `pitfalls.md`, read that file too.
+   Decisions, pitfalls and other durable facts are records, one file each in `.memory/records/`. Run `node .agents/scripts/shield-memory.mjs recall --role <your role> --run <run folder>` (your agent file gives the exact command). Follow every record under Must follow, and `get` at once any it names under Get these now. Read with `get <id> ...` the matched records that bear on your work, including any named under More matched, and scan the Not matched ids for any that might. Whenever you need more, run `search <words>`, with `--path <path>` for code you reach. If the output is cut or saved to a file, read it in full. If it names an older `decisions.md` or `pitfalls.md`, read that file too. Without a shell, read `memory-<role>.md` in the run folder if there is one; otherwise search `.memory/records/` for `summary:` lines and read every record with `priority: critical`.
 <!-- /role -->
 3. Do your role's job only. Roles that plan don't code, the role that builds never approves its own work, and roles that check never fix.
 <!-- role: developer|tester -->

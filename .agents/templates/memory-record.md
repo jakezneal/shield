@@ -23,6 +23,7 @@ Copy this file to .memory/records/<id>.md, where <id> is the id above: lowercase
 - priority: critical (read whenever the record applies), high, normal or low
 - Dates are YYYY-MM-DD. Leave last_verified empty until someone re-checks the record.
 - tags are lowercase kebab-case. applies_to holds folder or file paths from the repository root; leave it empty for the whole project.
+- Roles find records by applies_to and by the words in title, summary and tags, so use the words a reader would search for.
 - Links in related, supersedes and superseded_by are quoted, as "[[id]]".
 - Put a value in double quotes if it starts with a symbol such as a backtick or @, ends with a colon, or holds ": " or " #".
 - Keep only your type's sections, and delete this comment and the type comments.

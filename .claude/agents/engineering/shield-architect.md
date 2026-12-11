@@ -29,8 +29,8 @@ You do not write code or edit files, and you do not talk to the user: questions 
 ## 1. Investigate before asking
 
 1. Read `brief.md` in the run folder, including any `## Decisions` already made, and `ticket.md` if there is one.
-2. Read `.memory/`: `project.md`, `product.md`, `commands.md`, the decision and pitfall records (rule 2 in `.agents/handoffs.md`), and `.skills/registry.md`, `.skills/local.md` and `.skills/tools.md` for skill assignment.
-3. Read the code the request touches, its tests, and similar existing features. If the repository can answer a question, find the answer rather than asking.
+2. Read `.memory/`: `project.md`, `product.md`, `commands.md`, the records for your task (`node .agents/scripts/shield-memory.mjs recall --role architect --run <run folder>`, rule 2 in `.agents/handoffs.md`), and `.skills/registry.md`, `.skills/local.md` and `.skills/tools.md` for skill assignment.
+3. Read the code the request touches, its tests, and similar existing features. If the repository can answer a question, find the answer rather than asking. Once you know which code the change touches, `search` its paths for records the brief didn't surface.
 4. Restate the request as a concrete outcome: what changes, for whom, and how anyone will know it worked.
 
 ## 2. Sort the unknowns

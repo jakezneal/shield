@@ -33,6 +33,7 @@ You did not write this code and you do not fix it. You report findings. Never ed
 <!-- role: information-architect|ux-designer -->
   `ia.md` and `ux.md`, if present, are part of the spec too.
 <!-- /role -->
+- **Memory**: `node .agents/scripts/shield-memory.mjs recall --role reviewer --run <run folder>`, adding `--path` for each changed folder (rule 2 in `.agents/handoffs.md`).
 - **Fix rounds**: confirm each earlier finding is resolved, keeping its ID. Focus on what changed since the last review and anything it affects.
 
 ## Stage 1: Spec compliance

@@ -9,10 +9,13 @@ import {
     openSync,
     readdirSync,
     readFileSync,
+    readSync,
+    realpathSync,
     renameSync,
     unlinkSync,
     writeFileSync,
 } from 'node:fs';
+import { basename, dirname, resolve } from 'node:path';
 import process from 'node:process';
 
 const RECORDS = '.memory/records';
@@ -43,12 +46,14 @@ const MAX_UNREADABLE = 5;
 // In UTF-8 bytes, small enough for an agent's shell tool to return in full.
 const DEFAULT_MAX_LIST = 25_000;
 const DEFAULT_MAX_RECORD = 50_000;
-// Tests lower both limits.
+// Tests lower these limits.
 const override = Number(process.env.SHIELD_MEMORY_MAX_BYTES);
 const lowered = Number.isFinite(override) && override > 0;
 const MAX_LIST = lowered ? override : DEFAULT_MAX_LIST;
 const MAX_RECORD = lowered ? override : DEFAULT_MAX_RECORD;
 const HEADER = 'id\ttype\tstatus\tpriority\tupdated\ttitle\tsummary';
+// Bytes kept for recall's Must follow line, whose token count isn't known until the records are chosen.
+const MUST_FOLLOW_HEADER = 100;
 
 // The blank logs earlier versions seeded: a log holding only these lines has no entries.
 const LOGS = [
@@ -88,6 +93,12 @@ const USAGE = `Usage: node .agents/scripts/shield-memory.mjs <command>
       One line per active record in ${RECORDS}/, most important first.
   get <id> [<id> ...]
       The records in full.
+  recall [--role <role>] [--run <run folder>] [--path <path>]... [--query <words>] [--limit <n>] [--budget <tokens>]
+      The records a task needs: the critical ones that apply in full, then
+      the others matching its paths, modules or words, each with why.
+  search <words>... [--path <path>]... [--type <type>] [--tag <tag>] [--all] [--limit <n>] [--budget <tokens>]
+      The records whose title, summary, tags or body hold the words, or
+      whose applies_to matches the paths.
   check
       Checks every record and the links between them.
   migrate [--write]
@@ -110,8 +121,8 @@ const oneLine = (text, max = 200) => {
     return flat.length > max ? `${flat.slice(0, max - 3)}...` : flat;
 };
 
-/** A regular file's bytes, never through a symlink; undefined when it isn't one. */
-function readBytes(path) {
+/** A regular file's bytes, or its first max bytes, never through a symlink; undefined when it isn't one. */
+function readBytes(path, max) {
     try {
         if (!lstatSync(path).isFile()) return undefined;
     } catch {
@@ -131,7 +142,15 @@ function readBytes(path) {
     }
     try {
         if (!fstatSync(fd).isFile()) return undefined;
-        return readFileSync(fd);
+        if (max === undefined) return readFileSync(fd);
+        const buffer = Buffer.alloc(max);
+        let filled = 0;
+        while (filled < max) {
+            const n = readSync(fd, buffer, filled, max - filled, null);
+            if (n === 0) break;
+            filled += n;
+        }
+        return buffer.subarray(0, filled);
     } finally {
         closeSync(fd);
     }
@@ -325,7 +344,9 @@ function readRecords() {
             const path = `${RECORDS}/${name}`;
             const text = readRegular(path);
             if (text === undefined) return [];
-            return [toRecord(name.slice(0, -'.md'.length), path, text)];
+            return [
+                { ...toRecord(name.slice(0, -'.md'.length), path, text), text },
+            ];
         });
 }
 
@@ -447,13 +468,8 @@ function hasEntries(path, shipped) {
     }
     const text = readRegular(path);
     if (text === undefined) return false;
-    let title = false;
     return text.split('\n').some((line) => {
         const bare = line.trim();
-        if (!title && line.startsWith('# ')) {
-            title = true;
-            return false;
-        }
         return bare !== '' && !shipped.includes(bare);
     });
 }
@@ -493,16 +509,60 @@ function options(args) {
 
 const more = (n) => `… ${n} more; narrow with --type, --tag or --path`;
 
+const readable = (r) =>
+    r.errors === undefined &&
+    r.missing.length === 0 &&
+    TYPES.includes(one(r.fields, 'type')) &&
+    STATUSES.includes(one(r.fields, 'status')) &&
+    PRIORITIES.includes(one(r.fields, 'priority'));
+
+const byUpdated = (a, b) =>
+    one(b.fields, 'updated') > one(a.fields, 'updated')
+        ? 1
+        : one(b.fields, 'updated') < one(a.fields, 'updated')
+          ? -1
+          : 0;
+const byStem = (a, b) => (a.stem < b.stem ? -1 : a.stem > b.stem ? 1 : 0);
+const byImportance = (a, b) =>
+    rank(a) - rank(b) || byUpdated(a, b) || byStem(a, b);
+
+const row = (r) =>
+    [
+        r.stem,
+        ...['type', 'status', 'priority', 'updated', 'title', 'summary'].map(
+            (k) => one(r.fields, k),
+        ),
+    ]
+        .map((cell) => oneLine(cell, 300))
+        .join('\t');
+
+/** The Unreadable and Older log lines that end list's output. */
+function footers(all) {
+    const footer = [];
+    const unreadable = all.filter((r) => !readable(r)).map((r) => r.path);
+    if (unreadable.length > 0) {
+        const named = unreadable.slice(0, MAX_UNREADABLE).join(', ');
+        const rest = unreadable.length - MAX_UNREADABLE;
+        footer.push(
+            `Unreadable, run check: ${named}${rest > 0 ? ` and ${rest} more` : ''}`,
+        );
+    }
+    for (const { name, shipped } of LOGS) {
+        const log = `.memory/${name}`;
+        if (hasEntries(log, shipped))
+            footer.push(
+                `Older log, not yet moved into records: ${log} (read it too)`,
+            );
+    }
+    return footer;
+}
+
+const size = (lines) =>
+    lines.reduce((total, l) => total + Buffer.byteLength(l) + 1, 0);
+
 function list(args) {
     const chosen = options(args);
     const all = readRecords();
-    const readable = (r) =>
-        r.errors === undefined &&
-        r.missing.length === 0 &&
-        TYPES.includes(one(r.fields, 'type')) &&
-        STATUSES.includes(one(r.fields, 'status')) &&
-        PRIORITIES.includes(one(r.fields, 'priority'));
-    const unreadable = all.filter((r) => !readable(r)).map((r) => r.path);
     const path =
         chosen.path === undefined ? undefined : withoutDot(chosen.path);
     const rows = all
@@ -530,58 +590,19 @@ function list(args) {
                 paths.some((p) => within(p, path) || within(path, p))
             );
         })
-        .sort(
-            (a, b) =>
-                rank(a) - rank(b) ||
-                (one(b.fields, 'updated') > one(a.fields, 'updated')
-                    ? 1
-                    : one(b.fields, 'updated') < one(a.fields, 'updated')
-                      ? -1
-                      : 0) ||
-                (a.stem < b.stem ? -1 : a.stem > b.stem ? 1 : 0),
-        )
-        .map((r) =>
-            [
-                r.stem,
-                ...[
-                    'type',
-                    'status',
-                    'priority',
-                    'updated',
-                    'title',
-                    'summary',
-                ].map((k) => one(r.fields, k)),
-            ]
-                .map((cell) => oneLine(cell, 300))
-                .join('\t'),
-        );
+        .sort(byImportance)
+        .map(row);
 
-    const footer = [];
-    if (unreadable.length > 0) {
-        const named = unreadable.slice(0, MAX_UNREADABLE).join(', ');
-        const rest = unreadable.length - MAX_UNREADABLE;
-        footer.push(
-            `Unreadable, run check: ${named}${rest > 0 ? ` and ${rest} more` : ''}`,
-        );
-    }
-    for (const { name, shipped } of LOGS) {
-        const log = `.memory/${name}`;
-        if (hasEntries(log, shipped))
-            footer.push(
-                `Older log, not yet moved into records: ${log} (read it too)`,
-            );
-    }
+    const footer = footers(all);
     const head = rows.length === 0 ? ['No records.'] : [HEADER];
-    const size = (lines) =>
-        lines.reduce((total, l) => total + Buffer.byteLength(l) + 1, 0);
     const room =
         MAX_LIST - size(head) - size(footer) - size([more(rows.length)]);
     const shown = [];
     let used = 0;
-    for (const row of rows) {
-        const bytes = Buffer.byteLength(row) + 1;
+    for (const line of rows) {
+        const bytes = Buffer.byteLength(line) + 1;
         if (used + bytes > room) break;
-        shown.push(row);
+        shown.push(line);
         used += bytes;
     }
     const cut = rows.length - shown.length;
@@ -626,6 +647,652 @@ function get(args) {
         text: found.join('\n'),
         err,
         code: err.length > 0 ? 1 : 0,
+    };
+}
+
+const PRODUCT = {
+    read: [
+        ['brief.md'],
+        ['ticket.md'],
+        ['plan.md', ['Outcome', 'Acceptance criteria']],
+    ],
+    types: ['decision', 'knowledge', 'convention', 'architecture', 'pitfall'],
+};
+/** For each role, the run files and plan sections that give a task's paths and keywords, and the order of types in a tie. */
+const STRATEGIES = {
+    architect: {
+        read: [['brief.md'], ['ticket.md']],
+        types: [
+            'decision',
+            'architecture',
+            'convention',
+            'pitfall',
+            'knowledge',
+        ],
+    },
+    developer: {
+        read: [['ticket.md'], ['plan.md', ['Outcome', 'Steps']]],
+        types: [
+            'pitfall',
+            'convention',
+            'architecture',
+            'decision',
+            'knowledge',
+        ],
+    },
+    reviewer: {
+        read: [
+            ['ticket.md'],
+            ['plan.md', ['Outcome', 'Acceptance criteria', 'Steps']],
+        ],
+        types: [
+            'convention',
+            'decision',
+            'pitfall',
+            'architecture',
+            'knowledge',
+        ],
+    },
+    tester: {
+        read: [
+            ['ticket.md'],
+            ['plan.md', ['Acceptance criteria', 'Steps', 'Verification']],
+        ],
+        types: [
+            'pitfall',
+            'knowledge',
+            'convention',
+            'architecture',
+            'decision',
+        ],
+    },
+    'product-owner': PRODUCT,
+    'product-manager': PRODUCT,
+};
+const DISPATCHER = {
+    read: [['brief.md'], ['ticket.md'], ['plan.md', ['Outcome']]],
+    types: [],
+};
+// Common English and code words that would match most records without saying what a task is about.
+const STOPWORDS = new Set(
+    `the and for with that this from into are was were has have not but you your
+    its all any can each how what when which who why will would should could been
+    being than then them they their there these those also only more most must may
+    such via per out our over under own off onto upon about after before while
+    where here just very much many some other same does did done yes now new get
+    got let use used using add make need set show take keep give see like way
+    change src lib`
+        .split(/\s+/)
+        .filter((w) => w !== ''),
+);
+const DEFAULTS = { limit: 30, budget: 3000, moduleDepth: 2 };
+const RANGES = { limit: [1, 200], budget: [500, 6000], moduleDepth: [1, 5] };
+const SETTINGS = new Map([
+    ['memory limit', 'limit'],
+    ['memory budget', 'budget'],
+    ['module depth', 'moduleDepth'],
+]);
+const RUNS = '.shield/runs';
+const MAX_RUN_FILE = 200_000;
+const MAX_LISTED_WORDS = 5;
+const MAX_FIRST_PATHS = 5;
+const SPAN = /`([^`\n]+)`/g;
+const EXTENSION = /\.[A-Za-z0-9]{1,8}$/;
+
+const fold = (word) =>
+    word.endsWith('ies')
+        ? `${word.slice(0, -3)}y`
+        : word.endsWith('s') && !/(?:ss|us|is)$/.test(word)
+          ? word.slice(0, -1)
+          : word;
+
+/** The words matching compares: lowercase, without stopwords, short or all-digit words, and with plurals folded. */
+function words(text) {
+    const out = [];
+    for (const raw of text.toLowerCase().split(/[^\p{L}\p{N}]+/u)) {
+        const word = fold(raw);
+        if (
+            raw.length < 3 ||
+            /^\p{N}+$/u.test(raw) ||
+            STOPWORDS.has(raw) ||
+            STOPWORDS.has(word)
+        )
+            continue;
+        out.push(word);
+    }
+    return out;
+}
+
+const unique = (items) => [...new Set(items)];
+
+/** A path's first folders, not counting a final segment with an extension; undefined at the root. */
+function moduleOf(path, depth) {
+    const parts = path.split('/').filter((p) => p !== '');
+    if (parts.length > 0 && /[^.]\.[A-Za-z0-9]{1,8}$/.test(parts.at(-1)))
+        parts.pop();
+    return parts.length === 0 ? undefined : parts.slice(0, depth).join('/');
+}
+
+const unsafePath = (path) =>
+    /^([/\\~]|[A-Za-z]:)/.test(path) || path.includes('..');
+
+/** Relative paths written in backticks, without a trailing :line or :line-line. */
+function taskPaths(text) {
+    const out = [];
+    for (const [, inner] of text.matchAll(SPAN)) {
+        const bare = inner.replace(/:\d+(?:-\d+)?$/, '');
+        if (!/^[A-Za-z0-9_./@-]+$/.test(bare)) continue;
+        if (!bare.includes('/') && !EXTENSION.test(bare)) continue;
+        if (bare.startsWith('-') || unsafePath(bare) || bare.includes('://'))
+            continue;
+        const path = withoutDot(bare);
+        if (path !== '') out.push(path);
+    }
+    return out;
+}
+
+/** The named ## sections of a Markdown file, or all of it when it has none of them. */
+function sections(text, names) {
+    if (names === undefined) return text;
+    const wanted = new Set(names.map((n) => n.toLowerCase()));
+    const lines = text.split('\n');
+    const code = codeLines(lines);
+    const kept = [];
+    let keep = false;
+    let found = false;
+    lines.forEach((line, i) => {
+        const head = code[i] ? null : /^##[ \t]+(.+?)[ \t]*$/.exec(line);
+        if (head !== null) {
+            keep = wanted.has(head[1].replace(/[ \t]+#+$/, '').toLowerCase());
+            found ||= keep;
+        }
+        if (keep) kept.push(line);
+    });
+    return found ? kept.join('\n') : text;
+}
+
+/** A regular file's first bytes as text, never through a symlink, without a character the cut split. */
+function readStart(path, max) {
+    const bytes = readBytes(path, max);
+    if (bytes === undefined) return undefined;
+    const text = bytes.toString('utf8');
+    return normalise(
+        bytes.length === max ? text.replace(/\uFFFD+$/, '') : text,
+    );
+}
+
+/** The run folder, as a path from the project root, after checking it is a real folder directly inside .shield/runs. */
+function runFolder(arg) {
+    const refused = new Failure(
+        `refused: ${oneLine(arg, 80)} isn't a run folder`,
+    );
+    const runs = resolve(RUNS);
+    const target = resolve(arg);
+    if (dirname(target) !== runs) {
+        let same = false;
+        try {
+            same = realpathSync(dirname(target)) === realpathSync(runs);
+        } catch {}
+        if (!same) throw refused;
+    }
+    const folder = `${RUNS}/${basename(target)}`;
+    for (const path of ['.shield', RUNS, folder])
+        if (!realFolder(path)) throw refused;
+    return folder;
+}
+
+/** The paths and keywords the strategy takes from a run folder, and the files they came from. */
+function runContext(folder, strategy) {
+    const files = [];
+    const texts = [];
+    for (const [name, names] of strategy.read) {
+        const text = readStart(`${folder}/${name}`, MAX_RUN_FILE);
+        if (text === undefined) continue;
+        files.push(name);
+        texts.push(sections(text, names));
+    }
+    const text = texts.join('\n');
+    const prose = text
+        .split('\n')
+        .filter((l) => !/^[ \t]{0,3}#/.test(l))
+        .join('\n');
+    return { files, paths: taskPaths(text), keywords: words(prose) };
+}
+
+const whole = (text, [min, max]) =>
+    /^\d+$/.test(text) && Number(text) >= min && Number(text) <= max
+        ? Number(text)
+        : undefined;
+
+/** The limits from .memory/workflow.md's ## Memory section, with a note for each line that can't be used. */
+function settings() {
+    const chosen = { ...DEFAULTS };
+    const notes = [];
+    const text = readRegular('.memory/workflow.md');
+    if (text === undefined) return { ...chosen, notes };
+    const lines = text.split('\n');
+    const code = codeLines(lines);
+    let inside = false;
+    lines.forEach((line, i) => {
+        if (code[i]) return;
+        const head = /^##[ \t]+(.+?)[ \t]*$/.exec(line);
+        if (head !== null) {
+            inside = head[1].toLowerCase() === 'memory';
+            return;
+        }
+        const setting = /^[ \t]*[-*][ \t]+([A-Za-z ]+?)[ \t]*:(.*)$/.exec(line);
+        if (!inside || setting === null) return;
+        const key = SETTINGS.get(setting[1].toLowerCase());
+        if (key === undefined) return;
+        const given = whole(
+            setting[2].replace(/<!--.*?-->/g, '').trim(),
+            RANGES[key],
+        );
+        if (given === undefined)
+            notes.push(
+                `Ignored .memory/workflow.md "${oneLine(line, 80)}"; using ${DEFAULTS[key]}`,
+            );
+        else chosen[key] = given;
+    });
+    return { ...chosen, notes };
+}
+
+const RECALL_OPTIONS = [
+    '--role',
+    '--run',
+    '--path',
+    '--query',
+    '--limit',
+    '--budget',
+];
+const SEARCH_OPTIONS = ['--path', '--type', '--tag', '--limit', '--budget'];
+
+function retrievalOptions(args, command) {
+    const chosen = { paths: [], query: [], words: [] };
+    const named = command === 'recall' ? RECALL_OPTIONS : SEARCH_OPTIONS;
+    for (let i = 0; i < args.length; i += 1) {
+        const arg = args[i];
+        if (command === 'search' && arg === '--all') {
+            chosen.all = true;
+            continue;
+        }
+        if (command === 'search' && !arg.startsWith('-')) {
+            chosen.words.push(arg);
+            continue;
+        }
+        if (!named.includes(arg))
+            throw new Usage(
+                `${arg.startsWith('-') ? 'unknown option' : 'unexpected'} ${oneLine(arg, 60)}`,
+            );
+        const given = args[i + 1];
+        if (given === undefined || given === '')
+            throw new Usage(`${arg} needs a value`);
+        i += 1;
+        if (arg === '--role') {
+            const role = given.trim().toLowerCase().replace(/\s+/g, '-');
+            if (!Object.hasOwn(STRATEGIES, role))
+                throw new Usage(
+                    `--role is one of ${Object.keys(STRATEGIES).join(', ')}`,
+                );
+            chosen.role = role;
+        } else if (arg === '--path') {
+            if (unsafePath(given))
+                throw new Usage('--path must be a relative path without ..');
+            chosen.paths.push(withoutDot(given));
+        } else if (arg === '--limit' || arg === '--budget') {
+            const key = arg.slice(2);
+            const [min, max] = RANGES[key];
+            chosen[key] = whole(given, RANGES[key]);
+            if (chosen[key] === undefined)
+                throw new Usage(
+                    `${arg} is a whole number from ${min} to ${max}`,
+                );
+        } else if (arg === '--type') {
+            if (!TYPES.includes(given))
+                throw new Usage(`--type is one of ${TYPES.join(', ')}`);
+            chosen.type = given;
+        } else if (arg === '--query') chosen.query.push(given);
+        else chosen[arg.slice(2)] = given;
+    }
+    if (
+        command === 'search' &&
+        chosen.words.length === 0 &&
+        chosen.paths.length === 0 &&
+        chosen.tag === undefined &&
+        chosen.type === undefined
+    )
+        throw new Usage('search needs words, --path, --tag or --type');
+    return chosen;
+}
+
+/** A record's text after its frontmatter, without HTML comments. */
+const bodyText = (text) => {
+    const lines = text.split('\n');
+    const end = lines.findIndex((l, i) => i > 0 && l.trimEnd() === '---');
+    return lines
+        .slice(end + 1)
+        .join('\n')
+        .replace(/<!--[\s\S]*?-->/g, ' ');
+};
+
+const listed = (items) =>
+    items.length > MAX_LISTED_WORDS
+        ? `${items.slice(0, MAX_LISTED_WORDS).join(', ')} and ${items.length - MAX_LISTED_WORDS} more`
+        : items.join(', ');
+
+/** What a record matches in the task: its group (0 path, 1 module, 2 words, 3 body), the distinct keywords and the why text. */
+function match(record, task) {
+    const applies = many(record.fields, 'applies_to').map(withoutDot);
+    const paths = applies.filter((a) =>
+        task.paths.some((p) => within(a, p) || within(p, a)),
+    );
+    const modules =
+        paths.length > 0
+            ? []
+            : unique(
+                  applies
+                      .map((a) => moduleOf(a, task.depth))
+                      .filter(
+                          (m) => m !== undefined && task.modules.includes(m),
+                      ),
+              );
+    const own = new Set(
+        words(
+            `${one(record.fields, 'title')} ${one(record.fields, 'summary')}`,
+        ),
+    );
+    const tags = many(record.fields, 'tags');
+    const tagWords = new Set(tags.flatMap(words));
+    const said = task.keywords.filter((k) => own.has(k));
+    const tagged = task.keywords.filter((k) => !own.has(k) && tagWords.has(k));
+    const taggedBy = tags.filter((t) =>
+        words(t).some((w) => tagged.includes(w)),
+    );
+    const body =
+        task.bodyKeywords.length === 0
+            ? new Set()
+            : new Set(words(bodyText(record.text ?? '')));
+    const inBody = task.bodyKeywords.filter(
+        (k) => !own.has(k) && !tagWords.has(k) && body.has(k),
+    );
+    const group =
+        paths.length > 0
+            ? 0
+            : modules.length > 0
+              ? 1
+              : said.length > 0 || tagged.length > 0
+                ? 2
+                : inBody.length > 0
+                  ? 3
+                  : undefined;
+    if (group === undefined) return undefined;
+    const why = [
+        ...(paths.length > 0 ? [`path ${listed(paths)}`] : []),
+        ...(modules.length > 0 ? [`module ${listed(modules)}`] : []),
+        ...(said.length > 0 ? [`words ${listed(said)}`] : []),
+        ...(taggedBy.length > 0 ? [`tag ${listed(taggedBy)}`] : []),
+        ...(inBody.length > 0 ? [`body ${listed(inBody)}`] : []),
+        ...(group >= 2 && applies.length > 0
+            ? [`scoped to ${listed(applies)}`]
+            : []),
+    ];
+    return {
+        record,
+        group,
+        distinct: unique([...said, ...tagged, ...inBody]).length,
+        why: why.join('; '),
+    };
+}
+
+const ranked = (types) => (a, b) =>
+    a.group - b.group ||
+    rank(a.record) - rank(b.record) ||
+    b.distinct - a.distinct ||
+    (types.length === 0
+        ? 0
+        : types.indexOf(one(a.record.fields, 'type')) -
+          types.indexOf(one(b.record.fields, 'type'))) ||
+    byUpdated(a.record, b.record) ||
+    byStem(a.record, b.record);
+
+const tokens = (bytes) => Math.ceil(bytes / 4);
+
+/** The Matched rows that fit the limit and the budget, then the ids of the rest if they fit what is left of it, and the bytes used. */
+function matchedRows(found, limit, budget) {
+    const rows = [];
+    let used = 0;
+    for (const f of found) {
+        if (rows.length === limit) break;
+        const line = `${row(f.record)}\t${oneLine(f.why, 300)}`;
+        const bytes = Buffer.byteLength(line) + 1;
+        if (tokens(used + bytes) > budget) break;
+        rows.push(line);
+        used += bytes;
+    }
+    const cut = found.slice(rows.length).map((f) => f.record.stem);
+    const named = `More matched (get them, or raise --limit or --budget): ${cut.join(', ')}`;
+    let rest = [];
+    if (cut.length > 0 && used + Buffer.byteLength(named) + 1 <= budget * 4) {
+        rest = [named];
+        used += Buffer.byteLength(named) + 1;
+    } else if (cut.length > 0)
+        rest = [`${cut.length} more matched; raise --limit or --budget`];
+    return {
+        lines: [
+            ...(rows.length > 0 ? [`${HEADER}\twhy`, ...rows] : []),
+            ...rest,
+        ],
+        used,
+    };
+}
+
+/** A note naming the words given that matching leaves out, or none. */
+function ignoredWords(given) {
+    const left = unique(
+        given
+            .join(' ')
+            .toLowerCase()
+            .split(/[^\p{L}\p{N}]+/u)
+            .filter((w) => w !== '' && words(w).length === 0),
+    );
+    return left.length === 0
+        ? []
+        : [
+              `Ignored words (too common, too short or numbers): ${oneLine(left.join(', '), 200)}`,
+          ];
+}
+
+function recall(args) {
+    const chosen = retrievalOptions(args, 'recall');
+    const strategy =
+        chosen.role === undefined ? DISPATCHER : STRATEGIES[chosen.role];
+    const limits = settings();
+    const limit = chosen.limit ?? limits.limit;
+    const budget = chosen.budget ?? limits.budget;
+    const depth = limits.moduleDepth;
+    const context =
+        chosen.run === undefined
+            ? { files: [], paths: [], keywords: [] }
+            : runContext(runFolder(chosen.run), strategy);
+    const query = words(chosen.query.join(' '));
+    const paths = unique([...context.paths, ...chosen.paths]);
+    const keywords = unique([...context.keywords, ...query]);
+    const task = {
+        paths,
+        modules: unique(
+            paths.map((p) => moduleOf(p, depth)).filter((m) => m !== undefined),
+        ),
+        depth,
+        keywords,
+        bodyKeywords: unique(query),
+    };
+    const sources = [
+        ...context.files,
+        ...(chosen.paths.length > 0 ? ['--path'] : []),
+        ...(chosen.query.length > 0 ? ['--query'] : []),
+    ];
+    const first = `Memory for ${chosen.role ?? 'the Dispatcher'}: ${paths.length} paths${
+        paths.length > 0
+            ? ` (${paths
+                  .slice(0, MAX_FIRST_PATHS)
+                  .map((p) => oneLine(p, 100))
+                  .join(', ')}${paths.length > MAX_FIRST_PATHS ? ', …' : ''})`
+            : ''
+    }, ${keywords.length} keywords from ${sources.length > 0 ? sources.join(', ') : 'none'}; module depth ${depth}, limit ${limit}, budget ${budget} tokens`;
+
+    const all = readRecords();
+    const active = all
+        .filter(readable)
+        .filter((r) => one(r.fields, 'status') === 'active');
+    const head = [first, ...limits.notes, ...ignoredWords(chosen.query)];
+    if (active.length === 0)
+        return { out: [...head, 'No records.', ...footers(all)] };
+
+    const critical = active.filter(
+        (r) => one(r.fields, 'priority') === 'critical',
+    );
+    const applies = (r) => {
+        if (paths.length === 0 || many(r.fields, 'applies_to').length === 0)
+            return true;
+        const hit = match(r, { ...task, keywords: [], bodyKeywords: [] });
+        return hit !== undefined;
+    };
+    const mustFollow = critical.filter(applies).sort(byImportance);
+    const elsewhere = critical.filter((r) => !applies(r)).sort(byImportance);
+    const others = active.filter(
+        (r) => one(r.fields, 'priority') !== 'critical',
+    );
+    const hits = others
+        .map((r) => match(r, task))
+        .filter((m) => m !== undefined)
+        .sort(ranked(strategy.types));
+    const hitStems = new Set(hits.map((h) => h.record.stem));
+    const unmatched = others
+        .filter((r) => !hitStems.has(r.stem))
+        .map((r) => r.stem);
+    const table = matchedRows(hits, limit, budget);
+    const notMatched = `Not matched: ${unmatched.join(', ')}`;
+    const room = budget * 4 - table.used;
+    const elsewhereLines =
+        elsewhere.length > 0
+            ? [
+                  `Critical elsewhere (get if your work reaches it): ${elsewhere
+                      .map(
+                          (r) =>
+                              `${r.stem} (${many(r.fields, 'applies_to').map(withoutDot).join(', ')})`,
+                      )
+                      .join(', ')}`,
+              ]
+            : [];
+    const matchedLine = `Matched: ${hits.length} of ${active.length} active records`;
+    const footer = footers(all);
+    const getNow = (ids) =>
+        `Get these now (critical, too long to print here): ${ids.join(', ')}`;
+    const tooLong = (id) =>
+        `Longer than the room left, printed anyway (read the output in full): ${id}`;
+    // What the whole output can't exceed once the matched rows have their budget, so a shell tool returns it in full.
+    const cap =
+        MAX_LIST -
+        budget * 4 -
+        size([
+            ...head,
+            ...elsewhereLines,
+            matchedLine,
+            `${HEADER}\twhy`,
+            ...footer,
+            getNow(mustFollow.map((r) => r.stem)),
+            tooLong(mustFollow[0]?.stem ?? ''),
+        ]) -
+        MUST_FOLLOW_HEADER;
+    const printed = [];
+    const later = [];
+    let printedBytes = 0;
+    for (const r of mustFollow) {
+        const text = `==> ${r.path} <==\n${capped(r.text)}`;
+        const bytes = Buffer.byteLength(text) + 1;
+        if (printed.length > 0 && printedBytes + bytes > cap)
+            later.push(r.stem);
+        else {
+            printed.push(text);
+            printedBytes += bytes;
+        }
+    }
+    const full = printed.join('\n');
+    return {
+        out: [
+            ...head,
+            `Must follow (critical): ${mustFollow.length} records, about ${tokens(Buffer.byteLength(full))} tokens`,
+            ...(later.length > 0 ? [getNow(later)] : []),
+            ...(printedBytes > cap ? [tooLong(mustFollow[0].stem)] : []),
+            ...(full === '' ? [] : [full.replace(/\n$/, '')]),
+            ...elsewhereLines,
+            matchedLine,
+            ...table.lines,
+            ...(unmatched.length === 0
+                ? []
+                : Buffer.byteLength(notMatched) + 1 <= room
+                  ? [notMatched]
+                  : [
+                        `${unmatched.length} active records not matched; list shows them`,
+                    ]),
+            ...footer,
+        ],
+    };
+}
+
+function search(args) {
+    const chosen = retrievalOptions(args, 'search');
+    const limits = settings();
+    const limit = chosen.limit ?? limits.limit;
+    const budget = chosen.budget ?? limits.budget;
+    const depth = limits.moduleDepth;
+    const keywords = unique(words(chosen.words.join(' ')));
+    const paths = unique(chosen.paths);
+    const task = {
+        paths,
+        modules: unique(
+            paths.map((p) => moduleOf(p, depth)).filter((m) => m !== undefined),
+        ),
+        depth,
+        keywords,
+        bodyKeywords: keywords,
+    };
+    const all = readRecords();
+    const pool = all
+        .filter(readable)
+        .filter(
+            (r) => chosen.all === true || one(r.fields, 'status') === 'active',
+        );
+    const filters = [
+        ...(chosen.type === undefined ? [] : [`type ${chosen.type}`]),
+        ...(chosen.tag === undefined ? [] : [`tag ${chosen.tag}`]),
+    ];
+    const searched = chosen.words.length > 0 || paths.length > 0;
+    const hits = pool
+        .filter(
+            (r) =>
+                (chosen.type === undefined ||
+                    one(r.fields, 'type') === chosen.type) &&
+                (chosen.tag === undefined ||
+                    many(r.fields, 'tags').includes(chosen.tag)),
+        )
+        .map((r) =>
+            searched
+                ? match(r, task)
+                : { record: r, group: 0, distinct: 0, why: filters.join('; ') },
+        )
+        .filter((m) => m !== undefined)
+        .sort(ranked([]));
+    const kind = chosen.all === true ? 'records' : 'active records';
+    return {
+        out: [
+            ...ignoredWords(chosen.words),
+            ...limits.notes,
+            `Matched: ${hits.length} of ${pool.length} ${kind}`,
+            ...matchedRows(hits, limit, budget).lines,
+            ...footers(all),
+            `${pool.length - hits.length} other ${kind} not matched`,
+        ],
     };
 }
 
@@ -1280,6 +1947,8 @@ function migrate(args) {
 function main([command, ...args]) {
     if (command === 'list') return list(args);
     if (command === 'get') return get(args);
+    if (command === 'recall') return recall(args);
+    if (command === 'search') return search(args);
     if (command === 'check') return check(args);
     if (command === 'migrate') return migrate(args);
     throw new Usage();

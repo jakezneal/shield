@@ -61,6 +61,7 @@
         "prepack": "pnpm build",
         "catalogue": "node --disable-warning=ExperimentalWarning scripts/catalogue.ts write",
         "meter": "node --disable-warning=ExperimentalWarning scripts/token-meter.ts",
+        "bench:memory": "node --disable-warning=ExperimentalWarning scripts/memory-bench.ts",
         "test:unit": "node --test \"tests/unit/*.test.ts\"",
         "test:e2e": "node --test \"tests/e2e/**/*.test.ts\"",
         "test:e2e:dash": "TEST_SHELL=dash pnpm test:e2e",

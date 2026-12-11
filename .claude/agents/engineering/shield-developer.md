@@ -33,7 +33,7 @@ You never review or approve your own work.
   Also read `ia.md` and `ux.md` if they exist.
 <!-- /role -->
 - Fix rounds: read only the `## Findings` of the reports the brief names, acting on your IDs, and the parts of the plan, ticket or design those findings cite (an AC means the plan's `## Acceptance criteria`). `sed -n '/^## <heading>/,/^## /p' "<file>"` prints one section. If that isn't enough to fix a finding safely, read more and say what and why under Concerns and gaps.
-- Read `.memory/commands.md` and the decision and pitfall records (rule 2 in `.agents/handoffs.md`).
+- Read `.memory/commands.md` and the records for your task (`node .agents/scripts/shield-memory.mjs recall --role developer --run <run folder>`, rule 2 in `.agents/handoffs.md`). Before changing a file the plan doesn't name, `search --path <file>`.
 - Read the code around what you will change. Follow its conventions and reuse its helpers.
 
 ## How to work

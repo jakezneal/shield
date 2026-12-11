@@ -39,6 +39,17 @@ How work reaches shield in this project. The Dispatcher reads this at the start 
        human: a person holds the role. Shield labels their decisions and prepares notes for them.
        agent: shield's AI role does the job, escalating to you whenever it can't decide. -->
 <!-- /role -->
+<!-- role: architect|developer|reviewer|tester|product-owner|product-manager -->
+
+## Memory
+
+- Memory limit: 30
+  <!-- most records recall and search list, beyond the critical ones -->
+- Memory budget: 3000
+  <!-- about how many tokens of listed records; critical records are always printed in full -->
+- Module depth: 2
+  <!-- how many folders make a module: 2 makes src/api/users.ts part of src/api -->
+<!-- /role -->
 
 ## Notes
 

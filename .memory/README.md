@@ -35,6 +35,33 @@ To replace a record, write a new one that lists the old one in `supersedes`, and
 
 New records start from `.agents/templates/memory-record.md`. `node .agents/scripts/shield-memory.mjs list` prints one line per active record (`--all`, `--status`, `--type`, `--tag` and `--path` filter it), `get <id> ...` prints records in full, and `check` checks every record and the links between them.
 <!-- /role -->
+<!-- role: architect|developer|reviewer|tester|product-owner|product-manager -->
+
+### Finding records
+
+`node .agents/scripts/shield-memory.mjs recall --role <role> --run <run folder>` gives a role the records its task needs, and `search <words>` (with `--path`, `--type`, `--tag` or `--all`) finds more at any time. Both need only Node.
+
+- **Words**: lowercase, split on anything that isn't a letter or digit, leaving out words under 3 characters, numbers and common words such as "the" and "with", with plurals folded ("queries" matches "query"). Tags are split on hyphens too.
+- **Paths**: a record matches by path when an `applies_to` entry holds a task path or sits inside one, and by module when they share their first folders (the module depth: at 2, `src/api/users.ts` and `src/api/auth/token.ts` are both in `src/api`).
+- **Where words match**: a record's title, summary and tags. Words given to `search` or `recall --query` match its body too.
+- **Order**: path matches, then module, words and body matches. Within each, higher priority comes first, then more matched words, the types the strategy puts first, the newest `updated` and the id. Each row says why it matched.
+- **Ignored words**: words given to `search` or `--query` that matching leaves out are named, so an empty answer isn't mistaken for no records.
+
+`recall` first prints in full every active `critical` record that applies: unscoped, matching a task path or module, or any when no paths are known. So the whole output stays within the 25,000 bytes a shell tool returns in full, it prints only the critical records that fit beside the matched rows' budget, at least one, and names the rest under Get these now, straight after the Must follow line. It names the critical records scoped elsewhere, lists the other matches up to the limit and budget, names those it cut under More matched, and names every active record that didn't match, giving a count only when the ids don't fit the budget, so nothing is hidden. Drafts, superseded and archived records appear only with `search --all`.
+
+`--role` picks a strategy, which decides which run text gives the task's paths (written in backticks) and words, and which types come first in a tie. It never leaves records out.
+
+| The role's work | Run text read | Types first |
+|---|---|---|
+| Planning | `brief.md`, `ticket.md` | decision, architecture, convention, pitfall, knowledge |
+| Building | `ticket.md`; `plan.md` Outcome, Steps | pitfall, convention, architecture, decision, knowledge |
+| Reviewing | `ticket.md`; `plan.md` Outcome, Acceptance criteria, Steps | convention, decision, pitfall, architecture, knowledge |
+| Testing | `ticket.md`; `plan.md` Acceptance criteria, Steps, Verification | pitfall, knowledge, convention, architecture, decision |
+| Product decisions | `brief.md`, `ticket.md`; `plan.md` Outcome, Acceptance criteria | decision, knowledge, convention, architecture, pitfall |
+| None (the Dispatcher) | `brief.md`, `ticket.md`; `plan.md` Outcome | none |
+
+`.memory/workflow.md` sets the limits under `## Memory`: `Memory limit` (1 to 200 matched rows, default 30), `Memory budget` (500 to 6,000 tokens of matched rows, default 3,000; critical records don't count) and `Module depth` (1 to 5 folders, default 2). `--limit` and `--budget` override them for one call.
+<!-- /role -->
 
 ### Older logs
 

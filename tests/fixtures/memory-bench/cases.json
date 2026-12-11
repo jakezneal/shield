@@ -1,0 +1,181 @@
+[
+    {
+        "name": "developer-users-filter",
+        "role": "developer",
+        "files": {
+            "brief": "# Brief\n\n## Request (verbatim)\n\nLet admins filter the users list by team.\n\n## Run\n\n- Ticket: none\n- Branch: main\n",
+            "plan": "## Outcome\n\nThe users list endpoint takes a team filter.\n\n## Acceptance criteria\n\nAC1. Filtering by team returns only that team's users.\n\n## Steps\n\n1. Add a `team` query parameter in `src/api/users/list.ts`.\n2. Filter in `src/api/users/repository.ts`, loading teams in the same query.\n3. Test it in `src/api/users/list.test.ts`.\n"
+        },
+        "expected": ["users-soft-delete", "users-list-n-plus-one"],
+        "mandatory": [
+            "no-secrets-in-git",
+            "migrations-need-rollback",
+            "rotate-refresh-tokens"
+        ],
+        "stretch": ["api-pagination-cursor"]
+    },
+    {
+        "name": "developer-vat-rounding",
+        "role": "developer",
+        "files": {
+            "brief": "# Brief\n\n## Request (verbatim)\n\nInvoice totals are a penny out.\n\n## Run\n\n- Ticket: none\n- Branch: main\n",
+            "plan": "## Outcome\n\nInvoice VAT matches the tax authority figures.\n\n## Steps\n\n1. Round VAT per line in `src/billing/invoices/totals.ts`.\n2. Add cases to `src/billing/invoices/totals.test.ts`.\n"
+        },
+        "expected": ["vat-rounding-per-line", "money-integer-minor-units"],
+        "mandatory": [
+            "no-secrets-in-git",
+            "migrations-need-rollback",
+            "charges-must-be-idempotent"
+        ],
+        "stretch": []
+    },
+    {
+        "name": "architect-upgrade-dialog",
+        "role": "architect",
+        "files": {
+            "brief": "# Brief\n\n## Request (verbatim)\n\nShow the plan upgrade in a modal dialog from billing settings, with a proration preview before the customer confirms.\n\n## Run\n\n- Ticket: none\n- Branch: main\n"
+        },
+        "expected": ["dialogs-in-portal", "proration-rules"],
+        "mandatory": [
+            "no-secrets-in-git",
+            "migrations-need-rollback",
+            "charges-must-be-idempotent",
+            "rotate-refresh-tokens"
+        ],
+        "stretch": ["stripe-webhooks-truth"]
+    },
+    {
+        "name": "architect-locale-backfill",
+        "role": "architect",
+        "files": {
+            "brief": "# Brief\n\n## Request (verbatim)\n\nBackfill the new locale column for existing users. Scripts go in `scripts/backfills/`.\n\n## Run\n\n- Ticket: none\n- Branch: main\n"
+        },
+        "expected": ["backfills-in-batches"],
+        "mandatory": ["no-secrets-in-git", "migrations-need-rollback"],
+        "stretch": ["users-soft-delete"]
+    },
+    {
+        "name": "reviewer-invoice-dates",
+        "role": "reviewer",
+        "files": {
+            "brief": "# Brief\n\n## Request (verbatim)\n\nShow invoice dates in the customer timezone.\n\n## Run\n\n- Ticket: none\n- Branch: main\n",
+            "plan": "## Outcome\n\nInvoice dates on the billing page use the timezone saved on the user.\n\n## Acceptance criteria\n\nAC1. Dates match the saved timezone on server and client.\n\n## Steps\n\n1. Edit `src/web/app/billing/page.tsx`.\n2. Pass the timezone to `src/web/lib/format-date.ts`.\n"
+        },
+        "expected": ["hydration-date-mismatch", "timestamps-in-utc"],
+        "mandatory": ["no-secrets-in-git", "migrations-need-rollback"],
+        "stretch": []
+    },
+    {
+        "name": "reviewer-review-only",
+        "role": "reviewer",
+        "files": {
+            "brief": "# Brief\n\n## Request (verbatim)\n\nReview my CORS change.\n\n## Run\n\n- Ticket: none\n- Branch: main\n",
+            "plan": "## Outcome\n\nAllow the admin origin in CORS.\n\n## Acceptance criteria\n\nAC1. Requests from the admin origin succeed (inferred).\n"
+        },
+        "paths": ["src/api/middleware/cors.ts"],
+        "expected": ["middleware-order"],
+        "mandatory": [
+            "no-secrets-in-git",
+            "migrations-need-rollback",
+            "rotate-refresh-tokens"
+        ],
+        "stretch": []
+    },
+    {
+        "name": "tester-renewal-charge",
+        "role": "tester",
+        "files": {
+            "plan": "## Outcome\n\nRenewals charge once.\n\n## Acceptance criteria\n\nAC1. A renewal creates exactly one charge, even when the job retries.\n\n## Steps\n\n1. Add renewal tests in `src/billing/subscriptions/renew.test.ts`.\n\n## Verification\n\n`pnpm vitest src/billing`\n"
+        },
+        "expected": ["stripe-test-clocks", "dunning-retries"],
+        "mandatory": [
+            "no-secrets-in-git",
+            "migrations-need-rollback",
+            "charges-must-be-idempotent"
+        ],
+        "stretch": ["stripe-webhooks-truth"]
+    },
+    {
+        "name": "tester-signup-journey",
+        "role": "tester",
+        "files": {
+            "plan": "## Acceptance criteria\n\nAC1. The sign-up journey passes in CI.\n\n## Steps\n\n1. Add a Playwright test in `tests/e2e/signup.spec.ts`.\n\n## Verification\n\n`pnpm playwright test tests/e2e/signup.spec.ts`\n"
+        },
+        "expected": ["test-pyramid", "e2e-tests-run-serially"],
+        "mandatory": ["no-secrets-in-git", "migrations-need-rollback"],
+        "stretch": []
+    },
+    {
+        "name": "product-owner-data-export",
+        "role": "product-owner",
+        "files": {
+            "brief": "# Brief\n\n## Request (verbatim)\n\nLet users download an export of their account data.\n\n## Run\n\n- Ticket: none\n- Branch: main\n",
+            "plan": "## Outcome\n\nUsers can request a data export from their settings.\n\n## Acceptance criteria\n\nAC1. The export arrives within 30 days.\n"
+        },
+        "expected": ["data-export-30-days"],
+        "mandatory": [
+            "no-secrets-in-git",
+            "migrations-need-rollback",
+            "charges-must-be-idempotent",
+            "rotate-refresh-tokens"
+        ],
+        "stretch": []
+    },
+    {
+        "name": "dispatcher-intake",
+        "files": {
+            "brief": "# Brief\n\n## Request (verbatim)\n\nSpeed up the users list, which times out for large teams.\n\n## Run\n\n- Ticket: none\n- Branch: main\n"
+        },
+        "expected": ["users-list-n-plus-one"],
+        "mandatory": [
+            "no-secrets-in-git",
+            "migrations-need-rollback",
+            "charges-must-be-idempotent",
+            "rotate-refresh-tokens"
+        ],
+        "stretch": []
+    },
+    {
+        "name": "product-manager-synonym",
+        "role": "product-manager",
+        "files": {
+            "brief": "# Brief\n\n## Request (verbatim)\n\nSlow down the mailer so newsletters stop getting us blocklisted.\n\n## Run\n\n- Ticket: none\n- Branch: main\n"
+        },
+        "expected": [],
+        "mandatory": [
+            "no-secrets-in-git",
+            "migrations-need-rollback",
+            "charges-must-be-idempotent",
+            "rotate-refresh-tokens"
+        ],
+        "stretch": ["throttle-outbound-email"]
+    },
+    {
+        "name": "developer-long-plan",
+        "role": "developer",
+        "files": {
+            "brief": "# Brief\n\nAdd data residency regions.\n",
+            "plan": "Role: Architect\nStatus: PLAN_READY\nRound: 0\n\n## Outcome\n\nEvery account has a data region, chosen at sign-up and shown in settings, and each request is served from that region's database pool. Existing accounts get a region from their billing country.\n\n## Acceptance criteria\n\n- AC1. New accounts store a region from the sign-up form.\n- AC2. Requests use the regional pool named by the session.\n- AC3. Settings show the region, and a change request asks for confirmation.\n- AC4. Invoices print the supplier address for the region.\n\n## Steps\n\n1. In `src/api/users/list.ts`: Return the account region with each user row, read from the accounts table in the same query as the teams. Keep the change small and follow the patterns already in the folder. Cover the new behaviour with a unit test beside the file, and note anything surprising in the develop report so the review can check it. If the file grows past a screen, split the new part into its own module rather than reorganising what is there.\n2. In `src/api/users/repository.ts`: Join the accounts table once and keep the deleted_at filter on every query the repository builds. Keep the change small and follow the patterns already in the folder. Cover the new behaviour with a unit test beside the file, and note anything surprising in the develop report so the review can check it. If the file grows past a screen, split the new part into its own module rather than reorganising what is there.\n3. In `src/api/routes/accounts.ts`: Add GET /v1/accounts/:id/region behind the existing account permission check. Keep the change small and follow the patterns already in the folder. Cover the new behaviour with a unit test beside the file, and note anything surprising in the develop report so the review can check it. If the file grows past a screen, split the new part into its own module rather than reorganising what is there.\n4. In `src/api/schemas/region.ts`: Describe the region field with the allowed values eu, uk and us, and reject anything else with a 400. Keep the change small and follow the patterns already in the folder. Cover the new behaviour with a unit test beside the file, and note anything surprising in the develop report so the review can check it. If the file grows past a screen, split the new part into its own module rather than reorganising what is there.\n5. In `src/api/auth/session.ts`: Carry the region in the session payload so handlers do not look it up on every request. Keep the change small and follow the patterns already in the folder. Cover the new behaviour with a unit test beside the file, and note anything surprising in the develop report so the review can check it. If the file grows past a screen, split the new part into its own module rather than reorganising what is there.\n6. In `src/api/middleware/region.ts`: Route requests to the regional database pool named by the session, falling back to the primary pool. Keep the change small and follow the patterns already in the folder. Cover the new behaviour with a unit test beside the file, and note anything surprising in the develop report so the review can check it. If the file grows past a screen, split the new part into its own module rather than reorganising what is there.\n7. In `src/web/app/settings/region/page.tsx`: Show the current region on the account settings page, with a short explanation of where data is stored. Keep the change small and follow the patterns already in the folder. Cover the new behaviour with a unit test beside the file, and note anything surprising in the develop report so the review can check it. If the file grows past a screen, split the new part into its own module rather than reorganising what is there.\n8. In `src/web/app/settings/region/actions.ts`: Submit a region change request as a server action that calls the API client. Keep the change small and follow the patterns already in the folder. Cover the new behaviour with a unit test beside the file, and note anything surprising in the develop report so the review can check it. If the file grows past a screen, split the new part into its own module rather than reorganising what is there.\n9. In `src/web/components/region-badge.tsx`: Render a small badge with the region code next to the account name in the header. Keep the change small and follow the patterns already in the folder. Cover the new behaviour with a unit test beside the file, and note anything surprising in the develop report so the review can check it. If the file grows past a screen, split the new part into its own module rather than reorganising what is there.\n10. In `src/web/lib/api.ts`: Add a typed getRegion call and its error mapping to the shared client. Keep the change small and follow the patterns already in the folder. Cover the new behaviour with a unit test beside the file, and note anything surprising in the develop report so the review can check it. If the file grows past a screen, split the new part into its own module rather than reorganising what is there.\n11. In `src/web/messages/en.json`: Add the strings for the settings page and the badge under settings.region. Keep the change small and follow the patterns already in the folder. Cover the new behaviour with a unit test beside the file, and note anything surprising in the develop report so the review can check it. If the file grows past a screen, split the new part into its own module rather than reorganising what is there.\n12. In `src/billing/invoices/address.ts`: Print the supplier address for the account region on each invoice. Keep the change small and follow the patterns already in the folder. Cover the new behaviour with a unit test beside the file, and note anything surprising in the develop report so the review can check it. If the file grows past a screen, split the new part into its own module rather than reorganising what is there.\n13. In `src/billing/subscriptions/region.ts`: Keep the subscription in the same region as the account when a plan changes. Keep the change small and follow the patterns already in the folder. Cover the new behaviour with a unit test beside the file, and note anything surprising in the develop report so the review can check it. If the file grows past a screen, split the new part into its own module rather than reorganising what is there.\n14. In `src/billing/webhooks/customer.ts`: Store the region on the Stripe customer metadata when the customer is created. Keep the change small and follow the patterns already in the folder. Cover the new behaviour with a unit test beside the file, and note anything surprising in the develop report so the review can check it. If the file grows past a screen, split the new part into its own module rather than reorganising what is there.\n15. In `packages/ui/src/badge/badge.tsx`: Add a neutral variant to the badge component for the region badge. Keep the change small and follow the patterns already in the folder. Cover the new behaviour with a unit test beside the file, and note anything surprising in the develop report so the review can check it. If the file grows past a screen, split the new part into its own module rather than reorganising what is there.\n16. In `packages/ui/src/dialog/confirm.tsx`: Reuse the confirm dialog for the region change warning, with the destructive style. Keep the change small and follow the patterns already in the folder. Cover the new behaviour with a unit test beside the file, and note anything surprising in the develop report so the review can check it. If the file grows past a screen, split the new part into its own module rather than reorganising what is there.\n17. In `packages/ui/tokens/colours.css`: Add a neutral badge background token for light and dark themes. Keep the change small and follow the patterns already in the folder. Cover the new behaviour with a unit test beside the file, and note anything surprising in the develop report so the review can check it. If the file grows past a screen, split the new part into its own module rather than reorganising what is there.\n18. In `scripts/backfills/account-region.ts`: Backfill the region column for existing accounts from their billing country. Keep the change small and follow the patterns already in the folder. Cover the new behaviour with a unit test beside the file, and note anything surprising in the develop report so the review can check it. If the file grows past a screen, split the new part into its own module rather than reorganising what is there.\n19. In `scripts/seed.ts`: Give the seeded accounts a mix of regions so local work covers each pool. Keep the change small and follow the patterns already in the folder. Cover the new behaviour with a unit test beside the file, and note anything surprising in the develop report so the review can check it. If the file grows past a screen, split the new part into its own module rather than reorganising what is there.\n20. In `docs/runbooks/region-failover.md`: Write what to check when a regional pool is unavailable and requests fall back. Keep the change small and follow the patterns already in the folder. Cover the new behaviour with a unit test beside the file, and note anything surprising in the develop report so the review can check it. If the file grows past a screen, split the new part into its own module rather than reorganising what is there.\n21. In `docs/api/accounts.md`: Document the region endpoint with a request and response example. Keep the change small and follow the patterns already in the folder. Cover the new behaviour with a unit test beside the file, and note anything surprising in the develop report so the review can check it. If the file grows past a screen, split the new part into its own module rather than reorganising what is there.\n22. In `docs/adr/0012-data-residency.md`: Record the choice of per-region pools over a single database with row-level tags. Keep the change small and follow the patterns already in the folder. Cover the new behaviour with a unit test beside the file, and note anything surprising in the develop report so the review can check it. If the file grows past a screen, split the new part into its own module rather than reorganising what is there.\n23. Run pnpm install after adding the new workspace package for the region constants, and commit the updated lockfile with the change.\n\n## Verification\n\n- `pnpm test`\n- `pnpm lint`\n\n## Background\n\n- Background point 1: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 2: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 3: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 4: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 5: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 6: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 7: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 8: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 9: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 10: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 11: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 12: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 13: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 14: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 15: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 16: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 17: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 18: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 19: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 20: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 21: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 22: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 23: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 24: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 25: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 26: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 27: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 28: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 29: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 30: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 31: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 32: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 33: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 34: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 35: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 36: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 37: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 38: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 39: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n- Background point 40: accounts created before the residency work have no region, and support has been answering residency questions by hand from a spreadsheet kept by the operations team.\n"
+        },
+        "expected": [
+            "pnpm-only",
+            "users-list-n-plus-one",
+            "design-token-colours"
+        ],
+        "mandatory": [
+            "no-secrets-in-git",
+            "migrations-need-rollback",
+            "charges-must-be-idempotent",
+            "rotate-refresh-tokens"
+        ],
+        "stretch": []
+    },
+    {
+        "name": "search-body-only",
+        "command": "search",
+        "words": ["webkit"],
+        "expected": ["e2e-tests-run-serially"],
+        "mandatory": [],
+        "stretch": []
+    }
+]

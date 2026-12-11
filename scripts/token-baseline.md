@@ -24,6 +24,24 @@ Costs:
 - Dispatcher session: $2.78
 - Benchmark total: about $5.86
 
+### Memory retrieval benchmark (2026-12-11)
+
+Measured with `pnpm -s bench:memory`, on the 60 fixture records and 13 cases: 12 `recall` cases, one with an 18 KB plan, and one `search` follow-up. Tokens are bytes divided by 4. They count the command's output plus `get` of the expected records it didn't print in full, against `list` plus `get` of the expected records and every active critical one. The stopword list was tuned on these fixtures, so the saving is a ceiling, not a measurement; real runs come with MEM1 run 4.
+
+Recall, 12 cases:
+
+- Expected records shown or named: 19 of 19
+- Critical records printed in full: 38 of 38
+- Stretch records shown: 3 of 5
+- Records matched: 202; cut by the limit or budget: 23, all named; shown: 217; relevant among those shown: 27%
+- Tokens: 24629, against a baseline of 44331, a saving of 44%
+- The 18 KB plan alone: 3391 tokens against 3934, a saving of 14%
+
+Search, 1 case, which follows a recall in practice:
+
+- Expected records shown: 1 of 1
+- Tokens: 279, against a baseline of 3584
+
 ## Run 1
 
 | role | round | model | turns | resumed | input | cache writes | cache reads | output | cost |
