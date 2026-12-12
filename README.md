@@ -17,6 +17,7 @@ Each role is one Markdown file per tool, and each command is one `SKILL.md`. Shi
   |  >> you approve the plan                                <- the only routine stop
   |  Information Architect  briefs structure and navigation (when needed)
   |  UX Designer briefs journeys and flows (when needed)
+  |  SEO and Analytics Analyst briefs search and measurement (when needed)
   |  Designer    writes a design brief (UI work only)
   |  Developer   builds it on a branch, test-first
   |  Reviewer    checks it against the plan, then for quality  --+
@@ -202,7 +203,7 @@ It keeps the installed roles, accepts the same names, groups and `all` as `--rol
 | `product` | `product-owner`, `product-manager` |
 | `venture` | `market-researcher`, `evidence-reviewer` (needs the researcher), `venture-planner` (needs the reviewer) |
 | `career` | `job-scout`, `job-matcher` (needs the scout) |
-| `marketing` | `marketing-strategist` |
+| `marketing` | `marketing-strategist`, `seo-and-analytics-analyst` |
 | `sales` | `lead-researcher`, `outreach-writer` (needs the researcher), `solutions-consultant` (needs the researcher), `proposal-writer` (needs the consultant), `technical-auditor` (needs the researcher) |
 
 - The roles that exist are defined in shield's `catalogue.ts`, which the installer reads. A project's `.agents/roles.md` lists the roles installed in it. `all` means every role.

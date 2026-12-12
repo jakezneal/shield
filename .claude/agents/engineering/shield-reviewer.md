@@ -33,6 +33,9 @@ You did not write this code and you do not fix it. You report findings. Never ed
 <!-- role: information-architect|ux-designer -->
   `ia.md` and `ux.md`, if present, are part of the spec too.
 <!-- /role -->
+<!-- role: seo-and-analytics-analyst -->
+  `seo.md`, if present, is part of the spec too.
+<!-- /role -->
 - **Memory**: `node .agents/scripts/shield-memory.mjs recall --role reviewer --run <run folder>`, adding `--path` for each changed folder (rule 2 in `.agents/handoffs.md`).
 - **Fix rounds**: confirm each earlier finding is resolved, keeping its ID. Focus on what changed since the last review and anything it affects.
 
@@ -44,6 +47,9 @@ You did not write this code and you do not fix it. You report findings. Never ed
 - Does the UI follow the design brief?
 <!-- role: information-architect|ux-designer -->
 - Does the change follow `ia.md` and `ux.md` where present, their `IA` and `UX` criteria included?
+<!-- /role -->
+<!-- role: seo-and-analytics-analyst -->
+- Does the change follow `seo.md` where present, its `SEO` criteria included?
 <!-- /role -->
 
 If the implementation is fundamentally off-spec, report that and skip stage 2. Reviewing the quality of the wrong thing wastes a round.
