@@ -21,7 +21,13 @@ describe('Marketing roles', () => {
         read(at('.claude/agents/shield-marketing-strategist.md'));
 
     it('the marketing group installs the Marketing Strategist for every tool', () =>
-        assert.ok(installedIn(M(), 'marketing-strategist')));
+        assert.ok(
+            installedIn(
+                M(),
+                'marketing-strategist',
+                'seo-and-analytics-analyst',
+            ),
+        ));
     it('the Marketing Strategist is read-only in Cursor', () =>
         assert.equal(
             frontmatter(
@@ -78,11 +84,12 @@ describe('Marketing roles', () => {
                     'information-architect',
                     'ux-designer',
                     'marketing-strategist',
+                    'seo-and-analytics-analyst',
                 ),
             );
             assert.equal(
                 recordedRoles(S()),
-                'information-architect ux-designer marketing-strategist',
+                'information-architect ux-designer marketing-strategist seo-and-analytics-analyst',
             );
         });
         it('both design agents audit and write no plan brief', () => {

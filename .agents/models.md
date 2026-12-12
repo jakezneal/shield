@@ -20,6 +20,7 @@ Which model each role runs on, in each tool. This table is the single place to c
 | Job Scout | `sonnet` | `-` | `gpt-6.2-sol` | `medium` | `claude-sonnet-5-5` |
 | Job Matcher | `sonnet` | `-` | `gpt-6.2-sol` | `medium` | `claude-sonnet-5-5` |
 | Marketing Strategist | `opus` | `-` | `gpt-6.2-astra` | `medium` | `claude-opus-5-5` |
+| SEO and Analytics Analyst | `sonnet` | `-` | `gpt-6.2-sol` | `medium` | `claude-sonnet-5-5` |
 | Lead Researcher | `sonnet` | `-` | `gpt-6.2-sol` | `medium` | `claude-sonnet-5-5` |
 | Outreach Writer | `opus` | `-` | `gpt-6.2-astra` | `medium` | `claude-opus-5-5` |
 | Solutions Consultant | `opus` | `-` | `gpt-6.2-astra` | `medium` | `claude-opus-5-5` |
@@ -100,6 +101,9 @@ Check which models you can use: `claude` `/model`, `codex` `/model`, or `agent m
 <!-- /role -->
 <!-- role: ux-designer -->
 - **UX Designer**: a balanced model.
+<!-- /role -->
+<!-- role: seo-and-analytics-analyst -->
+- **SEO and Analytics Analyst**: a balanced model.
 <!-- /role -->
 <!-- role: product-owner -->
 - **Product Owner**: a balanced coding model.

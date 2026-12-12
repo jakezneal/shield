@@ -30,6 +30,7 @@ Shield never overwrites this file.
 | Job Scout | - |
 | Job Matcher | - |
 | Marketing Strategist | - |
+| SEO and Analytics Analyst | - |
 | Lead Researcher | - |
 | Outreach Writer | - |
 | Solutions Consultant | - |

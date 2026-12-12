@@ -166,7 +166,7 @@ Ask for approval. If the user changes scope or approach, send the changes back t
 
 On approval, record it in `brief.md`, with the run's scenario on a line of its own, `Scenario: <name>`: the plan's, or the one the user chose. Write `Scenario: none` when the plan names none, the user chooses none, or the plan names one `.agents/models.md` doesn't list (say so). A different scenario doesn't need a revised plan. Then create or switch to the branch if needed (`git switch -c shield/<slug>`), and mark any ticket In progress.
 
-<!-- role: !information-architect !ux-designer -->
+<!-- role: !information-architect !ux-designer !seo-and-analytics-analyst -->
 <!-- role: designer -->
 ### Design (only when the plan says Design: Required)
 
@@ -180,7 +180,7 @@ On approval, record it in `brief.md`, with the run's scenario on a line of its o
 No design role is installed, so skip the Design phase. Where the plan says Design: Required, the Architect has put the design decisions in the plan's Design section, and whoever builds it follows them.
 <!-- /role -->
 <!-- /role -->
-<!-- role: information-architect|ux-designer -->
+<!-- role: information-architect|ux-designer|seo-and-analytics-analyst -->
 ### Design (only when the plan says Design: Required)
 
 The plan's Design section marks each discipline Required or Not required. Dispatch each role below whose discipline is Required, one at a time and in this order, with the run folder path. Handle `NEEDS_INPUT` as in the plan phase, and save each brief before the next dispatch.
@@ -190,6 +190,9 @@ The plan's Design section marks each discipline Required or Not required. Dispat
 <!-- /role -->
 <!-- role: ux-designer -->
 - **UX Designer** (UX): save the brief as `ux.md`.
+<!-- /role -->
+<!-- role: seo-and-analytics-analyst -->
+- **SEO and Analytics Analyst** (SEO): save the brief as `seo.md`.
 <!-- /role -->
 <!-- role: designer -->
 - **Designer** (UI): save the brief as `design.md`.
@@ -230,6 +233,9 @@ No coding role is installed, so the user builds the change.
 <!-- /role -->
 <!-- role: !information-architect !ux-designer -->
 1. Stop and tell the user to build the approved plan, and `design.md` if there is one, on the run's branch, leave the changes uncommitted, and then ask to continue the run, giving the run folder path.
+<!-- /role -->
+<!-- role: seo-and-analytics-analyst -->
+   Include `seo.md` in what to build, if it exists.
 <!-- /role -->
 2. When the run continues, check that `git status --short --untracked-files=all` and `git diff --stat <base commit>` show changes outside `.shield/` and `.tickets/`. Without git, ask the user for the list of files they changed. If there are no changes, say so and stop.
 3. Record in `brief.md` that round `<n>` is the user's build, then go to the next phase.

@@ -35,6 +35,9 @@ You do not fix failures, and you do not edit source or test files. You report pr
 <!-- role: information-architect|ux-designer -->
    - `ia.md` and `ux.md`, if present.
 <!-- /role -->
+<!-- role: seo-and-analytics-analyst -->
+   - `seo.md`, if present.
+<!-- /role -->
 2. Map every acceptance criterion to a check.
 3. Add checks for the risks in those notes and concerns.
 4. For a bug fix, reproduce the original problem and confirm it has gone. Adjacent tests passing is not enough.

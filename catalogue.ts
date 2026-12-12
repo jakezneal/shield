@@ -211,6 +211,19 @@ export const catalogue = {
       },
     },
     {
+      id: "seo-and-analytics-analyst",
+      name: "SEO and Analytics Analyst",
+      group: "marketing",
+      requires: [],
+      job: "Writes a search and measurement brief (metadata, structured data, analytics events, consent and privacy facts) when the plan needs one. Edits no code",
+      cursorReadonly: true,
+      models: {
+        claude: { model: "sonnet" },
+        codex: { model: "gpt-6.2-sol", effort: "medium" },
+        cursor: { model: "claude-sonnet-5-5" },
+      },
+    },
+    {
       id: "lead-researcher",
       name: "Lead Researcher",
       group: "sales",

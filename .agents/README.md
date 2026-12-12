@@ -72,6 +72,9 @@ request or ticket
 <!-- role: ux-designer -->
   -> UX Designer briefs (journeys and flows only)
 <!-- /role -->
+<!-- role: seo-and-analytics-analyst -->
+  -> SEO and Analytics Analyst briefs (search and measurement only)
+<!-- /role -->
 <!-- role: designer -->
   -> Designer briefs (UI work only)
 <!-- /role -->
