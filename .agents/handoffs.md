@@ -29,11 +29,17 @@ Each run gets `.shield/runs/<YYYY-MM-DD>-<slug>/`. The folder is gitignored. Onl
 <!-- role: developer -->
 | `develop-<n>.md` | Develop | Developer's report for round `<n>` |
 <!-- /role -->
+<!-- role: writer !developer -->
+| `develop-<n>.md` | Develop | Writer's report for round `<n>` |
+<!-- /role -->
 <!-- role: architect developer -->
 | `escalate-<n>.md` | Develop | Developer's request to escalate in round `<n>` |
 <!-- /role -->
 <!-- role: reviewer -->
 | `review-<n>.md` | Review | Reviewer's report for round `<n>` |
+<!-- /role -->
+<!-- role: editor !reviewer -->
+| `review-<n>.md` | Review | Editor's report for round `<n>` |
 <!-- /role -->
 <!-- role: tester -->
 | `test-<n>.md` | Test | Tester's report for round `<n>` |
@@ -44,7 +50,7 @@ Each run gets `.shield/runs/<YYYY-MM-DD>-<slug>/`. The folder is gitignored. Onl
 <!-- role: developer|tester -->
 | `logs/<role>-<round>-<n>.log` | Develop or Test | Long command output, written by the role that ran the command |
 <!-- /role -->
-<!-- role: architect|developer|reviewer|tester|product-owner|product-manager -->
+<!-- role: architect|developer|reviewer|tester|product-owner|product-manager|writer|editor -->
 | `memory-<role>.md` | Before a dispatch | `recall` output for a role without a shell |
 <!-- /role -->
 | `summary.md` | Wrap-up | Outcome, evidence, open issues, memory updates, suggested commit message |
@@ -190,7 +196,7 @@ Every dispatch gives the role:
 <!-- /role -->
 - For fix rounds: the finding IDs to address and the reports that hold them
 - The skills `plan.md` assigns to this role, or `None`
-<!-- role: architect|developer|reviewer|tester|product-owner|product-manager -->
+<!-- role: architect|developer|reviewer|tester|product-owner|product-manager|writer|editor -->
 - For a role without a shell, the `memory-<role>.md` saved for it
 <!-- /role -->
 - Anything the user decided since the last report
@@ -275,14 +281,14 @@ Each role's file says which of these it uses.
 <!-- role: architect ux-designer|information-architect|seo-and-analytics-analyst -->
 | `BRIEF_READY` | Design brief is complete | The next design role the plan needs, or Develop |
 <!-- /role -->
-<!-- role: developer -->
+<!-- role: developer|writer -->
 | `DONE` | Implemented, focused checks pass | The next phase |
 | `DONE_WITH_CONCERNS` | Implemented, with doubts for the checks to look at | The next phase, passing on the concerns |
 <!-- /role -->
 <!-- role: architect developer -->
 | `ESCALATE` | The work needs a heavier scenario | Ask the user |
 <!-- /role -->
-<!-- role: reviewer -->
+<!-- role: reviewer|editor -->
 | `READY_FOR_TEST` | Meets the plan, no blocker or major findings | The next phase |
 | `NEEDS_CHANGES` | At least one blocker or major finding | Fix loop |
 <!-- /role -->
@@ -309,7 +315,7 @@ Questions returned with `NEEDS_INPUT` are numbered `Q1`, `Q2` and so on. Each gi
 <!-- /role -->
 - `[technical]`: how to build it. Only the user answers these.
 
-<!-- role: reviewer|tester|product-owner -->
+<!-- role: reviewer|tester|editor|product-owner -->
 ## Findings
 
 <!-- role: reviewer tester -->
@@ -320,6 +326,9 @@ Reviewers number findings `R1`, `R2` and so on.
 <!-- /role -->
 <!-- role: !reviewer tester -->
 Testers number findings `T1`, `T2` and so on.
+<!-- /role -->
+<!-- role: editor -->
+The Editor numbers findings `E1`, `E2` and so on.
 <!-- /role -->
 <!-- role: product-owner -->
 The Product Owner uses `P1`, `P2`.
@@ -333,20 +342,20 @@ Each finding gives:
 - **Problem**: what is wrong and why it matters
 - **Suggested fix**: or the decision that is needed
 
-<!-- role: developer -->
-Only `blocker` and `major` findings send work back to the Developer. `minor` findings go in the summary for the user to decide.
+<!-- role: developer|writer -->
+Only `blocker` and `major` findings send work back to the role that built the change. `minor` findings go in the summary for the user to decide.
 <!-- /role -->
-<!-- role: !developer -->
+<!-- role: !developer !writer -->
 Only `blocker` and `major` findings need fixing before the change ships; the user fixes them. `minor` findings go in the summary for the user to decide.
 <!-- /role -->
 
 <!-- /role -->
-<!-- role: developer reviewer|tester|product-owner -->
+<!-- role: developer|writer reviewer|tester|editor|product-owner -->
 ## Fix loop limits
 
 - At most 2 fix rounds after the first implementation.
 - If a finding comes back unchanged after a fix, the loop stops early.
-- If the Developer disputes a finding, the user decides.
+- If the role that built the change disputes a finding, the user decides.
 - When the loop stops, the Dispatcher reports the open findings and asks the user how to proceed.
 
 <!-- /role -->
@@ -354,7 +363,7 @@ Only `blocker` and `major` findings need fixing before the change ships; the use
 
 1. Read this file before anything else. Your role's instructions are in your agent definition.
 2. Read the `.memory/` files relevant to your job. They hold verified project knowledge: commands that work, decisions already made, known traps.
-<!-- role: architect|developer|reviewer|tester|product-owner|product-manager -->
+<!-- role: architect|developer|reviewer|tester|product-owner|product-manager|writer|editor -->
    Decisions, pitfalls and other durable facts are records, one file each in `.memory/records/`. Run `node .agents/scripts/shield-memory.mjs recall --role <your role> --run <run folder>` (your agent file gives the exact command). Follow every record under Must follow, and `get` at once any it names under Get these now. Read with `get <id> ...` the matched records that bear on your work, including any named under More matched, and scan the Not matched ids for any that might. Whenever you need more, run `search <words>`, with `--path <path>` for code you reach. If the output is cut or saved to a file, read it in full. If it names an older `decisions.md` or `pitfalls.md`, read that file too. Without a shell, read `memory-<role>.md` in the run folder if there is one; otherwise search `.memory/records/` for `summary:` lines and read every record with `priority: critical`.
 <!-- /role -->
 3. Do your role's job only. Roles that plan don't code, the role that builds never approves its own work, and roles that check never fix.

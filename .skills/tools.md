@@ -36,4 +36,6 @@ Shield never overwrites this file.
 | Solutions Consultant | - |
 | Proposal Writer | - |
 | Technical Auditor | - |
+| Writer | - |
+| Editor | - |
 <!-- /table -->

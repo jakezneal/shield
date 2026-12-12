@@ -13,6 +13,7 @@ export const catalogue = {
     { id: "career", name: "Career" },
     { id: "marketing", name: "Marketing" },
     { id: "sales", name: "Sales" },
+    { id: "content", name: "Content" },
   ],
   roles: [
     {
@@ -286,6 +287,32 @@ export const catalogue = {
         claude: { model: "opus" },
         codex: { model: "gpt-6.2-astra", effort: "medium" },
         cursor: { model: "claude-opus-5-5" },
+      },
+    },
+    {
+      id: "writer",
+      name: "Writer",
+      group: "content",
+      requires: [],
+      job: "Writes the documents an approved plan asks for (Markdown, CSV and other text) when no coding role is installed. Writes no code",
+      cursorReadonly: false,
+      models: {
+        claude: { model: "sonnet" },
+        codex: { model: "gpt-6.2-sol", effort: "medium" },
+        cursor: { model: "claude-sonnet-5-5" },
+      },
+    },
+    {
+      id: "editor",
+      name: "Editor",
+      group: "content",
+      requires: [],
+      job: "Checks the change against the plan and the project's writing rules, and runs the plan's checks, when no review role is installed. Edits nothing",
+      cursorReadonly: true,
+      models: {
+        claude: { model: "opus", effort: "high" },
+        codex: { model: "gpt-6.2-astra", effort: "high" },
+        cursor: { model: "claude-opus-5-5[effort=high]" },
       },
     },
   ],

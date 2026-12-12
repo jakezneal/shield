@@ -71,6 +71,16 @@ export const ROLE_SETS = [
     'lead-researcher,product-manager',
     'sales,product',
     'lead-researcher,technical-auditor,product-manager',
+    'content',
+    'writer',
+    'editor',
+    'architect,content',
+    'architect,writer,editor,tester',
+    'architect,developer,editor',
+    'architect,writer,reviewer',
+    'engineering,content',
+    'architect,content,product-owner',
+    'architect,designer,market-researcher,evidence-reviewer,marketing,sales,content',
 ];
 
 const CHECKS = [

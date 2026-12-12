@@ -26,6 +26,8 @@ Which model each role runs on, in each tool. This table is the single place to c
 | Solutions Consultant | `opus` | `-` | `gpt-6.2-astra` | `medium` | `claude-opus-5-5` |
 | Proposal Writer | `opus` | `-` | `gpt-6.2-astra` | `medium` | `claude-opus-5-5` |
 | Technical Auditor | `opus` | `-` | `gpt-6.2-astra` | `medium` | `claude-opus-5-5` |
+| Writer | `sonnet` | `-` | `gpt-6.2-sol` | `medium` | `claude-sonnet-5-5` |
+| Editor | `opus` | `high` | `gpt-6.2-astra` | `high` | `claude-opus-5-5[effort=high]` |
 <!-- /table -->
 
 `-` means the tool's default. The Dispatcher runs on whatever model your session uses.
@@ -143,6 +145,12 @@ Check which models you can use: `claude` `/model`, `codex` `/model`, or `agent m
 <!-- /role -->
 <!-- role: technical-auditor -->
 - **Technical Auditor**: a capable reasoning model. It judges what a client's headers, scores and code mean, and its findings go to clients under the user's name.
+<!-- /role -->
+<!-- role: writer -->
+- **Writer**: a balanced model. It follows an approved plan.
+<!-- /role -->
+<!-- role: editor -->
+- **Editor**: the most capable reasoning model. Its checks may be the last before you commit.
 <!-- /role -->
 <!-- role: developer reviewer -->
 - Where a tool offers more than one provider, a Reviewer from a different model family to the Developer gives a more independent review.

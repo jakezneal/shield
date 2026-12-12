@@ -31,11 +31,11 @@ Each record is one Markdown file, `records/<id>.md`, with flat YAML frontmatter:
 - `related`, `supersedes` and `superseded_by`: links to other records, quoted as `"[[id]]"`.
 
 To replace a record, write a new one that lists the old one in `supersedes`, and set `status: superseded` and `superseded_by` on the old one. Never write a record that contradicts another.
-<!-- role: architect|developer|reviewer|tester|product-owner|product-manager -->
+<!-- role: architect|developer|reviewer|tester|product-owner|product-manager|writer|editor -->
 
 New records start from `.agents/templates/memory-record.md`. `node .agents/scripts/shield-memory.mjs list` prints one line per active record (`--all`, `--status`, `--type`, `--tag` and `--path` filter it), `get <id> ...` prints records in full, and `check` checks every record and the links between them.
 <!-- /role -->
-<!-- role: architect|developer|reviewer|tester|product-owner|product-manager -->
+<!-- role: architect|developer|reviewer|tester|product-owner|product-manager|writer|editor -->
 
 ### Finding records
 
@@ -66,7 +66,7 @@ New records start from `.agents/templates/memory-record.md`. `node .agents/scrip
 ### Older logs
 
 A `decisions.md` or `pitfalls.md` from an earlier version of shield is still read until its entries are moved into records. Nothing new is added to it.
-<!-- role: architect|developer|reviewer|tester|product-owner|product-manager -->
+<!-- role: architect|developer|reviewer|tester|product-owner|product-manager|writer|editor -->
 
 `node .agents/scripts/shield-memory.mjs migrate` shows how its entries would move into records, and `migrate --write` moves them. The Dispatcher offers this, and runs it only with your approval. Entries it can't read stay in the log, and a log left with nothing in it is deleted. A log left with only text outside any entry is named as having nothing left to move, and the Dispatcher offers to delete it or write what matters as a record.
 <!-- /role -->

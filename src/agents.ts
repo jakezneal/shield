@@ -50,7 +50,8 @@ export function roleTools(
             }
             if (
                 (t === 'Edit' || t === 'Write' || t === 'NotebookEdit') &&
-                role !== 'developer'
+                role !== 'developer' &&
+                role !== 'writer'
             ) {
                 warn(
                     `.skills/tools.md: skipped ${t} for ${role} (only the Developer edits files)`,

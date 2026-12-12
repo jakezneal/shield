@@ -196,12 +196,13 @@ const holds = (path: string, phrase: string) =>
 export function fallbacksOk(dir: string): boolean {
     const dispatcher = join(dir, '.agents/dispatcher.md');
     const missing = (id: string) => !hasInstalled(dir, id);
-    const [a, d, rv, t] = [
+    const [a, dev, t] = [
         missing('architect'),
         missing('developer'),
-        missing('reviewer'),
         missing('tester'),
     ];
+    const d = dev && missing('writer');
+    const rv = missing('reviewer') && missing('editor');
     const phrases = [
         ['No planning role is installed', a],
         ['No coding role is installed', d],
@@ -216,10 +217,20 @@ export function fallbacksOk(dir: string): boolean {
     )
         return false;
     if (a && isFile(dispatcher) && grep(dispatcher, /^### Plan$/)) return false;
-    if (d && holds(dispatcher, 'Dispatch the **Developer**')) return false;
-    if (!a && !d && !holds(dispatcher, 'Dispatch the **Developer**'))
+    if (dev && holds(dispatcher, 'Dispatch the **Developer**')) return false;
+    if (!a && !dev && !holds(dispatcher, 'Dispatch the **Developer**'))
         return false;
-    if (!d) {
+    if (
+        holds(dispatcher, 'Dispatch the **Writer**') !==
+        (dev && hasInstalled(dir, 'writer'))
+    )
+        return false;
+    if (
+        holds(dispatcher, 'Dispatch a **new Editor**') !==
+        (missing('reviewer') && hasInstalled(dir, 'editor'))
+    )
+        return false;
+    if (!dev) {
         const agent = join(dir, '.claude/agents/shield-developer.md');
         return (
             holds(agent, 'No testing role is installed') === t &&
@@ -233,7 +244,7 @@ export function checksOk(dir: string): boolean {
     const f = join(dir, '.agents/dispatcher.md');
     const any = (...ids: string[]) => ids.some((id) => hasInstalled(dir, id));
     const phrase = (p: string) => holds(f, p);
-    if (any('architect', 'reviewer', 'tester')) {
+    if (any('architect', 'reviewer', 'tester', 'editor')) {
         if (!(
             phrase('### Wrap-up') &&
             phrase('Apply memory updates') &&
@@ -241,7 +252,7 @@ export function checksOk(dir: string): boolean {
         ))
             return false;
     } else if (phrase('### Wrap-up')) return false;
-    if (any('reviewer', 'tester')) {
+    if (any('reviewer', 'tester', 'editor')) {
         if (!(
             phrase('Wrap up as in Wrap-up') &&
             !phrase('Write `summary.md` and report the findings')
@@ -250,7 +261,7 @@ export function checksOk(dir: string): boolean {
     }
     return (
         phrase('Never check work produced in the same context.') ===
-        any('reviewer', 'tester', 'product-owner')
+        any('reviewer', 'tester', 'editor', 'product-owner')
     );
 }
 

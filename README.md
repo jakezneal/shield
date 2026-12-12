@@ -20,7 +20,9 @@ Each role is one Markdown file per tool, and each command is one `SKILL.md`. Shi
   |  SEO and Analytics Analyst briefs search and measurement (when needed)
   |  Designer    writes a design brief (UI work only)
   |  Developer   builds it on a branch, test-first
+  |  Writer      writes documents (when no Developer is installed)
   |  Reviewer    checks it against the plan, then for quality  --+
+  |  Editor      checks documents (when no Reviewer is installed) --+
   |  Tester      verifies it with fresh test runs               --+-> fixes, at most 2 rounds
   |  Product Owner accepts it against the ticket (agent only) --+
   v
@@ -29,6 +31,7 @@ summary: what changed, evidence, open issues, suggested commit message
 
 - Every role runs in its own fresh context. The Developer never reviews or tests its own work.
 - The diagram shows every role. With fewer roles installed, the run skips the missing steps, and says so at plan approval and in the summary.
+- The Writer and Editor stand in for the Developer and Reviewer in repositories of documents only. With both kinds installed, the engineering roles handle every plan.
 - Changes are left **uncommitted** on a branch for you to review and commit. Shield never commits, pushes or opens pull requests.
 - Plans, reports and long command output (in `logs/`) are saved to `.shield/runs/<date>-<slug>/` (gitignored), so you can see exactly what each role did.
 - Durable knowledge (working commands, decisions, pitfalls) builds up in `.memory/`, which is committed and shared with your team.
@@ -205,13 +208,14 @@ It keeps the installed roles, accepts the same names, groups and `all` as `--rol
 | `career` | `job-scout`, `job-matcher` (needs the scout) |
 | `marketing` | `marketing-strategist`, `seo-and-analytics-analyst` |
 | `sales` | `lead-researcher`, `outreach-writer` (needs the researcher), `solutions-consultant` (needs the researcher), `proposal-writer` (needs the consultant), `technical-auditor` (needs the researcher) |
+| `content` | `writer` (builds when no Developer is installed), `editor` (checks when no Reviewer is installed) |
 
 - The roles that exist are defined in shield's `catalogue.ts`, which the installer reads. A project's `.agents/roles.md` lists the roles installed in it. `all` means every role.
 - Every role is optional, and any set is accepted if each role's requirements are met. A role that needs another (the Designer needs the Architect) is refused with an explanation and nothing is changed.
 - Without `--roles`, a fresh install asks you to choose. Without a terminal (CI, or a pipe) it stops and asks you to pass `--roles`; nothing is created. Updates never ask.
 - Everything installed describes only the chosen roles: agent files (each holds its role's full instructions), `roles.md`, the model and tools tables, `workflow.md`, and the Dispatcher's procedure. Without any design role, the Architect puts design decisions in the plan and the Dispatcher skips the Design phase. With the Information Architect or UX Designer, the Architect marks which design disciplines (structure, journeys, interface) a plan needs, and the Dispatcher briefs only those, in that order. Without the Architect, the Information Architect and UX Designer only audit websites with the Marketing Strategist. Without a Product Owner there are no product-question answers or acceptance phase; without a Product Manager there is no breakdown or prioritising. Ticket drafting then falls to the Architect, and you reorder tickets yourself.
-- Procedures and commands install only with the roles that use them: `/shield-idea` and `.agents/ideas.md` with the Market Researcher, `/shield-jobs`, `.agents/jobs.md` and `job-sources.md` with the Job Scout, `/shield-market` and `.agents/marketing.md` with the Marketing Strategist, and `/shield-sales` and `.agents/sales.md` with the Lead Researcher. `/shield` installs with the Architect, Reviewer or Tester, `/shield-plan` with the Architect and `/shield-review` with the Reviewer or Tester. `/shield-init`, `/shield-ticket`, the ticket files and the report hook install with any roles.
-- Without the Architect, there is no `/shield-plan`. With the Reviewer or Tester but not the Architect, `/shield` explains that no planning role is installed and stops, unless it is continuing a run. Without the Developer, the run pauses after plan approval for you to build the change; shield then checks it, and findings come to you to fix. Without the Reviewer or Tester, that phase is skipped, and the plan approval and summary say so; without a Tester the outcome is at most `Done with known issues`. Without both, there is no `/shield-review`.
+- Procedures and commands install only with the roles that use them: `/shield-idea` and `.agents/ideas.md` with the Market Researcher, `/shield-jobs`, `.agents/jobs.md` and `job-sources.md` with the Job Scout, `/shield-market` and `.agents/marketing.md` with the Marketing Strategist, and `/shield-sales` and `.agents/sales.md` with the Lead Researcher. `/shield` installs with the Architect, Reviewer, Tester or Editor, `/shield-plan` with the Architect and `/shield-review` with the Reviewer, Tester or Editor. `/shield-init`, `/shield-ticket`, the ticket files and the report hook install with any roles.
+- Without the Architect, there is no `/shield-plan`. With the Reviewer, Tester or Editor but not the Architect, `/shield` explains that no planning role is installed and stops, unless it is continuing a run. Without the Developer or Writer, the run pauses after plan approval for you to build the change; shield then checks it, and findings come to you to fix. Without the Reviewer, Editor or Tester, that phase is skipped, and the plan approval and summary say so; without a Tester the outcome is at most `Done with known issues`, unless the Writer built it and the Editor ran every Verification command. Without any of them, there is no `/shield-review`.
 
 By default shield installs adapters for all three tools. To install only some:
 
@@ -291,9 +295,9 @@ Every role's model, in every tool, is set in one table: `.agents/models.md` in y
 
 | Role | Claude Code | Codex | Cursor |
 |---|---|---|---|
-| Architect, Reviewer, Evidence Reviewer | `opus`, high effort | `gpt-6.2-astra`, high | `claude-opus-5-5[effort=high]` |
+| Architect, Reviewer, Evidence Reviewer, Editor | `opus`, high effort | `gpt-6.2-astra`, high | `claude-opus-5-5[effort=high]` |
 | Product Manager, Venture Planner, Marketing Strategist, Outreach Writer, Solutions Consultant, Proposal Writer, Technical Auditor | `opus` | `gpt-6.2-astra`, medium | `claude-opus-5-5` |
-| Designer, Information Architect, UX Designer, Developer, Tester, Product Owner, Market Researcher, Job Scout, Job Matcher, Lead Researcher | `sonnet` | `gpt-6.2-sol`, medium | `claude-sonnet-5-5` |
+| Designer, Information Architect, UX Designer, Developer, Tester, Product Owner, Market Researcher, Job Scout, Job Matcher, Lead Researcher, Writer | `sonnet` | `gpt-6.2-sol`, medium | `claude-sonnet-5-5` |
 
 **Scenarios** change some roles' models for one run. The Architect names a scenario in each plan, with a reason, and you can choose another when you approve it:
 

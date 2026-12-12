@@ -12,7 +12,7 @@ A team of AI roles assembled for this project, coordinated by your main assistan
 | Continue a stopped or plan-only run | `/shield continue <run folder>` | `$shield continue <run folder>` |
 | Plan only | `/shield-plan <request or ticket ID>` | `$shield-plan ...` |
 <!-- /role -->
-<!-- role: reviewer|tester -->
+<!-- role: reviewer|tester|editor -->
 | Check your own uncommitted changes | `/shield-review [what they do]` | `$shield-review ...` |
 <!-- /role -->
 <!-- role: market-researcher -->
@@ -37,7 +37,7 @@ A team of AI roles assembled for this project, coordinated by your main assistan
 | Set up tickets, roles and memory | `/shield-init` | `$shield-init` |
 
 In any other tool that reads `AGENTS.md`, ask the assistant to "use shield to …".
-<!-- role: reviewer|tester -->
+<!-- role: reviewer|tester|editor -->
 If it can't run agents in separate contexts, shield will ask you to open a fresh session for the checks.
 <!-- /role -->
 
@@ -60,10 +60,10 @@ request or ticket
 <!-- role: !product-owner -->
   -> Architect plans (questions come to you)
 <!-- /role -->
-<!-- role: developer -->
+<!-- role: developer|writer -->
   -> you approve the plan                      <- the only routine stop
 <!-- /role -->
-<!-- role: !developer -->
+<!-- role: !developer !writer -->
   -> you approve the plan                      <- the first routine stop
 <!-- /role -->
 <!-- role: information-architect -->
@@ -81,11 +81,17 @@ request or ticket
 <!-- role: developer -->
   -> Developer builds
 <!-- /role -->
-<!-- role: !developer -->
+<!-- role: writer !developer -->
+  -> Writer writes the documents
+<!-- /role -->
+<!-- role: !developer !writer -->
   -> you build it, then continue the run       <- the second routine stop
 <!-- /role -->
 <!-- role: reviewer -->
   -> Reviewer reviews
+<!-- /role -->
+<!-- role: editor !reviewer -->
+  -> Editor checks the documents and runs the plan's checks
 <!-- /role -->
 <!-- role: tester -->
   -> Tester verifies
@@ -93,24 +99,30 @@ request or ticket
 <!-- role: product-owner -->
   -> Product Owner accepts (agent only)
 <!-- /role -->
-<!-- role: developer reviewer|tester|product-owner -->
+<!-- role: developer reviewer|tester|editor|product-owner -->
      (blocker and major findings go back to the Developer, at most 2 fix rounds)
 <!-- /role -->
-<!-- role: !developer reviewer|tester|product-owner -->
+<!-- role: writer !developer reviewer|tester|editor|product-owner -->
+     (blocker and major findings go back to the Writer, at most 2 fix rounds)
+<!-- /role -->
+<!-- role: !developer !writer reviewer|tester|editor|product-owner -->
      (blocker and major findings come to you to fix, then you continue the run)
 <!-- /role -->
   -> summary, ticket moves to Review
 ```
 
 Shield also stops if a role is blocked or if a decision only you can make comes up.
-<!-- role: developer reviewer|tester|product-owner -->
+<!-- role: developer|writer reviewer|tester|editor|product-owner -->
 It also stops if problems remain after 2 fix rounds.
 <!-- /role -->
-<!-- role: !reviewer -->
+<!-- role: !reviewer !editor -->
 No review role is installed, so changes are not independently reviewed.
 <!-- /role -->
 <!-- role: !tester -->
 No testing role is installed, so changes are not independently tested.
+<!-- /role -->
+<!-- role: !tester writer editor !developer !reviewer -->
+When the Writer builds, the Editor runs the plan's checks, so a documents change can still end `Done`.
 <!-- /role -->
 <!-- /role -->
 
@@ -161,7 +173,7 @@ Each product role is `none`, `human` or `agent` in `.memory/workflow.md`. With `
 | Path | Purpose | Updated by `--update`? |
 |---|---|---|
 | `.agents/*.md`, `.agents/templates/` | Dispatcher procedure, handoffs, tickets, models, role list, templates | Yes, unless you've edited them |
-<!-- role: architect|developer|reviewer|tester|product-owner|product-manager -->
+<!-- role: architect|developer|reviewer|tester|product-owner|product-manager|writer|editor -->
 | `.agents/scripts/shield-memory.mjs` | Finds the records a task needs, searches, lists, prints and checks them, and moves older logs into them | Yes, unless you've edited it |
 <!-- /role -->
 <!-- role: job-scout -->

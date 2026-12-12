@@ -619,7 +619,7 @@ function read(given) {
             'refused: the file is inside the folder shield is installed in; read exports where you keep them, outside it',
         );
     const notFile = `refused: ${oneLine(given, 200)} isn't a file`;
-    // Checked before opening, since opening a named pipe waits for a writer.
+    // Checked before opening, since opening a named pipe waits until the other end opens it.
     if (!statSync(path).isFile()) throw new Failure(notFile);
     let fd;
     try {

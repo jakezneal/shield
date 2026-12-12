@@ -88,11 +88,12 @@ describe('Structure', () => {
         'outreach-writer',
         'solutions-consultant',
         'proposal-writer',
+        'editor',
     ]) {
         it(`shield-${role} is read-only in Cursor`, () =>
             assert.equal(models(role).cursorReadonly, 'true'));
     }
-    for (const role of ['developer', 'tester']) {
+    for (const role of ['developer', 'tester', 'writer']) {
         it(`shield-${role} may edit in Cursor`, () =>
             assert.equal(models(role).cursorReadonly, 'false'));
     }
@@ -129,6 +130,7 @@ describe('Structure', () => {
             'solutions-consultant',
             'proposal-writer',
             'technical-auditor',
+            'editor',
         ];
         assert.ok(
             readOnly.every(

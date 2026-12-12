@@ -485,7 +485,11 @@ function summary(ctx: Context, mode: ModeType): void {
             say('     roles are used, and to fill in .memory/.');
             if (hasRole(ctx, 'architect'))
                 say('  4. Try /shield <request> ($shield <request> in Codex).');
-            else if (hasRole(ctx, 'reviewer') || hasRole(ctx, 'tester'))
+            else if (
+                hasRole(ctx, 'reviewer') ||
+                hasRole(ctx, 'tester') ||
+                hasRole(ctx, 'editor')
+            )
                 say(
                     '  4. Try /shield-review on your own changes ($shield-review in Codex).',
                 );

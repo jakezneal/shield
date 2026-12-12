@@ -28,4 +28,6 @@ Each role's instructions are in its agent file: `.claude/agents/shield-<id>.md` 
 | Solutions Consultant | sales | lead-researcher | Turns discovery notes into a scope: the problem, options, risks and an effort range for each. Prices nothing |
 | Proposal Writer | sales | solutions-consultant | Turns a scope and the profile's rates, terms and case studies into a proposal and statement of work. Sends nothing |
 | Technical Auditor | sales | lead-researcher | Checks a client's site from outside (speed, accessibility, search basics, security headers, stack) and, where the client agreed, reads its code. Changes nothing |
+| Writer | content | - | Writes the documents an approved plan asks for (Markdown, CSV and other text) when no coding role is installed. Writes no code |
+| Editor | content | - | Checks the change against the plan and the project's writing rules, and runs the plan's checks, when no review role is installed. Edits nothing |
 <!-- /table -->

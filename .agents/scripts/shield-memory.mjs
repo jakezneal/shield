@@ -745,6 +745,29 @@ const STRATEGIES = {
     },
     'product-owner': PRODUCT,
     'product-manager': PRODUCT,
+    writer: {
+        read: [['ticket.md'], ['plan.md', ['Outcome', 'Steps']]],
+        types: [
+            'pitfall',
+            'convention',
+            'architecture',
+            'decision',
+            'knowledge',
+        ],
+    },
+    editor: {
+        read: [
+            ['ticket.md'],
+            ['plan.md', ['Outcome', 'Acceptance criteria', 'Steps']],
+        ],
+        types: [
+            'convention',
+            'decision',
+            'pitfall',
+            'architecture',
+            'knowledge',
+        ],
+    },
 };
 const DISPATCHER = {
     read: [['brief.md'], ['ticket.md'], ['plan.md', ['Outcome']]],

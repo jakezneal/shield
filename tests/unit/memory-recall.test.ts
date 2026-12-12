@@ -1183,6 +1183,8 @@ describe('recall strategies', () => {
         ['architect', 'b/brief.ts, t/ticket.ts'],
         ['developer', 't/ticket.ts, p/outcome.ts, p/steps.ts'],
         ['reviewer', 't/ticket.ts, p/outcome.ts, p/ac.ts, p/steps.ts'],
+        ['writer', 't/ticket.ts, p/outcome.ts, p/steps.ts'],
+        ['editor', 't/ticket.ts, p/outcome.ts, p/ac.ts, p/steps.ts'],
         ['tester', 't/ticket.ts, p/ac.ts, p/steps.ts, p/verification.ts'],
         ['product-owner', 'b/brief.ts, t/ticket.ts, p/outcome.ts, p/ac.ts'],
         ['product-manager', 'b/brief.ts, t/ticket.ts, p/outcome.ts, p/ac.ts'],

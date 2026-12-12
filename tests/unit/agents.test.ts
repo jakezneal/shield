@@ -92,6 +92,16 @@ describe('extra tools for a role', () => {
         ]);
     });
 
+    it('lets the writer have the edit tools without a warning', () => {
+        assert.deepEqual(
+            tools(`${header}| Writer | Edit, Write |\n`, 'writer'),
+            {
+                value: 'Edit, Write',
+                warnings: [],
+            },
+        );
+    });
+
     it('rejects wildcards that are not a whole server, and other odd names', () => {
         const r = tools(
             `${header}| Tester | mcp____*, mcp__a*, *, mcp__ok__* , a/b, x y |\n`,

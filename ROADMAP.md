@@ -36,6 +36,7 @@ Shield is mainly for its author for now: building new codebases and improving ex
 22. NPM1 part 3: CI, release and the first publish (built; the owner publishes after the merge)
 23. NPM1 part 4a: The role catalogue for forge (built)
 24. NPM1 part 4b: A programmatic API for forge
+25. CT1: Writer and Editor for documents-only repositories (built)
 
 Later: S4 sales (inbox triage), PM1 Product Manager without web tools, TK1 tickets from several sources (to discuss), Trello live (through a connector, once one is set up and checked), DM4 content (campaign copy, schedule, production and posting), DOC1 role group docs, C1b business roles and hiring, T6, T2, T7, known issues.
 
@@ -317,6 +318,16 @@ Follow-ups: a guard against `--update` moving a project to an older version (npx
 **Outcome:** a content group: campaign copy (moved here from the old DM3), a content schedule, producing the content and posting it. Needs a decision on writes to outside systems, which shield's roles have never made.
 
 **Depends on:** DM2.
+
+## CT1. Writer and Editor for documents-only repositories
+
+**Outcome:** a `content` group with two roles for repositories that hold documents and no code. The Writer writes the documents an approved plan asks for, and the Editor checks them against the plan and the project's writing rules and runs the plan's checks. A `/shield` run in such a repository then builds and checks the change with a single routine stop.
+
+**Status:** built on 12/12/2026. Decided by the user:
+- the roles stand in only: the Writer builds when no Developer is installed, and the Editor checks when no Reviewer is installed;
+- with no Tester, a run the Writer built can end `Done` only when the Editor ran every Verification command and every acceptance criterion maps to a passing check;
+- the Writer's shell is limited to the plan's Verification commands, read-only git, the memory script's `recall`, `search` and `get`, and other read-only commands;
+- the group is `content`, which DM4's roles may join.
 
 ## DOC1. Role group docs
 

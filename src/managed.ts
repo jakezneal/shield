@@ -88,12 +88,12 @@ export const INSTALL_CONDITIONS = {
     '.agents/scripts/shield-site-check.mjs': 'technical-auditor',
     '.agents/scripts/shield-backlog.mjs': 'lead-researcher product-manager',
     '.agents/scripts/shield-memory.mjs':
-        'architect|developer|reviewer|tester|product-owner|product-manager',
+        'architect|developer|reviewer|tester|product-owner|product-manager|writer|editor',
     '.agents/templates/memory-record.md':
-        'architect|developer|reviewer|tester|product-owner|product-manager',
-    '.claude/skills/shield/SKILL.md': 'architect|reviewer|tester',
+        'architect|developer|reviewer|tester|product-owner|product-manager|writer|editor',
+    '.claude/skills/shield/SKILL.md': 'architect|reviewer|tester|editor',
     '.claude/skills/shield-plan/SKILL.md': 'architect',
-    '.claude/skills/shield-review/SKILL.md': 'reviewer|tester',
+    '.claude/skills/shield-review/SKILL.md': 'reviewer|tester|editor',
     '.claude/skills/shield-idea/SKILL.md': 'market-researcher',
     '.claude/skills/shield-jobs/SKILL.md': 'job-scout',
     '.claude/skills/shield-market/SKILL.md': 'marketing-strategist',
