@@ -147,7 +147,10 @@ describe('recall and search usage', () => {
     const dir = project();
     for (const args of [
         ['recall', '--bogus'],
-        ['recall', '--role', 'designer'],
+        ['recall', '--role', '../x'],
+        ['recall', '--role', 'a/b'],
+        ['recall', '--role', 'x_y'],
+        ['recall', '--role', ' '],
         ['recall', '--role'],
         ['recall', '--run'],
         ['recall', '--limit', '0'],
@@ -193,6 +196,32 @@ describe('recall and search usage', () => {
             firstLine(r.out).startsWith('Memory for product-owner: '),
             r.out,
         );
+    });
+    for (const [given, id] of [
+        ['designer', 'designer'],
+        ['information-architect', 'information-architect'],
+        ['ux-designer', 'ux-designer'],
+        ['seo-and-analytics-analyst', 'seo-and-analytics-analyst'],
+        ['SEO and Analytics Analyst', 'seo-and-analytics-analyst'],
+        ['technical-auditor', 'technical-auditor'],
+    ])
+        it(`gives --role ${given} the default strategy`, async () => {
+            const r = await run(dir, ['recall', '--role', given!]);
+            assert.equal(r.code, 0, r.err);
+            assert.ok(
+                firstLine(r.out).startsWith(
+                    `Memory for ${id} (default strategy): `,
+                ),
+                r.out,
+            );
+        });
+    it('labels no strategy of its own as the default', async () => {
+        for (const role of ['developer', 'editor']) {
+            const r = await run(dir, ['recall', '--role', role]);
+            assert.ok(!firstLine(r.out).includes('(default strategy)'), r.out);
+        }
+        const r = await run(dir, ['recall']);
+        assert.ok(!firstLine(r.out).includes('(default strategy)'), r.out);
     });
 });
 
@@ -1076,6 +1105,7 @@ describe('recall leaves run files out of task paths', () => {
             'design.md',
             'ia.md',
             'ux.md',
+            'seo.md',
             'summary.md',
             'answers-1.md',
             'develop-0.md',
@@ -1084,6 +1114,7 @@ describe('recall leaves run files out of task paths', () => {
             'test-1.md',
             'acceptance-1.md',
             'memory-product-owner.md',
+            'memory-seo-and-analytics-analyst.md',
             '.shield/runs/x/plan.md',
             'logs/developer-0-1.log',
         ];
@@ -1168,6 +1199,33 @@ describe('recall strategies', () => {
             'cache-pitfall',
         ]);
     });
+    it('orders tied records by the default types for a role without a strategy', async () => {
+        const order = [
+            'decision',
+            'convention',
+            'architecture',
+            'pitfall',
+            'knowledge',
+        ];
+        const r = await run(
+            project({
+                ...records(
+                    Object.fromEntries(
+                        order.map((type) => [
+                            `cache-${type}`,
+                            { type, title: 'Cache warmup' },
+                        ]),
+                    ),
+                ),
+                [`${RUN}/brief.md`]: 'Cache warmup.\n',
+            }),
+            ['recall', '--role', 'designer', '--run', RUN],
+        );
+        assert.deepEqual(
+            shownIds(r.out),
+            order.map((type) => `cache-${type}`),
+        );
+    });
     const everywhere = {
         [`${RUN}/brief.md`]: '`b/brief.ts`\n',
         [`${RUN}/ticket.md`]: '`t/ticket.ts`\n',
@@ -1177,6 +1235,7 @@ describe('recall strategies', () => {
             Steps: '`p/steps.ts`',
             Verification: '`p/verification.ts`',
             Background: '`p/background.ts`',
+            Design: '`p/design.ts`',
         }),
     };
     for (const [role, paths] of [
@@ -1188,6 +1247,15 @@ describe('recall strategies', () => {
         ['tester', 't/ticket.ts, p/ac.ts, p/steps.ts, p/verification.ts'],
         ['product-owner', 'b/brief.ts, t/ticket.ts, p/outcome.ts, p/ac.ts'],
         ['product-manager', 'b/brief.ts, t/ticket.ts, p/outcome.ts, p/ac.ts'],
+        ...[
+            'designer',
+            'information-architect',
+            'ux-designer',
+            'seo-and-analytics-analyst',
+        ].map((role) => [
+            role,
+            'b/brief.ts, t/ticket.ts, p/outcome.ts, p/ac.ts, p/design.ts',
+        ]),
     ])
         it(`the ${role} reads only its own run text`, async () => {
             const r = await run(project(everywhere), [

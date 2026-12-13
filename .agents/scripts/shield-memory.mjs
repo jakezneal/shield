@@ -96,6 +96,7 @@ const USAGE = `Usage: node .agents/scripts/shield-memory.mjs <command>
   recall [--role <role>] [--run <run folder>] [--path <path>]... [--query <words>] [--limit <n>] [--budget <tokens>]
       The records a task needs: the critical ones that apply in full, then
       the others matching its paths, modules or words, each with why.
+      A role without a strategy of its own gets the default one.
   search <words>... [--path <path>]... [--type <type>] [--tag <tag>] [--all] [--limit <n>] [--budget <tokens>]
       The records whose title, summary, tags or body hold the words, or
       whose applies_to matches the paths.
@@ -773,6 +774,14 @@ const DISPATCHER = {
     read: [['brief.md'], ['ticket.md'], ['plan.md', ['Outcome']]],
     types: [],
 };
+const DEFAULT = {
+    read: [
+        ['brief.md'],
+        ['ticket.md'],
+        ['plan.md', ['Outcome', 'Acceptance criteria', 'Design']],
+    ],
+    types: ['decision', 'convention', 'architecture', 'pitfall', 'knowledge'],
+};
 // Common English and code words that would match most records without saying what a task is about.
 const STOPWORDS = new Set(
     `the and for with that this from into are was were has have not but you your
@@ -800,7 +809,7 @@ const SPAN = /`([^`\n]+)`/g;
 const EXTENSION = /\.[A-Za-z0-9]{1,8}$/;
 // Files a run folder holds, which name the run's own notes rather than the project's code.
 const RUN_FILE =
-    /^(?:brief|ticket|plan(?:-v\d+)?|design|ia|ux|summary|(?:answers|develop|escalate|review|test|acceptance)-\d+|memory-[a-z-]+)\.md$/;
+    /^(?:brief|ticket|plan(?:-v\d+)?|design|ia|ux|seo|summary|(?:answers|develop|escalate|review|test|acceptance)-\d+|memory-[a-z-]+)\.md$/;
 const RUN_LOG = /^logs\/[a-z-]+-\d+-\d+\.log$/;
 // Long plans give hundreds of keywords; only the most used decide the order.
 const MAIN_WORDS = 50;
@@ -1015,11 +1024,12 @@ function retrievalOptions(args, command) {
         i += 1;
         if (arg === '--role') {
             const role = given.trim().toLowerCase().replace(/\s+/g, '-');
-            if (!Object.hasOwn(STRATEGIES, role))
+            if (!ID.test(role))
                 throw new Usage(
-                    `--role is one of ${Object.keys(STRATEGIES).join(', ')}`,
+                    '--role must be a role id: letters and digits, with words joined by hyphens',
                 );
             chosen.role = role;
+            chosen.fallback = !Object.hasOwn(STRATEGIES, role);
         } else if (arg === '--path') {
             if (unsafePath(given))
                 throw new Usage('--path must be a relative path without ..');
@@ -1228,7 +1238,11 @@ function ignoredWords(given) {
 function recall(args) {
     const chosen = retrievalOptions(args, 'recall');
     const strategy =
-        chosen.role === undefined ? DISPATCHER : STRATEGIES[chosen.role];
+        chosen.role === undefined
+            ? DISPATCHER
+            : chosen.fallback
+              ? DEFAULT
+              : STRATEGIES[chosen.role];
     const limits = settings();
     const limit = chosen.limit ?? limits.limit;
     const budget = chosen.budget ?? limits.budget;
@@ -1254,7 +1268,9 @@ function recall(args) {
         ...(chosen.paths.length > 0 ? ['--path'] : []),
         ...(chosen.query.length > 0 ? ['--query'] : []),
     ];
-    const first = `Memory for ${chosen.role ?? 'the Dispatcher'}: ${paths.length} paths${
+    const first = `Memory for ${chosen.role ?? 'the Dispatcher'}${
+        chosen.fallback ? ' (default strategy)' : ''
+    }: ${paths.length} paths${
         paths.length > 0
             ? ` (${paths
                   .slice(0, MAX_FIRST_PATHS)

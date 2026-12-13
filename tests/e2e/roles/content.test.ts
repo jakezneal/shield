@@ -40,7 +40,7 @@ describe('Content roles', () => {
         const text = agent(C(), 'editor');
         assert.equal(
             frontmatter(text, 'tools'),
-            'Read, Grep, Glob, Bash, Skill',
+            'Read, Grep, Glob, Bash, WebFetch, WebSearch, Skill',
         );
         assert.equal(frontmatter(text, 'model'), 'opus');
         assert.equal(frontmatter(text, 'effort'), 'high');
@@ -56,6 +56,16 @@ describe('Content roles', () => {
         assert.ok(text.includes('`E1`'));
         assert.ok(text.includes('All Verification commands run:'));
         assert.ok(text.includes('recall --role editor'));
+    });
+    it('the Editor checks sources on the web, never through the shell', () => {
+        const text = agent(C(), 'editor');
+        assert.ok(text.includes('Never call an outside service through it'));
+        assert.ok(text.includes('quote the passage with its URL and the date'));
+    });
+    it("the Writer cites the Editor's sources only with the Editor", () => {
+        assert.ok(agent(C(), 'writer').includes('checked by the Editor'));
+        const alone = agent(fixture('architect,writer'), 'writer');
+        assert.ok(!alone.includes('Editor'));
     });
 
     describe('with the Architect', () => {
