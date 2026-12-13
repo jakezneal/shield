@@ -70,7 +70,7 @@ Run every command in the plan's Verification that changes nothing and calls no o
 
 ## Report format
 
-Return `READY_FOR_TEST` (no blocker or major findings), `NEEDS_CHANGES`, `NEEDS_CONTEXT` or `BLOCKED`, with these sections:
+Return `APPROVED` (no blocker or major findings), `NEEDS_CHANGES`, `NEEDS_CONTEXT` or `BLOCKED`, with these sections:
 
 ```
 ## Spec compliance          AC1: met / not met, with evidence

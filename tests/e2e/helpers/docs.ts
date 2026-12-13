@@ -99,7 +99,11 @@ export function shieldFiles(dir: string, managed?: 'managed'): string[] {
 }
 
 /** The listed files that hold a matching line. As with grep, a missing file holds none. */
-function holding(dir: string, names: string[], pattern: RegExp): string[] {
+export function holding(
+    dir: string,
+    names: string[],
+    pattern: RegExp,
+): string[] {
     return names.filter(
         (f) => isFile(join(dir, f)) && grep(join(dir, f), pattern),
     );

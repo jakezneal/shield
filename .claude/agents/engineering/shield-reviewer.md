@@ -74,7 +74,7 @@ You may run read-only commands and narrow reproductions to confirm a finding. Do
 
 ## Report format
 
-Return `READY_FOR_TEST` (no blocker or major findings), `NEEDS_CHANGES`, `NEEDS_CONTEXT` or `BLOCKED`, with these sections:
+Return `APPROVED` (no blocker or major findings), `NEEDS_CHANGES`, `NEEDS_CONTEXT` or `BLOCKED`, with these sections:
 
 ```
 ## Spec compliance          AC1: met / not met, with evidence

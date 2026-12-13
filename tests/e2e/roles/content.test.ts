@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { fixture, installedIn } from '../helpers/docs.ts';
+import { fixture, holding, installedIn, shieldFiles } from '../helpers/docs.ts';
 import { isFile, read } from '../helpers/fs.ts';
 import { inst, project } from '../helpers/run.ts';
 import { frontmatter } from '../helpers/text.ts';
@@ -9,6 +9,7 @@ import { frontmatter } from '../helpers/text.ts';
 const DONE_EXCEPTION =
     "the Editor ran every command in the plan's Verification";
 const DOCUMENTS_ONLY = "Test-first doesn't apply: documents only.";
+const OLD_PASS = /READY_FOR_TEST/;
 
 describe('Content roles', () => {
     const C = () => fixture('content');
@@ -105,6 +106,16 @@ describe('Content roles', () => {
         });
         it('the Architect plans documents without test-first', () =>
             assert.ok(agent(A(), 'architect').includes(DOCUMENTS_ONLY)));
+        it('the Editor passes a change with APPROVED, which names no later phase', () => {
+            assert.ok(agent(A(), 'editor').includes('Return `APPROVED`'));
+            assert.ok(
+                read(join(A(), '.agents/handoffs.md')).includes(
+                    '| `APPROVED` | Meets the plan',
+                ),
+            );
+            assert.ok(dispatcher().includes('3. `APPROVED`: the next phase'));
+            assert.deepEqual(holding(A(), shieldFiles(A()), OLD_PASS), []);
+        });
     });
 
     describe('with the engineering roles', () => {
@@ -118,6 +129,10 @@ describe('Content roles', () => {
         });
         it('the Architect keeps test-first', () =>
             assert.ok(!agent(E(), 'architect').includes(DOCUMENTS_ONLY)));
+        it('the Reviewer passes a change with APPROVED', () => {
+            assert.ok(agent(E(), 'reviewer').includes('Return `APPROVED`'));
+            assert.deepEqual(holding(E(), shieldFiles(E()), OLD_PASS), []);
+        });
     });
 
     it('with the Developer and no Reviewer, the Editor reviews', () => {

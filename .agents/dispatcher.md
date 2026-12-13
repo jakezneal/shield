@@ -265,7 +265,7 @@ No coding role is installed, so the user builds the change.
 
 1. Dispatch a **new Reviewer**, never a continuation of the role that built the change, with the run folder path and round number.
 2. Save the report as `review-<n>.md`.
-3. `READY_FOR_TEST`: the next phase. `NEEDS_CHANGES`: the fix loop.
+3. `APPROVED`: the next phase. `NEEDS_CHANGES`: the fix loop.
 <!-- /role -->
 <!-- role: editor !reviewer -->
 
@@ -273,7 +273,7 @@ No coding role is installed, so the user builds the change.
 
 1. Dispatch a **new Editor**, never a continuation of the role that built the change, with the run folder path and round number.
 2. Save the report as `review-<n>.md`.
-3. `READY_FOR_TEST`: the next phase. `NEEDS_CHANGES`: the fix loop.
+3. `APPROVED`: the next phase. `NEEDS_CHANGES`: the fix loop.
 <!-- /role -->
 <!-- role: tester -->
 

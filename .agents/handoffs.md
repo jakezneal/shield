@@ -289,7 +289,7 @@ Each role's file says which of these it uses.
 | `ESCALATE` | The work needs a heavier scenario | Ask the user |
 <!-- /role -->
 <!-- role: reviewer|editor -->
-| `READY_FOR_TEST` | Meets the plan, no blocker or major findings | The next phase |
+| `APPROVED` | Meets the plan, no blocker or major findings | The next phase |
 | `NEEDS_CHANGES` | At least one blocker or major finding | Fix loop |
 <!-- /role -->
 <!-- role: tester -->
