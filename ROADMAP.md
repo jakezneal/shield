@@ -37,8 +37,9 @@ Shield is mainly for its author for now: building new codebases and improving ex
 23. NPM1 part 4a: The role catalogue for forge (built)
 24. NPM1 part 4b: A programmatic API for forge
 25. CT1: Writer and Editor for documents-only repositories (built)
+26. DOC1: Role group docs (built)
 
-Later: S4 sales (inbox triage), PM1 Product Manager without web tools, TK1 tickets from several sources (to discuss), Trello live (through a connector, once one is set up and checked), DM4 content (campaign copy, schedule, production and posting), DOC1 role group docs, C1b business roles and hiring, T6, T2, T7, known issues.
+Later: S4 sales (inbox triage), PM1 Product Manager without web tools, TK1 tickets from several sources (to discuss), Trello live (through a connector, once one is set up and checked), DM4 content (campaign copy, schedule, production and posting), C1b business roles and hiring, T6, T2, T7, known issues.
 
 ## R. Run shield on a real project and measure it
 
@@ -330,6 +331,8 @@ Follow-ups: a guard against `--update` moving a project to an older version (npx
 - the group is `content`, which DM4's roles may join.
 
 ## DOC1. Role group docs
+
+**Status:** built on 13/12/2026, no release needed. Decided by the user: it goes ahead now, with today's groups, so the "Depends on" line below was set aside; a page per group plus topic pages for models, tools and permissions, the catalogue and contributing; `README.md` links the pages by absolute GitHub URLs on `main`; `docs/` isn't in the npm package, so no changeset; and `tests/unit/docs.test.ts` keeps the pages in step with `catalogue.ts`.
 
 **Outcome:** a `docs/` folder with one Markdown file per role group (engineering, design, product, venture, career, marketing, sales and any later groups), holding each group's commands, steps and notes now in `README.md`. `README.md` keeps the overview, installing and updating, and links to each group's file.
 
