@@ -47,6 +47,12 @@ const GROUPS = [
         docs: ['sales.md'],
         command: 'shield-sales',
     },
+    {
+        role: 'social-strategist',
+        set: 'social',
+        docs: ['social.md'],
+        command: 'shield-social',
+    },
 ];
 const SCRIPTS = [
     ['.agents/scripts/shield-jobs.mjs', ['job-scout']],

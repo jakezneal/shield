@@ -6,8 +6,8 @@ Every role's model, in every tool, is set in one table: `.agents/models.md` in y
 
 | Role | Claude Code | Codex | Cursor |
 |---|---|---|---|
-| Architect, Reviewer, Evidence Reviewer, Editor | `opus`, high effort | `gpt-6.2-astra`, high | `claude-opus-5-5[effort=high]` |
-| Product Manager, Venture Planner, Marketing Strategist, Outreach Writer, Solutions Consultant, Proposal Writer, Technical Auditor | `opus` | `gpt-6.2-astra`, medium | `claude-opus-5-5` |
+| Architect, Reviewer, Evidence Reviewer, Editor, Social Editor | `opus`, high effort | `gpt-6.2-astra`, high | `claude-opus-5-5[effort=high]` |
+| Product Manager, Venture Planner, Marketing Strategist, Outreach Writer, Solutions Consultant, Proposal Writer, Technical Auditor, Social Strategist, Social Writer | `opus` | `gpt-6.2-astra`, medium | `claude-opus-5-5` |
 | Designer, Information Architect, UX Designer, Developer, Tester, Product Owner, Market Researcher, Job Scout, Job Matcher, SEO and Analytics Analyst, Lead Researcher, Writer | `sonnet` | `gpt-6.2-sol`, medium | `claude-sonnet-5-5` |
 
 **Scenarios** change some roles' models for one run. The Architect names a scenario in each plan, with a reason, and you can choose another when you approve it:

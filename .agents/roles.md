@@ -30,4 +30,7 @@ Each role's instructions are in its agent file: `.claude/agents/shield-<id>.md` 
 | Technical Auditor | sales | lead-researcher | Checks a client's site from outside (speed, accessibility, search basics, security headers, stack) and, where the client agreed, reads its code. Changes nothing |
 | Writer | content | - | Writes the documents an approved plan asks for (Markdown, CSV and other text) when no coding role is installed. Writes no code |
 | Editor | content | - | Checks the change against the plan and the project's writing rules, and runs the plan's checks, when no review role is installed. Edits nothing |
+| Social Strategist | social | - | Plans social content for each account from the project's own sources, and fills the schedule with topics. Edits nothing |
+| Social Writer | social | social-strategist | Drafts posts for scheduled rows in each account's voice, with a source for every claim. Posts nothing |
+| Social Editor | social | social-writer | Checks each draft against the guidelines, the account's voice file and its sources. Edits nothing |
 <!-- /table -->

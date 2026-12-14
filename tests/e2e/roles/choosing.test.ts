@@ -61,13 +61,13 @@ describe('Choosing roles', () => {
             ),
         ));
     const both = project('roles-both-groups');
-    it('--roles engineering,design,product,venture,career,marketing,sales,content succeeds', () =>
+    it('--roles engineering,design,product,venture,career,marketing,sales,content,social succeeds', () =>
         succeeds(
             both,
             '--roles',
-            'engineering,design,product,venture,career,marketing,sales,content',
+            'engineering,design,product,venture,career,marketing,sales,content,social',
         ));
-    it('engineering,design,product,venture,career,marketing,sales,content installs every role', () =>
+    it('engineering,design,product,venture,career,marketing,sales,content,social installs every role', () =>
         assert.ok(installedIn(both, ...ROLES)));
     const all = project('roles-all');
     it('--roles all succeeds', () => succeeds(all, '--roles', 'all'));

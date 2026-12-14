@@ -28,6 +28,9 @@ Which model each role runs on, in each tool. This table is the single place to c
 | Technical Auditor | `opus` | `-` | `gpt-6.2-astra` | `medium` | `claude-opus-5-5` |
 | Writer | `sonnet` | `-` | `gpt-6.2-sol` | `medium` | `claude-sonnet-5-5` |
 | Editor | `opus` | `high` | `gpt-6.2-astra` | `high` | `claude-opus-5-5[effort=high]` |
+| Social Strategist | `opus` | `-` | `gpt-6.2-astra` | `medium` | `claude-opus-5-5` |
+| Social Writer | `opus` | `-` | `gpt-6.2-astra` | `medium` | `claude-opus-5-5` |
+| Social Editor | `opus` | `high` | `gpt-6.2-astra` | `high` | `claude-opus-5-5[effort=high]` |
 <!-- /table -->
 
 `-` means the tool's default. The Dispatcher runs on whatever model your session uses.
@@ -151,6 +154,15 @@ Check which models you can use: `claude` `/model`, `codex` `/model`, or `agent m
 <!-- /role -->
 <!-- role: editor -->
 - **Editor**: the most capable reasoning model. Its checks may be the last before you commit.
+<!-- /role -->
+<!-- role: social-strategist -->
+- **Social Strategist**: a capable reasoning model. Its plan sets what every account posts for weeks.
+<!-- /role -->
+<!-- role: social-writer -->
+- **Social Writer**: a capable reasoning model. Its posts go out under the account owner's name.
+<!-- /role -->
+<!-- role: social-editor -->
+- **Social Editor**: the most capable reasoning model. Its check is the last before you approve a post.
 <!-- /role -->
 <!-- role: developer reviewer -->
 - Where a tool offers more than one provider, a Reviewer from a different model family to the Developer gives a more independent review.

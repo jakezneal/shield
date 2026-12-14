@@ -38,4 +38,7 @@ Shield never overwrites this file.
 | Technical Auditor | - |
 | Writer | - |
 | Editor | - |
+| Social Strategist | - |
+| Social Writer | - |
+| Social Editor | - |
 <!-- /table -->

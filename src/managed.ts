@@ -88,6 +88,7 @@ export const INSTALL_CONDITIONS = {
     '.agents/job-sources.md': 'job-scout',
     '.agents/marketing.md': 'marketing-strategist',
     '.agents/sales.md': 'lead-researcher',
+    '.agents/social.md': 'social-strategist',
     '.agents/scripts/shield-jobs.mjs': 'job-scout',
     '.agents/scripts/shield-site-check.mjs': 'technical-auditor',
     '.agents/scripts/shield-backlog.mjs': 'lead-researcher product-manager',
@@ -102,6 +103,7 @@ export const INSTALL_CONDITIONS = {
     '.claude/skills/shield-jobs/SKILL.md': 'job-scout',
     '.claude/skills/shield-market/SKILL.md': 'marketing-strategist',
     '.claude/skills/shield-sales/SKILL.md': 'lead-researcher',
+    '.claude/skills/shield-social/SKILL.md': 'social-strategist',
 } satisfies Record<string, string>;
 
 const conditions: Readonly<Record<string, string | undefined>> =

@@ -33,6 +33,12 @@ A team of AI roles assembled for this project, coordinated by your main assistan
 <!-- role: solutions-consultant technical-auditor -->
 | Set up a sales profile, find companies that fit, research one before a call, draft outreach for you to send, scope work from your call notes, draft proposals for you to check, and audit a client's website against its brief | `/shield-sales [setup, find, research <company>, email <company>, scope <company>, propose <company>, brief <company>, audit <company>, pipeline, forget <name>]` | `$shield-sales ...` |
 <!-- /role -->
+<!-- role: social-strategist !social-writer -->
+| Set up social settings and a voice file per account, plan content and fill the schedule, and record what you posted | `/shield-social [setup, plan [weeks], posted <row> <url>]` | `$shield-social ...` |
+<!-- /role -->
+<!-- role: social-writer -->
+| Set up social settings and a voice file per account, plan content, draft posts from your own sources and check them, for you to approve and post | `/shield-social [setup, plan [weeks], draft [week or row], approve <row>, posted <row> <url>]` | `$shield-social ...` |
+<!-- /role -->
 | Show, draft, refine or prioritise tickets | `/shield-ticket [idea, refine <ID>, prioritise, done <ID>]` | `$shield-ticket ...` |
 | Set up tickets, roles and memory | `/shield-init` | `$shield-init` |
 
@@ -167,6 +173,9 @@ Each product role is `none`, `human` or `agent` in `.memory/workflow.md`. With `
 <!-- role: solutions-consultant -->
 - It never stores secrets or credentials, and keeps personal data only where you give it: your own details in its profiles, and for sales, the contacts you give it, in each company's `.memory/contacts.md`, and the discovery notes you give it, in each company's `discovery/`.
 <!-- /role -->
+<!-- role: social-strategist -->
+- It never posts, schedules or publishes on a social platform, or signs in to one: you post every draft, and each account's voice file holds how its owner writes, never contact details.
+<!-- /role -->
 
 ## Files
 
@@ -197,6 +206,9 @@ Each product role is `none`, `human` or `agent` in `.memory/workflow.md`. With `
 <!-- /role -->
 <!-- role: solutions-consultant technical-auditor -->
 | `clients/` | Your sales profile, pipeline, company research, contacts, drafts, discovery notes, scopes, proposals, client briefs and audits | Never |
+<!-- /role -->
+<!-- role: social-strategist -->
+| `marketing/social/` | Your social settings, voices, content plan, schedule, drafts and reports | Never |
 <!-- /role -->
 | `.agents/skills/shield*/` | Commands for Codex and Cursor, one file each | Yes, unless you've edited them |
 | `.skills/principles.md`, `registry.md` | Shared engineering practices and skill routing | Yes, unless you've edited them |

@@ -1,4 +1,5 @@
 // Ports of the old suite's awk helpers. Each takes a file's text.
+import assert from 'node:assert/strict';
 import { chomp, lines } from './fs.ts';
 
 /** "" when there is none. */
@@ -36,6 +37,14 @@ export function bodyOf(text: string): string {
         } else if (line === '---') fences++;
     }
     return chomp(out.join('\n'));
+}
+
+/** From a heading line to the next `## ` heading. */
+export function section(text: string, heading: string): string {
+    const start = text.indexOf(`\n${heading}\n`);
+    assert.notEqual(start, -1, heading);
+    const end = text.indexOf('\n## ', start + heading.length + 2);
+    return text.slice(start, end === -1 ? undefined : end);
 }
 
 export function tomlBody(text: string): string {

@@ -14,6 +14,7 @@ export const catalogue = {
     { id: "marketing", name: "Marketing" },
     { id: "sales", name: "Sales" },
     { id: "content", name: "Content" },
+    { id: "social", name: "Social" },
   ],
   roles: [
     {
@@ -308,6 +309,45 @@ export const catalogue = {
       group: "content",
       requires: [],
       job: "Checks the change against the plan and the project's writing rules, and runs the plan's checks, when no review role is installed. Edits nothing",
+      cursorReadonly: true,
+      models: {
+        claude: { model: "opus", effort: "high" },
+        codex: { model: "gpt-6.2-astra", effort: "high" },
+        cursor: { model: "claude-opus-5-5[effort=high]" },
+      },
+    },
+    {
+      id: "social-strategist",
+      name: "Social Strategist",
+      group: "social",
+      requires: [],
+      job: "Plans social content for each account from the project's own sources, and fills the schedule with topics. Edits nothing",
+      cursorReadonly: true,
+      models: {
+        claude: { model: "opus" },
+        codex: { model: "gpt-6.2-astra", effort: "medium" },
+        cursor: { model: "claude-opus-5-5" },
+      },
+    },
+    {
+      id: "social-writer",
+      name: "Social Writer",
+      group: "social",
+      requires: ["social-strategist"],
+      job: "Drafts posts for scheduled rows in each account's voice, with a source for every claim. Posts nothing",
+      cursorReadonly: true,
+      models: {
+        claude: { model: "opus" },
+        codex: { model: "gpt-6.2-astra", effort: "medium" },
+        cursor: { model: "claude-opus-5-5" },
+      },
+    },
+    {
+      id: "social-editor",
+      name: "Social Editor",
+      group: "social",
+      requires: ["social-writer"],
+      job: "Checks each draft against the guidelines, the account's voice file and its sources. Edits nothing",
       cursorReadonly: true,
       models: {
         claude: { model: "opus", effort: "high" },

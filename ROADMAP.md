@@ -38,6 +38,8 @@ Shield is mainly for its author for now: building new codebases and improving ex
 24. NPM1 part 4b: A programmatic API for forge
 25. CT1: Writer and Editor for documents-only repositories (built)
 26. DOC1: Role group docs (built)
+27. SO1 part 1: Social planning and drafting (built)
+28. SO1 part 2: Social graphics in Figma
 
 Later: S4 sales (inbox triage), PM1 Product Manager without web tools, TK1 tickets from several sources (to discuss), Trello live (through a connector, once one is set up and checked), DM4 content (campaign copy, schedule, production and posting), C1b business roles and hiring, T6, T2, T7, known issues.
 
@@ -318,6 +320,8 @@ Follow-ups: a guard against `--update` moving a project to an older version (npx
 
 **Outcome:** a content group: campaign copy (moved here from the old DM3), a content schedule, producing the content and posting it. Needs a decision on writes to outside systems, which shield's roles have never made.
 
+Planning and drafting social posts is SO1, in its own `social` group. Posting stays out of both.
+
 **Depends on:** DM2.
 
 ## CT1. Writer and Editor for documents-only repositories
@@ -337,6 +341,28 @@ Follow-ups: a guard against `--update` moving a project to an older version (npx
 **Outcome:** a `docs/` folder with one Markdown file per role group (engineering, design, product, venture, career, marketing, sales and any later groups), holding each group's commands, steps and notes now in `README.md`. `README.md` keeps the overview, installing and updating, and links to each group's file.
 
 **Depends on:** S3 part 2, S4 and DM4, so the docs are written once the new roles exist. Requested by the user on 08/12/2026 because `README.md` is getting long. Neither file is installed, so it needs no version bump or parity run.
+
+## SO1. Social planning and drafting
+
+**Outcome:** a `social` group and `/shield-social`, so a project can plan content for several accounts (for example a company page and its founders' own pages, LinkedIn first) and draft posts from its own files. The Social Strategist plans and fills the schedule with sourced topics, the Social Writer drafts posts in each account's voice, and the Social Editor checks them in a fresh context against the guidelines, the account's voice file and their sources. The command keeps `marketing/social/`: settings, a voice file per account, the plan, the schedule, drafts and reports. Nothing is posted, scheduled on a platform or signed in to: the user approves, posts and records every post.
+
+**Status:** part 1 built on 14/12/2026. Decided by the user:
+- two runs: part 1 is the group, the command (`setup`, `plan`, `draft`, `approve`, `posted` and a schedule view), docs and tests; part 2 adds graphics;
+- the Social Editor is a role of its own, and the content group's Editor stays generic;
+- the roles are read-only and the Dispatcher saves every file, as in sales; the folder is fixed at `marketing/social/`, with paths in its settings file; language and spelling come only from those settings;
+- `posted` records the date and the post's address only: results tracking and reviews based on results come later;
+- video posts and scripts are out of the first version: text, image and carousel posts only.
+
+**Part 2, graphics in Figma.** Decided by the user on 14/12/2026, to build in its own run at the `high-risk` scenario, since it is shield's first write by a role to an outside system:
+- the existing Designer fills templates, in a graphics mode, and writes to Figma only when the social command's graphics mode dispatches it, with the user's yes each time;
+- only four Figma tools, named exactly in the Designer's `.skills/tools.md` row: `create_session`, `get_metadata`, `get_screenshot` and `use_figma`, never the whole server;
+- it duplicates the row's template frame, sets only the editable text layers the guidelines name, checks with a screenshot that the text fits, and changes nothing else; it returns the frame's link, and the user exports the image;
+- the Designer no longer requires the Architect, so `--add-roles designer` works in a project without it;
+- without a Designer or Figma tools, or when the user declines, the user fills the template by hand from the draft's Template fields.
+
+Whether a `readonly: true` Cursor subagent can call MCP tools is unconfirmed, so part 2 must record graphics in Cursor as not verified.
+
+**Depends on:** G1, DM2.
 
 ## C1b. Business roles and hiring
 
