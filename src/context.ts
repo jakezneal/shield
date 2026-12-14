@@ -14,6 +14,8 @@ export const MD_START = '<!-- shield:start';
 export const MD_END = '<!-- shield:end';
 export const GI_START = '# shield:start';
 export const GI_END = '# shield:end';
+/** Shield's guidance for Claude Code in a local install, in place of the AGENTS.md section. */
+export const LOCAL_RULES = '.claude/rules/shield.md';
 
 export interface Context {
     srcDir: string;
@@ -21,6 +23,8 @@ export interface Context {
     version: string;
     dryRun: boolean;
     force: boolean;
+    /** Writes nothing to AGENTS.md, CLAUDE.md or .gitignore (--local). */
+    local: boolean;
     /** Names the .shield/backups folder for this run. */
     stamp: string;
     /** The chosen tools, space-separated. */

@@ -7,12 +7,16 @@ import {
     renderAgent,
     roleTools,
 } from './agents.ts';
+import { withoutMarkerLines } from './blocks.ts';
 import { roleName } from './catalogue.ts';
 import {
     type Context,
     hasRole,
     hasTool,
+    LOCAL_RULES,
     MANIFEST,
+    MD_END,
+    MD_START,
     SEED_FILES,
     toolList,
 } from './context.ts';
@@ -138,6 +142,7 @@ export function listManaged(ctx: Context): string[] {
     }
     if (hasTool(ctx, 'claude'))
         paths.push('.claude/hooks/shield-save-report.mjs', ...skillFiles(ctx));
+    if (ctx.local && hasTool(ctx, 'claude')) paths.push(LOCAL_RULES);
     if (hasTool(ctx, 'codex') || hasTool(ctx, 'cursor')) {
         paths.push(
             ...skillFiles(ctx).map((p) =>
@@ -249,7 +254,14 @@ export function stageFiles(ctx: Context): void {
     ctx.stage = new Map();
     for (const f of [...ctx.managed, ...SEED_FILES]) {
         let content: string;
-        if (globMatch(f, '.claude/agents/shield-', '.md'))
+        if (f === LOCAL_RULES) {
+            const template = readSource(ctx, 'templates/AGENTS.block.md');
+            if (template === undefined)
+                throw new Die(
+                    `shield's AGENTS.md section wasn't found (templates/AGENTS.block.md in ${ctx.srcDir})`,
+                );
+            content = withoutMarkerLines(template, MD_START, MD_END);
+        } else if (globMatch(f, '.claude/agents/shield-', '.md'))
             content = stageAgent(ctx, 'claude', f, tools);
         else if (globMatch(f, '.codex/agents/shield-', '.toml'))
             content = stageAgent(ctx, 'codex', f, tools);
@@ -555,6 +567,7 @@ export function writeManifest(ctx: Context): void {
         ctx.tools,
         ctx.roles.join(' '),
         ctx.newManifest,
+        ctx.local,
     );
     const path = at(ctx, MANIFEST);
     if (isFile(path) && Buffer.from(out).equals(readFileSync(path))) return;

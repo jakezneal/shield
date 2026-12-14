@@ -1,11 +1,15 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import {
     appendBlock,
     hasMarker,
+    ignoresShield,
     importsAgents,
     removeBlock,
     replaceBlock,
+    withoutMarkerLines,
 } from '../../src/blocks.ts';
 
 const START = '<!-- shield:start';
@@ -115,5 +119,92 @@ describe('CLAUDE.md importing AGENTS.md', () => {
         assert.equal(importsAgents('@AGENTS.md.bak\n'), false);
         assert.equal(importsAgents(' @AGENTS.md\n'), false);
         assert.equal(importsAgents(''), false);
+    });
+});
+
+describe(".gitignore ignoring .shield outside shield's section", () => {
+    const GSTART = '# shield:start';
+    const GEND = '# shield:end';
+
+    it('accepts the four exact forms, with trailing spaces, tabs or a carriage return', () => {
+        for (const line of [
+            '.shield',
+            '.shield/',
+            '/.shield',
+            '/.shield/',
+            '.shield/  ',
+            '.shield\t',
+            '/.shield\r',
+        ]) {
+            assert.equal(
+                ignoresShield(`node_modules\n${line}\n`, GSTART, GEND),
+                true,
+                JSON.stringify(line),
+            );
+        }
+        assert.equal(ignoresShield('.shield', GSTART, GEND), true);
+    });
+
+    it('rejects other lines', () => {
+        for (const line of [
+            '.shield-old',
+            '# .shield/',
+            ' .shield',
+            '.shield/x',
+            '!.shield/',
+            '.shields',
+            '',
+        ]) {
+            assert.equal(
+                ignoresShield(`a\n${line}\n`, GSTART, GEND),
+                false,
+                JSON.stringify(line),
+            );
+        }
+    });
+
+    it("doesn't count the line inside shield's own section", () => {
+        const section = `${GSTART} (managed)\n.shield/\n${GEND}\n`;
+        assert.equal(ignoresShield(`a\n\n${section}`, GSTART, GEND), false);
+        assert.equal(
+            ignoresShield(`.shield\n\n${section}`, GSTART, GEND),
+            true,
+        );
+        assert.equal(
+            ignoresShield(`${section}/.shield/\n`, GSTART, GEND),
+            true,
+        );
+    });
+});
+
+describe('a block without its marker lines', () => {
+    it('drops the start and end marker lines and keeps the rest', () => {
+        assert.equal(withoutMarkerLines(block, START, END), 'New text.\n');
+        assert.equal(
+            withoutMarkerLines(
+                `${START} x\n## Title\n\n- a\n${END}\n`,
+                START,
+                END,
+            ),
+            '## Title\n\n- a\n',
+        );
+    });
+
+    it('turns the AGENTS.md template into its body', () => {
+        const template = readFileSync(
+            join(import.meta.dirname, '../../templates/AGENTS.block.md'),
+            'utf8',
+        );
+        const body = withoutMarkerLines(template, START, END);
+        assert.ok(body.startsWith('## shield agent team\n'));
+        assert.ok(!body.includes('shield:start'));
+        assert.ok(!body.includes('shield:end'));
+        assert.equal(
+            body,
+            template
+                .split('\n')
+                .filter((l) => !l.startsWith(START) && !l.startsWith(END))
+                .join('\n'),
+        );
     });
 });

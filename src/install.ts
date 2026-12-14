@@ -19,6 +19,7 @@ import { at, isDirectory, isFile, notice } from './files.ts';
 import { createLineReader, readStdinChunk, writeErr, writeOut } from './io.ts';
 import {
     checkManifestPaths,
+    installedLocal,
     installedRoles,
     installedTools,
     installedVersion,
@@ -96,6 +97,11 @@ Options:
   --tools <list> Which tools to install adapters for, comma-separated, from
                 claude, codex and cursor. Default: all three on install, and
                 the tools chosen last time on update.
+  --local       Use shield privately: write nothing to AGENTS.md, CLAUDE.md
+                or .gitignore, and remove shield's sections from them. Claude
+                Code reads shield's guidance from .claude/rules/shield.md.
+                Updates remember it.
+  --no-local    With --update, turn a local install back into a normal one.
   --dry-run     Show what would change, without changing anything.
   --force       Replace files that clash with shield's, or that you've edited.
                 Originals are backed up under .shield/backups/<timestamp>/.
@@ -121,6 +127,8 @@ interface Options {
     rolesGiven: boolean;
     addRolesArg: string;
     addRolesGiven: boolean;
+    /** undefined when neither --local nor --no-local is given. */
+    local: boolean | undefined;
 }
 
 /** The working folder as the shell's pwd shows it: PWD when that is this folder, otherwise the real path. */
@@ -152,7 +160,10 @@ function parseArguments(
         rolesGiven: false,
         addRolesArg: '',
         addRolesGiven: false,
+        local: undefined,
     };
+    let localGiven = false;
+    let noLocalGiven = false;
     const addToRoles = (list: string) => {
         options.addRolesArg = options.addRolesGiven
             ? `${options.addRolesArg},${list}`
@@ -204,6 +215,8 @@ function parseArguments(
             addToRoles(arg.slice('--add-roles='.length));
         } else if (arg === '--update') setMode(Mode.Update);
         else if (arg === '--uninstall') setMode(Mode.Uninstall);
+        else if (arg === '--local') localGiven = true;
+        else if (arg === '--no-local') noLocalGiven = true;
         else if (arg === '--dry-run') options.dryRun = true;
         else if (arg === '--force') options.force = true;
         else if (arg === '-h' || arg === '--help') {
@@ -217,6 +230,16 @@ function parseArguments(
             throw new Die(`unknown option: ${arg}`);
         }
     }
+    if (localGiven && noLocalGiven)
+        throw new Die('choose only one of --local and --no-local');
+    if (options.mode === Mode.Uninstall) {
+        if (localGiven)
+            throw new Die('choose only one of --local and --uninstall');
+        if (noLocalGiven)
+            throw new Die('choose only one of --no-local and --uninstall');
+    }
+    if (localGiven) options.local = true;
+    else if (noLocalGiven) options.local = false;
     if (options.addRolesGiven) {
         if (options.rolesGiven)
             throw new Die('choose only one of --roles and --add-roles');
@@ -259,6 +282,13 @@ function say(text: string): void {
     writeOut(`${text}\n`);
 }
 
+function localNote(): void {
+    notice(
+        'note',
+        'shield writes nothing to AGENTS.md, CLAUDE.md or .gitignore, so keep its files out of git yourself, for example in .git/info/exclude',
+    );
+}
+
 function isGitRepository(target: string): boolean | undefined {
     const result = spawnSync('git', ['-C', target, 'rev-parse', '--git-dir'], {
         stdio: 'ignore',
@@ -299,6 +329,7 @@ async function run(
         version,
         dryRun: options.dryRun,
         force: options.force,
+        local: false,
         stamp: timestamp(),
         tools,
         roles: [],
@@ -335,6 +366,7 @@ async function run(
                 );
             }
             ctx.tools = ctx.tools === '' ? ALL_TOOLS : ctx.tools;
+            ctx.local = options.local ?? false;
             if (options.rolesGiven) {
                 chooseRoles(
                     options.rolesArg,
@@ -356,6 +388,7 @@ async function run(
             say(
                 `Installing shield ${version} into ${target} for: ${ctx.tools} (roles: ${ctx.roles.join(' ')})`,
             );
+            if (ctx.local) localNote();
             stageFiles(ctx);
             if (isGitRepository(target) === false) {
                 notice(
@@ -383,6 +416,8 @@ async function run(
                 ctx.tools === ''
                     ? installedTools(ctx.oldManifest) || ALL_TOOLS
                     : ctx.tools;
+            const wasLocal = installedLocal(ctx.oldManifest);
+            ctx.local = options.local ?? wasLocal;
             const oldRoles =
                 installedRoles(ctx.oldManifest) || catalogue.ids.join(' ');
             let nothingToAdd = false;
@@ -416,6 +451,7 @@ async function run(
             say(
                 `Updating shield ${installedVersion(ctx.oldManifest)} to ${version} in ${target} for: ${ctx.tools} (roles: ${ctx.roles.join(' ')})`,
             );
+            if (ctx.local && !wasLocal) localNote();
             if (nothingToAdd)
                 notice(
                     'note',
@@ -441,14 +477,11 @@ async function run(
             uninstallManaged(ctx);
             removeBlockFrom(ctx, 'AGENTS.md', MD_START, MD_END);
             removeBlockFrom(ctx, 'CLAUDE.md', MD_START, MD_END);
-            if (isDirectory(at(ctx, '.shield'))) {
-                notice(
-                    'kept',
-                    '.gitignore entry for .shield/ (the folder still holds run history)',
-                );
-            } else {
-                removeBlockFrom(ctx, '.gitignore', GI_START, GI_END);
-            }
+            removeBlockFrom(ctx, '.gitignore', GI_START, GI_END, () =>
+                isDirectory(at(ctx, '.shield'))
+                    ? '.gitignore entry for .shield/ (the folder still holds run history)'
+                    : undefined,
+            );
             break;
         }
     }
@@ -471,7 +504,11 @@ function summary(ctx: Context, mode: ModeType): void {
             say(`Installed shield ${ctx.version}.`);
             say('');
             say('Next steps:');
-            say('  1. Review the new files (git status) and commit them.');
+            say(
+                ctx.local
+                    ? "  1. Check that git ignores shield's files: git status should list none of them."
+                    : '  1. Review the new files (git status) and commit them.',
+            );
             say(
                 '  2. Start a new session in your tool so it loads the shield agents and skills.',
             );

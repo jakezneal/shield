@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import { Die } from '../../src/die.ts';
 import {
     checkManifestPaths,
+    installedLocal,
     installedRoles,
     installedTools,
     installedVersion,
@@ -80,6 +81,35 @@ describe('the manifest', () => {
                 'h2  b.md',
             ]),
             "# shield 0.7.0\n# tools: claude cursor\n# roles: tester\n# Checksums of the shield files installed here, used by shield's installer for --update and --uninstall. Do not edit.\nh1  a.md\nh2  b.md\n",
+        );
+    });
+
+    it('writes # local: yes after the roles only for a local install', () => {
+        const header =
+            "# Checksums of the shield files installed here, used by shield's installer for --update and --uninstall. Do not edit.\n";
+        assert.equal(
+            serialiseManifest('0.7.0', 'claude', 'tester', ['h1  a.md'], true),
+            `# shield 0.7.0\n# tools: claude\n# roles: tester\n# local: yes\n${header}h1  a.md\n`,
+        );
+        assert.equal(
+            serialiseManifest('0.7.0', 'claude', 'tester', ['h1  a.md'], false),
+            `# shield 0.7.0\n# tools: claude\n# roles: tester\n${header}h1  a.md\n`,
+        );
+        assert.equal(
+            serialiseManifest('0.7.0', 'claude', 'tester', ['h1  a.md'], false),
+            serialiseManifest('0.7.0', 'claude', 'tester', ['h1  a.md']),
+        );
+    });
+
+    it('reads whether the install is local', () => {
+        assert.equal(installedLocal('# shield 0.7.0\n# local: yes\n'), true);
+        assert.equal(installedLocal(text), false);
+        assert.equal(installedLocal('# local: no\n'), false);
+        assert.equal(
+            installedLocal(
+                serialiseManifest('0.7.0', 'claude', 'tester', [], true),
+            ),
+            true,
         );
     });
 

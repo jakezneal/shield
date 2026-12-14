@@ -133,12 +133,26 @@ npx @jakezneal/shield@latest --here --tools claude,cursor
 
 Updates remember the choice; pass `--tools` again with `--update` to change it. Roles work the same way: updates keep the roles you chose, `--add-roles <list>` adds to them and `--update --roles <list>` replaces them.
 
+### Local install
+
+If you use shield privately in a shared repository, where nothing of shield's should be committed, install it with `--local`:
+
+```bash
+npx @jakezneal/shield@latest --here --roles engineering --local
+```
+
+- Shield writes nothing to `AGENTS.md`, `CLAUDE.md` or `.gitignore`, and an update with `--local` removes the sections it added before. `.gitignore`'s section goes only when another line in the file already ignores `.shield/`, so run reports can't show up in git by mistake.
+- Keep shield's files out of git yourself, for example by listing `.agents/`, `.claude/`, `.memory/`, `.shield/`, `.skills/` and `.tickets/` in `.git/info/exclude`.
+- Claude Code reads shield's guidance from `.claude/rules/shield.md`, which updates keep current. If you copied shield's section into `CLAUDE.local.md` by hand, you can delete that copy. Deleting the rules file doesn't stick: the next update restores it, but an edited one is kept.
+- Codex and Cursor get the shield commands, but no guidance file.
+- Updates remember the choice. `--update --no-local` turns it off and adds the sections back. An installer older than this feature ignores it and adds them back too.
+
 ### What it adds to a project
 
 ```
 AGENTS.md          shield section between markers (your content is left alone)
 CLAUDE.md          "@AGENTS.md" import between markers, unless it already imports AGENTS.md (Claude Code only)
-.gitignore         ".shield/" between markers
+.gitignore         ".shield/" between markers, unless the file already ignores .shield/ with its own line
 .agents/           roles.md, Dispatcher procedure, handoffs, tickets, model table, templates, manifest
 .agents/skills/    shield commands for Codex and Cursor (one SKILL.md each)
 .skills/           shared principles, skill routing, local.md for project-specific skills, tools.md for each role's project tools

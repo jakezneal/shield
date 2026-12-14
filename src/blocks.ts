@@ -73,3 +73,36 @@ export function importsAgents(text: string): boolean {
         /^@(\.\/)?AGENTS\.md[ \t\n\r\f\v]*$/.test(line),
     );
 }
+
+/** A line outside shield's section that ignores .shield in one of the plain forms. Globs and negations aren't read. */
+export function ignoresShield(
+    text: string,
+    start: string,
+    end: string,
+): boolean {
+    let inside = false;
+    for (const line of lines(text)) {
+        if (inside) {
+            if (line.startsWith(end)) inside = false;
+            continue;
+        }
+        if (line.startsWith(start)) {
+            inside = true;
+            continue;
+        }
+        if (/^\/?\.shield\/?[ \t\r]*$/.test(line)) return true;
+    }
+    return false;
+}
+
+export function withoutMarkerLines(
+    text: string,
+    start: string,
+    end: string,
+): string {
+    return unlines(
+        lines(text).filter(
+            (line) => !line.startsWith(start) && !line.startsWith(end),
+        ),
+    );
+}

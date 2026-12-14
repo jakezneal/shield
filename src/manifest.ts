@@ -40,6 +40,11 @@ export function installedRoles(text: string): string {
     return headerValue(text, '# roles: ');
 }
 
+/** Set by --local, and kept by later updates until --no-local. */
+export function installedLocal(text: string): boolean {
+    return headerValue(text, '# local: ') === 'yes';
+}
+
 /** "" when none is recorded. */
 export function recordedHash(text: string, path: string): string {
     for (const f of entries(text)) if (f[1] === path) return f[0] ?? '';
@@ -76,11 +81,13 @@ export function serialiseManifest(
     tools: string,
     roles: string,
     fileLines: readonly string[],
+    local = false,
 ): string {
     return [
         `# shield ${version}`,
         `# tools: ${tools}`,
         `# roles: ${roles}`,
+        ...(local ? ['# local: yes'] : []),
         "# Checksums of the shield files installed here, used by shield's installer for --update and --uninstall. Do not edit.",
         ...fileLines,
     ]

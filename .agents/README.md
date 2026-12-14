@@ -36,7 +36,7 @@ A team of AI roles assembled for this project, coordinated by your main assistan
 | Show, draft, refine or prioritise tickets | `/shield-ticket [idea, refine <ID>, prioritise, done <ID>]` | `$shield-ticket ...` |
 | Set up tickets, roles and memory | `/shield-init` | `$shield-init` |
 
-In any other tool that reads `AGENTS.md`, ask the assistant to "use shield to …".
+In any other tool that reads `AGENTS.md`, ask the assistant to "use shield to …". A local install (shield's installer with `--local`) adds nothing to `AGENTS.md`: Claude Code reads shield's guidance from `.claude/rules/shield.md`, and other tools use the commands.
 <!-- role: reviewer|tester|editor -->
 If it can't run agents in separate contexts, shield will ask you to open a fresh session for the checks.
 <!-- /role -->
@@ -207,6 +207,7 @@ Each product role is `none`, `human` or `agent` in `.memory/workflow.md`. With `
 | `.claude/agents/`, `.claude/skills/shield*/` | Claude Code agents (each holds a role's full instructions) and commands | Yes, unless you've edited them |
 | `.codex/agents/` | Codex agents | Yes, unless you've edited them |
 | `.cursor/agents/` | Cursor agents | Yes, unless you've edited them |
+| `.claude/rules/shield.md` | Shield's guidance for Claude Code in a local install, in place of the `AGENTS.md` section | Yes, unless you've edited it |
 | `.agents/shield.manifest` | Installed version, tools, roles and file checksums | Yes |
 
 ## Customising

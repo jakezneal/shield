@@ -393,6 +393,7 @@ describe('a symlink that points to nothing', () => {
             newManifest: [],
             changes: 0,
             keptEdits: false,
+            local: false,
         } satisfies Context;
         assert.throws(
             () => backup(ctx, 'file'),
