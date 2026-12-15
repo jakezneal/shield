@@ -7,6 +7,9 @@ Shield never overwrites this file.
 ## Rules
 
 - Prefer read-only tools: docs, previews, story and test runners. Never give a role a tool that writes to an outside system (tickets, chat, deployments); those stay with the Dispatcher, as `.agents/tickets.md` describes.
+<!-- role: designer social-writer -->
+  The one exception is the Designer's Figma tools for filling social post templates, as `.agents/social.md` describes: `create_session`, `get_metadata`, `get_screenshot` and `use_figma`, by exact name, never the whole server.
+<!-- /role -->
 - Write exact tool names (`mcp__storybook__docs-list`) or a whole server (`mcp__storybook__*`), separated by commas. `-` means none.
 - In Claude Code, roles only get MCP tools listed here. After editing this table, rerun shield's installer with `--update` to apply it to `.claude/agents/`. Roles never get `Agent`, and only the role that edits code gets `Edit`, `Write` or `NotebookEdit`.
 

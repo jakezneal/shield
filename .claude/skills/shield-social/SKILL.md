@@ -1,7 +1,7 @@
 ---
 name: shield-social
 description: Plan and draft social posts with shield. Keep a content plan, a schedule and a voice file per account, draft posts for scheduled rows from the project's own sources and check them against the guidelines and each account's voice, all for the user to approve and post. Use when the user types /shield-social or $shield-social, or asks shield to plan social content or draft or check posts.
-argument-hint: [setup | plan [weeks] | draft [week|row] | approve <row> | posted <row> <url>]
+argument-hint: [setup | plan [weeks] | draft [week|row] | approve <row> | graphics [row] | posted <row> <url>]
 ---
 
 # Shield: social

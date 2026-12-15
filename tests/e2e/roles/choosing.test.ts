@@ -118,14 +118,14 @@ describe('Choosing roles', () => {
     refused('an unknown role', 'Not a role: cto', 'engineering,cto');
     refused('an empty list', 'No roles', ',');
     refused(
-        'the Designer without the Architect',
-        'designer needs architect',
-        'designer',
+        'the Social Writer without the Social Strategist',
+        'social-writer needs social-strategist',
+        'social-writer',
     );
     refused(
-        'the Designer with only the Developer',
-        'designer needs architect',
-        'designer,developer',
+        'the Social Writer with only the Developer',
+        'social-writer needs social-strategist',
+        'social-writer,developer',
     );
     const RQ = () => join(work(), 'source-requires');
     it('the catalogue copy declares a requirement', () => {

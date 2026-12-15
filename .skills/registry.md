@@ -60,6 +60,18 @@ Design roles review the design files a plan names, such as Figma frames, and onl
 - Codex and Cursor don't restrict tools per role, so there only the role's own rule keeps it read-only.
 - With no design tool, put screenshots or exports of the design in the plan.
 <!-- /role -->
+<!-- role: designer social-writer -->
+
+## Filling social templates
+
+The Designer fills social post templates in Figma for the social command, the one write to an outside system a role makes.
+
+- In `.skills/tools.md`, give the Designer exactly `create_session`, `get_metadata`, `get_screenshot` and `use_figma`, with the server prefix your tool shows: for example `mcp__figma__use_figma`, or `mcp__plugin_figma_figma__use_figma` for the Figma plugin. Then rerun shield's installer with `--update`.
+- Never give it the whole server or any other Figma tool.
+- Name `figma-use` as the Designer's skill for graphics where it is installed.
+- Codex and Cursor don't restrict tools per role, so there only the Designer's own rule limits what it calls.
+- It isn't yet verified that a read-only Cursor subagent can call MCP tools.
+<!-- /role -->
 <!-- role: marketing-strategist -->
 
 ## Auditing websites

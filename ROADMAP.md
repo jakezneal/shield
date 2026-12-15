@@ -39,7 +39,7 @@ Shield is mainly for its author for now: building new codebases and improving ex
 25. CT1: Writer and Editor for documents-only repositories (built)
 26. DOC1: Role group docs (built)
 27. SO1 part 1: Social planning and drafting (built)
-28. SO1 part 2: Social graphics in Figma
+28. SO1 part 2: Social graphics in Figma (built; not yet tried in a real Figma file)
 
 Later: S4 sales (inbox triage), PM1 Product Manager without web tools, TK1 tickets from several sources (to discuss), Trello live (through a connector, once one is set up and checked), DM4 content (campaign copy, schedule, production and posting), C1b business roles and hiring, T6, T2, T7, known issues.
 
@@ -322,6 +322,8 @@ Follow-ups: a guard against `--update` moving a project to an older version (npx
 
 Planning and drafting social posts is SO1, in its own `social` group. Posting stays out of both.
 
+The Designer's graphics mode (SO1 part 2) is the one write by a role to an outside system; posting stays out.
+
 **Depends on:** DM2.
 
 ## CT1. Writer and Editor for documents-only repositories
@@ -361,6 +363,16 @@ Planning and drafting social posts is SO1, in its own `social` group. Posting st
 - without a Designer or Figma tools, or when the user declines, the user fills the template by hand from the draft's Template fields.
 
 Whether a `readonly: true` Cursor subagent can call MCP tools is unconfirmed, so part 2 must record graphics in Cursor as not verified.
+
+**Part 2 status:** built on 15/12/2026, at the `high-risk` scenario, as `/shield-social graphics [row]`. Not yet tried in a real Figma file in any tool: a live dispatch in Claude Code, Codex or Cursor, whether a `readonly: true` Cursor subagent can call MCP tools, and whether plugin-prefixed MCP tools reach a Claude Code subagent through `tools:` are all unverified. Assumed in the plan, which the user approved on 15/12/2026:
+- the template frame and each field's text layer come from the social guidelines file; a field with no layer named uses the one text layer named exactly as the field;
+- the Figma file and graphics page are two new settings lines, and the graphics page must already exist;
+- a frame is named after its draft file and reused on a rerun, and a component template gets an instance;
+- the frame link is stored under `### Graphic` in the draft, and the schedule's columns and statuses stay as they are; a redraft drops the link;
+- by default graphics takes the checked and approved image and carousel rows that have a template and no graphic, at most 7;
+- the argument hint lists `graphics [row]` in every social install;
+- the Designer keeps `Bash` and the web tools, forbidden in graphics mode by rule; dropping them is a possible follow-up, as PM1 considers for the Product Manager;
+- the fallback says "No graphics role is installed", and points to `--add-roles design`.
 
 **Depends on:** G1, DM2.
 

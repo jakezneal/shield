@@ -34,8 +34,8 @@ export const catalogue = {
       id: "designer",
       name: "Designer",
       group: "design",
-      requires: ["architect"],
-      job: "Writes a design brief for UI work, when the plan needs one. Edits no code",
+      requires: [],
+      job: "Writes a design brief for UI work, when the plan needs one, and fills social post templates in Figma. Edits no code",
       cursorReadonly: true,
       models: {
         claude: { model: "sonnet" },

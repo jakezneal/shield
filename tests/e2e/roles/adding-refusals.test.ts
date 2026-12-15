@@ -79,8 +79,8 @@ describe('Refusing to add roles', () => {
         ['an unknown role', 'architect bogus', 'Not a role: bogus'],
         [
             'a missing requirement',
-            'designer',
-            'Missing roles: designer needs architect',
+            'social-writer',
+            'Missing roles: social-writer needs social-strategist',
         ],
     ] satisfies [string, string, string][]) {
         it(`refuses when the recorded roles hold ${name}`, () => {

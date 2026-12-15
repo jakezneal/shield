@@ -36,8 +36,11 @@ A team of AI roles assembled for this project, coordinated by your main assistan
 <!-- role: social-strategist !social-writer -->
 | Set up social settings and a voice file per account, plan content and fill the schedule, and record what you posted | `/shield-social [setup, plan [weeks], posted <row> <url>]` | `$shield-social ...` |
 <!-- /role -->
-<!-- role: social-writer -->
+<!-- role: social-writer !designer -->
 | Set up social settings and a voice file per account, plan content, draft posts from your own sources and check them, for you to approve and post | `/shield-social [setup, plan [weeks], draft [week or row], approve <row>, posted <row> <url>]` | `$shield-social ...` |
+<!-- /role -->
+<!-- role: social-writer designer -->
+| Set up social settings and a voice file per account, plan content, draft posts from your own sources and check them, and fill post templates in Figma, for you to approve and post | `/shield-social [setup, plan [weeks], draft [week or row], approve <row>, graphics [row], posted <row> <url>]` | `$shield-social ...` |
 <!-- /role -->
 | Show, draft, refine or prioritise tickets | `/shield-ticket [idea, refine <ID>, prioritise, done <ID>]` | `$shield-ticket ...` |
 | Set up tickets, roles and memory | `/shield-init` | `$shield-init` |
@@ -175,6 +178,9 @@ Each product role is `none`, `human` or `agent` in `.memory/workflow.md`. With `
 <!-- /role -->
 <!-- role: social-strategist -->
 - It never posts, schedules or publishes on a social platform, or signs in to one: you post every draft, and each account's voice file holds how its owner writes, never contact details.
+<!-- /role -->
+<!-- role: designer social-writer -->
+- The Designer writes to Figma only to fill a social post template, in the file your social settings name, after your yes for each request; you export the images.
 <!-- /role -->
 
 ## Files

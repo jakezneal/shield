@@ -43,6 +43,9 @@ Read `.agents/handoffs.md` before dispatching anything. It defines the run folde
   The only git change you make is creating or switching to the run's branch after plan approval.
 <!-- /role -->
 - **Outside systems need a yes.** Never write to Jira or any other outside system except as `.agents/tickets.md` allows.
+<!-- role: designer social-writer -->
+  The one role that writes to one is the Designer, filling social post templates in Figma as `.agents/social.md` describes, after the user's yes for each dispatch.
+<!-- /role -->
 - **No secrets.** Never put secrets, credentials, tokens or personal data in briefs, run files, tickets or memory.
 - **Report honestly.** A check that was not run is "not run", never "passed". Relay role statuses faithfully.
 <!-- role: !architect reviewer|tester|editor -->

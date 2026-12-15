@@ -2,12 +2,7 @@ import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import {
-    fixture,
-    installedIn,
-    recordedRoles,
-    refused,
-} from '../helpers/docs.ts';
+import { fixture, installedIn, recordedRoles } from '../helpers/docs.ts';
 import { isFile, read } from '../helpers/fs.ts';
 import { inst, project } from '../helpers/run.ts';
 import { frontmatter } from '../helpers/text.ts';
@@ -189,11 +184,14 @@ describe('Marketing roles', () => {
         );
     });
 
-    refused(
-        'the design group without the Architect',
-        'Missing roles: designer needs architect',
-        'design',
-    );
+    it('design,marketing installs without the Architect, where nothing dispatches the Designer', () => {
+        const dir = fixture('design,marketing');
+        assert.ok(
+            read(join(dir, '.claude/agents/shield-designer.md')).includes(
+                'No planning role and no drafting role for posts is installed, so nothing dispatches you.',
+            ),
+        );
+    });
 
     it('browser tools from .skills/tools.md reach the Marketing Strategist', () => {
         const dir = project('marketing-tools');

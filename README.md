@@ -113,7 +113,7 @@ It keeps the installed roles, accepts the same names, groups and `all` as `--rol
 | Group | Roles |
 |---|---|
 | [`engineering`](https://github.com/jakezneal/shield/blob/main/docs/engineering.md) | `architect`, `developer`, `reviewer`, `tester` |
-| [`design`](https://github.com/jakezneal/shield/blob/main/docs/design.md) | `designer`, `information-architect`, `ux-designer` (the Designer needs the Architect) |
+| [`design`](https://github.com/jakezneal/shield/blob/main/docs/design.md) | `designer`, `information-architect`, `ux-designer` |
 | [`product`](https://github.com/jakezneal/shield/blob/main/docs/product.md) | `product-owner`, `product-manager` |
 | [`venture`](https://github.com/jakezneal/shield/blob/main/docs/venture.md) | `market-researcher`, `evidence-reviewer` (needs the researcher), `venture-planner` (needs the reviewer) |
 | [`career`](https://github.com/jakezneal/shield/blob/main/docs/career.md) | `job-scout`, `job-matcher` (needs the scout) |
@@ -123,7 +123,7 @@ It keeps the installed roles, accepts the same names, groups and `all` as `--rol
 | [`social`](https://github.com/jakezneal/shield/blob/main/docs/social.md) | `social-strategist`, `social-writer` (needs the strategist), `social-editor` (needs the writer) |
 
 - The roles that exist are defined in shield's `catalogue.ts`, which the installer reads. A project's `.agents/roles.md` lists the roles installed in it. `all` means every role.
-- Every role is optional, and any set is accepted if each role's requirements are met. A role that needs another (the Designer needs the Architect) is refused with an explanation and nothing is changed.
+- Every role is optional, and any set is accepted if each role's requirements are met. A role that needs another (the Social Editor needs the Social Writer) is refused with an explanation and nothing is changed.
 - Without `--roles`, a fresh install asks you to choose. Without a terminal (CI, or a pipe) it stops and asks you to pass `--roles`; nothing is created. Updates never ask.
 - Everything installed describes only the chosen roles: agent files (each holds its role's full instructions), `roles.md`, the model and tools tables, `workflow.md`, and the Dispatcher's procedure. Each group's page says what its roles do without the others.
 - Procedures and commands install only with the roles that use them: `/shield-idea` and `.agents/ideas.md` with the Market Researcher, `/shield-jobs`, `.agents/jobs.md` and `job-sources.md` with the Job Scout, `/shield-market` and `.agents/marketing.md` with the Marketing Strategist, `/shield-sales` and `.agents/sales.md` with the Lead Researcher, and `/shield-social` and `.agents/social.md` with the Social Strategist. `/shield` installs with the Architect, Reviewer, Tester or Editor, `/shield-plan` with the Architect and `/shield-review` with the Reviewer, Tester or Editor. `/shield-init`, `/shield-ticket`, the ticket files and the report hook install with any roles.

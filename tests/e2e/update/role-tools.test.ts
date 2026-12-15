@@ -38,7 +38,7 @@ describe('Role tools', () => {
         inst('--project', R, '--roles', 'all');
         dropLines(
             join(ROOT, '.skills/tools.md'),
-            /^<!-- \/?table/,
+            /^<!-- \/?(table|role)/,
             tmp('tools-source.md'),
         );
         assert.ok(sameFile(table, tmp('tools-source.md')));

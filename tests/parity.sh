@@ -445,14 +445,14 @@ scenario_roles() {
   ins "blank roles list" r-none --roles ' '
   ins "unknown role" r-none --roles engineering,cto
   ins "unknown role with odd characters" r-none --roles 'engineering,c$t;o!'
-  ins "designer alone" r-none --roles designer
-  ins "designer with the developer" r-none --roles designer,developer
+  ins "job matcher alone" r-none --roles job-matcher
+  ins "job matcher with the developer" r-none --roles job-matcher,developer
   ins "update on a project that isn't installed" r-none --update --roles all
   if ! skipped catalogue-sources; then
     variant rq
     cat_edit "$V/catalogue.ts" product-manager 'requires: \[\],' 'requires: ["product-owner"],'
     (FROM=$V; ins "a role without the role it requires" r-none --roles engineering,product-manager)
-    (FROM=$V; ins "two roles missing requirements" r-none --roles product-manager,designer)
+    (FROM=$V; ins "two roles missing requirements" r-none --roles product-manager,job-matcher)
     (FROM=$V; ins "requirements met" r-none --roles product,engineering)
     variant rq2
     cat_edit "$V/catalogue.ts" product-manager 'requires: \[\],' 'requires: ["product-owner", "ghost"],'
@@ -464,7 +464,7 @@ scenario_roles() {
   STDIN=$AUX/in1 ; printf 'engineering\n' > "$STDIN"
   (EXTRA=SHIELD_INTERACTIVE=1; ins "prompt: engineering" prompt-engineering)
   proj prompt-retry
-  printf 'bogus\ndesigner\nall\n' > "$STDIN"
+  printf 'bogus\njob-matcher\nall\n' > "$STDIN"
   (EXTRA=SHIELD_INTERACTIVE=1; ins "prompt: retries" prompt-retry)
   proj prompt-eof
   (EXTRA=SHIELD_INTERACTIVE=1; STDIN=/dev/null; ins "prompt: end of input" prompt-eof)
@@ -518,7 +518,7 @@ scenario_update_roles() {
   ins "install" upd-tamper --roles all
   sedi "$P/upd-tamper/.agents/shield.manifest" 's/^# roles: .*/# roles: architect bogus/'
   ins "update with an unknown recorded role" upd-tamper --update
-  sedi "$P/upd-tamper/.agents/shield.manifest" 's/^# roles: .*/# roles: designer/'
+  sedi "$P/upd-tamper/.agents/shield.manifest" 's/^# roles: .*/# roles: job-matcher/'
   ins "update with recorded roles that miss a requirement" upd-tamper --update
   ins "update with --roles after a bad record" upd-tamper --update --roles tester
   proj upd-tamper2
@@ -817,7 +817,7 @@ scenario_catalogue_sources() {
   cat_edit "$V/catalogue.ts" developer 'id: "developer"' 'id: "tester"'
   (FROM=$V; ins "a duplicate role" cs --roles tester)
   variant cat-order
-  cat_edit "$V/catalogue.ts" designer 'requires: \["architect"\]' 'requires: ["zz-architect"]'
+  cat_edit "$V/catalogue.ts" designer 'requires: \[[^]]*\]' 'requires: ["zz-architect"]'
   cat_edit "$V/catalogue.ts" architect 'name: "Architect"' 'name: "ZZ-Architect"'
   cat_edit "$V/catalogue.ts" architect 'id: "architect"' 'id: "zz-architect"'
   (FROM=$V; ins "an unknown role in the catalogue only" cs --roles tester)

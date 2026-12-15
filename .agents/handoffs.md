@@ -14,7 +14,7 @@ Each run gets `.shield/runs/<YYYY-MM-DD>-<slug>/`. The folder is gitignored. Onl
 <!-- role: product-owner -->
 | `answers-<n>.md` | Plan or Design | Product Owner's answers to product questions |
 <!-- /role -->
-<!-- role: designer -->
+<!-- role: architect designer -->
 | `design.md` | Design | Designer's brief (UI work only) |
 <!-- /role -->
 <!-- role: architect information-architect -->
@@ -180,7 +180,15 @@ Social posts use `marketing/social/` in place of a run folder. It is the user's,
 | `.memory/voices/<account>.md` | Dispatcher, with the user's approval | How one account writes |
 | `plan.md` | Dispatcher, with the user's approval | Content plan: goals, accounts, pillars, themes and series |
 | `schedule.md` | Dispatcher, with the user's approval | One row per post, with its status |
+<!-- role: !social-writer -->
 | `reports/<nnn>-<kind>.md` | Dispatcher | Each role's report: `plan`, `drafts` or `check`, with `-<round>` for a fix round |
+<!-- /role -->
+<!-- role: social-writer !designer -->
+| `reports/<nnn>-<kind>.md` | Dispatcher | Each role's report: `plan`, `drafts` or `check`, with `-<round>` for a fix round |
+<!-- /role -->
+<!-- role: social-writer designer -->
+| `reports/<nnn>-<kind>.md` | Dispatcher | Each role's report: `plan`, `drafts`, `check` or `graphics`, with `-<round>` for a fix round |
+<!-- /role -->
 <!-- role: social-writer -->
 | `drafts/<YYYY-MM-DD>-<account>-<slug>.md` | Dispatcher, copied from the Social Writer's report | One post, for the user to approve and post |
 <!-- /role -->
@@ -306,7 +314,10 @@ Each role's file says which of these it uses.
 <!-- role: social-editor -->
 | `POSTS_CHECKED` | Every listed draft marked pass or fix | Show the user the drafts and findings |
 <!-- /role -->
-<!-- role: designer !ux-designer !information-architect !seo-and-analytics-analyst -->
+<!-- role: designer social-writer -->
+| `GRAPHICS_READY` | Template frames filled in Figma, unexported | Save it, add the links to the drafts, show the user |
+<!-- /role -->
+<!-- role: architect designer !ux-designer !information-architect !seo-and-analytics-analyst -->
 | `BRIEF_READY` | Design brief is complete | Develop |
 <!-- /role -->
 <!-- role: architect ux-designer|information-architect|seo-and-analytics-analyst -->

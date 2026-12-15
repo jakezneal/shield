@@ -8,7 +8,7 @@ Each role's instructions are in its agent file: `.claude/agents/shield-<id>.md` 
 | Role | Group | Requires | Job |
 |---|---|---|---|
 | Architect | engineering | - | Investigates the codebase, asks blocking questions and writes the plan. Edits no code |
-| Designer | design | architect | Writes a design brief for UI work, when the plan needs one. Edits no code |
+| Designer | design | - | Writes a design brief for UI work, when the plan needs one, and fills social post templates in Figma. Edits no code |
 | Information Architect | design | - | Writes an information architecture brief (structure, navigation, labels, URLs) when the plan needs one. Edits no code |
 | UX Designer | design | - | Writes a UX brief (journeys, flows, forms, friction) when the plan needs one. Edits no code |
 | Developer | engineering | - | Implements the plan, test-first for behaviour changes. Edits code |

@@ -20,12 +20,12 @@ describe('Role prompt', () => {
         assert.ok(has(out, /^Engineering$/) && has(out, /^Product$/)));
     it('the prompt marks no role required', () =>
         assert.ok(!has(out, /required/i)));
-    it('the prompt marks the Designer as needing the Architect', () =>
+    it('marks the Social Editor as needing the Social Writer', () =>
         assert.ok(
             lines(out).some(
                 (l) =>
-                    l.startsWith('  designer ') &&
-                    l.includes('(needs architect)'),
+                    l.startsWith('  social-editor ') &&
+                    l.includes('(needs social-writer)'),
             ),
         ));
     it('answering engineering installs the engineering roles', () =>
@@ -41,7 +41,11 @@ describe('Role prompt', () => {
 
     const retry = project('prompt-retry');
     it('retries until the answer is valid', () => {
-        out = instInteractive('bogus\ndesigner\nall\n', '--project', retry).out;
+        out = instInteractive(
+            'bogus\nsocial-editor\nall\n',
+            '--project',
+            retry,
+        ).out;
         assert.ok(installedIn(retry, ...ROLES));
     });
     it('asks three times', () =>
@@ -51,7 +55,7 @@ describe('Role prompt', () => {
     it('names the unknown role', () =>
         assert.ok(has(out, 'Not a role: bogus')));
     it('names the missing requirement', () =>
-        assert.ok(has(out, 'designer needs architect')));
+        assert.ok(has(out, 'social-editor needs social-writer')));
 
     const eof = project('prompt-eof');
     it('end of input without an answer fails', () =>

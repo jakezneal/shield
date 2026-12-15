@@ -236,7 +236,7 @@ describe('Updating roles', () => {
     it('the refused update changes nothing', () =>
         assert.ok(sameSnapshot(before, T)));
     it('an update with recorded roles that miss a requirement is refused', () => {
-        tamper('designer');
+        tamper('social-writer');
         assert.notEqual(inst('--project', T, '--update').status, 0);
     });
     it('that refused update changes nothing', () =>

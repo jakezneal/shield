@@ -131,17 +131,20 @@ describe('Adding roles', () => {
         const dir = project('add-requires');
         succeeds(dir, '--roles', 'developer,reviewer,tester');
         const before = snapshot(dir);
-        const refused = inst('--project', dir, '--add-roles', 'designer');
+        const refused = inst('--project', dir, '--add-roles', 'social-writer');
         assert.notEqual(refused.status, 0);
         assert.ok(
-            has(refused.stderr, 'Missing roles: designer needs architect'),
+            has(
+                refused.stderr,
+                'Missing roles: social-writer needs social-strategist',
+            ),
             refused.out,
         );
         assert.ok(sameSnapshot(before, dir));
-        succeeds(dir, '--add-roles', 'architect,designer');
+        succeeds(dir, '--add-roles', 'social-strategist,social-writer');
         assert.equal(
             recordedRoles(dir),
-            'architect designer developer reviewer tester',
+            'developer reviewer tester social-strategist social-writer',
         );
     });
 

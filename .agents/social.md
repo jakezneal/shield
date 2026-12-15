@@ -17,6 +17,9 @@ Social posts live in `marketing/social/`, in the folder shield is installed in. 
 - Save a report with **Save a report** in your tool's section of the command, using the social folder in place of the run folder. Clear the inbox copy of any report you don't save.
 - Report numbers are three digits, one more than the highest in `marketing/social/reports/`, starting at `001`.
 - When a report proposes a change to the settings or a voice file, show it in one line and save it on a yes.
+<!-- role: social-writer designer -->
+- Only the Designer's graphics mode writes to Figma, and only after the user's yes for that dispatch.
+<!-- /role -->
 
 ## Setup
 
@@ -31,6 +34,9 @@ Social posts live in `marketing/social/`, in the folder shield is installed in. 
    - The source files posts may draw on, such as case studies, site copy and decisions.
    - Client permissions: which clients may be named or tagged, and the file that records each permission, or `none`.
    - The project rules files to follow, such as its rules for personal data.
+<!-- role: social-writer designer -->
+   - The Figma file that holds the post templates, and the page in it where filled copies go, or `none` to fill templates by hand.
+<!-- /role -->
 
    "Don't know yet" is a fine answer: record it. Show the settings, and save them as `marketing/social/.memory/settings.md` once the user approves.
 4. Ask which accounts to plan for, and for each a short name (lowercase, hyphenated, such as `company` or `founder-1`). Write a voice file for each, a few lines at a time, show it, and save it as `marketing/social/.memory/voices/<account>.md` once the user approves.
@@ -46,6 +52,10 @@ Social posts live in `marketing/social/`, in the folder shield is installed in. 
 - Sources:
 - Client permissions:
 - Project rules:
+<!-- role: social-writer designer -->
+- Figma file: <link, or none>
+- Graphics page: <a page in that file>
+<!-- /role -->
 ```
 
 ```
@@ -143,6 +153,10 @@ No checking role for posts is installed, so drafts are not independently checked
    ### Open checks
    ```
 
+<!-- role: designer -->
+   If the draft it replaces had a `### Graphic`, tell the user its frame is out of date until `graphics <row>` runs again.
+
+<!-- /role -->
 5. Set those rows to `drafted`, and link each draft in its Draft cell.
 <!-- role: social-editor -->
 6. Dispatch a new **Social Editor**, in a fresh context and never the one that drafted, with the social folder, the report number and the drafts. Save its report as `marketing/social/reports/<nnn>-check.md`.
@@ -175,6 +189,39 @@ No drafting role for posts is installed, so there are no drafts to approve. Tell
 3. Set the row to `approved`. Remind the user that they post it themselves, then run `posted <row> <url>`.
 <!-- /role -->
 
+## Graphics
+
+`graphics [row]`: a row number, or by default the `checked` and `approved` rows whose format is `image` or `carousel`, whose template isn't `-` and whose draft has no `### Graphic` yet, earliest first.
+
+<!-- role: !social-writer -->
+No drafting role for posts is installed, so there are no drafts to fill templates from. Tell the user that rerunning shield's installer with `--add-roles social` adds it, and stop.
+<!-- /role -->
+<!-- role: social-writer !designer -->
+No graphics role is installed, so shield can't fill templates. Tell the user to fill each template by hand from its draft's Template fields, and that rerunning shield's installer with `--add-roles design` adds it, and stop.
+<!-- /role -->
+<!-- role: social-writer designer -->
+This is the one write to an outside system a shield role makes: the Designer fills each row's template in the Figma file the settings name, and the user exports the images.
+
+1. Run **Setup** first if the settings are missing. Take only `checked` or `approved` rows that have a template and whose draft's Template fields hold no `[TO CONFIRM]`, refusing others with the reason, at most 7, and say how many are left.
+2. If the settings have no `Figma file` or `Graphics page` line, ask for them and save them on a yes. If the Figma file is `none`, tell the user to fill each template by hand from its draft's Template fields, and stop.
+3. Check the Designer's row in `.skills/tools.md`. Its Figma tools must be exactly `create_session`, `get_metadata`, `get_screenshot` and `use_figma`, named as your tool shows them (for example `mcp__figma__use_figma`), with no whole server (`__*`) and no other tool from that server, and the row may give no other tool that writes to an outside system.
+   - Otherwise propose that row, and save it on a yes.
+   - With no yes, tell the user to fill each template by hand, and stop.
+   - Never propose a whole server or another Figma tool.
+4. If you changed the row, apply `.skills/tools.md` as your tool's section says, and stop if that needs a new session.
+5. Check the Designer's agent file for your tool (`.claude/agents/shield-designer.md`, `.codex/agents/shield-designer.toml` or `.cursor/agents/shield-designer.md`):
+   - no `.shield-new` copy may be waiting beside it;
+   - in Claude Code, its `tools:` line must hold the four tools, no other tool from that server and no whole server.
+
+   Otherwise ask the user to fix it, and stop.
+6. If your tool doesn't offer the four tools (search for them first if they are deferred), say Figma's MCP server isn't connected, and stop.
+7. Ask for a yes. Show the Figma file, the graphics page, and for each row its template and the frame it will create or reuse, named after its draft file. Say that the Designer will change that file using the user's Figma access, and change nothing else. A yes covers this one dispatch. With no yes, tell the user to fill each template by hand, and stop.
+8. Dispatch the **Designer** in graphics mode with the social folder, the report number, the rows and their drafts, the four tools by name, and the `figma-use` skill if your tool has it. On `NEEDS_INPUT`, ask the user. Before you continue the Designer or dispatch it again, whatever the status that led to it, get a new yes as in step 7. On `BLOCKED`, save the report as in step 9 and show its Changes list before stopping.
+9. Save the report as `marketing/social/reports/<nnn>-graphics.md`.
+10. For each row under Frames whose link is in the settings' Figma file, write the link in the draft under a last section, `### Graphic`, replacing any earlier one; show the user any other link instead. Rows keep their status.
+11. Show the links, whether each frame's text fits, the rows not filled and the Changes list. Ask the user to check each frame in Figma, and remind them that they export the image themselves.
+<!-- /role -->
+
 ## Posted
 
 `posted <row> <url>`.
@@ -191,5 +238,8 @@ Results aren't tracked: the record is the date and the address.
 - Show the upcoming rows by date, each with its account, topic and status.
 <!-- role: social-writer -->
 - Then show the rows waiting on the user: drafts to approve, and approved posts to post.
+<!-- /role -->
+<!-- role: social-writer designer -->
+- Then the `checked` and `approved` rows with a template still waiting for a graphic.
 <!-- /role -->
 - If the plan's review date has passed, say so.
