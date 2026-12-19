@@ -19,6 +19,7 @@ import {
     run,
     type Run,
     VERSION,
+    withAllTools,
     work,
 } from '../helpers/run.ts';
 
@@ -81,7 +82,7 @@ function sameAsInstallSh(
     const viaPackage = project(`${name}-package`);
     const viaScript = project(`${name}-script`);
     return steps.map((args) => {
-        const a = runner('--project', viaPackage, ...args);
+        const a = runner('--project', viaPackage, ...withAllTools(args));
         const b = inst('--project', viaScript, ...args);
         assert.deepEqual(
             normalised(a, viaPackage),

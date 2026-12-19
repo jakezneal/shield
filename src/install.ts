@@ -5,6 +5,7 @@ import { isatty } from 'node:tty';
 import { loadCatalogue } from './catalogue.ts';
 import {
     ALL_TOOLS,
+    DEFAULT_TOOLS,
     type Context,
     GI_END,
     GI_START,
@@ -95,7 +96,7 @@ Options:
                 has. Takes the same list as --roles and runs an update, so
                 every file also moves to this version.
   --tools <list> Which tools to install adapters for, comma-separated, from
-                claude, codex and cursor. Default: all three on install, and
+                claude, codex and cursor. Default: claude on install, and
                 the tools chosen last time on update.
   --local       Use shield privately: write nothing to AGENTS.md, CLAUDE.md
                 or .gitignore, and remove shield's sections from them. Claude
@@ -365,7 +366,7 @@ async function run(
                     `shield ${installedVersion(readFileSync(manifestPath, 'utf8'))} is already installed in ${target}. Use --update to update it.`,
                 );
             }
-            ctx.tools = ctx.tools === '' ? ALL_TOOLS : ctx.tools;
+            ctx.tools = ctx.tools === '' ? DEFAULT_TOOLS : ctx.tools;
             ctx.local = options.local ?? false;
             if (options.rolesGiven) {
                 chooseRoles(

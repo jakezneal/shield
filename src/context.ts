@@ -10,6 +10,7 @@ export const SEED_FILES = [
     '.memory/workflow.md',
 ];
 export const ALL_TOOLS = 'claude codex cursor';
+export const DEFAULT_TOOLS = 'claude';
 export const MD_START = '<!-- shield:start';
 export const MD_END = '<!-- shield:end';
 export const GI_START = '# shield:start';

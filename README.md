@@ -128,7 +128,7 @@ It keeps the installed roles, accepts the same names, groups and `all` as `--rol
 - Everything installed describes only the chosen roles: agent files (each holds its role's full instructions), `roles.md`, the model and tools tables, `workflow.md`, and the Dispatcher's procedure. Each group's page says what its roles do without the others.
 - Procedures and commands install only with the roles that use them: `/shield-idea` and `.agents/ideas.md` with the Market Researcher, `/shield-jobs`, `.agents/jobs.md` and `job-sources.md` with the Job Scout, `/shield-market` and `.agents/marketing.md` with the Marketing Strategist, `/shield-sales` and `.agents/sales.md` with the Lead Researcher, and `/shield-social` and `.agents/social.md` with the Social Strategist. `/shield` installs with the Architect, Reviewer, Tester or Editor, `/shield-plan` with the Architect and `/shield-review` with the Reviewer, Tester or Editor. `/shield-init`, `/shield-ticket`, the ticket files and the report hook install with any roles.
 
-By default shield installs adapters for all three tools. To install only some:
+By default shield installs for Claude Code only. To install for other tools, name every tool you want:
 
 ```bash
 npx @jakezneal/shield@latest --here --tools claude,cursor

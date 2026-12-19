@@ -867,7 +867,15 @@ describe("shield's own source", () => {
             '---\nname: shield-scribe\ndescription: Shield Scribe.\ntools: Read\nmodel: haiku\n---\n\n# Scribe\n\nRead `.agents/handoffs.md`.\n',
         );
         const t = empty();
-        const r = installer(source, '--project', t.project, '--roles', 'all');
+        const r = installer(
+            source,
+            '--project',
+            t.project,
+            '--roles',
+            'all',
+            '--tools',
+            'claude,codex,cursor',
+        );
         assert.equal(r.status, 0, r.stderr);
         const read = (rel: string) =>
             readFileSync(join(t.project, rel), 'utf8');

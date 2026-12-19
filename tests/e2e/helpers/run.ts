@@ -51,8 +51,32 @@ export function run(
     };
 }
 
+const NOT_INSTALL = new Set([
+    '--update',
+    '--add-roles',
+    '--uninstall',
+    '--tools',
+    '-h',
+    '--help',
+    '--version',
+]);
+
+/**
+ * Most tests check every tool's files, so a fresh install gets all three
+ * unless the test names its tools. `instDefault` keeps the installer's own
+ * default.
+ */
+export function withAllTools(args: string[]): string[] {
+    const install = !args.some((a) => NOT_INSTALL.has(a.split('=')[0]!));
+    return install ? ['--tools', 'claude,codex,cursor', ...args] : args;
+}
+
 export function instFrom(src: string, ...args: string[]): Run {
-    return run(SH, [join(src, 'install.sh'), ...args]);
+    return run(SH, [join(src, 'install.sh'), ...withAllTools(args)]);
+}
+
+export function instDefault(...args: string[]): Run {
+    return run(SH, [join(ROOT, 'install.sh'), ...args]);
 }
 
 export function inst(...args: string[]): Run {
@@ -61,7 +85,7 @@ export function inst(...args: string[]): Run {
 
 /** SHIELD_INTERACTIVE stands in for a terminal. */
 export function instInteractive(input: string, ...args: string[]): Run {
-    return run(SH, [join(ROOT, 'install.sh'), ...args], {
+    return run(SH, [join(ROOT, 'install.sh'), ...withAllTools(args)], {
         input,
         env: { SHIELD_INTERACTIVE: '1' },
     });
