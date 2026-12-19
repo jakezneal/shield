@@ -40,6 +40,7 @@ Shield is mainly for its author for now: building new codebases and improving ex
 26. DOC1: Role group docs (built)
 27. SO1 part 1: Social planning and drafting (built)
 28. SO1 part 2: Social graphics in Figma (built; not yet tried in a real Figma file)
+29. TEAM1: Team runs for bigger pieces of work (part 1 next, when the user says)
 
 Later: S4 sales (inbox triage), PM1 Product Manager without web tools, TK1 tickets from several sources (to discuss), Trello live (through a connector, once one is set up and checked), DM4 content (campaign copy, schedule, production and posting), C1b business roles and hiring, T6, T2, T7, known issues.
 
@@ -375,6 +376,22 @@ Whether a `readonly: true` Cursor subagent can call MCP tools is unconfirmed, so
 - the fallback says "No graphics role is installed", and points to `--add-roles design`.
 
 **Depends on:** G1, DM2.
+
+## TEAM1. Team runs
+
+**Outcome:** bigger pieces of work run as a team: the Architect decides whether one Developer builds a change or several streams build it side by side, each with its own Developer and Reviewer, so work finishes sooner. Agreed with the user on 19/12/2026; to start when they say.
+
+**Agreed:**
+
+- The Architect decides, and the user approves at plan approval. The plan gains a `Team:` line: `solo` (today's run, the default) or a list of streams. A stream has its own steps, the paths it alone may change and its own acceptance criteria. The checkpoint shows the streams, how many agents run and the expected cost; the user can approve, merge streams or go solo.
+- Part 1 splits by file ownership: streams share the run's branch and never touch each other's paths, for example front end (`components/` and the like) and back end. The plan defines the contracts between streams (an API's shape, shared types) before anyone builds. A Developer that needs a path outside its stream reports `BLOCKED`.
+- Each stream gets its own Developer and Reviewer, run in parallel, with its own fix loop. When every stream is approved, one Tester checks the whole change; a failure goes back to the stream owning the files.
+- The Dispatcher dispatches every agent itself, so no role gets the `Agent` tool (C1b's question stays separate) and every report reaches the run folder. Reports become `develop-<stream>-<n>.md` and `review-<stream>-<n>.md`.
+- At most 3 streams. In Claude Code, streams run in parallel; in Codex and Cursor they run one after another.
+
+**Part 2, only if part 1 proves too tight:** streams whose files overlap build in their own worktrees, and the Dispatcher brings the changes back to the run's branch uncommitted. Decide then how, since the user owns git.
+
+**Decide at its start:** the plan and report formats for streams; how the scenario and escalation apply per stream; whether a short whole-change review checks the contracts after the streams; how a team run is measured (`pnpm meter`) against a solo run of similar size, since a team is faster but not expected to use fewer tokens.
 
 ## C1b. Business roles and hiring
 
