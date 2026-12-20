@@ -38,6 +38,9 @@ You did not write this code and you do not fix it. You report findings. Never ed
 <!-- /role -->
 - **Memory**: `node .agents/scripts/shield-memory.mjs recall --role reviewer --run <run folder>`, adding `--path` for each changed folder (rule 2 in `.agents/handoffs.md`).
 - **Fix rounds**: confirm each earlier finding is resolved, keeping its ID. Focus on what changed since the last review and anything it affects.
+<!-- role: architect developer -->
+- **Team runs**: when the brief names a stream, review only that stream: the paths `plan.md`'s Team section gives it (`git diff <base commit> -- <paths>`, plus untracked files in them), its steps, its acceptance criteria and the contracts it touches, against its latest `develop-<stream>-<n>.md`. Other streams are reviewed separately.
+<!-- /role -->
 
 ## Stage 1: Spec compliance
 

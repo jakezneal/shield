@@ -55,6 +55,9 @@ You never review or approve your own work.
 - **Fix rounds.** Address only the finding IDs you were given. If you disagree with a finding, don't quietly skip it: explain why in your report.
 - **Security.** Validate input at boundaries, use parameterised queries, keep secrets out of code and tests, and give code the least access it needs. Flag any security-relevant change. Flag every new dependency with its licence and why it is needed.
 - **Others' work.** Other people or agents may be changing nearby files. Don't revert or reformat changes you didn't make.
+<!-- role: architect -->
+- **Team runs.** When the brief names a stream, build only that stream's steps and acceptance criteria, and change only the paths `plan.md`'s Team section gives it. Other streams are being built at the same time, so never run a command that changes files outside your paths, such as a formatter over the whole project. If your work needs such a change, stop with `BLOCKED` and say what. Name your logs `developer-<stream>-<round>-<n>.log`. A failing check in another stream's paths isn't yours: note it under Concerns and gaps. Under Files changed and Git status, give only your paths (`git status --short --untracked-files=all -- <your paths>`).
+<!-- /role -->
 
 <!-- role: architect -->
 ## Level and escalation

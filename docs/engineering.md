@@ -19,6 +19,14 @@ npx @jakezneal/shield@latest --here --roles engineering
 
 How a run flows through these roles is in the README under [How a run works](../README.md#how-a-run-works). The model scenarios that change some roles for one run are in [Models](models.md).
 
+## Team runs
+
+When a piece of work splits cleanly, for example into front end and back end, the Architect can plan it as a team of 2 or 3 streams instead of one Developer. Each stream has its own steps, acceptance criteria and paths only it may change, so streams never touch the same files. Shared files such as `package.json` or shared types belong to exactly one stream, and the plan writes down the contracts between streams, each with an acceptance criterion.
+
+At plan approval you see the streams and how many agents they add, and you can choose solo instead. Each stream gets its own Developer and Reviewer, with its own fix rounds, and once every stream is approved one Tester checks the whole change. A Tester finding goes back to the stream that owns the file. The run has one model scenario, and an escalation one stream asks for applies to the rest of the run once you agree.
+
+In Claude Code the streams run in parallel. In Codex and Cursor they run one after another, so a team run there takes no less time. A team run finishes sooner but uses more tokens than a solo run, as every agent reads the plan and memory.
+
 ## With fewer roles installed
 
 - Without the Architect, there is no `/shield-plan`. With the Reviewer, Tester or Editor but not the Architect, `/shield` explains that no planning role is installed and stops, unless it is continuing a run. Without the Developer or Writer, the run pauses after plan approval for you to build the change; shield then checks it, and findings come to you to fix. Without the Reviewer, Editor or Tester, that phase is skipped, and the plan approval and summary say so; without a Tester the outcome is at most `Done with known issues`, unless the Writer built it and the Editor ran every Verification command. Without any of them, there is no `/shield-review`.

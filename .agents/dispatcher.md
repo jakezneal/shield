@@ -164,6 +164,9 @@ Show the user a short version of the plan:
 - the main risks
 - the branch: the proposed `shield/<slug>`, or the current branch
 - the plan's scenario and why, which roles it changes and to which models (from `.agents/models.md`), and that the user can choose another scenario or none
+<!-- role: developer -->
+- the plan's Team: `solo`, or each stream with its paths and how many agents the team adds, and that the user can choose solo
+<!-- /role -->
 <!-- role: !developer !writer -->
 - that you build it: the run pauses after approval until you have
 <!-- /role -->
@@ -179,7 +182,11 @@ Show the user a short version of the plan:
 
 Ask for approval. If the user changes scope or approach, send the changes back to the Architect for a revised plan rather than editing `plan.md` yourself. Typos and wording you may fix directly.
 
-On approval, record it in `brief.md`, with the run's scenario on a line of its own, `Scenario: <name>`: the plan's, or the one the user chose. Write `Scenario: none` when the plan names none, the user chooses none, or the plan names one `.agents/models.md` doesn't list (say so). A different scenario doesn't need a revised plan. Then create or switch to the branch if needed (`git switch -c shield/<slug>`), and mark any ticket In progress.
+On approval, record it in `brief.md`, with the run's scenario on a line of its own, `Scenario: <name>`: the plan's, or the one the user chose. Write `Scenario: none` when the plan names none, the user chooses none, or the plan names one `.agents/models.md` doesn't list (say so). A different scenario doesn't need a revised plan.
+<!-- role: developer -->
+Record the team the same way: `Team: solo`, or `Team: <stream IDs>` for a team the user approved. With `Team: solo`, one Developer builds the whole plan and the Team section's streams are ignored. Changing or merging streams changes the approach: send it back to the Architect.
+<!-- /role -->
+Then create or switch to the branch if needed (`git switch -c shield/<slug>`), and mark any ticket In progress.
 
 <!-- role: !information-architect !ux-designer !seo-and-analytics-analyst -->
 <!-- role: designer -->
@@ -225,6 +232,22 @@ Phases run in the order they appear below. A phase that isn't installed is skipp
 - `NEEDS_CONTEXT`: answer from the plan, design or memory if they clearly cover it; otherwise ask the user. Then continue the role or dispatch it again with the answer.
 - `BLOCKED`: stop and tell the user.
 
+<!-- role: architect developer -->
+### Team runs
+
+When `brief.md` records streams, Develop, Review and their fix loop run for each stream on its own, side by side as your tool's section allows, and the phases after Review run once for the whole change.
+
+- Dispatch each stream's Developer with its stream ID and round, and save `develop-<stream>-<n>.md`. Handle its statuses as in Develop. `ESCALATE`, `NEEDS_CONTEXT` and `BLOCKED` pause only that stream, and an escalation the user accepts applies to every later dispatch in the run.
+<!-- role: reviewer -->
+- When a stream's Developer is done, dispatch a new Reviewer for that stream and save `review-<stream>-<n>.md`. `NEEDS_CHANGES` sends that stream's findings back to its Developer under the fix loop's rules, counted per stream. A stream is finished when its review is `APPROVED`.
+<!-- /role -->
+<!-- role: !reviewer -->
+- A stream is finished when its Developer is done.
+<!-- /role -->
+- When every stream is finished, go to the phases after Review with the whole change. Send each `blocker` or `major` finding they raise to the stream that owns its file, from the plan's Team section, and ask the user about any finding no one stream owns. Rerun those streams, then the later phases again; their rounds count under the fix loop's rules.
+- In the summary's agent run summary, give each stream's rounds.
+
+<!-- /role -->
 <!-- role: developer -->
 ### Develop
 

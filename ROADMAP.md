@@ -40,7 +40,7 @@ Shield is mainly for its author for now: building new codebases and improving ex
 26. DOC1: Role group docs (built)
 27. SO1 part 1: Social planning and drafting (built)
 28. SO1 part 2: Social graphics in Figma (built; not yet tried in a real Figma file)
-29. TEAM1: Team runs for bigger pieces of work (part 1 next, when the user says)
+29. TEAM1 part 1: Team runs by file ownership (built; not yet tried in a real run)
 
 Later: S4 sales (inbox triage), PM1 Product Manager without web tools, TK1 tickets from several sources (to discuss), Trello live (through a connector, once one is set up and checked), DM4 content (campaign copy, schedule, production and posting), C1b business roles and hiring, T6, T2, T7, known issues.
 
@@ -388,6 +388,8 @@ Whether a `readonly: true` Cursor subagent can call MCP tools is unconfirmed, so
 - Each stream gets its own Developer and Reviewer, run in parallel, with its own fix loop. When every stream is approved, one Tester checks the whole change; a failure goes back to the stream owning the files.
 - The Dispatcher dispatches every agent itself, so no role gets the `Agent` tool (C1b's question stays separate) and every report reaches the run folder. Reports become `develop-<stream>-<n>.md` and `review-<stream>-<n>.md`.
 - At most 3 streams. In Claude Code, streams run in parallel; in Codex and Cursor they run one after another.
+
+**Part 1 status:** built on 20/12/2026. Decided at its start (user's choices): every file a plan changes, shared ones included, belongs to exactly one stream, and an unowned path is off-limits; one scenario per run, an accepted escalation applying to every later dispatch; one Tester on the whole change, with the contracts between streams as acceptance criteria and no whole-change review; teams only when the Developer builds, never the Writer. Also decided while building: the Architect's sizing step chooses the team; `Team: solo` or `Team: <ids>` in `brief.md`; stream logs `developer-<stream>-<round>-<n>.log`; a Tester finding goes to the stream owning its file, and the user decides one no single stream owns. Not yet checked: a real team run in Claude Code, including parallel Developers' focused checks not tripping over each other, and its cost against a solo run with `pnpm meter`.
 
 **Part 2, only if part 1 proves too tight:** streams whose files overlap build in their own worktrees, and the Dispatcher brings the changes back to the run's branch uncommitted. Decide then how, since the user owns git.
 

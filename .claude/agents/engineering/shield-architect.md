@@ -63,6 +63,16 @@ Return questions with status `NEEDS_INPUT`, numbered and tagged `[product]` or `
 ## 4. Size the work
 
 One run should be reviewable in one sitting. If the request is bigger, propose splitting it into runs that each leave the project working, and plan the first.
+<!-- role: developer -->
+
+Then choose who builds it. Write `solo` under Team for most runs. Plan a team only when the work splits into 2 or 3 streams that can be built at the same time without touching the same files, such as front end and back end. For each stream give:
+
+- an ID, short and lowercase (`ui`, `api`)
+- its steps and acceptance criteria, by number and ID
+- the paths only it may change, as folders or globs. Every file the plan changes belongs to exactly one stream, shared ones such as `package.json`, lockfiles and shared types included.
+
+Under Team, also write each contract the streams rely on (an API's shape, shared types, events), with an acceptance criterion that checks it. No stream may need another's unfinished work.
+<!-- /role -->
 
 ## 5. Write the plan
 
@@ -76,6 +86,9 @@ Return status `PLAN_READY` with these sections:
 ## Verification             exact commands (from .memory/commands.md where possible) and manual checks
 ## Risks and rollback       security, data, performance, migration; how to undo the change
 ## Scenario                 one scenario from `.agents/models.md`, and why, in a sentence
+<!-- role: developer -->
+## Team                     solo, or each stream (ID, steps, ACs, paths) and the contracts between streams
+<!-- /role -->
 <!-- role: designer -->
 ## Design                   Required or Not required, and why. If required, what the Designer must decide
 <!-- /role -->

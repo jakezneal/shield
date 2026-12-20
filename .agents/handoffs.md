@@ -60,6 +60,10 @@ The one exception: roles that build or test send long command output to `logs/<r
 <!-- /role -->
 
 Round 0 is the first pass. Fix rounds are numbered from 1.
+<!-- role: architect developer -->
+
+In a team run (the plan's Team section lists streams), each stream's develop, escalate and review reports add its ID, `develop-<stream>-<n>.md`, `escalate-<stream>-<n>.md` and `review-<stream>-<n>.md`, and its rounds count on their own. Test reports cover the whole change and count their own rounds.
+<!-- /role -->
 
 Roles read earlier files from the run folder themselves rather than relying on what the Dispatcher pastes into the brief.
 
@@ -224,6 +228,9 @@ Every dispatch gives the role:
 <!-- role: architect !developer -->
 - The run's scenario, if it has one
 <!-- /role -->
+<!-- role: architect developer -->
+- In a team run, the stream ID, for a dispatch that serves one stream
+<!-- /role -->
 - For fix rounds: the finding IDs to address and the reports that hold them
 - The skills `plan.md` assigns to this role, or `None`
 <!-- role: architect|developer|reviewer|tester|product-owner|product-manager|writer|editor -->
@@ -243,6 +250,10 @@ Status: <status word>
 Round: <n>
 Model: <model name if known, otherwise Unknown>
 ```
+<!-- role: architect developer -->
+
+In a team run, a report for one stream adds `Stream: <id>` after `Round`.
+<!-- /role -->
 
 The role's own sections follow (see the role's instructions). Copy changed paths, git status, exit codes and test counts from the output of the command that produced them (`git diff --stat`, `git status`, the test runner's summary), and never write them from memory. Every report ends with:
 
@@ -399,6 +410,9 @@ Only `blocker` and `major` findings need fixing before the change ships; the use
 - If a finding comes back unchanged after a fix, the loop stops early.
 - If the role that built the change disputes a finding, the user decides.
 - When the loop stops, the Dispatcher reports the open findings and asks the user how to proceed.
+<!-- role: architect developer -->
+- In a team run, the limits apply to each stream, and to the test rounds of the whole change.
+<!-- /role -->
 
 <!-- /role -->
 ## Rules for every role

@@ -60,6 +60,7 @@ describe('Plan contract', () => {
             'Verification',
             'Risks and rollback',
             'Scenario',
+            'Team',
             'Design',
             'Skills',
             'Out of scope',

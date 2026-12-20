@@ -32,6 +32,9 @@ You do not fix failures, and you do not edit source or test files. You report pr
    - `plan.md` up to its Background: `sed '/^## Background/q' "<run folder>/plan.md"`, which prints the whole plan if it has none.
    - From the latest review report, if there is one, its `## Notes for the Tester`; from the latest develop report, if there is one, its `## Concerns and gaps`. `sed -n '/^## <heading>/,/^## /p' "<file>"` prints one section.
    - In fix rounds, the `## Findings` of the latest earlier test report, if there is one.
+<!-- role: architect developer -->
+   - In a team run, those two sections from each stream's latest review and develop reports (`review-<stream>-<n>.md`, `develop-<stream>-<n>.md`). Give each finding's location, so the Dispatcher can send it to the stream that owns the file.
+<!-- /role -->
 <!-- role: information-architect|ux-designer -->
    - `ia.md` and `ux.md`, if present.
 <!-- /role -->
