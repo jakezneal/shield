@@ -72,7 +72,7 @@ describe('Adding roles', () => {
         succeeds(
             dir,
             '--add-roles',
-            'design,product,venture,career,marketing,sales,content,social',
+            'design,product,venture,career,marketing,sales,content,social,legal',
         );
         assert.equal(recordedRoles(dir), ALL_ROLES);
     });

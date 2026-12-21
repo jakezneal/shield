@@ -473,6 +473,12 @@ Follow `.agents/sales.md`.
 Follow `.agents/social.md`.
 
 <!-- /role -->
+<!-- role: legal-analyst -->
+### Legal
+
+Follow `.agents/legal.md`.
+
+<!-- /role -->
 ### Tickets
 
 Follow **Ticket commands** in `.agents/tickets.md`. Save drafts and reports in a run folder named `<YYYY-MM-DD>-ticket-<slug>`.
@@ -506,7 +512,7 @@ For a new installation, or when the user wants to change how shield works in thi
 6. Then, if `node .agents/scripts/shield-memory.mjs list` names an older log, offer to move its entries into records, as **Move older logs** describes.
 <!-- /role -->
 <!-- role: !architect !developer !reviewer !tester !product-owner !product-manager !writer !editor -->
-<!-- role: market-researcher|job-scout|marketing-strategist|lead-researcher|social-strategist -->
+<!-- role: market-researcher|job-scout|marketing-strategist|lead-researcher|social-strategist|legal-analyst -->
 5. Tell the user how to start with each installed command:
 <!-- role: market-researcher -->
    - Start an idea with the idea command (`/shield-idea new <name>`, or `$shield-idea` in Codex).
@@ -522,6 +528,9 @@ For a new installation, or when the user wants to change how shield works in thi
 <!-- /role -->
 <!-- role: social-strategist -->
    - Set up social posts with the social command (`/shield-social setup`, or `$shield-social` in Codex).
+<!-- /role -->
+<!-- role: legal-analyst -->
+   - Set up the legal profile with the legal command (`/shield-legal setup`, or `$shield-legal` in Codex).
 <!-- /role -->
 <!-- /role -->
 <!-- /role -->

@@ -53,6 +53,12 @@ const GROUPS = [
         docs: ['social.md'],
         command: 'shield-social',
     },
+    {
+        role: 'legal-analyst',
+        set: 'legal',
+        docs: ['legal.md'],
+        command: 'shield-legal',
+    },
 ];
 const SCRIPTS = [
     ['.agents/scripts/shield-jobs.mjs', ['job-scout']],
@@ -61,6 +67,7 @@ const SCRIPTS = [
         '.agents/scripts/shield-backlog.mjs',
         ['lead-researcher', 'product-manager'],
     ],
+    ['.agents/scripts/shield-docs.mjs', ['legal-analyst']],
 ] satisfies [string, string[]][];
 const SOFTWARE = [
     ['shield', ['architect', 'reviewer', 'tester']],
@@ -162,6 +169,7 @@ describe('Group procedures and commands install with their roles', () => {
         'job-scout',
         'lead-researcher,technical-auditor',
         'lead-researcher,product-manager',
+        'legal-analyst',
         'engineering',
     ]) {
         it(`${set} gets the scripts its roles use`, () => {

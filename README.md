@@ -2,7 +2,7 @@
 
 **shield** is a team of AI roles you assemble for each project. Pick the roles you need and add more later. Each has a clear job and hands you something you can check, and nothing important happens without your approval.
 
-Roles come in groups: engineering roles plan, build, review and test code; design roles shape a change's structure, journeys and interface before it's built; venture roles research a business idea, check the evidence and tell you whether it's worth pursuing; career roles search job sites for you and rank what they find against what you want; marketing roles audit your website against a marketing brief and list the changes that would make your services more marketable; sales roles find companies that fit your ideal client, research them before a call, draft outreach for you to send, scope work from your call notes, draft proposals for you to check, and audit a client's website or backlog against its brief; social roles plan content for your accounts and draft posts from your own files for you to approve and post. More groups are on the way.
+Roles come in groups: engineering roles plan, build, review and test code; design roles shape a change's structure, journeys and interface before it's built; venture roles research a business idea, check the evidence and tell you whether it's worth pursuing; career roles search job sites for you and rank what they find against what you want; marketing roles audit your website against a marketing brief and list the changes that would make your services more marketable; sales roles find companies that fit your ideal client, research them before a call, draft outreach for you to send, scope work from your call notes, draft proposals for you to check, and audit a client's website or backlog against its brief; social roles plan content for your accounts and draft posts from your own files for you to approve and post; the legal role reviews contracts and other documents for your side, and researches legal questions from official sources. More groups are on the way.
 
 You install shield into new or existing projects, and your main assistant session coordinates the roles as the **Dispatcher**. Every role is optional: leave out the Developer to build changes yourself, or the Reviewer or Tester to do without that check.
 
@@ -53,6 +53,7 @@ Type these as shown in Claude Code and Cursor. In Codex, use `$` instead of `/` 
 | `/shield-market [setup, audit <url>]` | Write a marketing brief, and audit your website for changes that make your services more marketable |
 | `/shield-sales [setup, find, research <company>, email <company>, scope <company>, propose <company>, brief <company>, audit <company> [backlog], pipeline, forget <name>]` | Set up a sales profile, find companies that fit, research one before a call, draft outreach for you to send, scope work from your call notes, draft proposals for you to check, and audit a client's website or backlog against its brief |
 | `/shield-social [setup, plan [weeks], draft [week or row], approve <row>, posted <row> <url>]` | Set up social settings and a voice file per account, plan content, draft posts from your own sources and check them, for you to approve and post |
+| `/shield-legal [setup, review <file or link>, research <question>]` | Set up a legal profile, review a contract or other legal document (Word, PDF or Google Docs) for your side, and research a legal question from official sources |
 
 In other tools, ask the assistant to "use shield to …". It finds `.agents/dispatcher.md` through `AGENTS.md`.
 
@@ -69,6 +70,7 @@ Each role group has a page, and four more cover topics that cut across them.
 - [Sales](https://github.com/jakezneal/shield/blob/main/docs/sales.md): finding companies, researching them, drafting outreach, scoping, proposals and client audits.
 - [Content](https://github.com/jakezneal/shield/blob/main/docs/content.md): the Writer and Editor, for repositories of documents only.
 - [Social](https://github.com/jakezneal/shield/blob/main/docs/social.md): planning content for several accounts, and drafting and checking posts for you to post.
+- [Legal](https://github.com/jakezneal/shield/blob/main/docs/legal.md): reviewing contracts and other documents, and researching legal questions.
 - [Models](https://github.com/jakezneal/shield/blob/main/docs/models.md): every role's model in each tool, and the scenarios that change them.
 - [Tools and permissions](https://github.com/jakezneal/shield/blob/main/docs/tools-and-permissions.md): what each role can use in each tool.
 - [Using the role catalogue in code](https://github.com/jakezneal/shield/blob/main/docs/catalogue.md): listing shield's roles and groups from another tool.
@@ -121,12 +123,13 @@ It keeps the installed roles, accepts the same names, groups and `all` as `--rol
 | [`sales`](https://github.com/jakezneal/shield/blob/main/docs/sales.md) | `lead-researcher`, `outreach-writer` (needs the researcher), `solutions-consultant` (needs the researcher), `proposal-writer` (needs the consultant), `technical-auditor` (needs the researcher) |
 | [`content`](https://github.com/jakezneal/shield/blob/main/docs/content.md) | `writer` (builds when no Developer is installed), `editor` (checks when no Reviewer is installed) |
 | [`social`](https://github.com/jakezneal/shield/blob/main/docs/social.md) | `social-strategist`, `social-writer` (needs the strategist), `social-editor` (needs the writer) |
+| [`legal`](https://github.com/jakezneal/shield/blob/main/docs/legal.md) | `legal-analyst` |
 
 - The roles that exist are defined in shield's `catalogue.ts`, which the installer reads. A project's `.agents/roles.md` lists the roles installed in it. `all` means every role.
 - Every role is optional, and any set is accepted if each role's requirements are met. A role that needs another (the Social Editor needs the Social Writer) is refused with an explanation and nothing is changed.
 - Without `--roles`, a fresh install asks you to choose. Without a terminal (CI, or a pipe) it stops and asks you to pass `--roles`; nothing is created. Updates never ask.
 - Everything installed describes only the chosen roles: agent files (each holds its role's full instructions), `roles.md`, the model and tools tables, `workflow.md`, and the Dispatcher's procedure. Each group's page says what its roles do without the others.
-- Procedures and commands install only with the roles that use them: `/shield-idea` and `.agents/ideas.md` with the Market Researcher, `/shield-jobs`, `.agents/jobs.md` and `job-sources.md` with the Job Scout, `/shield-market` and `.agents/marketing.md` with the Marketing Strategist, `/shield-sales` and `.agents/sales.md` with the Lead Researcher, and `/shield-social` and `.agents/social.md` with the Social Strategist. `/shield` installs with the Architect, Reviewer, Tester or Editor, `/shield-plan` with the Architect and `/shield-review` with the Reviewer, Tester or Editor. `/shield-init`, `/shield-ticket`, the ticket files and the report hook install with any roles.
+- Procedures and commands install only with the roles that use them: `/shield-idea` and `.agents/ideas.md` with the Market Researcher, `/shield-jobs`, `.agents/jobs.md` and `job-sources.md` with the Job Scout, `/shield-market` and `.agents/marketing.md` with the Marketing Strategist, `/shield-sales` and `.agents/sales.md` with the Lead Researcher, `/shield-social` and `.agents/social.md` with the Social Strategist, and `/shield-legal` and `.agents/legal.md` with the Legal Analyst. `/shield` installs with the Architect, Reviewer, Tester or Editor, `/shield-plan` with the Architect and `/shield-review` with the Reviewer, Tester or Editor. `/shield-init`, `/shield-ticket`, the ticket files and the report hook install with any roles.
 
 By default shield installs for Claude Code only. To install for other tools, name every tool you want:
 

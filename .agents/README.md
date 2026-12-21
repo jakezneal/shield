@@ -42,6 +42,9 @@ A team of AI roles assembled for this project, coordinated by your main assistan
 <!-- role: social-writer designer -->
 | Set up social settings and a voice file per account, plan content, draft posts from your own sources and check them, and fill post templates in Figma, for you to approve and post | `/shield-social [setup, plan [weeks], draft [week or row], approve <row>, graphics [row], posted <row> <url>]` | `$shield-social ...` |
 <!-- /role -->
+<!-- role: legal-analyst -->
+| Set up a legal profile, review a contract or other legal document for your side, and research a legal question from official sources | `/shield-legal [setup, review <file or link>, research <question>]` | `$shield-legal ...` |
+<!-- /role -->
 | Show, draft, refine or prioritise tickets | `/shield-ticket [idea, refine <ID>, prioritise, done <ID>]` | `$shield-ticket ...` |
 | Set up tickets, roles and memory | `/shield-init` | `$shield-init` |
 
@@ -167,14 +170,23 @@ Each product role is `none`, `human` or `agent` in `.memory/workflow.md`. With `
 <!-- /role -->
 - It updates `.tickets/` and adds durable knowledge to `.memory/`, both committed. Review those changes like code.
 - It writes to Jira only after showing you the exact change and getting your yes, and never if you set `Jira updates: off`. It never asks for API tokens.
-<!-- role: !lead-researcher -->
+<!-- role: !lead-researcher !legal-analyst -->
 - It never stores secrets, credentials or personal data.
+<!-- /role -->
+<!-- role: !lead-researcher legal-analyst -->
+- It never stores secrets or credentials, and keeps personal data only where you give it: your own details in its profiles, and whatever is in a Word document you have reviewed, in its text copy in `legal/`.
 <!-- /role -->
 <!-- role: lead-researcher !solutions-consultant -->
 - It never stores secrets or credentials, and keeps personal data only where you give it: your own details in its profiles, and the contacts you give it for sales, in each company's `.memory/contacts.md`.
 <!-- /role -->
 <!-- role: solutions-consultant -->
 - It never stores secrets or credentials, and keeps personal data only where you give it: your own details in its profiles, and for sales, the contacts you give it, in each company's `.memory/contacts.md`, and the discovery notes you give it, in each company's `discovery/`.
+<!-- /role -->
+<!-- role: lead-researcher legal-analyst -->
+- A Word document you have reviewed may name people too: its text copy stays in `legal/`.
+<!-- /role -->
+<!-- role: legal-analyst -->
+- It never signs, sends or changes a legal document, and its reviews and answers are not legal advice.
 <!-- /role -->
 <!-- role: social-strategist -->
 - It never posts, schedules or publishes on a social platform, or signs in to one: you post every draft, and each account's voice file holds how its owner writes, never contact details.
@@ -215,6 +227,10 @@ Each product role is `none`, `human` or `agent` in `.memory/workflow.md`. With `
 <!-- /role -->
 <!-- role: social-strategist -->
 | `marketing/social/` | Your social settings, voices, content plan, schedule, drafts and reports | Never |
+<!-- /role -->
+<!-- role: legal-analyst -->
+| `.agents/scripts/shield-docs.mjs` | Writes a Word document's text into `legal/`, with clause numbers, tracked changes, comments and hidden text marked | Yes, unless you've edited it |
+| `legal/` | Your legal profile, reviews, research and the text of reviewed Word documents | Never |
 <!-- /role -->
 | `.agents/skills/shield*/` | Commands for Codex and Cursor, one file each | Yes, unless you've edited them |
 | `.skills/principles.md`, `registry.md` | Shared engineering practices and skill routing | Yes, unless you've edited them |

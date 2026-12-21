@@ -31,6 +31,7 @@ Which model each role runs on, in each tool. This table is the single place to c
 | Social Strategist | `opus` | `-` | `gpt-6.2-astra` | `medium` | `claude-opus-5-5` |
 | Social Writer | `opus` | `-` | `gpt-6.2-astra` | `medium` | `claude-opus-5-5` |
 | Social Editor | `opus` | `high` | `gpt-6.2-astra` | `high` | `claude-opus-5-5[effort=high]` |
+| Legal Analyst | `opus` | `high` | `gpt-6.2-astra` | `high` | `claude-opus-5-5[effort=high]` |
 <!-- /table -->
 
 `-` means the tool's default. The Dispatcher runs on whatever model your session uses.
@@ -163,6 +164,9 @@ Check which models you can use: `claude` `/model`, `codex` `/model`, or `agent m
 <!-- /role -->
 <!-- role: social-editor -->
 - **Social Editor**: the most capable reasoning model. Its check is the last before you approve a post.
+<!-- /role -->
+<!-- role: legal-analyst -->
+- **Legal Analyst**: the most capable reasoning model. A clause it misses is one you may sign.
 <!-- /role -->
 <!-- role: developer reviewer -->
 - Where a tool offers more than one provider, a Reviewer from a different model family to the Developer gives a more independent review.

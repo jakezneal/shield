@@ -44,4 +44,5 @@ Shield never overwrites this file.
 | Social Strategist | - |
 | Social Writer | - |
 | Social Editor | - |
+| Legal Analyst | - |
 <!-- /table -->

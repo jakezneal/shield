@@ -15,6 +15,7 @@ export const catalogue = {
     { id: "sales", name: "Sales" },
     { id: "content", name: "Content" },
     { id: "social", name: "Social" },
+    { id: "legal", name: "Legal" },
   ],
   roles: [
     {
@@ -348,6 +349,19 @@ export const catalogue = {
       group: "social",
       requires: ["social-writer"],
       job: "Checks each draft against the guidelines, the account's voice file and its sources. Edits nothing",
+      cursorReadonly: true,
+      models: {
+        claude: { model: "opus", effort: "high" },
+        codex: { model: "gpt-6.2-astra", effort: "high" },
+        cursor: { model: "claude-opus-5-5[effort=high]" },
+      },
+    },
+    {
+      id: "legal-analyst",
+      name: "Legal Analyst",
+      group: "legal",
+      requires: [],
+      job: "Reviews a legal document for your side, or answers one legal question from official sources, with a source for every statement of law. Edits nothing",
       cursorReadonly: true,
       models: {
         claude: { model: "opus", effort: "high" },

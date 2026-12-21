@@ -85,3 +85,15 @@ Website audits read the site through WebFetch, which reaches public addresses on
 - It isn't yet confirmed that a Claude Code subagent can use Claude in Chrome. If an audit reports the browser tools missing, use a public or preview address instead.
 - Codex and Cursor don't restrict tools per role, so there only the role's own rule keeps it read-only.
 <!-- /role -->
+<!-- role: legal-analyst -->
+
+## Reading Google Docs
+
+The legal command reviews a Google Doc from its link, and only reads it.
+
+- In Claude Code, a role reaches Google Docs only through the tools `.skills/tools.md` gives it. List the connector's read tools by exact name, with the server prefix your tool shows, never the whole server (`mcp__<server>__*`), because a whole server includes tools that change, share or delete files.
+- Google's Docs connector reads a document with `read_doc`, and its Drive connector with `read_file_content`. Give the Legal Analyst one of them, and no tool that writes. Check the names your connector shows first: they can differ.
+- Then rerun shield's installer with `--update` and start a new session.
+- Codex and Cursor don't restrict tools per role, so there only the role's own rule keeps it read-only.
+- It isn't yet verified that a Claude Code subagent can use these connectors. If a review reports the tool missing, download the document as Word or PDF instead.
+<!-- /role -->

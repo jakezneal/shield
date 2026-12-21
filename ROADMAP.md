@@ -41,6 +41,9 @@ Shield is mainly for its author for now: building new codebases and improving ex
 27. SO1 part 1: Social planning and drafting (built)
 28. SO1 part 2: Social graphics in Figma (built; not yet tried in a real Figma file)
 29. TEAM1 part 1: Team runs by file ownership (built; not yet tried in a real run)
+30. LG1 part 1: Legal review and research (built; not yet tried on a real document)
+31. LG1 part 2: Legal drafting in Word files
+32. LG1 part 3: Legal drafting in Google Docs
 
 Later: S4 sales (inbox triage), PM1 Product Manager without web tools, TK1 tickets from several sources (to discuss), Trello live (through a connector, once one is set up and checked), DM4 content (campaign copy, schedule, production and posting), C1b business roles and hiring, T6, T2, T7, known issues.
 
@@ -394,6 +397,18 @@ Whether a `readonly: true` Cursor subagent can call MCP tools is unconfirmed, so
 **Part 2, only if part 1 proves too tight:** streams whose files overlap build in their own worktrees, and the Dispatcher brings the changes back to the run's branch uncommitted. Decide then how, since the user owns git.
 
 **Decide at its start:** the plan and report formats for streams; how the scenario and escalation apply per stream; whether a short whole-change review checks the contracts after the streams; how a team run is measured (`pnpm meter`) against a solo run of similar size, since a team is faster but not expected to use fewer tokens.
+
+## LG1. Legal review, research and drafting
+
+**Outcome:** a `legal` group that reviews documents, researches legal questions and drafts documents, reading PDFs, Word files and Google Docs, and writing Word files and Google Docs.
+
+Decided by the user on 21/12/2026: two roles, so the one that drafts never checks its own work; PDFs are only read, never created or changed; Google Docs writes are allowed, as the second exception to roles never writing to an outside system, with exact tool names and a yes for each dispatch; judgments are read one at a time without a computational analysis licence from The National Archives, since use will be light; the jurisdiction is England and Wales by default, and the role stops and asks when a document names another.
+
+**Part 1, review and research,** built on 21/12/2026: the Legal Analyst (Opus, high effort, read-only, no shell), `/shield-legal` with `setup`, `review` and `research`, `legal/` with a folder per matter, and a documents script that writes a Word file's text with its clause numbers, tracked changes, comments and hidden text. The Dispatcher runs the script, so the role that reads the other side's documents has no shell. Not yet checked: a real review of a Word file saved by Word, a long PDF read in page ranges (Claude Code needs `poppler` for ranges), a scanned PDF, the Google connectors' tool names and whether a subagent can use them, and PDFs in Codex and Cursor.
+
+**Part 2, drafting in Word files:** a Legal Drafter (needs the Legal Analyst; no web) creates `.docx` files and applies approved changes to a new copy as tracked changes, through the documents script. The original is never overwritten. The Legal Analyst checks each draft in a fresh context.
+
+**Part 3, drafting in Google Docs:** the Legal Drafter creates Google Docs and changes them as suggestions, or directly when the user says so. Needs the connector's tool names and its suggestion mode checked first.
 
 ## C1b. Business roles and hiring
 

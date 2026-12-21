@@ -200,6 +200,21 @@ Social posts use `marketing/social/` in place of a run folder. It is the user's,
 `<nnn>` counts from `001`. Reports for social posts use `Round: 0`, and fix rounds count from 1.
 
 <!-- /role -->
+<!-- role: legal-analyst -->
+## Legal folder
+
+Legal work uses `legal/` in place of a run folder. It is the user's, and stays.
+
+| File | Written by | Contents |
+|---|---|---|
+| `.memory/profile.md` | Dispatcher, with the user's approval | The business, its jurisdiction and standard positions |
+| `<matter>/text/<nnn>-<name>.md` | Dispatcher, through `.agents/scripts/shield-docs.mjs` | A Word document's text, for the review |
+| `<matter>/reviews/<nnn>.md` | Dispatcher | Legal Analyst's review of a document |
+| `research/<nnn>-<slug>.md` | Dispatcher | Legal Analyst's answer to one question |
+
+`<nnn>` counts from `001` in each folder. Reports for legal work use `Round: 0`.
+
+<!-- /role -->
 ## Dispatch brief
 
 Every dispatch gives the role:
@@ -220,6 +235,9 @@ Every dispatch gives the role:
 <!-- /role -->
 <!-- role: social-strategist -->
 - For social posts, the social folder, the report number, the rows and the mode instead
+<!-- /role -->
+<!-- role: legal-analyst -->
+- For legal work, the legal profile, the matter folder, the report number, the document or question and the mode instead
 <!-- /role -->
 - The round number
 <!-- role: architect developer -->
@@ -352,6 +370,10 @@ Each role's file says which of these it uses.
 <!-- role: product-owner -->
 | `ACCEPTED` | The work meets the ticket | Wrap-up |
 | `CHANGES_REQUESTED` | At least one acceptance finding | Fix loop for blocker or major findings |
+<!-- /role -->
+<!-- role: legal-analyst -->
+| `LEGAL_REVIEW_READY` | Review of a legal document is ready | Save it, show the user |
+| `LEGAL_RESEARCH_READY` | Answer to a legal question is ready | Save it, show the user |
 <!-- /role -->
 | `NEEDS_CONTEXT` | Missing information needed to continue | Answer from the plan or memory, or ask the user |
 | `BLOCKED` | Cannot proceed: conflicting requirements, wrong plan, missing environment | Stop and tell the user |

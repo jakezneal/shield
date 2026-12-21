@@ -94,6 +94,10 @@ export const ROLE_SETS = [
     'social-strategist,designer',
     'social-strategist,social-writer,designer',
     'engineering,design,social',
+    'legal',
+    'engineering,legal',
+    'sales,legal',
+    'content,social,legal',
 ];
 
 const CHECKS = [
