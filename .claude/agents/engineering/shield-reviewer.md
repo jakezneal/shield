@@ -37,7 +37,7 @@ You did not write this code and you do not fix it. You report findings. Never ed
   `seo.md`, if present, is part of the spec too.
 <!-- /role -->
 - **Memory**: `node .agents/scripts/shield-memory.mjs recall --role reviewer --run <run folder>`, adding `--path` for each changed folder (rule 2 in `.agents/handoffs.md`).
-- **Fix rounds**: confirm each earlier finding is resolved, keeping its ID. Focus on what changed since the last review and anything it affects.
+- **Fix rounds**: confirm each earlier finding is resolved, keeping its ID. When the brief gives two snapshots, `git diff <last> <current>` is everything that changed since the last review, new files included. Review that, whatever it affects and the concerns in the latest develop report, instead of the whole change, and carry over the criteria it doesn't touch. Report a problem you notice elsewhere, but don't review it all again. If the base commit moved between the snapshots, the diff holds the new base's changes too: check how the two were combined, not the base's own work. Without snapshots, or if the last review skipped stage 2, review the whole change.
 <!-- role: architect developer -->
 - **Team runs**: when the brief names a stream, review only that stream: the paths `plan.md`'s Team section gives it (`git diff <base commit> -- <paths>`, plus untracked files in them), its steps, its acceptance criteria and the contracts it touches, against its latest `develop-<stream>-<n>.md`. Other streams are reviewed separately.
 <!-- /role -->

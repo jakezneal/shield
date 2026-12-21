@@ -75,7 +75,7 @@ A scenario with no rows here changes no installed role. To change a scenario, ed
 The Developer works at its level for the run's scenario. If the work proves heavier than the scenario assumes, it asks to escalate to a heavier one, and you decide; a run escalates at most once. A change to an area listed under `## High-risk areas` in `.memory/project.md` goes straight to the heaviest scenario.
 <!-- /role -->
 <!-- role: reviewer -->
-Keep the Reviewer at its row above or stronger in every scenario: on a weaker model it missed a known finding in shield's benchmark.
+Keep the Reviewer at its row above or stronger in every scenario: on a weaker model it missed a known finding in shield's benchmark. Its scenario row applies to its first review at that scenario (of each stream, in a team run); later reviews cover only what changed since, and use its row above.
 <!-- /role -->
 
 <!-- /role -->

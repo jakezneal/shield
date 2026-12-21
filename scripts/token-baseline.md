@@ -24,6 +24,15 @@ Costs:
 - Dispatcher session: $2.78
 - Benchmark total: about $5.86
 
+### Re-review effort replay (2026-12-21)
+
+One fix-round review of a real high-risk run, made at max effort, replayed at high effort on the same tree (checksum equal) with the same dispatch, both on Opus. The dispatch pointed both at the concern behind the major finding, so this shows how each rated it, not whether each would find it unprompted. Other agents ran during the max review, so its minutes may be inflated.
+
+- max: 48 minutes, 65 requests, 552963 cache write, 11356103 cache read and 124352 output tokens; major found 1 of 1, minors 3 of 3
+- high: 13 minutes, 20 requests, 219136 cache write, 3139529 cache read and 31983 output tokens; major found 1 of 1, minors 1 of 3
+
+The high replay also raised 4 minor findings the max review didn't list as findings.
+
 ### Memory retrieval benchmark (2026-12-11)
 
 Measured with `pnpm -s bench:memory`, on the 88 fixture records and 14 cases: 13 `recall` cases, one with an 18 KB plan and one with a 28 KB plan over migrated-style records, and one `search` follow-up. Tokens are bytes divided by 4. They count the command's output plus `get` of the expected records it didn't print in full, against `list` plus `get` of the expected records and every active critical one. The stopword list was tuned on these fixtures, so the saving is a ceiling, not a measurement; real runs come with MEM1 run 4. First 10 counts the expected records in the first 10 rows or printed in full.

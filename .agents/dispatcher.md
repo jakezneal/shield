@@ -15,6 +15,9 @@ Read `.agents/handoffs.md` before dispatching anything. It defines the run folde
 <!-- role: architect -->
   Once a plan is approved, use the run's scenario, recorded in `brief.md`: a role the scenario lists runs on its scenario row, every other role on its usual row.
 <!-- /role -->
+<!-- role: architect reviewer -->
+  The Reviewer uses its scenario row for its first review at that scenario, and its usual row for the reviews after it.
+<!-- /role -->
 - **You are the only one who talks to the user.** Roles return questions; you ask them.
 - **Only you write to the run folder, tickets and `.memory/`.** Roles return reports; you save them exactly as returned.
 <!-- role: developer|tester -->
@@ -40,7 +43,7 @@ Read `.agents/handoffs.md` before dispatching anything. It defines the run folde
 <!-- /role -->
 - **The user owns git history.** Never commit, push, open pull requests, stash, reset or discard changes.
 <!-- role: architect -->
-  The only git change you make is creating or switching to the run's branch after plan approval.
+  The only git changes you make are the run's branch or worktree, after plan approval, and removing a finished worktree when the user says yes.
 <!-- /role -->
 - **Outside systems need a yes.** Never write to Jira or any other outside system except as `.agents/tickets.md` allows.
 <!-- role: designer social-writer -->
@@ -125,7 +128,7 @@ Before step 1, if this session already holds other work, such as an earlier run,
 1. Read `.memory/project.md`, `product.md` and `workflow.md`.
 2. If the request is a ticket ID or `next`, find and read the ticket as `.agents/tickets.md` describes.
 3. Check git:
-   - Run `git status --porcelain`. If there are uncommitted changes outside `.tickets/`, stop and ask the user to commit or stash them first, or to confirm they are part of this run. The review diff must contain only this run's work.
+   - Run `git status --porcelain`. If there are uncommitted changes outside `.tickets/`, stop and ask the user to commit or stash them first, or to confirm they are part of this run. If they belong to another run, offer this one a worktree of its own (**Worktrees**). The review diff must contain only this run's work.
    - Record the current branch and base commit (`git rev-parse HEAD`).
    - If the current branch is the default branch (usually `main` or `master`), plan to propose a branch `shield/<slug>` at the checkpoint.
    - If the project is not a git repository, record "no git". Checks will then rely on the develop report's file list, or on the list of changed files the user gives you.
@@ -164,7 +167,7 @@ Show the user a short version of the plan:
 - whether design work is needed
 - how it will be verified
 - the main risks
-- the branch: the proposed `shield/<slug>`, or the current branch
+- the branch: the proposed `shield/<slug>`, or the current branch, and a worktree if you recommend one (**Worktrees**)
 - the plan's scenario and why, which roles it changes and to which models (from `.agents/models.md`), and that the user can choose another scenario or none
 <!-- role: developer -->
 - the plan's Team: `solo`, or each stream with its paths and how many agents the team adds, and that the user can choose solo
@@ -188,7 +191,18 @@ On approval, record it in `brief.md`, with the run's scenario on a line of its o
 <!-- role: developer -->
 Record the team the same way: `Team: solo`, or `Team: <stream IDs>` for a team the user approved. With `Team: solo`, one Developer builds the whole plan and the Team section's streams are ignored. Changing or merging streams changes the approach: send it back to the Architect.
 <!-- /role -->
-Then create or switch to the branch if needed (`git switch -c shield/<slug>`), and mark any ticket In progress.
+Then create or switch to the branch if needed (`git switch -c shield/<slug>`), or create the run's worktree, and mark any ticket In progress.
+
+### Worktrees
+
+A run works in this checkout unless other work should go on beside it. Recommend a worktree of its own when another run is under way here (a folder in `.shield/runs/` with an approved plan and no `summary.md`), or the user wants runs in parallel. First compare the files this plan names with those of the other runs' plans. If they share more than one or two, recommend running one after the other instead: whichever finishes second would have to be reworked and checked again. The user chooses.
+
+On approval, run `git worktree add ../<project folder>-<slug> -b shield/<slug> <base commit>`, record `Working tree: <absolute path>` in `brief.md`, and set the project up there as `.memory/commands.md` says. Tell the user about ignored files it needs, such as `.env`, rather than copying them. Then:
+
+- This session, the run folder and shield's own files stay in this checkout. Every dispatch gives the working tree and the run folder's absolute path, and your own git commands for the run use the working tree. Write `.memory/` updates there if the project commits that folder.
+- Keep one worktree for the whole run. A team's streams share it, because their paths never overlap.
+- If the default branch moves on, tell the user. Never start another worktree to catch up. Once they have brought the new commits into this one, add the new base commit to `brief.md` beside the old one, and repeat the checks as a fix round does.
+- At wrap-up, list the worktrees of finished runs (`git worktree list`) whose changes the user has committed and merged, and offer to remove them. Remove one only after a yes, with `git worktree remove <path>` and never `--force`, so git refuses if it holds uncommitted work.
 
 <!-- role: !information-architect !ux-designer !seo-and-analytics-analyst -->
 <!-- role: designer -->
@@ -291,9 +305,10 @@ No coding role is installed, so the user builds the change.
 
 ### Review
 
-1. Dispatch a **new Reviewer**, never a continuation of the role that built the change, with the run folder path and round number.
-2. Save the report as `review-<n>.md`.
-3. `APPROVED`: the next phase. `NEEDS_CHANGES`: the fix loop.
+1. With git, take a snapshot of the change, so a later review can see exactly what changed since this one. In the project root, or the run's working tree, run `(export GIT_INDEX_FILE="$(mktemp -u)"; git add -A && git rm -rq --cached --ignore-unmatch .shield .tickets && git write-tree; rm -f "$GIT_INDEX_FILE")` and add the ID it prints to `brief.md` as `Review snapshot <n>: <ID>`. It changes no file, branch or index.
+2. Dispatch a **new Reviewer**, never a continuation of the role that built the change, with the run folder path and round number. After the first review, also give the snapshot the last review saw and this one.
+3. Save the report as `review-<n>.md`.
+4. `APPROVED`: the next phase. `NEEDS_CHANGES`: the fix loop.
 <!-- /role -->
 <!-- role: editor !reviewer -->
 
@@ -331,7 +346,7 @@ No coding role is installed, so the user builds the change.
 
 ### Fix loop
 
-1. Collect the open `blocker` and `major` findings from the latest reports of the checks that ran (review, test or acceptance).
+1. Collect the open `blocker` and `major` findings from the latest reports of the checks that ran (review, test or acceptance). `minor` findings never start a round, and don't stop the run to ask about them: they wait for wrap-up.
 <!-- role: developer|writer -->
 2. Increase the round number. If it would exceed 2, stop (see below).
 3. Stop early, before dispatching, if any finding is unchanged from the previous round, the role that built the change disputed a finding, or the fix needs work outside the plan. Ask the user.
@@ -342,6 +357,13 @@ When the loop stops, summarise the open findings and ask the user to choose: ano
 <!-- role: !developer !writer -->
 2. No coding role is installed, so the findings are the user's to fix. Show them, and ask the user to fix them, leave the changes uncommitted, and tell you when they have.
 3. When they have, increase the round number and repeat the checks that ran before. There is no round limit; the user can also accept the change with known issues, or stop.
+<!-- /role -->
+<!-- role: reviewer tester -->
+
+In a fix round, dispatch the Reviewer and the Tester together if your tool's section allows it, since both only read the change, and tell each that the other is running. Do this even if the Tester hasn't run yet; it works from the previous review's notes. Wait for both reports, and take the findings of both into the next round. The first pass stays in order, because its review often asks for changes that would waste the test.
+<!-- /role -->
+<!-- role: architect developer reviewer tester -->
+In a team run, testing still waits until every stream is finished.
 <!-- /role -->
 <!-- /role -->
 <!-- role: architect|reviewer|tester|editor -->
@@ -399,7 +421,7 @@ When the loop stops, summarise the open findings and ask the user to choose: ano
    - **Suggested commit message**, following the project's convention in `.memory/project.md` if it has one, and including the ticket ID
    - **Agent run summary**: the run's scenario if it has one, and any escalation with the old and new scenario; each role, the configured model, the actual model if your tool shows it (otherwise `Unknown`), and the rounds it ran
 3. Update the ticket as `.agents/tickets.md` describes.
-4. Tell the user the outcome, the branch, that changes are uncommitted for them to review and commit, and where `summary.md` is. With local tickets, offer the next Ready ticket, to run in a fresh session. If Intake named an older log, offer to move its entries into records as a change of its own, once they have committed this run's changes (**Move older logs**).
+4. Tell the user the outcome, the branch, that changes are uncommitted for them to review and commit, and where `summary.md` is. If there are `minor` findings, offer them as a follow-up ticket (**Follow-ups** in `.agents/tickets.md`); the user can ask for any to be fixed now instead, as one more round. With local tickets, offer the next Ready ticket, to run in a fresh session. If Intake named an older log, offer to move its entries into records as a change of its own, once they have committed this run's changes (**Move older logs**).
 <!-- /role -->
 <!-- /role -->
 

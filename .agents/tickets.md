@@ -33,6 +33,10 @@ How the Dispatcher works with tickets. Read this when `.memory/workflow.md` sets
 
 Only the user moves a ticket to Done, normally after they commit or merge. When they ask, move it and record the date.
 
+### Follow-ups
+
+`minor` findings left at the end of a run go to the backlog by default, as one ticket named `Follow-ups from <ticket ID or run slug>`. Copy each finding as reported, with its ID and location, one acceptance criterion each; that isn't drafting. Leave out any the project's tickets already hold. Show it, and on a yes save it under Backlog (local) or create it (Jira, as in Writing). With no ticket source, the findings stay in `summary.md`.
+
 ## Local tickets (`Source: local`)
 
 - The board is `.tickets/queue.md` plus one file per ticket, `.tickets/<ID>.md`. If `.tickets/` doesn't exist, create it from `.agents/templates/queue.md` once the user agrees.

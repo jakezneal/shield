@@ -249,6 +249,12 @@ Every dispatch gives the role:
 - For legal work, the legal profile, the matter folder, the report number, the document or question and the mode instead
 <!-- /role -->
 - The round number
+<!-- role: architect -->
+- The working tree, if the run has its own worktree
+<!-- /role -->
+<!-- role: reviewer -->
+- For a review after the first: the snapshot the last review saw and the current one
+<!-- /role -->
 <!-- role: architect developer -->
 - The run's scenario, if it has one, and for the Developer its level
 <!-- /role -->
@@ -430,10 +436,10 @@ Each finding gives:
 - **Suggested fix**: or the decision that is needed
 
 <!-- role: developer|writer -->
-Only `blocker` and `major` findings send work back to the role that built the change. `minor` findings go in the summary for the user to decide.
+Only `blocker` and `major` findings send work back to the role that built the change. `minor` findings go in the summary, and to the backlog if the user agrees.
 <!-- /role -->
 <!-- role: !developer !writer -->
-Only `blocker` and `major` findings need fixing before the change ships; the user fixes them. `minor` findings go in the summary for the user to decide.
+Only `blocker` and `major` findings need fixing before the change ships; the user fixes them. `minor` findings go in the summary, and to the backlog if the user agrees.
 <!-- /role -->
 
 <!-- /role -->
@@ -494,3 +500,6 @@ Only `blocker` and `major` findings need fixing before the change ships; the use
 9. If a tool you need depends on a project server (such as a dev server), start it in the background as `.memory/commands.md` describes, check it serves this checkout, and stop it before you report. If it won't start, report what needed it as not run.
 10. If you cannot continue, report `NEEDS_CONTEXT` or `BLOCKED` with the smallest decision or thing you need. Do not guess.
 11. Write in the conventions set in `.memory/project.md`. If none are set, use British English.
+<!-- role: architect -->
+12. If the brief gives a working tree, the change lives there, not in this checkout: make every edit there, and run git and the project's commands there. Read shield's files and run its scripts from this checkout, and give the run folder as an absolute path.
+<!-- /role -->

@@ -31,6 +31,19 @@ At plan approval you see the streams and how many agents they add, and you can c
 
 In Claude Code the streams run in parallel. In Codex and Cursor they run one after another, so a team run there takes no less time. A team run finishes sooner but uses more tokens than a solo run, as every agent reads the plan and memory.
 
+## Worktrees
+
+To keep other work going beside a run, shield can give the run a git worktree of its own. At plan approval it recommends one when another run is under way or you ask for runs in parallel, after comparing the files the plans name. If they share more than one or two, it recommends one run after the other, because whichever finishes second would need reworking and checking again.
+
+A run keeps the same worktree throughout, and a team's streams share it. Your session, the run folder and shield's own files stay in the original checkout. When a run's changes are committed and merged, shield offers to remove its worktree, and git refuses if uncommitted work is left in it.
+
+## Fix rounds
+
+- The Reviewer checks what changed since its last review, and what that affects, instead of the whole change again. Shield records a snapshot at each review to compare with; it changes no file, branch or index.
+- In a high-risk run, the first review uses the scenario's heavier effort, and later ones the Reviewer's usual effort, on the same model.
+- In Claude Code, the Reviewer and Tester run at the same time in fix rounds. The first pass runs them in order, because a review that asks for changes would waste the test.
+- Minor findings never start a fix round. At the end, shield offers them as one follow-up ticket for the backlog, and you can ask for any to be fixed there and then.
+
 ## With fewer roles installed
 
 - Without the Architect, there is no `/shield-plan`. With the Reviewer, Tester or Editor but not the Architect, `/shield` explains that no planning role is installed and stops, unless it is continuing a run. Without the Developer or Writer, the run pauses after plan approval for you to build the change; shield then checks it, and findings come to you to fix. Without the Reviewer, Editor or Tester, that phase is skipped, and the plan approval and summary say so; without a Tester the outcome is at most `Done with known issues`, unless the Writer built it and the Editor ran every Verification command. Without any of them, there is no `/shield-review`.
