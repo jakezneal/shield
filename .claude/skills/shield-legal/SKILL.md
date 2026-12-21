@@ -1,7 +1,7 @@
 ---
 name: shield-legal
-description: Review legal documents and research legal questions with shield. Keep a legal profile, review a contract, policy or other document (Word, PDF or Google Docs) for the user's side with suggested wording, and answer legal questions from official sources, for the user to check. Not legal advice. Use when the user types /shield-legal or $shield-legal, or asks shield to review a contract or legal document or research a legal question.
-argument-hint: [setup | review <file or Google Docs link> | research <question>]
+description: Review, research and draft legal documents with shield. Keep a legal profile, review a contract, policy or other document (Word, PDF or Google Docs) for the user's side with suggested wording, answer legal questions from official sources, and draft documents or make agreed changes to a Word file as tracked changes, for the user to check. Not legal advice. Use when the user types /shield-legal or $shield-legal, or asks shield to review, draft or change a contract or legal document or research a legal question.
+argument-hint: [setup | review <file or Google Docs link> | research <question> | draft <document> | update <file>]
 ---
 
 # Shield: legal

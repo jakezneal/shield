@@ -25,6 +25,7 @@
 | Tester | Everything except editing files, so browser and test tools are available | Full (it must run tests) | By instruction only |
 | Social Strategist, Social Writer, Social Editor | Read-only tools; no web | `readonly: true` | By instruction only |
 | Legal Analyst | Read-only tools and the web, no shell, plus any Google Docs read tool `.skills/tools.md` gives it | `readonly: true` | By instruction only |
+| Legal Drafter | Read, write (to write drafts in the matter's folder); no web or shell | Full | By instruction only |
 
 The Information Architect and UX Designer review design files such as Figma frames, and only read them. In Claude Code, give them a design server's read tools by exact name in `.skills/tools.md` (`.skills/registry.md` lists Figma's). Codex agents inherit your session's sandbox, so it can't make a role read-only. In every tool, roles that need a shell could still change a file through it; only their instructions forbid it.
 

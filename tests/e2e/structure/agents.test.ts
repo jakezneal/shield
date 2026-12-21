@@ -97,7 +97,7 @@ describe('Structure', () => {
         it(`shield-${role} is read-only in Cursor`, () =>
             assert.equal(models(role).cursorReadonly, 'true'));
     }
-    for (const role of ['developer', 'tester', 'writer']) {
+    for (const role of ['developer', 'tester', 'writer', 'legal-drafter']) {
         it(`shield-${role} may edit in Cursor`, () =>
             assert.equal(models(role).cursorReadonly, 'false'));
     }

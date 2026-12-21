@@ -1,156 +1,24 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { existsSync, readFileSync, symlinkSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, it } from 'node:test';
 import {
-    existsSync,
-    mkdirSync,
-    mkdtempSync,
-    readFileSync,
-    realpathSync,
-    rmSync,
-    symlinkSync,
-    writeFileSync,
-} from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
-import { after, describe, it } from 'node:test';
-import { deflateRawSync } from 'node:zlib';
-
-const SCRIPT = resolve(
-    import.meta.dirname,
-    '../../.agents/scripts/shield-docs.mjs',
-);
-const work = realpathSync(mkdtempSync(join(tmpdir(), 'shield-docs-')));
-after(() => rmSync(work, { recursive: true, force: true }));
-
-const W =
-    'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
-const REL =
-    'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
-
-function zip(parts: Record<string, string>, stored = false): Buffer {
-    const locals: Buffer[] = [];
-    const central: Buffer[] = [];
-    let offset = 0;
-    for (const [name, text] of Object.entries(parts)) {
-        const data = Buffer.from(text);
-        const packed = stored ? data : deflateRawSync(data);
-        const local = Buffer.alloc(30);
-        local.writeUInt32LE(0x04034b50, 0);
-        local.writeUInt16LE(stored ? 0 : 8, 8);
-        local.writeUInt32LE(packed.length, 18);
-        local.writeUInt32LE(data.length, 22);
-        local.writeUInt16LE(Buffer.byteLength(name), 26);
-        const entry = Buffer.alloc(46);
-        entry.writeUInt32LE(0x02014b50, 0);
-        entry.writeUInt16LE(stored ? 0 : 8, 10);
-        entry.writeUInt32LE(packed.length, 20);
-        entry.writeUInt32LE(data.length, 24);
-        entry.writeUInt16LE(Buffer.byteLength(name), 28);
-        entry.writeUInt32LE(offset, 42);
-        locals.push(local, Buffer.from(name), packed);
-        central.push(entry, Buffer.from(name));
-        offset += 30 + Buffer.byteLength(name) + packed.length;
-    }
-    const directory = Buffer.concat(central);
-    const end = Buffer.alloc(22);
-    end.writeUInt32LE(0x06054b50, 0);
-    end.writeUInt16LE(Object.keys(parts).length, 10);
-    end.writeUInt32LE(directory.length, 12);
-    end.writeUInt32LE(offset, 16);
-    return Buffer.concat([...locals, directory, end]);
-}
-
-/** A document with the given body, and other parts by type (`styles`, `comments` and so on). */
-function docx(
-    body: string,
-    others: Record<string, string> = {},
-    stored = false,
-): Buffer {
-    const rels = (items: [string, string][]) =>
-        `<?xml version="1.0"?><Relationships>${items
-            .map(
-                ([type, path], i) =>
-                    `<Relationship Id="r${i}" Type="${REL}/${type}" Target="${path}"/>`,
-            )
-            .join('')}</Relationships>`;
-    return zip(
-        {
-            '_rels/.rels': rels([['officeDocument', 'word/document.xml']]),
-            'word/_rels/document.xml.rels': rels(
-                Object.keys(others).map((type) => [type, `${type}.xml`]),
-            ),
-            'word/document.xml': `<?xml version="1.0"?><w:document ${W}><w:body>${body}</w:body></w:document>`,
-            ...Object.fromEntries(
-                Object.entries(others).map(([type, text]) => [
-                    `word/${type}.xml`,
-                    text,
-                ]),
-            ),
-        },
-        stored,
-    );
-}
-
-const r = (text: string, rPr = '') =>
-    `<w:r>${rPr === '' ? '' : `<w:rPr>${rPr}</w:rPr>`}<w:t xml:space="preserve">${text}</w:t></w:r>`;
-const p = (content: string, pPr = '') =>
-    `<w:p>${pPr === '' ? '' : `<w:pPr>${pPr}</w:pPr>`}${content}</w:p>`;
-const num = (id: number, level: number) =>
-    `<w:numPr><w:ilvl w:val="${level}"/><w:numId w:val="${id}"/></w:numPr>`;
-const lvl = (i: number, format: string, text: string, more = '') =>
-    `<w:lvl w:ilvl="${i}"><w:start w:val="1"/><w:numFmt w:val="${format}"/>${more}<w:lvlText w:val="${text}"/></w:lvl>`;
-const LEVELS = [
-    lvl(0, 'decimal', '%1.'),
-    lvl(1, 'decimal', '%1.%2'),
-    lvl(2, 'lowerLetter', '(%3)'),
-    lvl(3, 'lowerRoman', '(%4)'),
-].join('');
-const numbering = (nums: string, levels = LEVELS) =>
-    `<w:numbering ${W}><w:abstractNum w:abstractNumId="0">${levels}</w:abstractNum>${nums}</w:numbering>`;
-const NUM1 = '<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>';
-
-let count = 0;
-interface Result {
-    code: number | null;
-    out: string;
-    err: string;
-    dir: string;
-    text: string;
-}
-function run(
-    data: Buffer,
-    { name = 'contract.docx', to = 'legal/acme/text/001-contract.md' } = {},
-    env: Record<string, string> = {},
-): Result {
-    count += 1;
-    const dir = join(work, String(count));
-    mkdirSync(join(dir, 'project'), { recursive: true });
-    writeFileSync(join(dir, name), data);
-    const result = spawnSync(process.execPath, [SCRIPT, join(dir, name), to], {
-        cwd: join(dir, 'project'),
-        encoding: 'utf8',
-        timeout: 20_000,
-        env: { PATH: process.env.PATH ?? '', ...env },
-    });
-    const path = join(dir, 'project', to);
-    return {
-        code: result.status,
-        out: result.stdout,
-        err: result.stderr,
-        dir: join(dir, 'project'),
-        text: existsSync(path) ? readFileSync(path, 'utf8') : '',
-    };
-}
-
-/** The lines of the Text section. */
-function body(data: Buffer): string[] {
-    const { code, err, text } = run(data);
-    assert.equal(code, 0, err);
-    return (text.split('\n## Text\n')[1] ?? '')
-        .split('\n## ')[0]!
-        .split('\n')
-        .filter((l) => l !== '');
-}
+    body,
+    BY as by,
+    docx,
+    lvl,
+    num,
+    NUM1,
+    numbering,
+    p,
+    r,
+    type Result,
+    run,
+    script,
+    W,
+    work,
+    zip,
+} from './docs-script-helper.ts';
 
 describe('shield-docs: text', () => {
     it('writes the text and prints only counts', () => {
@@ -324,7 +192,6 @@ describe('shield-docs: clause numbers', () => {
 });
 
 describe('shield-docs: changes, comments and hidden text', () => {
-    const by = 'w:id="1" w:author="Sam Lee" w:date="2026-12-01T09:00:00Z"';
     it('marks insertions, deletions, moves and paragraph breaks', () => {
         const { out, text } = run(
             docx(
@@ -393,11 +260,18 @@ describe('shield-docs: refusals', () => {
     };
 
     it('explains its use with the wrong arguments', () => {
-        const result = spawnSync(process.execPath, [SCRIPT], {
-            encoding: 'utf8',
-        });
-        assert.equal(result.status, 2);
-        assert.match(result.stderr, /^Usage: /);
+        for (const args of [
+            [],
+            ['read'],
+            ['../contract.docx', 'legal/a.md'],
+            ['constructor', 'a.docx', 'legal/a.md'],
+            ['read', 'a.docx', 'legal/a.md', 'more'],
+            ['redline', 'a.docx', 'b.json', 'legal/a.docx', '--by', 'x'],
+        ]) {
+            const result = script(work, args);
+            assert.equal(result.code, 2);
+            assert.match(result.err, /^Usage: /);
+        }
     });
     for (const to of [
         'notes/a.md',
@@ -410,24 +284,20 @@ describe('shield-docs: refusals', () => {
     it("won't write through a link out of the folder", () => {
         const { dir } = run(plain);
         symlinkSync(work, join(dir, 'legal/out'));
-        const result = spawnSync(
-            process.execPath,
-            [SCRIPT, '../contract.docx', 'legal/out/new/a.md'],
-            { cwd: dir, encoding: 'utf8' },
-        );
-        assert.equal(result.status, 1);
+        const result = script(dir, [
+            'read',
+            '../contract.docx',
+            'legal/out/new/a.md',
+        ]);
+        assert.equal(result.code, 1);
         assert.ok(!existsSync(join(work, 'new')));
     });
     it("won't overwrite a file", () => {
         const { dir, text } = run(plain);
         const to = 'legal/acme/text/001-contract.md';
-        const again = spawnSync(
-            process.execPath,
-            [SCRIPT, '../contract.docx', to],
-            { cwd: dir, encoding: 'utf8' },
-        );
-        assert.equal(again.status, 1);
-        assert.match(again.stderr, /already exists/);
+        const again = script(dir, ['read', '../contract.docx', to]);
+        assert.equal(again.code, 1);
+        assert.match(again.err, /already exists/);
         assert.equal(readFileSync(join(dir, to), 'utf8'), text);
     });
     it('asks for a .docx when given another kind', () => {

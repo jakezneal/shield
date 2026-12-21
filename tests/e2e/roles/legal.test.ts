@@ -15,7 +15,9 @@ describe('Legal role', () => {
     const procedure = () => read(at('.agents/legal.md'));
 
     it('the legal group installs the agent for every tool, its command, procedure and script', () => {
-        assert.ok(installedIn(fixture('legal'), 'legal-analyst'));
+        assert.ok(
+            installedIn(fixture('legal'), 'legal-analyst', 'legal-drafter'),
+        );
         for (const file of [
             '.claude/skills/shield-legal/SKILL.md',
             '.agents/skills/shield-legal/SKILL.md',

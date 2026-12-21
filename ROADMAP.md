@@ -42,7 +42,7 @@ Shield is mainly for its author for now: building new codebases and improving ex
 28. SO1 part 2: Social graphics in Figma (built; not yet tried in a real Figma file)
 29. TEAM1 part 1: Team runs by file ownership (built; not yet tried in a real run)
 30. LG1 part 1: Legal review and research (built; not yet tried on a real document)
-31. LG1 part 2: Legal drafting in Word files
+31. LG1 part 2: Legal drafting in Word files (built; not yet tried on a real document)
 32. LG1 part 3: Legal drafting in Google Docs
 
 Later: S4 sales (inbox triage), PM1 Product Manager without web tools, TK1 tickets from several sources (to discuss), Trello live (through a connector, once one is set up and checked), DM4 content (campaign copy, schedule, production and posting), C1b business roles and hiring, T6, T2, T7, known issues.
@@ -406,7 +406,7 @@ Decided by the user on 21/12/2026: two roles, so the one that drafts never check
 
 **Part 1, review and research,** built on 21/12/2026: the Legal Analyst (Opus, high effort, read-only, no shell), `/shield-legal` with `setup`, `review` and `research`, `legal/` with a folder per matter, and a documents script that writes a Word file's text with its clause numbers, tracked changes, comments and hidden text. The Dispatcher runs the script, so the role that reads the other side's documents has no shell. Not yet checked: a real review of a Word file saved by Word, a long PDF read in page ranges (Claude Code needs `poppler` for ranges), a scanned PDF, the Google connectors' tool names and whether a subagent can use them, and PDFs in Codex and Cursor.
 
-**Part 2, drafting in Word files:** a Legal Drafter (needs the Legal Analyst; no web) creates `.docx` files and applies approved changes to a new copy as tracked changes, through the documents script. The original is never overwritten. The Legal Analyst checks each draft in a fresh context.
+**Part 2, drafting in Word files,** built on 21/12/2026: the Legal Drafter (Opus, high effort, no web or shell, needs the Legal Analyst) writes a draft or a list of edits in `legal/<matter>/drafts/`, and the Dispatcher has the documents script build the Word file: a new document with real clause numbering, or a new copy of the user's with the edits as tracked changes and comments. The user approves every edit before it is built. A fresh Legal Analyst checks each result, with at most 2 fix rounds. Not yet checked: a real draft and update from start to finish, and the files in Word itself.
 
 **Part 3, drafting in Google Docs:** the Legal Drafter creates Google Docs and changes them as suggestions, or directly when the user says so. Needs the connector's tool names and its suggestion mode checked first.
 

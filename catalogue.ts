@@ -369,6 +369,19 @@ export const catalogue = {
         cursor: { model: "claude-opus-5-5[effort=high]" },
       },
     },
+    {
+      id: "legal-drafter",
+      name: "Legal Drafter",
+      group: "legal",
+      requires: ["legal-analyst"],
+      job: "Drafts legal documents from agreed terms, and turns agreed changes to a Word document into tracked changes on a new copy. Never changes the original",
+      cursorReadonly: false,
+      models: {
+        claude: { model: "opus", effort: "high" },
+        codex: { model: "gpt-6.2-astra", effort: "high" },
+        cursor: { model: "claude-opus-5-5[effort=high]" },
+      },
+    },
   ],
   scenarios: [
     {

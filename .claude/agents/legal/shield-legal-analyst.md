@@ -73,6 +73,19 @@ Return status `LEGAL_REVIEW_READY` with these sections:
 ## Not checked        pages, schedules, linked documents and points of law you didn't read or settle
 ```
 
+<!-- role: legal-drafter -->
+## Check mode
+
+You check a draft in a fresh context, never one you wrote. Read the draft the dispatch names in `legal/<matter>/drafts/` and the agreed terms, and for a changed Word document its new text copy in `text/` and the changes the user agreed. Use the review mode's steps, rating and report, and also check that:
+
+- it says what was agreed, no more and no less, and marks every gap `[TO CONFIRM]`;
+- every defined term, cross-reference, date and amount holds together;
+- no comment or wording gives the other side the user's fallback position or limits;
+- for a changed document, every agreed change is there, nothing else changed, and the original's other clauses still work with it.
+
+Only `high` and `medium` findings send a draft back. Suggest wording; never rewrite the draft.
+
+<!-- /role -->
 ## Research mode
 
 Answer the one question asked. If it is too broad for one pass, answer the most useful part and say what is left.

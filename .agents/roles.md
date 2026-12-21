@@ -34,4 +34,5 @@ Each role's instructions are in its agent file: `.claude/agents/shield-<id>.md` 
 | Social Writer | social | social-strategist | Drafts posts for scheduled rows in each account's voice, with a source for every claim. Posts nothing |
 | Social Editor | social | social-writer | Checks each draft against the guidelines, the account's voice file and its sources. Edits nothing |
 | Legal Analyst | legal | - | Reviews a legal document for your side, or answers one legal question from official sources, with a source for every statement of law. Edits nothing |
+| Legal Drafter | legal | legal-analyst | Drafts legal documents from agreed terms, and turns agreed changes to a Word document into tracked changes on a new copy. Never changes the original |
 <!-- /table -->
