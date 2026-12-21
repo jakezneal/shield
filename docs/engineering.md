@@ -19,6 +19,10 @@ npx @jakezneal/shield@latest --here --roles engineering
 
 How a run flows through these roles is in the README under [How a run works](../README.md#how-a-run-works). The model scenarios that change some roles for one run are in [Models](models.md).
 
+## Start runs in a fresh session
+
+Start each `/shield` run in a new session (`/clear` in Claude Code). The main session's whole conversation is sent again with every message of a run, so earlier work makes the run cost more. If the session already holds other work, shield suggests this first and gives you the command to paste; you can also carry on where you are.
+
 ## Team runs
 
 When a piece of work splits cleanly, for example into front end and back end, the Architect can plan it as a team of 2 or 3 streams instead of one Developer. Each stream has its own steps, acceptance criteria and paths only it may change, so streams never touch the same files. Shared files such as `package.json` or shared types belong to exactly one stream, and the plan writes down the contracts between streams, each with an acceptance criterion.

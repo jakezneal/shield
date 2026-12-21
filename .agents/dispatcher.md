@@ -120,6 +120,8 @@ Plan approval stays with the user in every mode.
 
 ### Intake
 
+Before step 1, if this session already holds other work, such as an earlier run, a long discussion or code you read for something else, suggest a fresh session: all of it is sent again with every message of the run. Give the user the command to paste there, with any decision from this conversation the run needs, and let them choose to carry on here instead. Ask once, and not when the session has only discussed this request briefly.
+
 1. Read `.memory/project.md`, `product.md` and `workflow.md`.
 2. If the request is a ticket ID or `next`, find and read the ticket as `.agents/tickets.md` describes.
 3. Check git:
@@ -397,7 +399,7 @@ When the loop stops, summarise the open findings and ask the user to choose: ano
    - **Suggested commit message**, following the project's convention in `.memory/project.md` if it has one, and including the ticket ID
    - **Agent run summary**: the run's scenario if it has one, and any escalation with the old and new scenario; each role, the configured model, the actual model if your tool shows it (otherwise `Unknown`), and the rounds it ran
 3. Update the ticket as `.agents/tickets.md` describes.
-4. Tell the user the outcome, the branch, that changes are uncommitted for them to review and commit, and where `summary.md` is. With local tickets, offer the next Ready ticket. If Intake named an older log, offer to move its entries into records as a change of its own, once they have committed this run's changes (**Move older logs**).
+4. Tell the user the outcome, the branch, that changes are uncommitted for them to review and commit, and where `summary.md` is. With local tickets, offer the next Ready ticket, to run in a fresh session. If Intake named an older log, offer to move its entries into records as a change of its own, once they have committed this run's changes (**Move older logs**).
 <!-- /role -->
 <!-- /role -->
 
