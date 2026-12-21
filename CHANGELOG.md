@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.39.0
+
+### Minor Changes
+
+- 926123d: **Faster fix rounds.** After the first review, the Reviewer checks only what changed since its last one and what that affects, and in Claude Code it runs at the same time as the Tester.
+  
+  - The Dispatcher records a git snapshot at each review, new files included, without changing any file, branch or index.
+  - In a high-risk run, only the first review uses the scenario's `max` effort in Claude Code; later ones use the Reviewer's usual `high`, still on Opus.
+  - The first review and test still run in order, and a team run still tests once every stream is finished.
+- 926123d: **Minor findings go to the backlog.** They never start a fix round or stop a run. At wrap-up shield offers them as one follow-up ticket, in `.tickets/` or Jira, saved only when you agree.
+  
+  - You can ask for any of them to be fixed straight away instead.
+  - With no ticket source, they stay in `summary.md`.
+- 926123d: **Worktrees for parallel runs.** At plan approval, shield recommends a git worktree for the run when another is under way or you want runs in parallel, unless the plans share files.
+  
+  - A run keeps one worktree throughout, and a team's streams share it. The session, run folder and shield's files stay in the original checkout.
+  - Once a run's changes are merged, shield offers to remove its worktree, never with `--force`.
+
+### Patch Changes
+
+- d45a5d6: **Fresh sessions for runs.** When a session already holds other work, `/shield` and `/shield-plan` suggest starting the run in a fresh one, because the whole conversation is sent again with every message.
+  
+  - You get the command to paste there, with any decisions the run needs, or can carry on in the same session.
+  - At the end of a run, the next Ready ticket is offered for a fresh session too.
+
 ## 0.38.0
 
 ### Minor Changes
