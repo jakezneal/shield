@@ -10,7 +10,7 @@ import { inst, instDefault, project, type Run } from '../helpers/run.ts';
 const WORKFLOW = '.memory/workflow.md';
 const RECORD = '.memory/templates/memory-record.md';
 const UNKNOWN =
-    "warning: .memory/workflow.md's Source isn't none, local or jira, so shield treats it as none and doesn't install the ticket files.";
+    "warning: .memory/workflow.md's Source isn't none, local, jira or github, so shield treats it as none and doesn't install the ticket files.";
 const UNUSED_BOARD =
     "warning: .tickets/ exists, but .memory/workflow.md doesn't set Source: local, so shield won't use it. To use it, set Source: local and rerun with --update.";
 const ALL_PATHS = [...TICKET_FILES, ...TICKET_COMMANDS];
@@ -47,7 +47,7 @@ describe('Ticket files are off by default', () => {
 });
 
 describe('--tickets on a fresh install', () => {
-    for (const source of ['local', 'jira']) {
+    for (const source of ['local', 'jira', 'github']) {
         for (const [tools, commands] of [
             ['claude', [TICKET_COMMANDS[0]!]],
             ['codex', [TICKET_COMMANDS[1]!]],
@@ -96,6 +96,8 @@ describe('An existing workflow.md decides', () => {
     for (const [title, workflow, on] of [
         ['local', '- Source: local\n', true],
         ['jira with spaces and a capital', '- Source:  Jira \n', true],
+        ['github', '- Source: github\n', true],
+        ['github in its own capitals', '- Source: GitHub \n', true],
         ['local with carriage returns', '- Source: local\r\n', true],
         ['none', '- Source: none\n', false],
         ['an empty value', '- Source:\n', false],
@@ -147,7 +149,7 @@ describe('A .tickets/ folder without local tickets', () => {
         assert.equal(r.status, 0, r.out);
         return r;
     };
-    for (const source of ['none', 'jira']) {
+    for (const source of ['none', 'jira', 'github']) {
         it(`warns on dry run, install and update with ${source}`, () => {
             const dir = withBoard(`board-${source}`, `- Source: ${source}\n`);
             for (const args of [
@@ -210,7 +212,8 @@ describe('The record template', () => {
 describe('Help', () => {
     it('describes --tickets', () => {
         const help = instDefault('--help').stdout;
-        assert.match(help, /^ {2}--tickets <none\|local\|jira>$/m);
+        assert.match(help, /^ {2}--tickets <none\|local\|jira\|github>$/m);
+        assert.match(help, /^ +install only for local, jira or github\.$/m);
         assert.match(help, /ticket files/);
     });
 });

@@ -13,7 +13,7 @@ import {
 
 const conflict = (source: string) =>
     `error: nothing was changed. .memory/workflow.md sets a different ticket source from --tickets ${source}. Shield never edits .memory/: change its Source line yourself, or with /shield-init, then rerun.\n`;
-const NEEDS = 'error: --tickets needs a source: none, local or jira\n';
+const NEEDS = 'error: --tickets needs a source: none, local, jira or github\n';
 const UNINSTALL = 'error: choose only one of --tickets and --uninstall\n';
 const FRESH = ['--roles', 'developer'];
 
@@ -37,6 +37,7 @@ describe('--tickets is refused when workflow.md says otherwise', () => {
     for (const [title, workflow, source] of [
         ['none over local', '- Source: local\n', 'none'],
         ['jira over local', '- Source: local\n', 'jira'],
+        ['github over local', '- Source: local\n', 'github'],
         ['local over none', '- Source: none\n', 'local'],
         ['local over a missing Source', '# Workflow\n', 'local'],
         ['local over an empty Source', '- Source:\n', 'local'],
@@ -104,7 +105,7 @@ describe('--tickets is refused', () => {
         for (const args of [['--tickets', 'linear'], ['--tickets=linear']])
             refuses(
                 empty,
-                'error: unknown ticket source in --tickets: linear (choose from none, local, jira)\n',
+                'error: unknown ticket source in --tickets: linear (choose from none, local, jira, github)\n',
                 () => inst('--project', empty, ...FRESH, ...args),
             );
     });

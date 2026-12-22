@@ -13,6 +13,9 @@ How to carry out `.agents/dispatcher.md` with Codex's tools. Shield's agents are
 | Dispatch a role that checks work (review, test or acceptance) | Always a new `spawn_agent` with `fork_turns: "none"`. Never send follow-ups to the role that built the change, or an earlier check, to make it the next one. |
 | Save a report | Write the role's final message to the run folder exactly as returned, with your file-editing tool. |
 | Read or update Jira | Use the Atlassian MCP server's tools if configured (`codex mcp add atlassian --url https://mcp.atlassian.com/v2/mcp`), otherwise `acli` in the shell. |
+<!-- role: tickets -->
+| Read or update GitHub issues | Use `gh` in the shell, otherwise the GitHub MCP server's tools if already configured. `gh` needs network access, which the sandbox may ask the user to approve. |
+<!-- /role -->
 | Apply `.skills/tools.md` | Nothing to apply: shield doesn't restrict MCP tools per agent in Codex. Name each role's allowed project tools in its brief. |
 | Show progress | Use `update_plan` to list the phases and keep it up to date. |
 

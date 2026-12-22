@@ -12,6 +12,9 @@ How to carry out `.agents/dispatcher.md` with Cursor's tools. Shield's agents ar
 | Dispatch a role that checks work (review, test or acceptance) | Always a new launch. Never resume the role that built the change, or an earlier check, to make it the next one. |
 | Save a report | Write the role's final message to the run folder exactly as returned, with your file-editing tool. |
 | Read or update Jira | Use the Atlassian MCP server's tools if configured (Atlassian's plugin in the Cursor Marketplace, or `https://mcp.atlassian.com/v2/mcp` in MCP settings), otherwise `acli` in the terminal. |
+<!-- role: tickets -->
+| Read or update GitHub issues | Use `gh` in the terminal, otherwise the GitHub MCP server's tools if already configured. |
+<!-- /role -->
 | Apply `.skills/tools.md` | Nothing to apply: shield doesn't restrict MCP tools per agent in Cursor. Name each role's allowed project tools in its brief. |
 | Show progress | If you have a to-do tool, list the phases and keep it up to date. |
 

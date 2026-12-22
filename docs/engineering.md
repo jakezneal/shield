@@ -57,6 +57,7 @@ Run `/shield-init` to choose, or edit `.memory/workflow.md`. After changing `Sou
 | No tickets, no product roles | Defaults | `/shield <request>`; you answer every question |
 | Tickets written ahead of time | `Source: local` | Write tickets in `.tickets/` (or `/shield-ticket <idea>`), order the Ready list, then `/shield next` |
 | A team using Jira | `Source: jira` | `/shield ABC-123` or `/shield next` (from your ready query). Shield reads Jira through the Atlassian MCP server or `acli`, and only writes after showing you the change and getting your yes |
+| Tickets in GitHub issues | `Source: github` | `/shield #12` or `/shield next` (the first `Todo` issue in the queue issue's list). Shield reads issues through `gh`, shows who opened one before planning from it, and only writes after showing you the change and getting your yes. A finished run suggests `Closes #12` for your commit and pull request |
 | A team with a Product Owner or Product Manager | `human` | Product questions are labelled for them, and the summary includes an acceptance checklist for the PO and an update for the PM |
 | Working alone, wanting both | `agent` | `/shield-ticket <idea>`: the Product Manager shapes it into a brief and ordered tickets, the Product Owner refines them, answers product questions during runs, and accepts the finished work |
 

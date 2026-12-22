@@ -169,6 +169,7 @@ Set these in `.memory/workflow.md`, or run `/shield-init`. After changing `Sourc
 | Plain requests | Defaults | Nothing: you answer every question |
 | Tickets written ahead of time | `Source: local` | Tickets live in `.tickets/`; the order of Ready is the priority; `next` takes the top one |
 | A team using Jira | `Source: jira` | Shield reads tickets from Jira and, if you allow it, updates them after asking you each time |
+| Tickets in GitHub issues | `Source: github` | Shield reads issues from one repository, in the order one queue issue lists, and, if you allow it, updates them after asking you each time |
 
 <!-- role: product-owner|product-manager -->
 ### Product roles
@@ -196,7 +197,7 @@ Each product role is `none`, `human` or `agent` in `.memory/workflow.md`. With `
 <!-- role: !tickets -->
 - It adds durable knowledge to `.memory/`, which is committed. Review those changes like code.
 <!-- /role -->
-- It writes to Jira only after showing you the exact change and getting your yes, and never if you set `Jira updates: off`. It never asks for API tokens.
+- It writes to Jira or GitHub only after showing you the exact change and getting your yes, and never if you set `Jira updates: off` or `GitHub updates: off`. It never asks for API tokens.
 <!-- role: !lead-researcher !legal-analyst -->
 - It never stores secrets, credentials or personal data.
 <!-- /role -->

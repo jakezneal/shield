@@ -63,13 +63,13 @@ describe('Set up shield', () => {
                 "For plain requests, tell the user to rerun shield's installer with `--update`, which removes the ticket files they haven't edited; `.tickets/` is never touched.",
             ),
         );
-        assert.ok(!text.includes('If the user chose local tickets or Jira'));
+        assert.ok(!text.includes('If the user chose local tickets'));
     });
-    it('without them, local tickets or Jira need one to add the files', () => {
+    it('without them, any ticket source needs one to add the files', () => {
         const text = setUp(off(dispatcher));
         assert.ok(
             text.includes(
-                "3. If the user chose local tickets or Jira, tell them to rerun shield's installer with `--update`, which adds the ticket files, then start a new session.",
+                "3. If the user chose local tickets, Jira or GitHub issues, tell them to rerun shield's installer with `--update`, which adds the ticket files, then start a new session.",
             ),
         );
         assert.ok(!text.includes('For plain requests, tell the user'));

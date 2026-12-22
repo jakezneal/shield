@@ -59,7 +59,7 @@ If `Product Owner: agent` is also set, the Product Owner refines them next, so k
 
 ## Mode: prioritise
 
-Dispatched with the current queue (local) or the ready query results (Jira).
+Dispatched with the Ready tickets in their current order.
 
 Propose an order for the Ready tickets, and say which Backlog tickets look ready to promote. Weigh user value against `product.md` priorities, dependencies, risk reduction and size. Return `ORDER_READY`. The user approves any change to the order.
 <!-- role: lead-researcher -->

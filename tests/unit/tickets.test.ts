@@ -14,6 +14,7 @@ describe('sourceIn', () => {
         ['none', '- Source: none\n', 'none'],
         ['local', '# Workflow\n\n- Source: local\n- Other: x\n', 'local'],
         ['spaces and capitals', '- Source:  Jira \n', 'jira'],
+        ['GitHub in its own capitals', '- Source: GitHub \n', 'github'],
         ['a carriage return', '- Source: local\r\n- Other: x\r\n', 'local'],
         ['an unknown value', '- Source: Linear\n', 'linear'],
         ['two Source lines', '- Source: jira\n- Source: local\n', 'jira'],
@@ -30,8 +31,8 @@ describe('sourceIn', () => {
 });
 
 describe('isTicketSource', () => {
-    it('takes the three sources and nothing else', () => {
-        for (const value of ['none', 'local', 'jira'])
+    it('takes the four sources and nothing else', () => {
+        for (const value of ['none', 'local', 'jira', 'github'])
             assert.ok(isTicketSource(value), value);
         for (const value of ['', 'Local', 'linear', 'toString'])
             assert.ok(!isTicketSource(value), value);

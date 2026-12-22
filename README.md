@@ -141,7 +141,7 @@ Updates remember the choice; pass `--tools` again with `--update` to change it. 
 
 ### Tickets
 
-Shield works from plain requests unless you give it a ticket source. To use tickets, choose one on a fresh install: `local` for tickets in the repository's `.tickets/`, or `jira`.
+Shield works from plain requests unless you give it a ticket source. To use tickets, choose one on a fresh install: `local` for tickets in the repository's `.tickets/`, `jira`, or `github` for GitHub issues.
 
 ```bash
 npx @jakezneal/shield@latest --here --roles engineering --tickets local
@@ -150,6 +150,7 @@ npx @jakezneal/shield@latest --here --roles engineering --tickets local
 - `--tickets` sets `Source` in the `.memory/workflow.md` the install creates. It never changes one you already have, and refuses if that says otherwise.
 - `/shield-ticket`, `.agents/tickets.md` and `.agents/templates/` install only with a source.
 - To change the source later, run `/shield-init` or edit `.memory/workflow.md`, then rerun the installer with `--update` and start a new session. The update adds the ticket files, or removes the ones you haven't edited when you go back to `none`.
+- For `github`, `/shield-init` asks for the repository, which must have GitHub's issue statuses. `Todo` is Ready, a `blocked` label marks blocked issues, and the numbered list in one open issue, the queue issue, sets the order. Shield shows every write and waits for your yes, and tells you first when the text will be public.
 - `.tickets/` is never touched. The installer warns you when it exists but the source isn't `local`.
 
 ### Local install
@@ -233,6 +234,7 @@ In a clone, the installer is TypeScript run directly by Node (22.18 or later, no
 - Only to work on shield or run it from a clone: pnpm, and a POSIX shell for `install.sh`, a small wrapper.
 - Claude Code, Codex or Cursor, recent enough to support subagents and skills. Codex only loads `.codex/` in projects you trust.
 - For Jira: the Atlassian MCP server or the Atlassian CLI (`acli`), signed in. Your Atlassian admin may need to allow the MCP server.
+- For GitHub issues: the GitHub CLI (`gh`) 2.57 or later, signed in, and a repository on github.com. Shield can also use GitHub's MCP server if you already have it connected.
 
 ## Licence
 

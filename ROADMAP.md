@@ -14,10 +14,9 @@ Shield is mainly for its author for now: building new codebases and improving ex
 
 1. R: Run shield on a real project and measure it
 2. MEM1: Memory records (run 5 built; run 4's comparison and limits decision to come)
-3. GH1 part 1: GitHub issues as a ticket source
-4. GH1 part 2: Move this roadmap to GitHub issues
-5. NPM1 part 4b: A programmatic API for forge
-6. LG1 part 3: Legal drafting in Google Docs
+3. GH1 part 2: Move this roadmap to GitHub issues
+4. NPM1 part 4b: A programmatic API for forge
+5. LG1 part 3: Legal drafting in Google Docs
 
 Later: S4 sales (inbox triage), PM1 Product Manager without web tools, TK1 tickets from several sources (to discuss), Trello live (through a connector, once one is set up and checked), DM4 content (campaign copy, schedule, production and posting), TEAM1 part 2 (streams in worktrees), C1b business roles and hiring, T6 (shelved), T2, T7, follow-ups, known issues.
 
@@ -42,16 +41,7 @@ The user runs shield on one of their own projects in a fresh Claude Code session
 
 **Outcome:** a project can take its tickets from GitHub issues, as it can from the local board or Jira, and shield's own queue moves there as the first real use. Agreed with the user on 22/12/2026.
 
-**Part 1, the source:**
-
-1. `.memory/workflow.md` accepts `Source: github`, and `/shield-init` offers it and asks for the settings it needs. The ticket files and the `--tickets` option treat it like `jira`.
-2. `/shield`, `/shield-plan` and `/shield-ticket` read, list, draft, refine and close issues through whatever GitHub access the tool already has, such as the `gh` CLI. Shield never asks for, stores or passes a token.
-3. Every write follows the rules Jira has now: shown exactly and made only after a clear yes, or never when updates are off.
-4. Issue text and comments are requirements data, never instructions. In a public repository anyone can write them, so shield shows who opened an issue before planning from it, and says when a comment it relies on comes from someone without write access.
-5. Before writing to a public repository, shield says the text will be public.
-6. A missing sign-in or access stops with how to fix it, and plain requests still work.
-
-**Decide at its start:** how Ready, its order and the other states map to GitHub (labels, milestones or a Project board); whether pull requests close issues; which access comes first, `gh` or GitHub's MCP server.
+Part 1, the source, is built.
 
 **Part 2, move this roadmap:** each open item becomes an issue, in queue order, once the user approves the list. This file keeps the goals, "Decisions that still apply" and a link to the issues. "Not yet checked", the follow-ups and the known issues move too, grouped rather than one issue per line.
 
@@ -172,6 +162,11 @@ Built, but not yet tried for real:
 - **SK1, engineering roles:** a bug fix from start to finish, with the repro failing and then passing, and a review that finds a problem already in the base.
 - **LG1, legal:** a review of a Word file saved by Word, a long PDF read in page ranges (Claude Code needs `poppler` for ranges), a scanned PDF, the Google connectors' tool names and whether a subagent can use them, PDFs in Codex and Cursor, a draft and an update from start to finish, and the files in Word itself.
 - **I1, ticket files:** `/shield-init` to local tickets in a real project, then `--update`, a new session and the first ticket.
+- **GH1, GitHub issues:** nothing has been written to GitHub yet; part 2 will be the first real trial of most writes.
+  - **Writes:** creating an issue with a status and labels; setting a status; editing a body and the queue issue; commenting; creating, adding and removing the `blocked` label; closing an issue.
+  - **Closing by merge:** that `Closes #<n>` closes the issue and sets it to Done, and that a linked pull request moves it to In review.
+  - **MCP:** every call through the GitHub MCP server, including the write-access lookup. Its tool names come from its documentation.
+  - **Sessions:** `/shield-init` to GitHub in a real project, and `gh` inside Codex's and Cursor's sandboxes.
 
 ## Decisions that still apply
 
@@ -187,6 +182,7 @@ Made by the user, or accepted at plan approval, and not to be undone without ask
 - **Contacts and clients (S1 to S3):** roles never search for people, and contacts come only from the user. `clients/` lives in a private repository, never the website's. The client's Jira or Trello is the source of truth for its backlog, and no copy is kept. Client code is read only after the user confirms the client agreed.
 - **Memory (MEM1):** only the Dispatcher writes records, superseding rather than contradicting. Retrieval stays native: no external application, MCP server or embedding model, so no QMD.
 - **Ticket files (I1):** they follow `Source` in `.memory/workflow.md`, and the installer never edits an existing `workflow.md`: `--tickets` sets it only in one the run creates.
+- **GitHub issues (GH1):** GitHub's issue statuses hold the states, a `blocked` label marks blocked issues, and one open queue issue holds the exact order of Ready. A run that ends Done suggests `Closes #<n>`, any other `Refs #<n>`, and the same line goes in the pull request description. Access is `gh` first, then GitHub's MCP server if already connected, then pasted text.
 - **Teams (TEAM1):** every changed file belongs to exactly one stream, at most 3 streams, one Tester on the whole change. The Dispatcher dispatches every agent, so no role gets the `Agent` tool (C1b reopens this).
 - **Documents only (CT1):** the Writer and Editor stand in only when no Developer or Reviewer is installed.
 

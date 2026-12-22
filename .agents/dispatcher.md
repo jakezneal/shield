@@ -440,7 +440,12 @@ In a team run, testing still waits until every stream is finished.
    - **For the Product Manager** (only when that role is `human`): a short status update covering scope changes, risks and follow-ups
 <!-- /role -->
    - **Memory updates applied**
+<!-- role: tickets -->
+   - **Suggested commit message**, following the project's convention in `.memory/project.md` if it has one, and including the ticket ID or, for a GitHub issue, the closing line `.agents/tickets.md` gives
+<!-- /role -->
+<!-- role: !tickets -->
    - **Suggested commit message**, following the project's convention in `.memory/project.md` if it has one, and including the ticket ID
+<!-- /role -->
    - **Agent run summary**: the run's scenario if it has one, and any escalation with the old and new scenario; each role, the configured model, the actual model if your tool shows it (otherwise `Unknown`), and the rounds it ran
 <!-- role: tickets -->
 3. Update the ticket as `.agents/tickets.md` describes.
@@ -547,7 +552,8 @@ For a new installation, or when the user wants to change how shield works in thi
 <!-- /role -->
 <!-- role: architect|developer|reviewer|tester|product-owner|product-manager|writer|editor -->
 2. Ask the user, one question at a time, and record the answers in `.memory/workflow.md`:
-   - Where does work come from: plain requests (`none`), tickets in this repository (`local`), or Jira (`jira`)? For Jira, ask for the site, project key, ready query, the status names for In progress and Review, and whether shield may update Jira after asking each time (`ask`) or never (`off`).
+   - Where does work come from: plain requests (`none`), tickets in this repository (`local`), Jira (`jira`) or GitHub issues (`github`)? For Jira, ask for the site, project key, ready query, the status names for In progress and Review, and whether shield may update Jira after asking each time (`ask`) or never (`off`).
+   - For GitHub issues, suggest the `owner/repo` from `git remote get-url origin`, showing nothing else of the address, and ask whether shield may update GitHub after asking each time (`ask`) or never (`off`). Before recording `github`, run `gh repo view <repo> --json visibility`, then `gh api repos/<repo>/planning-statuses`. If the first works and the second gives a 404, the repository has no issue statuses: say shield needs them, and ask for another source. If the first fails, tell the user to install or update `gh` (2.57 or later), or run `gh auth login` with an account that has access, and leave the source as it was until the check passes. Only if GitHub's MCP server is already loaded, they can instead confirm that issues there show a status such as `Todo`. Add any of the `GitHub repository`, `GitHub queue issue` and `GitHub updates` lines that `workflow.md` lacks.
 <!-- role: product-owner -->
    - Product Owner: none, a person on the team (`human`), or shield's agent (`agent`)?
 <!-- /role -->
@@ -558,10 +564,10 @@ For a new installation, or when the user wants to change how shield works in thi
    - If a product role is `agent` and `.memory/product.md` is still the blank template, ask the user for the vision, users and current priorities, and write them there.
 <!-- /role -->
 <!-- role: tickets -->
-3. For local tickets, create `.tickets/` from `.agents/templates/queue.md`. For Jira, check shield can read the ready query, as in `.agents/tickets.md`. For plain requests, tell the user to rerun shield's installer with `--update`, which removes the ticket files they haven't edited; `.tickets/` is never touched.
+3. For local tickets, create `.tickets/` from `.agents/templates/queue.md`. For Jira, check shield can read the ready query, as in `.agents/tickets.md`. For GitHub issues, check shield can list Ready and offer to set up the queue issue, as in `.agents/tickets.md`. For plain requests, tell the user to rerun shield's installer with `--update`, which removes the ticket files they haven't edited; `.tickets/` is never touched.
 <!-- /role -->
 <!-- role: !tickets -->
-3. If the user chose local tickets or Jira, tell them to rerun shield's installer with `--update`, which adds the ticket files, then start a new session. The ticket command then creates the board or reads the ready query. Carry on with the next step meanwhile.
+3. If the user chose local tickets, Jira or GitHub issues, tell them to rerun shield's installer with `--update`, which adds the ticket files, then start a new session. The ticket command then creates the board, reads the ready query or offers to set up the queue issue. Carry on with the next step meanwhile.
 <!-- /role -->
 <!-- /role -->
 4. If the project configures MCP servers (such as `.mcp.json`), list each server's tools and ask, one server at a time, which roles may use which. Suggest read-only tools (docs, previews, story and test runners) for the roles that need them. Never offer a role a tool that writes to an outside system. Record the answers in `.skills/tools.md`, then follow your tool's section in the shield command to apply them. If a server isn't running, ask the user to start it or skip it.

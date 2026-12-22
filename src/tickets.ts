@@ -9,6 +9,7 @@ export const TicketSource = {
     None: 'none',
     Local: 'local',
     Jira: 'jira',
+    Github: 'github',
 } as const;
 export type TicketSourceType = (typeof TicketSource)[keyof typeof TicketSource];
 

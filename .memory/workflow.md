@@ -11,6 +11,7 @@ How work reaches shield in this project. The Dispatcher reads this at the start 
 
 - Source: none
   <!-- none: plain requests. local: .tickets/ in this repository. jira: a Jira project.
+       github: a GitHub repository's issues.
        After changing it, rerun shield's installer with --update, which adds or removes the ticket files. -->
 - Local ticket prefix: T
 - Jira site:
@@ -24,6 +25,14 @@ How work reaches shield in this project. The Dispatcher reads this at the start 
 - Jira updates: ask
   <!-- ask: shield shows each transition, comment or new ticket and waits for your yes.
        off: shield never writes to Jira and gives you text to paste instead. -->
+- GitHub repository:
+  <!-- owner/repo on github.com, whose issues are the tickets -->
+- GitHub queue issue:
+  <!-- the number of the open issue whose numbered list is the order of Ready.
+       Empty: shield takes the oldest Todo issue. -->
+- GitHub updates: ask
+  <!-- ask: shield shows each new issue, edit, status, label, comment or close and waits for your yes.
+       off: shield never writes to GitHub and gives you the text or status to apply. -->
 <!-- role: product-owner|product-manager -->
 
 ## Product roles

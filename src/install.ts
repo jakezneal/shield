@@ -107,10 +107,11 @@ Options:
                 claude, codex and cursor. Default: claude on install, and
                 the tools chosen last time on update.
   --tickets <${Object.values(TicketSource).join('|')}>
-                Where work comes from: plain requests, tickets in .tickets/
-                or Jira. Sets Source in a new .memory/workflow.md; an existing
-                one is never changed, and must say the same. The ticket files
-                install only for local or jira.
+                Where work comes from: plain requests, tickets in .tickets/,
+                Jira or GitHub issues. Sets Source in a new
+                .memory/workflow.md; an existing one is never
+                changed, and must say the same. The ticket files
+                install only for local, jira or github.
   --local       Use shield privately: write nothing to AGENTS.md, CLAUDE.md
                 or .gitignore, and remove shield's sections from them. Claude
                 Code reads shield's guidance from .claude/rules/shield.md.

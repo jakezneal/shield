@@ -1,6 +1,6 @@
 ---
 name: shield-ticket
-description: Show, draft, refine, prioritise or close shield tickets, in the project's local .tickets/ board or in Jira. Use when the user types /shield-ticket or $shield-ticket, or asks shield to create, refine, list or reorder tickets.
+description: Show, draft, refine, prioritise or close shield tickets, in the project's local .tickets/ board, in Jira or in GitHub issues. Use when the user types /shield-ticket or $shield-ticket, or asks shield to create, refine, list or reorder tickets.
 argument-hint: [<idea> | refine <ID> | prioritise | done <ID>]
 ---
 
