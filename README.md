@@ -170,6 +170,8 @@ CLAUDE.md          "@AGENTS.md" import between markers, unless it already import
 
 `.tickets/` is created by `/shield-init` only if you choose local tickets.
 
+Decision records in `.memory/records/` are architecture decision records (ADRs) with a little more: each also lists the alternatives considered and when to revisit it, and the roles recall the ones that apply to their work. A changed decision gets a new record that supersedes the old one, as with ADRs.
+
 With every role, that is 36 files for Claude Code alone and 55 for all three tools, 24 and 43 of them tracked in the manifest.
 
 In Claude Code, a hook in each agent's frontmatter runs `.claude/hooks/shield-save-report.mjs`, which saves the role's report to `.shield/inbox/` so that the Dispatcher can move it into the run folder instead of retyping it. It needs `node` on your PATH and a trusted workspace; otherwise the Dispatcher writes the report itself. To turn it off, delete the `hooks:` line from an agent in `.claude/agents/`, or set `disableAllHooks` in your Claude Code settings, which turns off every hook.

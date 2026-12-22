@@ -18,6 +18,8 @@ Memory is for stable project knowledge, not notes about the current task. Task n
 
 ## Records
 
+A decision record is an architecture decision record (ADR) with a little more: it also lists the alternatives considered and when to revisit it.
+
 Each record is one Markdown file, `records/<id>.md`, with flat YAML frontmatter:
 
 - `id`: lowercase kebab-case, equal to the filename without `.md`, and never renamed, since links use it.
