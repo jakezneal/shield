@@ -158,11 +158,11 @@ npx @jakezneal/shield@latest --here --roles engineering --local
 ```
 AGENTS.md          shield section between markers (your content is left alone)
 CLAUDE.md          "@AGENTS.md" import between markers, unless it already imports AGENTS.md (Claude Code only)
-.gitignore         ".shield/" between markers, unless the file already ignores .shield/ with its own line
+.gitignore         ".shield/" and ".memory/.obsidian/" between markers, unless the file already ignores .shield/ with its own line
 .agents/           roles.md, Dispatcher procedure, handoffs, tickets, model table, templates, manifest
 .agents/skills/    shield commands for Codex and Cursor (one SKILL.md each)
 .skills/           shared principles, skill routing, local.md for project-specific skills, tools.md for each role's project tools
-.memory/           project, product, workflow, commands (created if missing, never overwritten), and records/ for decisions, pitfalls and other facts
+.memory/           project, product, workflow, commands (created if missing, never overwritten), records/ for decisions, pitfalls and other facts, and templates/ for the record template
 .claude/           Claude Code agents (shield-*, one file per role you chose), commands (one SKILL.md each) and the report hook
 .codex/            Codex agents (shield-*.toml)
 .cursor/           Cursor agents (shield-*)
@@ -171,6 +171,8 @@ CLAUDE.md          "@AGENTS.md" import between markers, unless it already import
 `.tickets/` is created by `/shield-init` only if you choose local tickets.
 
 Decision records in `.memory/records/` are architecture decision records (ADRs) with a little more: each also lists the alternatives considered and when to revisit it, and the roles recall the ones that apply to their work. A changed decision gets a new record that supersedes the old one, as with ADRs.
+
+`.memory/` also opens as an Obsidian vault, and `.memory/README.md` says how.
 
 With every role, that is 36 files for Claude Code alone and 55 for all three tools, 24 and 43 of them tracked in the manifest.
 

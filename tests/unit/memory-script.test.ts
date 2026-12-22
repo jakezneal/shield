@@ -666,6 +666,19 @@ describe('check', () => {
             ),
         );
     });
+    it('passes aliases written as a block list with a quoted colon', async () => {
+        const dir = project(
+            records({
+                'use-pnpm': {
+                    aliases: '\n  - "Use pnpm: the only manager"\n  - pnpm',
+                },
+            }),
+        );
+        const r = await run(dir, ['check']);
+        assert.equal(r.err, '');
+        assert.equal(r.out, 'ok: 1 records\n');
+        assert.equal(r.code, 0);
+    });
     it('passes no records', async () => {
         const r = await run(project(), ['check']);
         assert.equal(r.out, 'ok: 0 records\n');

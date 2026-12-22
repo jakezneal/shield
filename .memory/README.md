@@ -13,6 +13,9 @@ Memory is for stable project knowledge, not notes about the current task. Task n
 | `product.md` | Users, goals, priorities, constraints, glossary | Before shaping, planning or designing a change |
 | `workflow.md` | Ticket source and other shield settings | At the start of every shield command |
 | `records/` | Decisions, pitfalls, architecture notes, conventions and other durable facts, one file each | Before planning, building, reviewing or debugging |
+<!-- role: architect|developer|reviewer|tester|product-owner|product-manager|writer|editor -->
+| `templates/` | The record template, for shield and Obsidian's Templates plugin | When writing a record |
+<!-- /role -->
 
 `project.md`, `commands.md`, `product.md` and `workflow.md` stay single files.
 
@@ -25,6 +28,7 @@ Each record is one Markdown file, `records/<id>.md`, with flat YAML frontmatter:
 - `id`: lowercase kebab-case, equal to the filename without `.md`, and never renamed, since links use it.
 - `type`: `decision`, `pitfall`, `architecture`, `convention` or `knowledge`.
 - `title` and `summary`: `summary` is one line of at most 200 characters, and is what readers use to decide whether to open the record.
+- `aliases`: optional, a list holding the title and any other names to find and link the record by, since Obsidian lists records by id.
 - `status`: `active`, `draft` (not yet decided or true, and not listed by default), `superseded` or `archived`.
 - `priority`: `critical` means read it whenever it applies; `high`, `normal` and `low` set the order.
 - `created`, `updated` and `last_verified`: dates as `YYYY-MM-DD`. `last_verified` stays empty until someone re-checks the record.
@@ -35,7 +39,7 @@ Each record is one Markdown file, `records/<id>.md`, with flat YAML frontmatter:
 To replace a record, write a new one that lists the old one in `supersedes`, and set `status: superseded` and `superseded_by` on the old one. Never write a record that contradicts another.
 <!-- role: architect|developer|reviewer|tester|product-owner|product-manager|writer|editor -->
 
-New records start from `.agents/templates/memory-record.md`. `node .agents/scripts/shield-memory.mjs list` prints one line per active record (`--all`, `--status`, `--type`, `--tag` and `--path` filter it), `get <id> ...` prints records in full, and `check` checks every record and the links between them.
+New records start from `.memory/templates/memory-record.md`. `node .agents/scripts/shield-memory.mjs list` prints one line per active record (`--all`, `--status`, `--type`, `--tag` and `--path` filter it), `get <id> ...` prints records in full, and `check` checks every record and the links between them.
 <!-- /role -->
 <!-- role: architect|developer|reviewer|tester|product-owner|product-manager|writer|editor -->
 
@@ -71,6 +75,17 @@ A `decisions.md` or `pitfalls.md` from an earlier version of shield is still rea
 <!-- role: architect|developer|reviewer|tester|product-owner|product-manager|writer|editor -->
 
 `node .agents/scripts/shield-memory.mjs migrate` shows how its entries would move into records, and `migrate --write` moves them. The Dispatcher offers this, and runs it only with your approval. Entries it can't read stay in the log, and a log left with nothing in it is deleted. A log left with only text outside any entry is named as having nothing left to move, and the Dispatcher offers to delete it or write what matters as a record.
+
+### Obsidian
+
+`.memory/` opens as an Obsidian vault (on macOS, Cmd+Shift+. shows hidden folders in the open dialog). Obsidian keeps its settings in `.memory/.obsidian/`, which shield's `.gitignore` section ignores; if the project's `.gitignore` has no shield section, add that line yourself.
+
+Once per copy of the project:
+
+- Turn on the Templates core plugin and set Template folder location to `templates`.
+- Under Files and links, set the default location for new notes to the `records` folder.
+
+To add a record, make a note named with its id, insert the `memory-record` template, fill in the rest, delete the guidance comment, then run `node .agents/scripts/shield-memory.mjs check`. Keep frontmatter to plain values and lists, which `check` reads.
 <!-- /role -->
 
 ## Writing rules

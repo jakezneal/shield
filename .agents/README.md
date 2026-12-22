@@ -240,6 +240,9 @@ Each product role is `none`, `human` or `agent` in `.memory/workflow.md`. With `
 | `.skills/local.md` | This project's skills and guidance | Never |
 | `.skills/tools.md` | Project tools (such as MCP servers) each role may use | Never |
 | `.memory/` | Project knowledge (one record per decision, pitfall or other fact in `records/`), product context and workflow settings | Never (except `README.md`) |
+<!-- role: architect|developer|reviewer|tester|product-owner|product-manager|writer|editor -->
+| `.memory/templates/` | The record template, for shield and Obsidian | Yes, unless you've edited it |
+<!-- /role -->
 | `.tickets/` | Local tickets, if you use them | Never |
 | `.claude/agents/`, `.claude/skills/shield*/` | Claude Code agents (each holds a role's full instructions) and commands | Yes, unless you've edited them |
 | `.codex/agents/` | Codex agents | Yes, unless you've edited them |

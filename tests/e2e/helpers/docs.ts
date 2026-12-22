@@ -161,7 +161,8 @@ export function docsMatch(dir: string, managed?: 'managed'): boolean {
 export function noEmptySections(dir: string): boolean {
     const empty: string[] = [];
     const markdown = shieldFiles(dir).filter(
-        (f) => f.endsWith('.md') && !f.startsWith('.agents/templates/'),
+        (f) =>
+            f.endsWith('.md') && !/^\.(?:agents|memory)\/templates\//.test(f),
     );
     for (const file of markdown) {
         let open: { level: number; heading: string } | undefined;

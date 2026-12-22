@@ -1705,6 +1705,7 @@ function recordText({ id, type, title, summary, date, body }) {
         `id: ${id}`,
         `type: ${type}`,
         `title: ${quoted(title)}`,
+        `aliases: [${quoted(title)}]`,
         `summary: ${quoted(summary)}`,
         'status: active',
         'priority: normal',

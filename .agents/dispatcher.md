@@ -371,7 +371,7 @@ In a team run, testing still waits until every stream is finished.
 ### Wrap-up
 
 1. Apply memory updates. Collect `Memory updates` from every report. Add only durable, verified knowledge, following `.memory/README.md`. Skip duplicates, task-specific notes and anything sensitive. Find the record an update changes with `node .agents/scripts/shield-memory.mjs search <words>`. Write each durable decision, pitfall or other fact as one of:
-   - a record copied from `.agents/templates/memory-record.md` into `.memory/records/<id>.md`, with its guidance comment deleted;
+   - a record copied from `.memory/templates/memory-record.md` into `.memory/records/<id>.md`, with its guidance comment deleted;
    - an update to the record it changes, with `updated` set to today;
    - a superseding record.
 
@@ -568,8 +568,8 @@ For a `decisions.md` or `pitfalls.md` from an earlier version of shield, which `
 2. If `.memory/` has uncommitted changes, ask the user to commit them first, so git can restore the logs. Without git, tell the user that a log can't be restored once it is changed or deleted.
 3. Show the user the dry run, including any entry given today's date because its heading had none, and ask whether to go ahead.
 4. If they approve, run `node .agents/scripts/shield-memory.mjs migrate --write`, then `node .agents/scripts/shield-memory.mjs check`, and fix what `check` reports. If `--write` exits 1, show the user the `failed` lines; those entries stay in the log, and running this procedure again picks them up.
-5. Tell the user what moved and what was kept. For the kept entries, offer two routes: they fix them in the log and you run this procedure again, or, with their approval, you write each as a record copied from `.agents/templates/memory-record.md` into `.memory/records/<id>.md`, with its guidance comment deleted, delete it from the log and run `check` again.
-6. If `list` says a log has nothing left to move, only text outside entries, `migrate` can't move it. Show the user that text and offer, with their approval, to delete the log, or to write what matters as a record from `.agents/templates/memory-record.md` and then delete the log.
+5. Tell the user what moved and what was kept. For the kept entries, offer two routes: they fix them in the log and you run this procedure again, or, with their approval, you write each as a record copied from `.memory/templates/memory-record.md` into `.memory/records/<id>.md`, with its guidance comment deleted, delete it from the log and run `check` again.
+6. If `list` says a log has nothing left to move, only text outside entries, `migrate` can't move it. Show the user that text and offer, with their approval, to delete the log, or to write what matters as a record from `.memory/templates/memory-record.md` and then delete the log.
 
 <!-- /role -->
 ### Initialise memory

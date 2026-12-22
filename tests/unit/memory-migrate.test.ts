@@ -197,6 +197,7 @@ schema_version: 1
 id: ${id}
 type: ${type}
 title: "${title}"
+aliases: ["${title}"]
 summary: "${summary}"
 status: active
 priority: normal

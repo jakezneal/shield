@@ -13,7 +13,7 @@ Shield is mainly for its author for now: building new codebases and improving ex
 ## Queue
 
 1. R: Run shield on a real project and measure it
-2. MEM1: Memory records (run 4's comparison and limits decision, then run 5)
+2. MEM1: Memory records (run 5 built; run 4's comparison and limits decision to come)
 3. I1 part 2: Ticket files by ticket source
 4. GH1 part 1: GitHub issues as a ticket source
 5. GH1 part 2: Move this roadmap to GitHub issues
@@ -37,7 +37,7 @@ The user runs shield on one of their own projects in a fresh Claude Code session
 
 **Run 4, remaining:** the user's after runs on a project updated to 0.31.1 or later with its logs migrated (also item R), the comparison by the method in `scripts/token-baseline.md`, the decision on per-role limits, and the check of key words on real plans that repeat boilerplate in every step, which can make generic words key and lift unrelated records within their priority group. The before numbers were measured on three real 0.24.0 runs; the repository is public, so they were kept out of it. The benchmark's saving is reported, not gated, until these runs are measured, since the stopwords were tuned on the fixtures.
 
-**Run 5:** Obsidian vault setup (`.memory/.obsidian/` in `.gitignore`, the Templates folder, `aliases`).
+**Run 5:** Obsidian vault setup, built on 22/12/2026. Shield's `.gitignore` section ignores `.memory/.obsidian/`, and `--update` adds the line to existing sections. The record template moves from `.agents/templates/memory-record.md` to `.memory/templates/memory-record.md`, so one template serves the Dispatcher and Obsidian's Templates plugin, with `id` and the dates as Obsidian variables (`"{{title}}"`, `"{{date:YYYY-MM-DD}}"`) that `check` rejects if left in. Records gain an optional `aliases` list, which `migrate` sets to the title, and `.memory/README.md` gives software installs an Obsidian section with the two settings to make once. Decided by the user: move the template rather than keep a second copy, departing from run 1's assumption that put it in `.agents/templates/`. Assumptions accepted: the Template folder setting is `templates`; `aliases` is optional, after `title`, empty in the template and not validated beyond the YAML subset; the whole `.memory/.obsidian/` is ignored; the gitignore line is role-neutral; existing records get no aliases backfill; a `minor` release. Deferred: matching `aliases` in `search` and `recall`, an aliases backfill, flagging values Obsidian types as numbers or null, shipping Obsidian settings, ignoring `.memory/.trash/`, vaults for other `.memory/` folders, and leaving template reads out of `pnpm meter`'s memory bytes.
 
 ## I1. Install only what the roles need
 
@@ -47,7 +47,7 @@ Decided by the user on 08/12/2026: ticket files (`.agents/tickets.md`, `.agents/
 
 **Part 2, ticket files by ticket source,** designed and accepted by the user on 08/12/2026: `.agents/tickets.md`, `.agents/templates/` and `/shield-ticket` install only when `.memory/workflow.md`'s first `- Source:` line is `local` or `jira` (a missing file or line, `none`, an empty or unknown value mean off, an unknown value with a warning, and a warning when `.tickets/` exists without `local`). An installer option, `--tickets <none|local|jira>`, sets the Source line only in a `workflow.md` the run creates, and refuses with nothing changed when an existing one says otherwise (letting it change that one line is the user's choice at that run); it is refused with `--uninstall`. `/shield-init` tells the user to rerun `--update` when the source adds or removes ticket files. A new marker term, `tickets`, reserved like `all`, wraps the Dispatcher's and README's ticket-only text; the Architect, Product Owner and Product Manager name "the ticket template the dispatch names"; the `.skills/tools.md` seed drops its `tickets.md` pointer; no new manifest header. Deferred: seeding `.memory/*.md` only for roles that read them, and a Product Manager installed without tickets or the Lead Researcher, to note at part 2's checkpoint.
 
-**Note for part 2, from MEM1:** the ticket condition must cover `.agents/templates/ticket.md` and `queue.md` file by file, and leave `.agents/templates/memory-record.md` on the software roles' condition. The `decisions.md` and `pitfalls.md` seeds are already gone.
+**Note for part 2, from MEM1:** the ticket condition must cover `.agents/templates/ticket.md` and `queue.md` file by file, and leave `.memory/templates/memory-record.md` on the software roles' condition. The `decisions.md` and `pitfalls.md` seeds are already gone.
 
 ## GH1. GitHub issues as a ticket source
 

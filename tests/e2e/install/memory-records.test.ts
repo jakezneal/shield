@@ -9,7 +9,7 @@ import { files, grep, isDir, isFile, lines, read } from '../helpers/fs.ts';
 import { inst, project } from '../helpers/run.ts';
 
 const MANIFEST = '.agents/shield.manifest';
-const TEMPLATE = '.agents/templates/memory-record.md';
+const TEMPLATE = '.memory/templates/memory-record.md';
 const SCRIPT = '.agents/scripts/shield-memory.mjs';
 const LOGS = ['.memory/decisions.md', '.memory/pitfalls.md'];
 const KEYS = [
@@ -17,6 +17,7 @@ const KEYS = [
     'id',
     'type',
     'title',
+    'aliases',
     'summary',
     'status',
     'priority',
@@ -71,6 +72,13 @@ describe('Memory records install with the software roles', () => {
             lines(front).map((l) => l.split(':')[0]),
             KEYS,
         );
+        for (const line of [
+            'id: "{{title}}"',
+            'aliases: []',
+            'created: "{{date:YYYY-MM-DD}}"',
+            'updated: "{{date:YYYY-MM-DD}}"',
+        ])
+            assert.ok(lines(front).includes(line), line);
         for (const section of [
             '## Decision',
             '## Revisit when',
@@ -83,16 +91,20 @@ describe('Memory records install with the software roles', () => {
     });
 });
 
+const fill = (template: string, id: string) =>
+    template
+        .replaceAll('{{title}}', id)
+        .replaceAll('{{date:YYYY-MM-DD}}', '2026-12-22')
+        .replace(/<!--\n[\s\S]*?\n-->\n\n/, '');
+
 describe('A record from the installed template', () => {
     const dir = fixture('engineering');
     const copy = project('memory-records-filled');
     it('passes check and appears in list', () => {
         succeeds(copy, '--roles', 'engineering');
-        const filled = read(join(dir, TEMPLATE))
-            .replace('short-kebab-case-id', 'use-pnpm')
+        const filled = fill(read(join(dir, TEMPLATE)), 'use-pnpm')
             .replace('title: Short title', 'title: Use pnpm')
-            .replaceAll('YYYY-MM-DD', '2026-12-11')
-            .replace(/<!--\n[\s\S]*?\n-->\n\n/, '');
+            .replace('aliases: []', 'aliases: ["Use pnpm"]');
         assert.ok(!filled.includes('Copy this file'));
         mkdirSync(join(copy, '.memory/records'), { recursive: true });
         writeFileSync(join(copy, '.memory/records/use-pnpm.md'), filled);
@@ -104,6 +116,22 @@ describe('A record from the installed template', () => {
         assert.equal(lines(listedRows.out).length, 2, listedRows.out);
         assert.ok(listedRows.out.includes('use-pnpm\tdecision\tactive'));
     });
+    it('fails check with its variables left in', () => {
+        const unfilled = read(join(dir, TEMPLATE))
+            .replace('title: Short title', 'title: Use pnpm')
+            .replace(/<!--\n[\s\S]*?\n-->\n\n/, '');
+        const other = project('memory-records-unfilled');
+        succeeds(other, '--roles', 'engineering');
+        mkdirSync(join(other, '.memory/records'), { recursive: true });
+        writeFileSync(join(other, '.memory/records/use-pnpm.md'), unfilled);
+        const checked = script(other, 'check');
+        assert.equal(checked.code, 1, checked.out + checked.err);
+        for (const problem of [
+            "id {{title}} isn't kebab-case",
+            "created {{date:YYYY-MM-DD}} isn't a real YYYY-MM-DD date",
+        ])
+            assert.ok(checked.out.includes(problem), checked.out);
+    });
 });
 
 describe('recall from the installed script', () => {
@@ -111,12 +139,9 @@ describe('recall from the installed script', () => {
         const dir = fixture('engineering');
         const copy = project('memory-records-recall');
         succeeds(copy, '--roles', 'engineering');
-        const record = read(join(dir, TEMPLATE))
-            .replace('short-kebab-case-id', 'api-errors')
+        const record = fill(read(join(dir, TEMPLATE)), 'api-errors')
             .replace('title: Short title', 'title: Error shape')
-            .replace('applies_to: []', 'applies_to: [src/api]')
-            .replaceAll('YYYY-MM-DD', '2026-12-11')
-            .replace(/<!--\n[\s\S]*?\n-->\n\n/, '');
+            .replace('applies_to: []', 'applies_to: [src/api]');
         mkdirSync(join(copy, '.memory/records'), { recursive: true });
         writeFileSync(join(copy, '.memory/records/api-errors.md'), record);
         const run = '.shield/runs/2026-12-11-users';

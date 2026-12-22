@@ -100,7 +100,7 @@ describe('Content roles', () => {
                 '.claude/skills/shield-plan/SKILL.md',
                 '.claude/skills/shield-review/SKILL.md',
                 '.agents/scripts/shield-memory.mjs',
-                '.agents/templates/memory-record.md',
+                '.memory/templates/memory-record.md',
             ])
                 assert.ok(isFile(join(A(), file)), file);
         });

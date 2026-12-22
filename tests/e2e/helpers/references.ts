@@ -5,7 +5,7 @@ import { isFile, read } from './fs.ts';
 // A path or command inside another path (clients/.memory/…, .agents/scripts/shield-jobs.mjs,
 // .claude/skills/shield*/) or written as a pattern (shield-<id>) isn't a reference to check.
 const PATH =
-    /(?<![\w.\-/])\.(?:agents\/[\w./-]+\.(?:md|mjs)|skills\/[\w./-]+\.md)(?![\w-])/g;
+    /(?<![\w.\-/])\.(?:agents\/[\w./-]+\.(?:md|mjs)|skills\/[\w./-]+\.md|memory\/templates\/[\w./-]+\.md)(?![\w-])/g;
 const COMMAND = /(?<![\w./-])[/$](shield(?:-[a-z]+)?)(?![-./*a-z])/g;
 
 /** Every shield file or command an installed file names, the AGENTS.md block aside, is installed. */

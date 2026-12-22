@@ -96,7 +96,7 @@ export const INSTALL_CONDITIONS = {
     '.agents/scripts/shield-docs.mjs': 'legal-analyst',
     '.agents/scripts/shield-memory.mjs':
         'architect|developer|reviewer|tester|product-owner|product-manager|writer|editor',
-    '.agents/templates/memory-record.md':
+    '.memory/templates/memory-record.md':
         'architect|developer|reviewer|tester|product-owner|product-manager|writer|editor',
     '.claude/skills/shield/SKILL.md': 'architect|reviewer|tester|editor',
     '.claude/skills/shield-plan/SKILL.md': 'architect',
@@ -126,7 +126,10 @@ export function listManaged(ctx: Context): string[] {
             );
         }
     }
-    const paths = filesBelow(ctx.srcDir, '.agents').filter(
+    const paths = [
+        ...filesBelow(ctx.srcDir, '.agents'),
+        ...filesBelow(ctx.srcDir, '.memory/templates'),
+    ].filter(
         (p) =>
             (p.endsWith('.md') ||
                 (p.startsWith('.agents/scripts/') && p.endsWith('.mjs'))) &&

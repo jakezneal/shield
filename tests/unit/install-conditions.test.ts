@@ -83,6 +83,7 @@ describe('INSTALL_CONDITIONS', () => {
                 p.endsWith('.md') ||
                 (p.startsWith('.agents/scripts/') && p.endsWith('.mjs')),
         ),
+        ...filesBelow('.memory/templates').filter((p) => p.endsWith('.md')),
         ...below('.claude/skills')
             .filter((p) => /\/shield[^/]*$/.test(p))
             .map((p) => `${p}/SKILL.md`),
