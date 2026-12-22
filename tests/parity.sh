@@ -26,6 +26,8 @@
 # and any platform but macOS: parity has only been shown there.
 #
 # Paths, and the .shield/backups/<timestamp> names, are normalised before comparing.
+# PARITY_TICKETS=<source> gives each project a .memory/workflow.md with that Source, so
+# that a side which installs the ticket files only with a ticket source installs them too.
 # PARITY_KEEP=1 keeps the output folder. TEST_SHELL=dash runs the installers under dash.
 
 set -u
@@ -84,7 +86,13 @@ agent_src() { # <source> <role id>: the role's agent source, flat in older relea
   printf '%s\n' "$1/.claude/agents/shield-$2.md"
 }
 tweak() { if [ -f "$1" ]; then printf '\nMy tweak.\n' >> "$1"; fi; return 0; }
-proj() { mkdir -p "$P/$1"; }
+proj() {
+  mkdir -p "$P/$1"
+  if [ -n "${PARITY_TICKETS:-}" ] && [ ! -e "$P/$1/.memory/workflow.md" ]; then
+    mkdir -p "$P/$1/.memory"
+    printf -- '- Source: %s\n' "$PARITY_TICKETS" > "$P/$1/.memory/workflow.md"
+  fi
+}
 hash_of() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d ' ' -f 1; else shasum -a 256 "$1" | cut -d ' ' -f 1; fi; }
 slug() { printf '%s' "$1" | tr -c 'A-Za-z0-9\n' '-'; }
 

@@ -13,7 +13,7 @@ const sharedSkill = (dir: string, s: string) =>
     join(dir, `.agents/skills/${s}/SKILL.md`);
 
 describe('One file per skill', () => {
-    const P = () => fixture('all');
+    const P = () => fixture('all', undefined, 'local');
     for (const s of SKILLS) {
         const f = () => claudeSkill(P(), s);
         it(`${s} is one file in Claude Code`, () =>
@@ -54,7 +54,16 @@ describe('One file per skill', () => {
     const CX = project('count-codex');
     it('a Claude Code only install succeeds', () =>
         assert.equal(
-            inst('--project', CL, '--roles', 'all', '--tools', 'claude').status,
+            inst(
+                '--project',
+                CL,
+                '--roles',
+                'all',
+                '--tools',
+                'claude',
+                '--tickets',
+                'local',
+            ).status,
             0,
         ));
     it('Claude Code only has just its own section', () => {
@@ -67,7 +76,16 @@ describe('One file per skill', () => {
     });
     it('a Codex only install succeeds', () =>
         assert.equal(
-            inst('--project', CX, '--roles', 'all', '--tools', 'codex').status,
+            inst(
+                '--project',
+                CX,
+                '--roles',
+                'all',
+                '--tools',
+                'codex',
+                '--tickets',
+                'local',
+            ).status,
             0,
         ));
     it('Codex only has just its own section', () =>
@@ -89,6 +107,8 @@ describe('One file per skill', () => {
     const manifestCount = (dir: string) =>
         lines(read(join(dir, '.agents/shield.manifest'))).length -
         count(read(join(dir, '.agents/shield.manifest')), /^#/);
+    const CLAUDE_OFF = () => fixture('all', 'claude');
+    const ALL_OFF = () => fixture('all');
     const counts = [
         ['Claude Code only: 74 files', () => CL, fileCount, 74],
         ['Claude Code only: 64 manifest entries', () => CL, manifestCount, 64],
@@ -96,6 +116,32 @@ describe('One file per skill', () => {
         ['all tools: 141 files', P, fileCount, 141],
         ['all tools: 131 manifest entries', P, manifestCount, 131],
         ['all tools: 105 Markdown files', P, markdownCount, 105],
+        ['Claude Code only, no tickets: 70 files', CLAUDE_OFF, fileCount, 70],
+        [
+            'Claude Code only, no tickets: 60 manifest entries',
+            CLAUDE_OFF,
+            manifestCount,
+            60,
+        ],
+        [
+            'Claude Code only, no tickets: 62 Markdown files',
+            CLAUDE_OFF,
+            markdownCount,
+            62,
+        ],
+        ['all tools, no tickets: 136 files', ALL_OFF, fileCount, 136],
+        [
+            'all tools, no tickets: 126 manifest entries',
+            ALL_OFF,
+            manifestCount,
+            126,
+        ],
+        [
+            'all tools, no tickets: 100 Markdown files',
+            ALL_OFF,
+            markdownCount,
+            100,
+        ],
     ] satisfies [string, () => string, (dir: string) => number, number][];
     for (const [title, dir, measure, expected] of counts)
         it(title, () => assert.equal(measure(dir()), expected));

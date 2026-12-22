@@ -42,11 +42,11 @@ Type these as shown in Claude Code and Cursor. In Codex, use `$` instead of `/` 
 | Command | What it does |
 |---|---|
 | `/shield <request>` | Full run on a request |
-| `/shield <ticket ID>`, `/shield next` | Full run on a ticket, or on the top Ready ticket |
+| `/shield <ticket ID>`, `/shield next` | Full run on a ticket, or on the top Ready ticket (with a ticket source) |
 | `/shield continue <run folder>` | Pick up a stopped, paused or plan-only run |
 | `/shield-plan <request or ticket ID>` | Plan only |
 | `/shield-review [what the changes do]` | Review and test your own uncommitted changes |
-| `/shield-ticket [idea, refine <ID>, prioritise, done <ID>]` | Show the board, or draft, refine, reorder or close tickets |
+| `/shield-ticket [idea, refine <ID>, prioritise, done <ID>]` | Show the board, or draft, refine, reorder or close tickets (installed with a ticket source) |
 | `/shield-init` | Choose tickets and product roles, and draft `.memory/` from the codebase |
 | `/shield-idea [new <name>, <question>, review, verdict, plan]` | Start a business idea, ask research questions, check the evidence, get a verdict or business plan |
 | `/shield-jobs [setup, search, match]` | Set up a job profile, search job sites for new adverts and rank them against it |
@@ -129,7 +129,7 @@ It keeps the installed roles, accepts the same names, groups and `all` as `--rol
 - Every role is optional, and any set is accepted if each role's requirements are met. A role that needs another (the Social Editor needs the Social Writer) is refused with an explanation and nothing is changed.
 - Without `--roles`, a fresh install asks you to choose. Without a terminal (CI, or a pipe) it stops and asks you to pass `--roles`; nothing is created. Updates never ask.
 - Everything installed describes only the chosen roles: agent files (each holds its role's full instructions), `roles.md`, the model and tools tables, `workflow.md`, and the Dispatcher's procedure. Each group's page says what its roles do without the others.
-- Procedures and commands install only with the roles that use them: `/shield-idea` and `.agents/ideas.md` with the Market Researcher, `/shield-jobs`, `.agents/jobs.md` and `job-sources.md` with the Job Scout, `/shield-market` and `.agents/marketing.md` with the Marketing Strategist, `/shield-sales` and `.agents/sales.md` with the Lead Researcher, `/shield-social` and `.agents/social.md` with the Social Strategist, and `/shield-legal` and `.agents/legal.md` with the Legal Analyst. `/shield` installs with the Architect, Reviewer, Tester or Editor, `/shield-plan` with the Architect and `/shield-review` with the Reviewer, Tester or Editor. `/shield-init`, `/shield-ticket`, the ticket files and the report hook install with any roles.
+- Procedures and commands install only with the roles that use them: `/shield-idea` and `.agents/ideas.md` with the Market Researcher, `/shield-jobs`, `.agents/jobs.md` and `job-sources.md` with the Job Scout, `/shield-market` and `.agents/marketing.md` with the Marketing Strategist, `/shield-sales` and `.agents/sales.md` with the Lead Researcher, `/shield-social` and `.agents/social.md` with the Social Strategist, and `/shield-legal` and `.agents/legal.md` with the Legal Analyst. `/shield` installs with the Architect, Reviewer, Tester or Editor, `/shield-plan` with the Architect and `/shield-review` with the Reviewer, Tester or Editor. `/shield-init` and the report hook install with any roles, and `/shield-ticket` and the ticket files with a ticket source (see [Tickets](#tickets)).
 
 By default shield installs for Claude Code only. To install for other tools, name every tool you want:
 
@@ -138,6 +138,19 @@ npx @jakezneal/shield@latest --here --tools claude,cursor
 ```
 
 Updates remember the choice; pass `--tools` again with `--update` to change it. Roles work the same way: updates keep the roles you chose, `--add-roles <list>` adds to them and `--update --roles <list>` replaces them.
+
+### Tickets
+
+Shield works from plain requests unless you give it a ticket source. To use tickets, choose one on a fresh install: `local` for tickets in the repository's `.tickets/`, or `jira`.
+
+```bash
+npx @jakezneal/shield@latest --here --roles engineering --tickets local
+```
+
+- `--tickets` sets `Source` in the `.memory/workflow.md` the install creates. It never changes one you already have, and refuses if that says otherwise.
+- `/shield-ticket`, `.agents/tickets.md` and `.agents/templates/` install only with a source.
+- To change the source later, run `/shield-init` or edit `.memory/workflow.md`, then rerun the installer with `--update` and start a new session. The update adds the ticket files, or removes the ones you haven't edited when you go back to `none`.
+- `.tickets/` is never touched. The installer warns you when it exists but the source isn't `local`.
 
 ### Local install
 
@@ -159,7 +172,7 @@ npx @jakezneal/shield@latest --here --roles engineering --local
 AGENTS.md          shield section between markers (your content is left alone)
 CLAUDE.md          "@AGENTS.md" import between markers, unless it already imports AGENTS.md (Claude Code only)
 .gitignore         ".shield/" and ".memory/.obsidian/" between markers, unless the file already ignores .shield/ with its own line
-.agents/           roles.md, Dispatcher procedure, handoffs, tickets, model table, templates, manifest
+.agents/           roles.md, Dispatcher procedure, handoffs, model table, manifest, and tickets.md and templates/ with a ticket source
 .agents/skills/    shield commands for Codex and Cursor (one SKILL.md each)
 .skills/           shared principles, skill routing, local.md for project-specific skills, tools.md for each role's project tools
 .memory/           project, product, workflow, commands (created if missing, never overwritten), records/ for decisions, pitfalls and other facts, and templates/ for the record template
@@ -174,7 +187,7 @@ Decision records in `.memory/records/` are architecture decision records (ADRs) 
 
 `.memory/` also opens as an Obsidian vault, and `.memory/README.md` says how.
 
-With every role, that is 36 files for Claude Code alone and 55 for all three tools, 24 and 43 of them tracked in the manifest.
+With every role, that is 70 files for Claude Code alone and 136 for all three tools, 60 and 126 of them tracked in the manifest. A ticket source adds 4 files for Claude Code alone and 5 for all three tools.
 
 In Claude Code, a hook in each agent's frontmatter runs `.claude/hooks/shield-save-report.mjs`, which saves the role's report to `.shield/inbox/` so that the Dispatcher can move it into the run folder instead of retyping it. It needs `node` on your PATH and a trusted workspace; otherwise the Dispatcher writes the report itself. To turn it off, delete the `hooks:` line from an agent in `.claude/agents/`, or set `disableAllHooks` in your Claude Code settings, which turns off every hook.
 
@@ -186,7 +199,7 @@ To change how a role works, edit its agent file (`.claude/agents/shield-<role>.m
 npx @jakezneal/shield@latest --project /path/to/your/project --update
 ```
 
-Files you haven't edited are updated. Files you have edited are kept, and the new version is written beside them as `<file>.shield-new` for you to merge. `.memory/`, `.skills/local.md`, `.skills/tools.md` and `.tickets/` are never touched. Adding roles with `--add-roles` or changing them with `--roles` adds the new roles' files, procedures and commands, and removes those that only dropped roles used unless you've edited them; shield then tells you which rows to add to or remove from `.skills/tools.md`, and warns if `.memory/workflow.md` still sets a dropped product role to `human` or `agent` (shield treats it as `none`). Each Claude Code agent gets the extra tools `.skills/tools.md` lists for its role. Updating from 0.5.0 removes the old `.agents/<role>.md` and mechanics files unless you've edited them; an edited one is kept with a notice saying where its content now belongs (the role's agent file). Add `--force` to replace edited files instead; your versions are backed up under `.shield/backups/`.
+Files you haven't edited are updated. Files you have edited are kept, and the new version is written beside them as `<file>.shield-new` for you to merge. `.memory/`, `.skills/local.md`, `.skills/tools.md` and `.tickets/` are never touched. Adding roles with `--add-roles` or changing them with `--roles` adds the new roles' files, procedures and commands, and removes those that only dropped roles used unless you've edited them; shield then tells you which rows to add to or remove from `.skills/tools.md`, and warns if `.memory/workflow.md` still sets a dropped product role to `human` or `agent` (shield treats it as `none`). Changing `Source` in `.memory/workflow.md` adds or removes the ticket files in the same way. Each Claude Code agent gets the extra tools `.skills/tools.md` lists for its role. Updating from 0.5.0 removes the old `.agents/<role>.md` and mechanics files unless you've edited them; an edited one is kept with a notice saying where its content now belongs (the role's agent file). Add `--force` to replace edited files instead; your versions are backed up under `.shield/backups/`.
 
 Projects from 0.28.0 or earlier keep their `.memory/decisions.md` and `.memory/pitfalls.md`, and the Dispatcher offers to move their entries into records.
 

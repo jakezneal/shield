@@ -95,7 +95,7 @@ describe('Updating roles', () => {
     const toolsUntouched = () =>
         assert.equal(sha256(at('.skills/tools.md')), tools);
     it('update to fewer roles succeeds', () => {
-        inst('--project', X, '--roles', 'all');
+        inst('--project', X, '--roles', 'all', '--tickets', 'local');
         append(designer, '\nMy designer tweak.\n');
         append(at('.agents/tickets.md'), '\nMy ticket tweak.\n');
         sed(

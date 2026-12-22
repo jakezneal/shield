@@ -42,6 +42,8 @@ describe('Updating an install from before the vault', () => {
             P,
             '--roles',
             'engineering',
+            '--tickets',
+            'local',
         );
         assert.equal(r.status, 0, r.out);
         assert.ok(isFile(join(P, OLD)));

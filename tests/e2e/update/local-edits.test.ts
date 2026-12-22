@@ -34,8 +34,9 @@ describe('Updating with local edits', () => {
         append(join(S(), agentSource('tester')), '\nChanged in 0.2.0.\n');
         rmSync(join(S(), '.agents/templates/queue.md'));
         writeFileSync(join(S(), '.agents/new-doc.md'), '# New doc\n');
-        instFrom(S(), '--project', REF, '--roles', 'all');
-        inst('--project', U, '--roles', 'all');
+        instFrom(S(), '--project', REF, '--roles', 'all', '--tickets', 'local');
+        inst('--project', U, '--roles', 'all', '--tickets', 'local');
+        assert.ok(isFile(inU('.agents/templates/queue.md')));
         append(inU(developer), '\nMy tweak.\n');
         append(inU(reviewer), '\nMy tweak.\n');
         cpSync(inU(developer), edited('developer'));

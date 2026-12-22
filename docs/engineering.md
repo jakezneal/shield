@@ -50,7 +50,7 @@ A run keeps the same worktree throughout, and a team's streams share it. Your se
 
 ## Ways of working
 
-Run `/shield-init` to choose, or edit `.memory/workflow.md`.
+Run `/shield-init` to choose, or edit `.memory/workflow.md`. After changing `Source`, rerun the installer with `--update`, which adds or removes the ticket files and `/shield-ticket`, then start a new session.
 
 | Situation | Settings | How you work |
 |---|---|---|

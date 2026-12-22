@@ -1,4 +1,5 @@
 import type { Catalogue } from './catalogue.ts';
+import type { TicketSourceType } from './tickets.ts';
 
 export const MANIFEST = '.agents/shield.manifest';
 export const SEED_FILES = [
@@ -32,6 +33,8 @@ export interface Context {
     tools: string;
     /** The chosen roles, in catalogue order. */
     roles: string[];
+    /** The ticket source in effect. */
+    ticketSource: TicketSourceType;
     catalogue: Catalogue;
     /** Contents as they will be written, by path. */
     stage: Map<string, string>;

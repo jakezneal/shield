@@ -52,6 +52,9 @@ export const SKILLS = [
     'shield-init',
 ];
 
+/** The software commands that install without a ticket source. */
+const DEFAULT_SKILLS = SKILLS.filter((s) => s !== 'shield-ticket');
+
 // The roles any of which install a command; the other commands install for every role.
 const COMMAND_USERS: Record<string, string[]> = {
     shield: ['architect', 'reviewer', 'tester'],
@@ -59,22 +62,30 @@ const COMMAND_USERS: Record<string, string[]> = {
     'shield-review': ['reviewer', 'tester'],
 };
 
-/** The software commands installed with these roles. */
+/** The software commands installed with these roles, without a ticket source. */
 export function commandsFor(roles: readonly string[]): string[] {
-    return SKILLS.filter(
+    return DEFAULT_SKILLS.filter(
         (s) => COMMAND_USERS[s]?.some((r) => roles.includes(r)) ?? true,
     );
 }
+
+/** Installed only with a ticket source, the commands' copies by tool. */
+export const TICKET_FILES = [
+    '.agents/tickets.md',
+    '.agents/templates/queue.md',
+    '.agents/templates/ticket.md',
+];
+export const TICKET_COMMANDS = [
+    '.claude/skills/shield-ticket/SKILL.md',
+    '.agents/skills/shield-ticket/SKILL.md',
+];
 
 export const CORE = [
     '.agents/README.md',
     '.agents/dispatcher.md',
     '.agents/handoffs.md',
-    '.agents/tickets.md',
     '.agents/models.md',
     '.agents/roles.md',
-    '.agents/templates/ticket.md',
-    '.agents/templates/queue.md',
     '.agents/shield.manifest',
     '.skills/principles.md',
     '.skills/registry.md',
@@ -91,11 +102,13 @@ export const CORE = [
 export const CLAUDE_FILES = [
     'CLAUDE.md',
     ...ROLES.map((r) => `.claude/agents/shield-${r}.md`),
-    ...SKILLS.map((s) => `.claude/skills/${s}/SKILL.md`),
+    ...DEFAULT_SKILLS.map((s) => `.claude/skills/${s}/SKILL.md`),
 ];
 export const CODEX_FILES = ROLES.map((r) => `.codex/agents/shield-${r}.toml`);
 export const CURSOR_FILES = ROLES.map((r) => `.cursor/agents/shield-${r}.md`);
-export const SHARED_SKILLS = SKILLS.map((s) => `.agents/skills/${s}/SKILL.md`);
+export const SHARED_SKILLS = DEFAULT_SKILLS.map(
+    (s) => `.agents/skills/${s}/SKILL.md`,
+);
 export const INSTALLED = [
     ...CORE,
     ...CLAUDE_FILES,

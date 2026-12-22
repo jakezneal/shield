@@ -394,6 +394,7 @@ describe('a symlink that points to nothing', () => {
             changes: 0,
             keptEdits: false,
             local: false,
+            ticketSource: 'none',
         } satisfies Context;
         assert.throws(
             () => backup(ctx, 'file'),
@@ -502,6 +503,29 @@ describe(
             assert.deepEqual(snapshot(t.project), before);
         });
 
+        it('stops an install at workflow.md before anything is written', () => {
+            const t = empty();
+            mkdirSync(join(t.project, '.memory'));
+            writeFileSync(join(t.project, WORKFLOW), '- Source: local\n', {
+                mode: 0o000,
+            });
+            const before = snapshot(t.project);
+            const r = installer(
+                ROOT,
+                '--project',
+                t.project,
+                '--roles',
+                'tester',
+            );
+            assert.equal(
+                r.stderr,
+                `error: couldn't read ${WORKFLOW} (permission denied). Fix it and rerun.\n`,
+            );
+            assert.equal(r.status, 2);
+            assert.equal(r.stdout, '');
+            assert.deepEqual(snapshot(t.project), before);
+        });
+
         it("doesn't matter for tools.md without Claude Code", () => {
             const t = empty();
             assert.equal(
@@ -521,40 +545,21 @@ describe(
             assert.equal(r.status, 0, r.stderr);
         });
 
-        it('stops an update at workflow.md when a role is missing, before the manifest is written', () => {
-            const t = installed('reviewer,tester');
-            chmodSync(join(t.project, WORKFLOW), 0o000);
-            const manifest = readFileSync(join(t.project, MANIFEST), 'utf8');
-            const r = installer(
-                newer,
-                '--project',
-                t.project,
-                '--update',
-                '--roles',
-                'tester',
-            );
-            assert.equal(
-                r.stderr,
-                `error: couldn't read ${WORKFLOW} (permission denied). Fix it and rerun.\n`,
-            );
-            assert.equal(r.status, 2);
-            assert.ok(
-                r.stdout.includes('remove the rows for Reviewer'),
-                r.stdout,
-            );
-            assert.equal(
-                readFileSync(join(t.project, MANIFEST), 'utf8'),
-                manifest,
-            );
-        });
-
-        it("doesn't matter for workflow.md when every role is installed", () => {
-            const t = installed('all');
-            chmodSync(join(t.project, WORKFLOW), 0o000);
-            const r = installer(ROOT, '--project', t.project, '--update');
-            assert.equal(r.status, 0, r.stderr);
-            assert.equal(r.stderr, '');
-        });
+        for (const roles of ['reviewer,tester', 'all']) {
+            it(`stops an update of ${roles} at workflow.md, whose ticket source it needs, before anything is written`, () => {
+                const t = installed(roles);
+                chmodSync(join(t.project, WORKFLOW), 0o000);
+                const before = snapshot(t.project);
+                const r = installer(newer, '--project', t.project, '--update');
+                assert.equal(
+                    r.stderr,
+                    `error: couldn't read ${WORKFLOW} (permission denied). Fix it and rerun.\n`,
+                );
+                assert.equal(r.status, 2);
+                assert.equal(r.stdout, '');
+                assert.deepEqual(snapshot(t.project), before);
+            });
+        }
 
         for (const rel of ['CLAUDE.md', 'AGENTS.md', '.gitignore']) {
             it(`leaves ${rel} alone in an uninstall, which finishes`, () => {

@@ -131,7 +131,7 @@ No UI design role is installed, so when UI is Required, put the design decisions
 
 ## Ticket mode
 
-When dispatched to draft or refine a ticket (only when no other agent drafts tickets), investigate enough to keep it realistic and return status `TICKET_READY` with the ticket in the format of `.agents/templates/ticket.md`: a clear problem, behavioural acceptance criteria, out of scope and dependencies. Do not plan the implementation.
+When dispatched to draft or refine a ticket (only when no other agent drafts tickets), investigate enough to keep it realistic and return status `TICKET_READY` with the ticket in the format of the ticket template the dispatch names: a clear problem, behavioural acceptance criteria, out of scope and dependencies. Do not plan the implementation.
 
 ## Init mode
 

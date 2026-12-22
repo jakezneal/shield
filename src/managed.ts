@@ -44,11 +44,12 @@ import {
     serialiseManifest,
     sha256,
 } from './manifest.ts';
-import { conditionHolds, renderDoc } from './markers.ts';
+import { conditionHolds, renderDoc, type SETTING_TERMS } from './markers.ts';
 import { joinNames } from './roles.ts';
 import { buildMechanics, stageSkill } from './skills.ts';
 import { fillTables, tablesFor } from './tables.ts';
-import { lines, sortUnique } from './text.ts';
+import { lines, sortUnique, words } from './text.ts';
+import { TicketSource, withSource } from './tickets.ts';
 
 /** Paths are from the source folder. Symlinks are not followed. */
 function filesBelow(srcDir: string, rel: string): string[] {
@@ -81,7 +82,7 @@ export function agentSource(ctx: Context, id: string): string {
     return `.claude/agents/${role.group}/shield-${id}.md`;
 }
 
-/** Procedures, scripts and commands only some roles use, keyed by source path. Anything else installs for every role. */
+/** Procedures, scripts and commands only some roles or settings use, keyed by source path. Anything else installs for every role. */
 export const INSTALL_CONDITIONS = {
     '.agents/ideas.md': 'market-researcher',
     '.agents/jobs.md': 'job-scout',
@@ -90,6 +91,9 @@ export const INSTALL_CONDITIONS = {
     '.agents/sales.md': 'lead-researcher',
     '.agents/social.md': 'social-strategist',
     '.agents/legal.md': 'legal-analyst',
+    '.agents/tickets.md': 'tickets',
+    '.agents/templates/queue.md': 'tickets',
+    '.agents/templates/ticket.md': 'tickets',
     '.agents/scripts/shield-jobs.mjs': 'job-scout',
     '.agents/scripts/shield-site-check.mjs': 'technical-auditor',
     '.agents/scripts/shield-backlog.mjs': 'lead-researcher product-manager',
@@ -101,6 +105,7 @@ export const INSTALL_CONDITIONS = {
     '.claude/skills/shield/SKILL.md': 'architect|reviewer|tester|editor',
     '.claude/skills/shield-plan/SKILL.md': 'architect',
     '.claude/skills/shield-review/SKILL.md': 'reviewer|tester|editor',
+    '.claude/skills/shield-ticket/SKILL.md': 'tickets',
     '.claude/skills/shield-idea/SKILL.md': 'market-researcher',
     '.claude/skills/shield-jobs/SKILL.md': 'job-scout',
     '.claude/skills/shield-market/SKILL.md': 'marketing-strategist',
@@ -112,9 +117,26 @@ export const INSTALL_CONDITIONS = {
 const conditions: Readonly<Record<string, string | undefined>> =
     INSTALL_CONDITIONS;
 
+/** The marker setting terms that hold. */
+function settingTerms(ctx: Context): (typeof SETTING_TERMS)[number][] {
+    return ctx.ticketSource === TicketSource.None ? [] : ['tickets'];
+}
+
 function needed(ctx: Context, source: string): boolean {
     const condition = conditions[source];
-    return condition === undefined || conditionHolds(condition, ctx.roles);
+    return (
+        condition === undefined ||
+        conditionHolds(condition, [...ctx.roles, ...settingTerms(ctx)])
+    );
+}
+
+/** True for a file that isn't installed because the project has no ticket source. */
+function needsTickets(ctx: Context, path: string): boolean {
+    if (ctx.ticketSource !== TicketSource.None) return false;
+    const source = path.replace(/^\.agents\/skills\//, '.claude/skills/');
+    return words(conditions[source] ?? '').some((term) =>
+        term.split('|').includes('tickets'),
+    );
 }
 
 export function listManaged(ctx: Context): string[] {
@@ -180,7 +202,13 @@ function renderOrDie(
     let result =
         text === undefined
             ? ({ ok: false, error: '' } as const)
-            : renderDoc(label, text, ctx.roles, ctx.catalogue.ids);
+            : renderDoc(
+                  label,
+                  text,
+                  ctx.roles,
+                  ctx.catalogue.ids,
+                  settingTerms(ctx),
+              );
     // tables are filled afterwards, so that marker errors give the source's line numbers
     if (result.ok)
         result = fillTables(
@@ -287,6 +315,8 @@ export function stageFiles(ctx: Context): void {
         } else if (f.endsWith('.md'))
             content = renderOrDie(ctx, f, readSource(ctx, f), f);
         else content = readSource(ctx, f) ?? '';
+        if (f === '.memory/workflow.md')
+            content = withSource(content, ctx.ticketSource);
         ctx.stage.set(f, content);
     }
 }
@@ -443,6 +473,8 @@ function readBy(
 }
 
 function retiredNote(ctx: Context, path: string): string {
+    if (needsTickets(ctx, path))
+        return 'you edited it; not used without a ticket source, so delete it when ready';
     if (path.startsWith('.agents/') && path.endsWith('.md')) {
         const id = path.slice('.agents/'.length, -'.md'.length);
         if (` ${ctx.catalogue.ids.join(' ')} `.includes(` ${id} `)) {
@@ -522,7 +554,9 @@ export function updateManaged(ctx: Context): void {
             report(
                 ctx,
                 'removed',
-                `${f} (no longer part of shield for these tools and roles)`,
+                needsTickets(ctx, f)
+                    ? `${f} (not used without a ticket source)`
+                    : `${f} (no longer part of shield for these tools and roles)`,
             );
         } else {
             notice('kept', `${f} (${retiredNote(ctx, f)})`);

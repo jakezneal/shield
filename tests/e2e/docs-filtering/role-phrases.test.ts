@@ -8,6 +8,8 @@ import { fakeSource, inst, project, ROOT, work } from '../helpers/run.ts';
 const CORE_FOUR = 'architect,developer,reviewer,tester';
 const X = (file: string) => join(fixture('all'), file);
 const Z = (file: string) => join(fixture(CORE_FOUR), file);
+const TICKETS = () =>
+    join(fixture(CORE_FOUR, undefined, 'local'), '.agents/tickets.md');
 const dispatcher = '.agents/dispatcher.md';
 const architect = '.claude/agents/shield-architect.md';
 const workflow = '.memory/workflow.md';
@@ -81,12 +83,12 @@ describe('Docs match installed roles', () => {
     );
     holds(
         'without product roles, the Architect drafts tickets',
-        () => Z('.agents/tickets.md'),
+        TICKETS,
         'Architect in ticket mode',
     );
     holds(
         'without product roles, the user reorders tickets',
-        () => Z('.agents/tickets.md'),
+        TICKETS,
         'reorder',
     );
     it("without product roles, the next steps don't mention them", () => {

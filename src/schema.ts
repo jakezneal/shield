@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { Die } from './die.ts';
 import { isObject } from './guards.ts';
 import { writeErr } from './io.ts';
+import { SETTING_TERMS } from './markers.ts';
 import { lower } from './text.ts';
 
 // Every broken rule is reported with the path of the field.
@@ -101,6 +102,7 @@ function crossReferences(catalogue: unknown, report: Report): void {
     const groups = list(rawGroups);
     const roles = list(rawRoles);
 
+    const reserved: readonly string[] = ['all', ...SETTING_TERMS];
     const used = new Set<string>();
     for (const [key, entries] of [
         ['groups', groups],
@@ -108,7 +110,8 @@ function crossReferences(catalogue: unknown, report: Report): void {
     ] as const) {
         entries.forEach((entry, i) => {
             if (typeof entry.id !== 'string') return;
-            if (entry.id === 'all') report([key, i, 'id'], "'all' is reserved");
+            if (reserved.includes(entry.id))
+                report([key, i, 'id'], `${show(entry.id)} is reserved`);
             else if (used.has(entry.id))
                 report([key, i, 'id'], `${show(entry.id)} is already used`);
             used.add(entry.id);

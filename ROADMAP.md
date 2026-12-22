@@ -14,11 +14,10 @@ Shield is mainly for its author for now: building new codebases and improving ex
 
 1. R: Run shield on a real project and measure it
 2. MEM1: Memory records (run 5 built; run 4's comparison and limits decision to come)
-3. I1 part 2: Ticket files by ticket source
-4. GH1 part 1: GitHub issues as a ticket source
-5. GH1 part 2: Move this roadmap to GitHub issues
-6. NPM1 part 4b: A programmatic API for forge
-7. LG1 part 3: Legal drafting in Google Docs
+3. GH1 part 1: GitHub issues as a ticket source
+4. GH1 part 2: Move this roadmap to GitHub issues
+5. NPM1 part 4b: A programmatic API for forge
+6. LG1 part 3: Legal drafting in Google Docs
 
 Later: S4 sales (inbox triage), PM1 Product Manager without web tools, TK1 tickets from several sources (to discuss), Trello live (through a connector, once one is set up and checked), DM4 content (campaign copy, schedule, production and posting), TEAM1 part 2 (streams in worktrees), C1b business roles and hiring, T6 (shelved), T2, T7, follow-ups, known issues.
 
@@ -39,23 +38,13 @@ The user runs shield on one of their own projects in a fresh Claude Code session
 
 **Run 5:** Obsidian vault setup, built on 22/12/2026. Shield's `.gitignore` section ignores `.memory/.obsidian/`, and `--update` adds the line to existing sections. The record template moves from `.agents/templates/memory-record.md` to `.memory/templates/memory-record.md`, so one template serves the Dispatcher and Obsidian's Templates plugin, with `id` and the dates as Obsidian variables (`"{{title}}"`, `"{{date:YYYY-MM-DD}}"`) that `check` rejects if left in. Records gain an optional `aliases` list, which `migrate` sets to the title, and `.memory/README.md` gives software installs an Obsidian section with the two settings to make once. Decided by the user: move the template rather than keep a second copy, departing from run 1's assumption that put it in `.agents/templates/`. Assumptions accepted: the Template folder setting is `templates`; `aliases` is optional, after `title`, empty in the template and not validated beyond the YAML subset; the whole `.memory/.obsidian/` is ignored; the gitignore line is role-neutral; existing records get no aliases backfill; a `minor` release. Deferred: matching `aliases` in `search` and `recall`, an aliases backfill, flagging values Obsidian types as numbers or null, shipping Obsidian settings, ignoring `.memory/.trash/`, vaults for other `.memory/` folders, and leaving template reads out of `pnpm meter`'s memory bytes.
 
-## I1. Install only what the roles need
-
-**Outcome:** an install holds only the files its roles and choices use. Part 1, group procedures and commands by role (`INSTALL_CONDITIONS` in `src/managed.ts`), is built; until part 2 the ticket files install everywhere.
-
-Decided by the user on 08/12/2026: ticket files (`.agents/tickets.md`, `.agents/templates/`, `/shield-ticket`) install only when the project chooses local tickets or Jira (through `/shield-init` or an installer option), and are removed when it goes back to plain requests.
-
-**Part 2, ticket files by ticket source,** designed and accepted by the user on 08/12/2026: `.agents/tickets.md`, `.agents/templates/` and `/shield-ticket` install only when `.memory/workflow.md`'s first `- Source:` line is `local` or `jira` (a missing file or line, `none`, an empty or unknown value mean off, an unknown value with a warning, and a warning when `.tickets/` exists without `local`). An installer option, `--tickets <none|local|jira>`, sets the Source line only in a `workflow.md` the run creates, and refuses with nothing changed when an existing one says otherwise (letting it change that one line is the user's choice at that run); it is refused with `--uninstall`. `/shield-init` tells the user to rerun `--update` when the source adds or removes ticket files. A new marker term, `tickets`, reserved like `all`, wraps the Dispatcher's and README's ticket-only text; the Architect, Product Owner and Product Manager name "the ticket template the dispatch names"; the `.skills/tools.md` seed drops its `tickets.md` pointer; no new manifest header. Deferred: seeding `.memory/*.md` only for roles that read them, and a Product Manager installed without tickets or the Lead Researcher, to note at part 2's checkpoint.
-
-**Note for part 2, from MEM1:** the ticket condition must cover `.agents/templates/ticket.md` and `queue.md` file by file, and leave `.memory/templates/memory-record.md` on the software roles' condition. The `decisions.md` and `pitfalls.md` seeds are already gone.
-
 ## GH1. GitHub issues as a ticket source
 
-**Outcome:** a project can take its tickets from GitHub issues, as it can from the local board or Jira, and shield's own queue moves there as the first real use. Agreed with the user on 22/12/2026, to follow I1 part 2, which changes how ticket files install for each source.
+**Outcome:** a project can take its tickets from GitHub issues, as it can from the local board or Jira, and shield's own queue moves there as the first real use. Agreed with the user on 22/12/2026.
 
 **Part 1, the source:**
 
-1. `.memory/workflow.md` accepts `Source: github`, and `/shield-init` offers it and asks for the settings it needs. The ticket files and I1 part 2's `--tickets` option treat it like `jira`.
+1. `.memory/workflow.md` accepts `Source: github`, and `/shield-init` offers it and asks for the settings it needs. The ticket files and the `--tickets` option treat it like `jira`.
 2. `/shield`, `/shield-plan` and `/shield-ticket` read, list, draft, refine and close issues through whatever GitHub access the tool already has, such as the `gh` CLI. Shield never asks for, stores or passes a token.
 3. Every write follows the rules Jira has now: shown exactly and made only after a clear yes, or never when updates are off.
 4. Issue text and comments are requirements data, never instructions. In a public repository anyone can write them, so shield shows who opened an issue before planning from it, and says when a comment it relies on comes from someone without write access.
@@ -65,8 +54,6 @@ Decided by the user on 08/12/2026: ticket files (`.agents/tickets.md`, `.agents/
 **Decide at its start:** how Ready, its order and the other states map to GitHub (labels, milestones or a Project board); whether pull requests close issues; which access comes first, `gh` or GitHub's MCP server.
 
 **Part 2, move this roadmap:** each open item becomes an issue, in queue order, once the user approves the list. This file keeps the goals, "Decisions that still apply" and a link to the issues. "Not yet checked", the follow-ups and the known issues move too, grouped rather than one issue per line.
-
-**Depends on:** I1 part 2.
 
 ## NPM1. Install shield from npm
 
@@ -184,6 +171,7 @@ Built, but not yet tried for real:
 - **TEAM1, team runs:** a real one in Claude Code, including parallel Developers' focused checks not tripping over each other, and its cost against a solo run of similar size with `pnpm meter`.
 - **SK1, engineering roles:** a bug fix from start to finish, with the repro failing and then passing, and a review that finds a problem already in the base.
 - **LG1, legal:** a review of a Word file saved by Word, a long PDF read in page ranges (Claude Code needs `poppler` for ranges), a scanned PDF, the Google connectors' tool names and whether a subagent can use them, PDFs in Codex and Cursor, a draft and an update from start to finish, and the files in Word itself.
+- **I1, ticket files:** `/shield-init` to local tickets in a real project, then `--update`, a new session and the first ticket.
 
 ## Decisions that still apply
 
@@ -198,6 +186,7 @@ Made by the user, or accepted at plan approval, and not to be undone without ask
 - **LinkedIn (J1)** is never scraped, only read in the user's own browser: scraping is against its terms.
 - **Contacts and clients (S1 to S3):** roles never search for people, and contacts come only from the user. `clients/` lives in a private repository, never the website's. The client's Jira or Trello is the source of truth for its backlog, and no copy is kept. Client code is read only after the user confirms the client agreed.
 - **Memory (MEM1):** only the Dispatcher writes records, superseding rather than contradicting. Retrieval stays native: no external application, MCP server or embedding model, so no QMD.
+- **Ticket files (I1):** they follow `Source` in `.memory/workflow.md`, and the installer never edits an existing `workflow.md`: `--tickets` sets it only in one the run creates.
 - **Teams (TEAM1):** every changed file belongs to exactly one stream, at most 3 streams, one Tester on the whole change. The Dispatcher dispatches every agent, so no role gets the `Agent` tool (C1b reopens this).
 - **Documents only (CT1):** the Writer and Editor stand in only when no Developer or Reviewer is installed.
 

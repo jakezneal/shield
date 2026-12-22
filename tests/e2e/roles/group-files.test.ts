@@ -75,11 +75,8 @@ const SOFTWARE = [
     ['shield-review', ['reviewer', 'tester']],
 ] satisfies [string, string[]][];
 const ALWAYS = [
-    '.agents/tickets.md',
-    '.agents/templates/queue.md',
-    '.agents/templates/ticket.md',
     '.claude/hooks/shield-save-report.mjs',
-    ...['shield-init', 'shield-ticket'].flatMap(copies),
+    ...copies('shield-init'),
 ];
 
 function copies(command: string): string[] {
@@ -114,7 +111,7 @@ describe('Group procedures and commands install with their roles', () => {
             for (const f of groupFiles(group))
                 assert.ok(!isIn(dir, f), `${f} is installed`);
     });
-    it('an engineering install keeps the software commands, ticket files and hook', () => {
+    it('an engineering install keeps the software commands and hook', () => {
         const dir = fixture('engineering');
         for (const f of [...ALWAYS, ...SOFTWARE.flatMap(([c]) => copies(c))])
             assert.ok(isIn(dir, f), `${f} is missing`);

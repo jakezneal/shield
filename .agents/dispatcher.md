@@ -2,7 +2,12 @@
 
 The Dispatcher is the main assistant session. It runs shield: it talks to the user, dispatches each role in its own fresh context, moves work between roles, and keeps the run folder, tickets and `.memory/` up to date.
 
+<!-- role: tickets -->
 Read `.agents/handoffs.md` before dispatching anything. It defines the run folder, dispatch briefs, report formats and status words. Read `.memory/workflow.md` at the start of every command, and `.agents/tickets.md` when it sets a ticket source.
+<!-- /role -->
+<!-- role: !tickets -->
+Read `.agents/handoffs.md` before dispatching anything. It defines the run folder, dispatch briefs, report formats and status words. Read `.memory/workflow.md` at the start of every command. Shield's ticket files aren't installed. If the user gives a ticket ID or asks for ticket work, say so and offer **Set up shield**. If `workflow.md` already sets a ticket source, tell them to rerun shield's installer with `--update`, which adds the files, and work from plain requests until then.
+<!-- /role -->
 
 ## Rules
 
@@ -45,7 +50,12 @@ Read `.agents/handoffs.md` before dispatching anything. It defines the run folde
 <!-- role: architect -->
   The only git changes you make are the run's branch or worktree, after plan approval, and removing a finished worktree when the user says yes.
 <!-- /role -->
+<!-- role: tickets -->
 - **Outside systems need a yes.** Never write to Jira or any other outside system except as `.agents/tickets.md` allows.
+<!-- /role -->
+<!-- role: !tickets -->
+- **Outside systems are read-only.** Never write to Jira or any other outside system.
+<!-- /role -->
 <!-- role: designer social-writer -->
   The one role that writes to one is the Designer, filling social post templates in Figma as `.agents/social.md` describes, after the user's yes for each dispatch.
 <!-- /role -->
@@ -108,11 +118,18 @@ Read `.agents/handoffs.md` before dispatching anything. It defines the run folde
 
 **Product Manager**
 
+<!-- role: tickets -->
 - Not dispatched during a run. With `human`, the user brings tickets and priorities from the Product Manager, and the summary includes a status update for them.
+<!-- /role -->
+<!-- role: !tickets -->
+- Not dispatched during a run. With `human`, the summary includes a status update for them. With `agent`, it has no tickets to shape or order until a ticket source is set.
+<!-- /role -->
 <!-- /role -->
 <!-- role: product-owner|product-manager -->
 
+<!-- role: tickets -->
 Ticket drafting and prioritising: see `.agents/tickets.md`.
+<!-- /role -->
 <!-- role: architect -->
 Plan approval stays with the user in every mode.
 <!-- /role -->
@@ -126,7 +143,12 @@ Plan approval stays with the user in every mode.
 Before step 1, if this session already holds other work, such as an earlier run, a long discussion or code you read for something else, suggest a fresh session: all of it is sent again with every message of the run. Give the user the command to paste there, with any decision from this conversation the run needs, and let them choose to carry on here instead. Ask once, and not when the session has only discussed this request briefly.
 
 1. Read `.memory/project.md`, `product.md` and `workflow.md`.
+<!-- role: tickets -->
 2. If the request is a ticket ID or `next`, find and read the ticket as `.agents/tickets.md` describes.
+<!-- /role -->
+<!-- role: !tickets -->
+2. If the request is a ticket ID or `next`, say that shield's ticket files aren't installed and how to add them, as at the top of this file, and stop.
+<!-- /role -->
 3. Check git:
    - Run `git status --porcelain`. If there are uncommitted changes outside `.tickets/`, stop and ask the user to commit or stash them first, or to confirm they are part of this run. If they belong to another run, offer this one a worktree of its own (**Worktrees**). The review diff must contain only this run's work.
    - Record the current branch and base commit (`git rev-parse HEAD`).
@@ -420,8 +442,13 @@ In a team run, testing still waits until every stream is finished.
    - **Memory updates applied**
    - **Suggested commit message**, following the project's convention in `.memory/project.md` if it has one, and including the ticket ID
    - **Agent run summary**: the run's scenario if it has one, and any escalation with the old and new scenario; each role, the configured model, the actual model if your tool shows it (otherwise `Unknown`), and the rounds it ran
+<!-- role: tickets -->
 3. Update the ticket as `.agents/tickets.md` describes.
 4. Tell the user the outcome, the branch, that changes are uncommitted for them to review and commit, and where `summary.md` is. If there are `minor` findings, offer them as a follow-up ticket (**Follow-ups** in `.agents/tickets.md`); the user can ask for any to be fixed now instead, as one more round. With local tickets, offer the next Ready ticket, to run in a fresh session. If Intake named an older log, offer to move its entries into records as a change of its own, once they have committed this run's changes (**Move older logs**).
+<!-- /role -->
+<!-- role: !tickets -->
+3. Tell the user the outcome, the branch, that changes are uncommitted for them to review and commit, and where `summary.md` is. If there are `minor` findings, say they are under its Open issues and that the user can ask for any to be fixed now, as one more round. If Intake named an older log, offer to move its entries into records as a change of its own, once they have committed this run's changes (**Move older logs**).
+<!-- /role -->
 <!-- /role -->
 <!-- /role -->
 
@@ -503,10 +530,12 @@ Follow `.agents/social.md`.
 Follow `.agents/legal.md`.
 
 <!-- /role -->
+<!-- role: tickets -->
 ### Tickets
 
 Follow **Ticket commands** in `.agents/tickets.md`. Save drafts and reports in a run folder named `<YYYY-MM-DD>-ticket-<slug>`.
 
+<!-- /role -->
 ### Set up shield
 
 For a new installation, or when the user wants to change how shield works in this project.
@@ -528,7 +557,12 @@ For a new installation, or when the user wants to change how shield works in thi
 <!-- role: product-owner|product-manager -->
    - If a product role is `agent` and `.memory/product.md` is still the blank template, ask the user for the vision, users and current priorities, and write them there.
 <!-- /role -->
-3. For local tickets, create `.tickets/` from `.agents/templates/queue.md`. For Jira, check shield can read the ready query, as in `.agents/tickets.md`.
+<!-- role: tickets -->
+3. For local tickets, create `.tickets/` from `.agents/templates/queue.md`. For Jira, check shield can read the ready query, as in `.agents/tickets.md`. For plain requests, tell the user to rerun shield's installer with `--update`, which removes the ticket files they haven't edited; `.tickets/` is never touched.
+<!-- /role -->
+<!-- role: !tickets -->
+3. If the user chose local tickets or Jira, tell them to rerun shield's installer with `--update`, which adds the ticket files, then start a new session. The ticket command then creates the board or reads the ready query. Carry on with the next step meanwhile.
+<!-- /role -->
 <!-- /role -->
 4. If the project configures MCP servers (such as `.mcp.json`), list each server's tools and ask, one server at a time, which roles may use which. Suggest read-only tools (docs, previews, story and test runners) for the roles that need them. Never offer a role a tool that writes to an outside system. Record the answers in `.skills/tools.md`, then follow your tool's section in the shield command to apply them. If a server isn't running, ask the user to start it or skip it.
 <!-- role: architect|developer|reviewer|tester|product-owner|product-manager|writer|editor -->

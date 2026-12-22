@@ -40,6 +40,14 @@ import {
 } from './managed.ts';
 import { addRoles, promptRoles, resolveRoles, roleHint } from './roles.ts';
 import { ensureBlocks, removeBlockFrom } from './sections.ts';
+import {
+    isTicketSource,
+    settleTicketSource,
+    SOURCE_CHOICE,
+    SOURCE_LIST,
+    TicketSource,
+    type TicketSourceType,
+} from './tickets.ts';
 
 // Safety rules this program keeps:
 //   - It only touches files listed in its manifest, plus clearly marked sections
@@ -98,6 +106,11 @@ Options:
   --tools <list> Which tools to install adapters for, comma-separated, from
                 claude, codex and cursor. Default: claude on install, and
                 the tools chosen last time on update.
+  --tickets <${Object.values(TicketSource).join('|')}>
+                Where work comes from: plain requests, tickets in .tickets/
+                or Jira. Sets Source in a new .memory/workflow.md; an existing
+                one is never changed, and must say the same. The ticket files
+                install only for local or jira.
   --local       Use shield privately: write nothing to AGENTS.md, CLAUDE.md
                 or .gitignore, and remove shield's sections from them. Claude
                 Code reads shield's guidance from .claude/rules/shield.md.
@@ -130,6 +143,8 @@ interface Options {
     addRolesGiven: boolean;
     /** undefined when neither --local nor --no-local is given. */
     local: boolean | undefined;
+    /** undefined when --tickets isn't given. */
+    tickets: TicketSourceType | undefined;
 }
 
 /** The working folder as the shell's pwd shows it: PWD when that is this folder, otherwise the real path. */
@@ -162,6 +177,7 @@ function parseArguments(
         addRolesArg: '',
         addRolesGiven: false,
         local: undefined,
+        tickets: undefined,
     };
     let localGiven = false;
     let noLocalGiven = false;
@@ -170,6 +186,15 @@ function parseArguments(
             ? `${options.addRolesArg},${list}`
             : list;
         options.addRolesGiven = true;
+    };
+    const setTickets = (source: string) => {
+        if (source === '')
+            throw new Die(`--tickets needs a source: ${SOURCE_CHOICE}`);
+        if (!isTicketSource(source))
+            throw new Die(
+                `unknown ticket source in --tickets: ${source} (choose from ${SOURCE_LIST})`,
+            );
+        options.tickets = source;
     };
     const setMode = (mode: Exclude<ModeType, typeof Mode.Install>) => {
         if (options.mode !== Mode.Install)
@@ -194,6 +219,11 @@ function parseArguments(
             i++;
         } else if (arg.startsWith('--tools=')) {
             options.tools = arg.slice('--tools='.length);
+        } else if (arg === '--tickets') {
+            setTickets(args[i + 1] ?? '');
+            i++;
+        } else if (arg.startsWith('--tickets=')) {
+            setTickets(arg.slice('--tickets='.length));
         } else if (arg === '--roles') {
             if (rest < 2)
                 throw new Die(
@@ -238,6 +268,8 @@ function parseArguments(
             throw new Die('choose only one of --local and --uninstall');
         if (noLocalGiven)
             throw new Die('choose only one of --no-local and --uninstall');
+        if (options.tickets !== undefined)
+            throw new Die('choose only one of --tickets and --uninstall');
     }
     if (localGiven) options.local = true;
     else if (noLocalGiven) options.local = false;
@@ -334,6 +366,7 @@ async function run(
         stamp: timestamp(),
         tools,
         roles: [],
+        ticketSource: TicketSource.None,
         catalogue: { roles: [], ids: [], groups: [], scenarios: [] },
         stage: new Map(),
         managed: [],
@@ -366,6 +399,7 @@ async function run(
                     `shield ${installedVersion(readFileSync(manifestPath, 'utf8'))} is already installed in ${target}. Use --update to update it.`,
                 );
             }
+            settleTicketSource(ctx, options.tickets);
             ctx.tools = ctx.tools === '' ? DEFAULT_TOOLS : ctx.tools;
             ctx.local = options.local ?? false;
             if (options.rolesGiven) {
@@ -413,6 +447,7 @@ async function run(
                 );
             ctx.oldManifest = readFileSync(manifestPath, 'utf8');
             checkManifestPaths(manifestPaths(ctx.oldManifest), MANIFEST);
+            settleTicketSource(ctx, options.tickets);
             ctx.tools =
                 ctx.tools === ''
                     ? installedTools(ctx.oldManifest) || ALL_TOOLS

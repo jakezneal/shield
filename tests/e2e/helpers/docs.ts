@@ -2,7 +2,13 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { it } from 'node:test';
-import { roleFiles, roleName, ROLES } from './catalogue.ts';
+import {
+    roleFiles,
+    roleName,
+    ROLES,
+    TICKET_COMMANDS,
+    TICKET_FILES,
+} from './catalogue.ts';
 import { chomp, grep, has, isFile, lines, read } from './fs.ts';
 import { inst, instFrom, project, type Run, ROOT } from './run.ts';
 import { bodyOf, tomlBody } from './text.ts';
@@ -21,8 +27,12 @@ const SEEDS = [
 const fixtures = new Map<string, string>();
 
 /** A project with the given roles installed, made once per process. Checks must not change it. */
-export function fixture(roles: string, tools?: string): string {
-    const key = `${roles} ${tools ?? ''}`;
+export function fixture(
+    roles: string,
+    tools?: string,
+    tickets?: string,
+): string {
+    const key = `${roles} ${tools ?? ''} ${tickets ?? ''}`;
     let dir = fixtures.get(key);
     if (dir === undefined) {
         dir = project(`fixture-${key.trim().replace(/[ ,]/g, '-')}`);
@@ -32,6 +42,7 @@ export function fixture(roles: string, tools?: string): string {
             '--roles',
             roles,
             ...(tools === undefined ? [] : ['--tools', tools]),
+            ...(tickets === undefined ? [] : ['--tickets', tickets]),
         );
         assert.equal(r.status, 0, r.out);
         fixtures.set(key, dir);
@@ -270,8 +281,19 @@ export function checksOk(dir: string): boolean {
     );
 }
 
+/** For installs with every tool: the ticket files are there exactly when workflow.md sets a source. */
 export function ticketsOk(dir: string): boolean {
     const f = join(dir, '.agents/tickets.md');
+    const paths = [...TICKET_FILES, ...TICKET_COMMANDS];
+    const listed = shieldFiles(dir, 'managed');
+    if (grep(join(dir, '.memory/workflow.md'), /^- Source: none$/))
+        return (
+            paths.every(
+                (p) => !existsSync(join(dir, p)) && !listed.includes(p),
+            ) && !existsSync(join(dir, '.agents/templates'))
+        );
+    if (!paths.every((p) => isFile(join(dir, p)) && listed.includes(p)))
+        return false;
     const has = (id: string) => hasInstalled(dir, id);
     const product = has('product-owner') || has('product-manager');
     if (has('architect') && !holds(f, 'Architect in ticket mode')) return false;

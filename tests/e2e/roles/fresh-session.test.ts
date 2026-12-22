@@ -7,8 +7,8 @@ import { read } from '../helpers/fs.ts';
 const SUGGESTION = 'suggest a fresh session';
 
 describe('Fresh sessions for runs', () => {
-    const dispatcher = (roles: string) =>
-        read(join(fixture(roles), '.agents/dispatcher.md'));
+    const dispatcher = (roles: string, tickets?: string) =>
+        read(join(fixture(roles, undefined, tickets), '.agents/dispatcher.md'));
 
     it('Intake suggests a fresh session before its first step', () => {
         const intake = dispatcher('engineering').split('### Intake\n')[1] ?? '';
@@ -18,7 +18,7 @@ describe('Fresh sessions for runs', () => {
     });
     it('the next ticket is offered for a fresh session', () =>
         assert.ok(
-            dispatcher('engineering').includes(
+            dispatcher('engineering', 'local').includes(
                 'offer the next Ready ticket, to run in a fresh session',
             ),
         ));

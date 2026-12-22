@@ -102,6 +102,28 @@ export const ROLE_SETS = [
     'content,social,legal',
 ];
 
+/** The sets whose roles ticket text is combined with. */
+const TICKET_ROLE_SETS = [
+    'all',
+    'engineering',
+    'architect',
+    'developer',
+    'reviewer',
+    'tester',
+    'editor',
+    'writer',
+    'product',
+    'product-owner',
+    'architect,product-manager',
+    'lead-researcher,product-manager',
+    'architect,developer,product-owner',
+    'reviewer,tester',
+    'architect,content,product-owner',
+    'content',
+    'venture',
+    'social,designer',
+];
+
 const CHECKS = [
     ['no installed file names a missing role', (d) => docsMatch(d)],
     ['no section is left empty', noEmptySections],
@@ -124,5 +146,13 @@ export function matrix(slice: 0 | 1 | 2): void {
     for (const set of ROLE_SETS.filter((_, i) => i % 3 === slice)) {
         for (const [title, ok] of CHECKS)
             it(`${set}: ${title}`, () => assert.ok(ok(fixture(set))));
+    }
+}
+
+export function matrixWithTickets(): void {
+    for (const set of TICKET_ROLE_SETS) {
+        for (const [title, ok] of CHECKS)
+            it(`${set}, with local tickets: ${title}`, () =>
+                assert.ok(ok(fixture(set, undefined, 'local'))));
     }
 }

@@ -166,6 +166,13 @@ describe('The npm package', () => {
         ]);
     });
 
+    it('installs the ticket files as install.sh does', () => {
+        const [install] = sameAsInstallSh('tickets', [
+            ['--roles', 'engineering', '--tickets', 'local'],
+        ]);
+        assert.match(install?.stdout ?? '', /added +\.agents\/tickets\.md/);
+    });
+
     it('does a dry run as install.sh does', () => {
         sameAsInstallSh('dry-run', [['--roles', 'engineering', '--dry-run']]);
     });

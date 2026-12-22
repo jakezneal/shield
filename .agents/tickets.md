@@ -124,4 +124,6 @@ Who drafts and proposes:
 - **Prioritising**: show the board and let the user reorder it.
 <!-- /role -->
 
+Name `.agents/templates/ticket.md` as the ticket template in every drafting, refining or breakdown dispatch.
+
 Always show drafts to the user before saving or creating anything.

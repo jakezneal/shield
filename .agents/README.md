@@ -8,9 +8,16 @@ A team of AI roles assembled for this project, coordinated by your main assistan
 |---|---|---|
 <!-- role: architect -->
 | Full run on a request | `/shield <request>` | `$shield <request>` |
+<!-- role: tickets -->
 | Full run on a ticket | `/shield <ticket ID>` or `/shield next` | `$shield <ticket ID>` or `$shield next` |
+<!-- /role -->
 | Continue a stopped or plan-only run | `/shield continue <run folder>` | `$shield continue <run folder>` |
+<!-- role: tickets -->
 | Plan only | `/shield-plan <request or ticket ID>` | `$shield-plan ...` |
+<!-- /role -->
+<!-- role: !tickets -->
+| Plan only | `/shield-plan <request>` | `$shield-plan ...` |
+<!-- /role -->
 <!-- /role -->
 <!-- role: reviewer|tester|editor -->
 | Check your own uncommitted changes | `/shield-review [what they do]` | `$shield-review ...` |
@@ -48,7 +55,9 @@ A team of AI roles assembled for this project, coordinated by your main assistan
 <!-- role: legal-drafter -->
 | Set up a legal profile, review a contract or other legal document for your side, research a legal question from official sources, and draft a document or make agreed changes to a Word file as tracked changes | `/shield-legal [setup, review <file or link>, research <question>, draft <document>, update <file>]` | `$shield-legal ...` |
 <!-- /role -->
+<!-- role: tickets -->
 | Show, draft, refine or prioritise tickets | `/shield-ticket [idea, refine <ID>, prioritise, done <ID>]` | `$shield-ticket ...` |
+<!-- /role -->
 | Set up tickets, roles and memory | `/shield-init` | `$shield-init` |
 
 In any other tool that reads `AGENTS.md`, ask the assistant to "use shield to …". A local install (shield's installer with `--local`) adds nothing to `AGENTS.md`: Claude Code reads shield's guidance from `.claude/rules/shield.md`, and other tools use the commands.
@@ -68,7 +77,12 @@ Models for each role, in each tool, are set in `.agents/models.md`.
 ## How a run works
 
 ```
+<!-- role: tickets -->
 request or ticket
+<!-- /role -->
+<!-- role: !tickets -->
+request
+<!-- /role -->
 <!-- role: product-owner -->
   -> Architect plans (product questions go to the Product Owner agent if set, otherwise to you)
 <!-- /role -->
@@ -123,7 +137,12 @@ request or ticket
 <!-- role: !developer !writer reviewer|tester|editor|product-owner -->
      (blocker and major findings come to you to fix, then you continue the run)
 <!-- /role -->
+<!-- role: tickets -->
   -> summary, ticket moves to Review
+<!-- /role -->
+<!-- role: !tickets -->
+  -> summary
+<!-- /role -->
 ```
 
 Shield also stops if a role is blocked or if a decision only you can make comes up.
@@ -143,7 +162,7 @@ When the Writer builds, the Editor runs the plan's checks, so a documents change
 
 ## How you work with it
 
-Set these in `.memory/workflow.md`, or run `/shield-init`.
+Set these in `.memory/workflow.md`, or run `/shield-init`. After changing `Source`, rerun shield's installer with `--update`: the ticket files and command install only with a ticket source.
 
 | Situation | Settings | What changes |
 |---|---|---|
@@ -171,7 +190,12 @@ Each product role is `none`, `human` or `agent` in `.memory/workflow.md`. With `
 <!-- role: !developer !tester -->
 - It writes each run's plan and reports to `.shield/runs/<date>-<slug>/`, which is gitignored.
 <!-- /role -->
+<!-- role: tickets -->
 - It updates `.tickets/` and adds durable knowledge to `.memory/`, both committed. Review those changes like code.
+<!-- /role -->
+<!-- role: !tickets -->
+- It adds durable knowledge to `.memory/`, which is committed. Review those changes like code.
+<!-- /role -->
 - It writes to Jira only after showing you the exact change and getting your yes, and never if you set `Jira updates: off`. It never asks for API tokens.
 <!-- role: !lead-researcher !legal-analyst -->
 - It never stores secrets, credentials or personal data.
@@ -202,7 +226,12 @@ Each product role is `none`, `human` or `agent` in `.memory/workflow.md`. With `
 
 | Path | Purpose | Updated by `--update`? |
 |---|---|---|
+<!-- role: tickets -->
 | `.agents/*.md`, `.agents/templates/` | Dispatcher procedure, handoffs, tickets, models, role list, templates | Yes, unless you've edited them |
+<!-- /role -->
+<!-- role: !tickets -->
+| `.agents/*.md` | Dispatcher procedure, handoffs, models and role list | Yes, unless you've edited them |
+<!-- /role -->
 <!-- role: architect|developer|reviewer|tester|product-owner|product-manager|writer|editor -->
 | `.agents/scripts/shield-memory.mjs` | Finds the records a task needs, searches, lists, prints and checks them, and moves older logs into them | Yes, unless you've edited it |
 <!-- /role -->

@@ -79,6 +79,53 @@ describe('role blocks', () => {
     });
 });
 
+describe('setting terms', () => {
+    const withTickets = (text: string, have: string[], settings: string[]) => {
+        const r = renderDoc('doc.md', text, have, ALL, settings);
+        assert.ok(r.ok, r.ok ? '' : r.error);
+        return r.text;
+    };
+
+    it('keeps a tickets block only when the setting holds', () => {
+        const text =
+            '<!-- role: tickets -->\non\n<!-- /role -->\n<!-- role: !tickets -->\noff\n<!-- /role -->\n';
+        assert.equal(withTickets(text, ['tester'], ['tickets']), 'on\n');
+        assert.equal(withTickets(text, ['tester'], []), 'off\n');
+        assert.equal(ok(text, ['tester']), 'off\n');
+    });
+
+    it('combines with role ids', () => {
+        const text = '<!-- role: tickets architect -->\nx\n<!-- /role -->\n';
+        assert.equal(withTickets(text, ['architect'], ['tickets']), 'x\n');
+        assert.equal(withTickets(text, ['architect'], []), '');
+        assert.equal(withTickets(text, ['tester'], ['tickets']), '');
+        const any = '<!-- role: tickets|architect -->\nx\n<!-- /role -->\n';
+        assert.equal(withTickets(any, ['tester'], ['tickets']), 'x\n');
+        assert.equal(withTickets(any, ['tester'], []), '');
+    });
+
+    it('never drops a table row or column', () => {
+        const text =
+            '| Item | Tickets |\n|---|---|\n| Tickets | a |\n| Other | b |\n';
+        assert.equal(withTickets(text, ['tester'], []), text);
+        assert.equal(withTickets(text, ['tester'], ['tickets']), text);
+    });
+
+    it('still rejects an unknown term, in the same words', () => {
+        const r = renderDoc(
+            'doc.md',
+            '<!-- role: tickets cto -->\nx\n<!-- /role -->\n',
+            ['tester'],
+            ALL,
+            ['tickets'],
+        );
+        assert.deepEqual(r, {
+            ok: false,
+            error: 'doc.md line 1: unknown role in marker: cto',
+        });
+    });
+});
+
 describe('marker errors', () => {
     it('rejects an empty condition', () => {
         fails(

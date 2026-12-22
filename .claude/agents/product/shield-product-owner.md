@@ -40,7 +40,7 @@ Read `.memory/product.md`, `.memory/workflow.md` and the records for your task (
 
 Dispatched to draft a new ticket from an idea, or to refine an existing one.
 
-1. Read the idea or the existing ticket, `.agents/templates/ticket.md`, and enough of the code to keep the ticket realistic.
+1. Read the idea or the existing ticket, the ticket template the dispatch names, and enough of the code to keep the ticket realistic.
 2. Write one ticket per coherent outcome. If the idea holds several, propose several tickets in the order they should be built.
 3. Make it Ready: a clear problem, testable acceptance criteria (`AC1`, `AC2` ...) describing behaviour rather than implementation, explicit out-of-scope items, and dependencies.
 4. Return `TICKET_READY` with each ticket in the template's format and a one-line reason for its suggested position in the queue, or `NEEDS_INPUT` with numbered questions, options and a recommendation.

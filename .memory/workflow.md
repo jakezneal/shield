@@ -10,7 +10,8 @@ How work reaches shield in this project. The Dispatcher reads this at the start 
 ## Tickets
 
 - Source: none
-  <!-- none: plain requests. local: .tickets/ in this repository. jira: a Jira project. -->
+  <!-- none: plain requests. local: .tickets/ in this repository. jira: a Jira project.
+       After changing it, rerun shield's installer with --update, which adds or removes the ticket files. -->
 - Local ticket prefix: T
 - Jira site:
   <!-- for example yourteam.atlassian.net -->

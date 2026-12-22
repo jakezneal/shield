@@ -93,10 +93,20 @@ describe('Fix-round checks', () => {
     });
 
     it('minor findings wait for wrap-up and go to the backlog on a yes', () => {
-        const text = dispatcher('engineering');
+        const text = read(
+            join(
+                fixture('engineering', undefined, 'local'),
+                '.agents/dispatcher.md',
+            ),
+        );
         assert.ok(text.includes('`minor` findings never start a round'));
         assert.ok(text.includes('**Follow-ups** in `.agents/tickets.md`'));
-        const tickets = file('engineering', '.agents/tickets.md');
+        const tickets = read(
+            join(
+                fixture('engineering', undefined, 'local'),
+                '.agents/tickets.md',
+            ),
+        );
         assert.ok(tickets.includes('### Follow-ups'));
         assert.ok(tickets.includes('on a yes save it under Backlog'));
     });

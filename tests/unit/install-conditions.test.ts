@@ -4,25 +4,21 @@ import { join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { loadCatalogue } from '../../src/catalogue.ts';
 import { INSTALL_CONDITIONS } from '../../src/managed.ts';
-import { conditionHolds, renderDoc } from '../../src/markers.ts';
+import { conditionHolds, renderDoc, SETTING_TERMS } from '../../src/markers.ts';
 import { words } from '../../src/text.ts';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 const catalogue = await loadCatalogue(ROOT);
 
 // A new procedure or command must be added to one list or the other, so that whoever adds it
-// decides which roles need it.
+// decides which roles or settings need it.
 const ALWAYS = [
     '.agents/README.md',
     '.agents/dispatcher.md',
     '.agents/handoffs.md',
     '.agents/models.md',
     '.agents/roles.md',
-    '.agents/tickets.md',
-    '.agents/templates/queue.md',
-    '.agents/templates/ticket.md',
     '.claude/skills/shield-init/SKILL.md',
-    '.claude/skills/shield-ticket/SKILL.md',
 ];
 
 const conditions: Record<string, string> = INSTALL_CONDITIONS;
@@ -57,6 +53,18 @@ describe('conditionHolds', () => {
         it(`${condition} ${wanted ? 'holds' : "doesn't hold"}`, () =>
             assert.equal(conditionHolds(condition, have), wanted));
     }
+    for (const [condition, on, off] of [
+        ['tickets', true, false],
+        ['!tickets', false, true],
+        ['tickets architect', true, false],
+        ['tickets reviewer', false, false],
+        ['tickets|reviewer', true, false],
+    ] satisfies [string, boolean, boolean][]) {
+        it(`${condition} follows the tickets setting`, () => {
+            assert.equal(conditionHolds(condition, [...have, 'tickets']), on);
+            assert.equal(conditionHolds(condition, have), off);
+        });
+    }
 });
 
 describe('INSTALL_CONDITIONS', () => {
@@ -71,6 +79,7 @@ describe('INSTALL_CONDITIONS', () => {
                     `<!-- role: ${part} -->\nx\n<!-- /role -->`,
                     catalogue.ids,
                     catalogue.ids,
+                    SETTING_TERMS,
                 );
                 assert.ok(result.ok, result.ok ? '' : result.error);
             }

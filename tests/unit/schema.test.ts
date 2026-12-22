@@ -220,6 +220,18 @@ describe('a catalogue that breaks a rule', () => {
         );
     });
 
+    it('takes the name of a marker term that is not a role', () => {
+        assert.ok(
+            issues((c) =>
+                Object.assign(c.roles[0], { id: 'tickets', name: 'Tickets' }),
+            ).includes("roles[0].id: 'tickets' is reserved"),
+        );
+        assert.deepEqual(
+            issues((c) => (c.groups[1].id = c.roles[1].group = 'tickets')),
+            ["groups[1].id: 'tickets' is reserved"],
+        );
+    });
+
     it("has a role id that doesn't match its name", () => {
         assert.deepEqual(
             issues((c) => (c.roles[1].name = 'Product Manager')),

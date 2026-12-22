@@ -3,6 +3,9 @@ import { lines, lower, unlines, words } from './text.ts';
 export type RenderResult =
     { ok: true; text: string } | { ok: false; error: string };
 
+/** The marker terms that aren't roles: settings of the project. */
+export const SETTING_TERMS = ['tickets'] as const;
+
 class MarkerError extends Error {}
 
 function roleId(cell: string): string {
@@ -21,15 +24,22 @@ export function conditionHolds(
     );
 }
 
-/** On failure the error is the text that follows "error: " on stderr. */
+/**
+ * Settings are the setting terms that hold. On failure the error is the text that
+ * follows "error: " on stderr.
+ */
 export function renderDoc(
     label: string,
     text: string,
     have: readonly string[],
     all: readonly string[],
+    settings: readonly string[] = [],
 ): RenderResult {
     const known = (id: string) => all.includes(id);
     const present = (id: string) => have.includes(id);
+    // Settings count in conditions only, so a table row or column named like one is never dropped.
+    const terms: readonly string[] = [...all, ...SETTING_TERMS];
+    const holding = [...have, ...settings];
     let line = 0;
     const fail = (message: string): never => {
         throw new MarkerError(`${label} line ${line}: ${message}`);
@@ -50,9 +60,9 @@ export function renderDoc(
                 fail('a negated role condition takes one role');
             let any = false;
             for (const alternative of alternatives) {
-                if (!known(alternative))
+                if (!terms.includes(alternative))
                     fail(`unknown role in marker: ${alternative}`);
-                if (present(alternative)) any = true;
+                if (holding.includes(alternative)) any = true;
             }
             // Later tokens are not looked at once one has failed, as before.
             if (negated ? any : !any) return false;

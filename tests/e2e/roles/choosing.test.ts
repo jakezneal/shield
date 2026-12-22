@@ -15,7 +15,9 @@ import {
 } from '../helpers/run.ts';
 
 const allCommands = (dir: string) =>
-    SKILLS.every((s) => isFile(join(dir, `.claude/skills/${s}/SKILL.md`)));
+    commandsFor(ROLES).every((s) =>
+        isFile(join(dir, `.claude/skills/${s}/SKILL.md`)),
+    );
 const succeeds = (dir: string, ...args: string[]) =>
     assert.equal(inst('--project', dir, ...args).status, 0);
 
@@ -45,7 +47,10 @@ describe('Choosing roles', () => {
         ));
     it('manifest checksums match with chosen roles', () =>
         assert.ok(manifestMatches(five)));
-    it('installs all five commands', () => assert.ok(allCommands(five)));
+    it('installs all four commands', () => {
+        assert.equal(commandsFor(ROLES).length, 4);
+        assert.ok(allCommands(five));
+    });
 
     const engineering = project('roles-engineering');
     it('--roles engineering succeeds', () =>
