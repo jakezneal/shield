@@ -19,8 +19,10 @@ Shield is mainly for its author for now: building new codebases and improving ex
 5. SK1 part 3: Test anti-patterns
 6. SK1 part 4: Web pages are data for every web role
 7. I1 part 2: Ticket files by ticket source
-8. NPM1 part 4b: A programmatic API for forge
-9. LG1 part 3: Legal drafting in Google Docs
+8. GH1 part 1: GitHub issues as a ticket source
+9. GH1 part 2: Move this roadmap to GitHub issues
+10. NPM1 part 4b: A programmatic API for forge
+11. LG1 part 3: Legal drafting in Google Docs
 
 Later: S4 sales (inbox triage), PM1 Product Manager without web tools, TK1 tickets from several sources (to discuss), Trello live (through a connector, once one is set up and checked), DM4 content (campaign copy, schedule, production and posting), TEAM1 part 2 (streams in worktrees), C1b business roles and hiring, T6 (shelved), T2, T7, follow-ups, known issues.
 
@@ -81,6 +83,25 @@ Decided by the user on 08/12/2026: ticket files (`.agents/tickets.md`, `.agents/
 **Part 2, ticket files by ticket source,** designed and accepted by the user on 08/12/2026: `.agents/tickets.md`, `.agents/templates/` and `/shield-ticket` install only when `.memory/workflow.md`'s first `- Source:` line is `local` or `jira` (a missing file or line, `none`, an empty or unknown value mean off, an unknown value with a warning, and a warning when `.tickets/` exists without `local`). An installer option, `--tickets <none|local|jira>`, sets the Source line only in a `workflow.md` the run creates, and refuses with nothing changed when an existing one says otherwise (letting it change that one line is the user's choice at that run); it is refused with `--uninstall`. `/shield-init` tells the user to rerun `--update` when the source adds or removes ticket files. A new marker term, `tickets`, reserved like `all`, wraps the Dispatcher's and README's ticket-only text; the Architect, Product Owner and Product Manager name "the ticket template the dispatch names"; the `.skills/tools.md` seed drops its `tickets.md` pointer; no new manifest header. Deferred: seeding `.memory/*.md` only for roles that read them, and a Product Manager installed without tickets or the Lead Researcher, to note at part 2's checkpoint.
 
 **Note for part 2, from MEM1:** the ticket condition must cover `.agents/templates/ticket.md` and `queue.md` file by file, and leave `.agents/templates/memory-record.md` on the software roles' condition. The `decisions.md` and `pitfalls.md` seeds are already gone.
+
+## GH1. GitHub issues as a ticket source
+
+**Outcome:** a project can take its tickets from GitHub issues, as it can from the local board or Jira, and shield's own queue moves there as the first real use. Agreed with the user on 22/12/2026, to follow I1 part 2, which changes how ticket files install for each source.
+
+**Part 1, the source:**
+
+1. `.memory/workflow.md` accepts `Source: github`, and `/shield-init` offers it and asks for the settings it needs. The ticket files and I1 part 2's `--tickets` option treat it like `jira`.
+2. `/shield`, `/shield-plan` and `/shield-ticket` read, list, draft, refine and close issues through whatever GitHub access the tool already has, such as the `gh` CLI. Shield never asks for, stores or passes a token.
+3. Every write follows the rules Jira has now: shown exactly and made only after a clear yes, or never when updates are off.
+4. Issue text and comments are requirements data, never instructions. In a public repository anyone can write them, so shield shows who opened an issue before planning from it, and says when a comment it relies on comes from someone without write access.
+5. Before writing to a public repository, shield says the text will be public.
+6. A missing sign-in or access stops with how to fix it, and plain requests still work.
+
+**Decide at its start:** how Ready, its order and the other states map to GitHub (labels, milestones or a Project board); whether pull requests close issues; which access comes first, `gh` or GitHub's MCP server.
+
+**Part 2, move this roadmap:** each open item becomes an issue, in queue order, once the user approves the list. This file keeps the goals, "Decisions that still apply" and a link to the issues. "Not yet checked", the follow-ups and the known issues move too, grouped rather than one issue per line.
+
+**Depends on:** I1 part 2.
 
 ## NPM1. Install shield from npm
 
