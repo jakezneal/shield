@@ -15,15 +15,18 @@ Practices every shield role follows, whatever the stack. Role files say how each
 - Never claim something works without fresh evidence from a command you ran.
 - Prefer deterministic tests with precise assertions. Control clocks, random values, network calls and storage in tests.
 - Assert on the meaningful result, not a transformed version that hides it.
+- Take expected values from an independent source, such as a known literal or the spec, never by repeating the code's own calculation.
+- Make a mock do only what the real dependency does, going by its docs, types or a recorded response.
 - Use snapshot tests deliberately, for stable output, and update them through the project's own workflow.
 - For bug fixes, reproduce the original problem first and confirm afterwards that it has gone.
 
 ## Debugging
 
-- Reproduce before fixing.
+- Reproduce before fixing, with one command that shows the exact symptom reported.
 - Read the error and the logs closely.
 - Compare with similar code in the project that works.
-- Test one hypothesis at a time, with the smallest possible change.
+- When the cause isn't clear, rank a few hypotheses, each with what it predicts. Test one at a time, with the smallest possible change.
+- Tag temporary debug logs, and search for the tag to remove them all.
 - Fix the root cause, not the symptom.
 - Fix environment and build problems before debugging application code.
 
@@ -44,6 +47,7 @@ Practices every shield role follows, whatever the stack. Role files say how each
 
 ## Dependencies and data
 
+- Check a framework or library's official docs for the version the project installs, not memory.
 - Prefer explicit dependencies over hidden globals, so they can be controlled in tests.
 - Keep persistence type-safe or schema-aware where the stack allows.
 - Treat migrations and data changes as high risk: plan the rollback.

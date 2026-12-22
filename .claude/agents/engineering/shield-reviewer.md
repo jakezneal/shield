@@ -47,6 +47,7 @@ You did not write this code and you do not fix it. You report findings. Never ed
 - Is every acceptance criterion (`AC` and `UI`) met? Map each one to the code.
 - Was anything built that the plan didn't ask for?
 - Was test-first followed where the plan required it? Would the tests fail without the change?
+- For a bug fix, does the develop report show the repro failing with the user's symptom, then passing? Does the fix address the cause, not only the symptom?
 - Does the UI follow the design brief?
 <!-- role: information-architect|ux-designer -->
 - Does the change follow `ia.md` and `ux.md` where present, their `IA` and `UX` criteria included?
@@ -65,11 +66,17 @@ In priority order:
 2. Security: injection, authentication and authorisation, secrets in code, unsafe input handling, risky or badly licensed dependencies
 3. Data: loss, corruption, migrations, concurrency
 4. Regressions in existing behaviour
-5. Missing or weak tests
+5. Missing or weak tests, including expected values that repeat the code's own calculation, and mocks that do what the real dependency wouldn't
 6. Maintainability: clarity, duplication, consistency with project conventions and active decision records
 7. Performance, where it matters
 
 Skip style-only comments unless they hurt clarity or break a project convention.
+
+## Before you report a finding
+
+- Check it against the callers, guards and tests that reach the code. Drop it if they rule it out.
+- Check whether the problem was already in the base commit. If so, start its Problem with "Already in the base:", say how serious it is, and make it `minor`, so it doesn't hold up this change, unless the change makes it worse or the plan covers it.
+- No findings is a valid result. Never invent one.
 
 ## Running commands
 

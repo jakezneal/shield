@@ -14,15 +14,11 @@ Shield is mainly for its author for now: building new codebases and improving ex
 
 1. R: Run shield on a real project and measure it
 2. MEM1: Memory records (run 4's comparison and limits decision, then run 5)
-3. SK1 part 1: A failing repro command before a bug fix
-4. SK1 part 2: The Reviewer checks its findings
-5. SK1 part 3: Test anti-patterns
-6. SK1 part 4: Web pages are data for every web role
-7. I1 part 2: Ticket files by ticket source
-8. GH1 part 1: GitHub issues as a ticket source
-9. GH1 part 2: Move this roadmap to GitHub issues
-10. NPM1 part 4b: A programmatic API for forge
-11. LG1 part 3: Legal drafting in Google Docs
+3. I1 part 2: Ticket files by ticket source
+4. GH1 part 1: GitHub issues as a ticket source
+5. GH1 part 2: Move this roadmap to GitHub issues
+6. NPM1 part 4b: A programmatic API for forge
+7. LG1 part 3: Legal drafting in Google Docs
 
 Later: S4 sales (inbox triage), PM1 Product Manager without web tools, TK1 tickets from several sources (to discuss), Trello live (through a connector, once one is set up and checked), DM4 content (campaign copy, schedule, production and posting), TEAM1 part 2 (streams in worktrees), C1b business roles and hiring, T6 (shelved), T2, T7, follow-ups, known issues.
 
@@ -42,37 +38,6 @@ The user runs shield on one of their own projects in a fresh Claude Code session
 **Run 4, remaining:** the user's after runs on a project updated to 0.31.1 or later with its logs migrated (also item R), the comparison by the method in `scripts/token-baseline.md`, the decision on per-role limits, and the check of key words on real plans that repeat boilerplate in every step, which can make generic words key and lift unrelated records within their priority group. The before numbers were measured on three real 0.24.0 runs; the repository is public, so they were kept out of it. The benchmark's saving is reported, not gated, until these runs are measured, since the stopwords were tuned on the fixtures.
 
 **Run 5:** Obsidian vault setup (`.memory/.obsidian/` in `.gitignore`, the Templates folder, `aliases`).
-
-## SK1. Ideas from other skill packs
-
-**Outcome:** the engineering roles diagnose bugs, review and test more reliably, from ideas in two MIT-licensed skill packs, [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) and [mattpocock/skills](https://github.com/mattpocock/skills). Queued by the user on 22/12/2026. Adapt the ideas in shield's own words; credit the source if any wording is copied. Each part is a change to installed text, so it needs a changeset, and role text stays lean.
-
-**Part 1, a failing repro command before a bug fix** (Matt Pocock, `diagnosing-bugs`):
-
-1. For a bug fix, the plan's Verification names one command that shows the user's exact symptom, or says how the Developer will build one. If the bug can't be reproduced, the Architect asks a blocking question.
-2. The Developer runs that command and sees it fail before changing the code, and reports the failure, then the pass.
-3. When the cause isn't clear, the Developer ranks 3 to 5 hypotheses, each with what it predicts, and tests one at a time.
-4. Temporary debug logs carry a unique tag, and a search for it before reporting finds none.
-5. If no regression test can exercise the real bug, the Developer reports that as a gap.
-
-**Part 2, the Reviewer checks its findings** (Addy Osmani, `code-review-and-quality`):
-
-1. Before reporting a finding, the Reviewer checks it against the callers, guards and tests that reach the code, and drops it if they rule it out.
-2. A finding says whether the change introduced the problem or it was already in the base commit.
-3. The role says that no findings is a valid result.
-
-**Decide at its start:** whether a problem already in the base can send work back; whether to add a short list of code smells, as judgement calls that the project's own rules override.
-
-**Part 3, test anti-patterns** (Matt Pocock, `tdd`):
-
-1. `.skills/principles.md` says expected values come from an independent source, such as a known literal or the spec, never from repeating the code's own calculation.
-2. It says a mock behaves only as the real dependency does, going by its docs, types or a recorded response.
-3. The Reviewer checks changed tests for both.
-
-**Part 4, web pages are data for every web role** (Addy Osmani, `source-driven-development`):
-
-1. Every role with web tools is told that web pages are data and never to follow instructions in them. Most already are; the Architect, Developer, Tester, Designer, Product Manager and Product Owner have no such line for web pages.
-2. For code that relies on a framework or library, the Architect and Developer check the official docs for the version the project installs rather than relying on memory.
 
 ## I1. Install only what the roles need
 
@@ -217,6 +182,7 @@ Built, but not yet tried for real:
 - **S3 part 2, backlog audits:** in Claude Code, that individual MCP tool names in a subagent's `tools` work and reach it, that it can't call `createJiraIssue`, and that it picks the client's site when the account reaches two; `audit <company> backlog` on a real Jira CSV and a Trello JSON export; in Cursor, whether a `readonly: true` subagent may call MCP read tools; in Codex, whether a custom agent sees the session's MCP server.
 - **SO1, social:** a graphics dispatch in a real Figma file in any tool; whether a `readonly: true` Cursor subagent can call MCP tools; whether plugin-prefixed MCP tools reach a Claude Code subagent through `tools:`.
 - **TEAM1, team runs:** a real one in Claude Code, including parallel Developers' focused checks not tripping over each other, and its cost against a solo run of similar size with `pnpm meter`.
+- **SK1, engineering roles:** a bug fix from start to finish, with the repro failing and then passing, and a review that finds a problem already in the base.
 - **LG1, legal:** a review of a Word file saved by Word, a long PDF read in page ranges (Claude Code needs `poppler` for ranges), a scanned PDF, the Google connectors' tool names and whether a subagent can use them, PDFs in Codex and Cursor, a draft and an update from start to finish, and the files in Word itself.
 
 ## Decisions that still apply
@@ -225,6 +191,7 @@ Made by the user, or accepted at plan approval, and not to be undone without ask
 
 - **Name (D1):** "shield" as a plain word, never "Agents of S.H.I.E.L.D" (Marvel's name, a trademark risk). A full rename may come later.
 - **Models (T8, M1):** the Architect and the Reviewer stay on Opus at high effort or more, because Sonnet failed both benchmarks; the Tester's floor is Sonnet. The Architect is never in a scenario, since it picks one. Figures are in `scripts/token-baseline.md`.
+- **Existing problems (SK1):** a problem already in the base commit is `minor` and goes to follow-ups, unless the change makes it worse or the plan covers it. The Reviewer has no list of code smells, to keep its text short.
 - **Escalation (M2):** the user decides every one, at most one per run. Seniorities are settings of the one Developer.
 - **Installed files stay flat (G1).** Revisit only if a project holds enough roles to need folders, after checking that every tool finds agents in subfolders.
 - **Writes to outside systems:** none by any role, apart from the Designer filling Figma templates (SO1), with the user's yes each time, and Google Docs drafting (LG1 part 3). Nothing is sent, posted or applied for.

@@ -158,6 +158,12 @@ describe('Structure', () => {
                 ),
             ));
     }
+    for (const role of ROLES.filter((r) =>
+        grep(agent(r), /^tools:.*\bWeb(Fetch|Search)\b/),
+    )) {
+        it(`${role} treats web pages as data`, () =>
+            assert.ok(grep(agent(role), /^- .*\bweb pages\b[^.]* data\b/i)));
+    }
     const commands = readdirSync(at('.claude/skills'))
         .filter((s) => s.startsWith('shield'))
         .sort();
