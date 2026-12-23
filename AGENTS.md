@@ -17,7 +17,17 @@ This repository is the source of shield, a multi-agent workflow pack installed i
 - `tests/e2e/` has a folder per behaviour (`install/`, `update/`, `migration/`, `uninstall/`, `roles/`, `docs-filtering/`, `generation/`, `structure/`, `package/`) and shared code in `helpers/`. `inventory/` is a frozen record mapping each check of the earlier shell suite to its test (`check.ts` and `inventory.tsv`); `pnpm test` doesn't run it, and later changes needn't update it.
 - `.prettierrc.json`, `.prettierignore` and `.oxlintrc.json` set up formatting and linting (see "Code style"). These are not installed.
 - `.github/workflows/ci.yml` runs the checks on pull requests and pushes to `main`, and `release.yml` runs Changesets: it opens the Version Packages pull request, then publishes when that is merged. `.changeset/` holds the Changesets config and pending changesets, `.node-version` the Node that CI and releases use, and `LICENSE` the MIT licence. These are not installed.
+- `ROADMAP.md` holds shield's goals and the decisions that still apply. The work queue is the issues of jakezneal/shield (see "Shield's own queue"). It is not installed.
 - This `AGENTS.md` and `CLAUDE.md` are for working on shield. They are not installed.
+
+## Shield's own queue
+
+Shield's work is in the issues of jakezneal/shield, worked as `.agents/tickets.md` describes for GitHub issues. `.memory/workflow.md` here is the blank template, so in this repository the Dispatcher always uses these settings in place of its Tickets section, and records any change to them here, never there. Never run "Set up shield" in this repository: it writes to the blank templates.
+
+- Source: github
+- GitHub repository: jakezneal/shield
+- GitHub queue issue: 48
+- GitHub updates: ask
 
 ## Rules
 
